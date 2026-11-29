@@ -16,8 +16,8 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 final readonly class AdvisoryCatalog
 {
     /**
-     * Catalog-level output must leave the inventory and at least some runtime targets room within
-     * the report's 256-source and 1024-fact limits: every distinct source URL (advisory,
+     * Catalog-level output must fit one observation's 256-source and 1024-fact limits with room
+     * left for the inventory and some runtime targets in the 1 MiB report: every distinct source URL (advisory,
      * mitigation and vendor rule) can become one report source, and every advisory adds its
      * as_of and fixed_upstream facts plus one fact per mitigation, whether or not any runtime
      * target is assessed.
