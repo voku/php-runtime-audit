@@ -1271,6 +1271,38 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('needs_investigation', $poolAssessment['verdict']);
     }
 
+    public function test_cve_115560_deleted_apache_module_keeps_its_configuration_root(): void
+    {
+        $inventory = $this->collectInventory('ubuntu-apache');
+        $deleted = $inventory;
+        foreach ($deleted['workers'] as $index => $worker) {
+            if ($worker['kind'] === 'apache') {
+                // libphp replaced on disk without an Apache restart.
+                $deleted['workers'][$index]['apache_php_module_deleted'] = true;
+                $deleted['workers'][$index]['apache_php_module_deleted_paths'] = $worker['apache_php_modules'];
+            }
+        }
+
+        foreach ([$inventory, $deleted] as $candidate) {
+            [, $evaluation] = $this->evaluateInventory($candidate);
+            $apacheAssessments = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'apache-')
+                    && str_starts_with($assessment['record_id'], 'assessment:CVE-2026-115560:'),
+            ));
+            self::assertNotSame([], $apacheAssessments);
+            foreach ($apacheAssessments as $assessment) {
+                // The configuration finding does not depend on whether the mapped module still exists.
+                self::assertSame('needs_investigation', $assessment['verdict']);
+                $exposure = array_values(array_filter(
+                    $evaluation['facts'],
+                    static fn(array $fact): bool => $fact['key'] === 'advisory.CVE-2026-115560.' . $assessment['subject_id'] . '.configuration_exposure',
+                ));
+                self::assertCount(1, $exposure);
+            }
+        }
+    }
+
     public function test_cve_115560_fpm_master_is_correlated_with_its_pools_sharing_one_store(): void
     {
         $shared = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/var/lib/php/pra-shared-sessions', '/var/lib/php/pra-shared-sessions');

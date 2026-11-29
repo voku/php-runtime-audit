@@ -547,9 +547,10 @@ final class AdvisoryEvaluator
                     'id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'subject_id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'kind' => 'apache-mod-php',
-                    // A module whose deletion state is unknown, or that is deleted, has no
-                    // established identity.
-                    'runtime_path' => $moduleDeleted === false ? $modulePath : null,
+                    // The module path binds the Debian/Ubuntu apache2 configuration root even for a
+                    // deleted or unknown-state module; identity sharing is guarded by `deleted` in
+                    // workerRuntimeIdentity().
+                    'runtime_path' => $modulePath,
                     'runtime_path_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'parent_pid' => $worker['parent_pid'],
                     'process_start_ticks_since_boot' => $worker['process_start_ticks_since_boot'],
