@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
+use voku\PhpRuntimeAudit\Evidence\EvidenceValidator;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
@@ -34,7 +35,8 @@ final class AdvisoryEvaluatorTest extends TestCase
 
         /** @var RuntimeAuditReport $report */
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
-        self::assertSame(15, $report['summary']['assessment_count']);
+        // 5 runtime targets (including the inactive FPM executable) x 19 bundled advisories.
+        self::assertSame(95, $report['summary']['assessment_count']);
         self::assertSame(5, $report['summary']['coverage_count']);
         self::assertSame('unknown', $report['summary']['compromise_evidence']);
         self::assertSame('coverage', $report['records'][1]['record_type']);
@@ -331,7 +333,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('potentially_affected', $assessmentsBySubject[$fpmPackageId]['patch_status']);
     }
 
-    public function test_report_accepts_129_assessments_within_runtime_target_limit(): void
+    public function test_report_accepts_172_assessments_within_runtime_target_limit(): void
     {
         $inventory = $this->collectInventory('debian-fpm');
         for ($runtimeIndex = 2; $runtimeIndex <= 39; ++$runtimeIndex) {
@@ -343,10 +345,12 @@ final class AdvisoryEvaluatorTest extends TestCase
             );
         }
 
-        [, $evaluation] = $this->evaluateInventory($inventory);
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogFromTemplate(4, static fn(int $index): array => []));
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
 
-        self::assertSame(129, $report['summary']['assessment_count']);
+        // 43 runtime targets x 4 advisories, within the 256-assessment report budget.
+        self::assertSame(172, $report['summary']['assessment_count']);
+        self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
         self::assertLessThan(1_048_576, strlen(json_encode($report, JSON_THROW_ON_ERROR)));
     }
 
@@ -470,8 +474,23 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
 
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
-        self::assertGreaterThanOrEqual(128, $report['summary']['assessment_count']);
-        self::assertGreaterThan(0, $report['summary']['coverage_count']);
+        // The 128 selected targets are then admitted within the 256-assessment report budget:
+        // 256 / 19 bundled advisories = 13 targets, so both omissions are reported.
+        self::assertSame(13 * 19, $report['summary']['assessment_count']);
+        self::assertSame(128 - 13, $report['summary']['omitted_subject_count']);
+        self::assertCount(128 - 13, $evaluation['omitted_subject_ids'] ?? []);
+        $coverageGaps = [];
+        foreach ($report['records'] as $record) {
+            foreach (is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
+                if (is_array($entry) && is_string($entry['check_id'] ?? null) && ($entry['status'] ?? null) === 'blocked') {
+                    $coverageGaps[$entry['check_id']] = $entry['gap'] ?? null;
+                }
+            }
+        }
+        self::assertIsString($coverageGaps['advisory.assessment_targets'] ?? null);
+        self::assertStringContainsString('omitted 73', $coverageGaps['advisory.assessment_targets']);
+        self::assertIsString($coverageGaps['advisory.assessment-budget'] ?? null);
+        self::assertStringContainsString('115 runtime subject(s) were not assessed', $coverageGaps['advisory.assessment-budget']);
     }
 
     public function test_report_supports_the_catalog_and_runtime_assessment_limits_together(): void
@@ -484,7 +503,8 @@ final class AdvisoryEvaluatorTest extends TestCase
         $template = $catalogData['advisories'][0] ?? null;
         self::assertIsArray($template);
         $catalogData['advisories'] = [];
-        for ($index = 0; $index < 64; ++$index) {
+        // 63 copies of the two-mitigation template: 253 catalog facts, the most the catalog accepts.
+        for ($index = 0; $index < 63; ++$index) {
             $advisory = $template;
             $advisory['cve'] = sprintf('CVE-2030-%04d', 1000 + $index);
             $catalogData['advisories'][] = $advisory;
@@ -505,26 +525,28 @@ final class AdvisoryEvaluatorTest extends TestCase
             }
 
             [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
-            self::assertCount(8192, $evaluation['assessments']);
+            // 128 targets x 63 advisories would exceed 1 MiB: the report budget admits what fits.
+            $assessmentCount = count($evaluation['assessments']);
+            self::assertGreaterThan(0, $assessmentCount);
+            self::assertLessThanOrEqual(AdvisoryEvaluator::MAX_ASSESSMENTS, $assessmentCount);
+            self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
 
             $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
-            self::assertSame(8192, $report['summary']['assessment_count']);
-            self::assertLessThanOrEqual(64 * 1024 * 1024, strlen(json_encode($report, JSON_THROW_ON_ERROR)));
+            self::assertSame($assessmentCount, $report['summary']['assessment_count']);
             $observedFactCount = 0;
             foreach ($report['records'] as $record) {
                 if (($record['record_type'] ?? null) === 'observation' && is_array($record['facts'] ?? null)) {
                     $observedFactCount += count($record['facts']);
                 }
             }
-            self::assertGreaterThan(4096, $observedFactCount);
+            self::assertGreaterThan(RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION, $observedFactCount);
 
             $plan = (new RemediationPlanBuilder())->build($report);
-            self::assertCount(8192, $plan->actions);
+            self::assertCount($assessmentCount, $plan->actions);
             self::assertNotEmpty($plan->actions[count($plan->actions) - 1]->evidenceIds);
 
             $reportJson = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
             $jsonBytes = strlen($reportJson) - 1;
-            self::assertGreaterThan(1_048_576, $jsonBytes);
             self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_REPORT_BYTES, $jsonBytes);
             $cliResult = $this->runCli(
                 [PHP_BINARY, dirname(__DIR__, 2) . '/bin/php-runtime-audit-report'],
@@ -536,8 +558,8 @@ final class AdvisoryEvaluatorTest extends TestCase
             self::assertSame('remediation_plan', $cliPlan['record_type'] ?? null);
             $cliActions = $cliPlan['actions'] ?? null;
             self::assertIsArray($cliActions);
-            self::assertCount(8192, $cliActions);
-            $lastAction = $cliActions[8191] ?? null;
+            self::assertCount($assessmentCount, $cliActions);
+            $lastAction = $cliActions[$assessmentCount - 1] ?? null;
             self::assertIsArray($lastAction);
             $lastActionEvidence = $lastAction['evidence_ids'] ?? null;
             self::assertIsArray($lastActionEvidence);
@@ -1202,7 +1224,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertStringContainsString('per-directory overrides', $inactiveAssessment['rationale']);
     }
 
-    public function test_cve_115560_does_not_combine_risk_settings_from_distinct_fpm_pools(): void
+    public function test_cve_115560_distinct_fpm_pools_are_correlated_by_shared_store_not_merged(): void
     {
         $inventory = $this->collectInventory('debian-fpm');
         $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled']['observations'][] = [
@@ -1221,8 +1243,14 @@ final class AdvisoryEvaluatorTest extends TestCase
         [, $evaluation] = $this->evaluateInventory($inventory);
         $assessment = $this->assessmentMap($evaluation)['CVE-2026-115560'];
 
-        self::assertSame('unknown', $assessment['verdict']);
+        // Distinct pools are still never merged into one same-context writer. They are, however,
+        // pools of one install with no save_path, so they may share its default session store
+        // (the advisory: separate pools do not imply separate storage). That shared-store
+        // correlation, not a merged context, is what raises the investigation.
+        self::assertSame('needs_investigation', $assessment['verdict']);
         self::assertSame('unknown', $assessment['patch_status']);
+        self::assertStringContainsString('appear to share one default session location', $assessment['rationale']);
+        self::assertStringNotContainsString('contain upload progress enabled and a serialization handler named', $assessment['rationale']);
     }
 
     public function test_unnamed_fpm_master_does_not_inherit_named_pool_configuration(): void
@@ -1243,7 +1271,62 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('needs_investigation', $poolAssessment['verdict']);
     }
 
-    public function test_cve_115560_does_not_combine_global_and_pool_settings_from_distinct_php_installs(): void
+    public function test_cve_115560_deleted_apache_module_keeps_its_configuration_root(): void
+    {
+        $inventory = $this->collectInventory('ubuntu-apache');
+        $deleted = $inventory;
+        foreach ($deleted['workers'] as $index => $worker) {
+            if ($worker['kind'] === 'apache') {
+                // libphp replaced on disk without an Apache restart.
+                $deleted['workers'][$index]['apache_php_module_deleted'] = true;
+                $deleted['workers'][$index]['apache_php_module_deleted_paths'] = $worker['apache_php_modules'];
+            }
+        }
+
+        foreach ([$inventory, $deleted] as $candidate) {
+            [, $evaluation] = $this->evaluateInventory($candidate);
+            $apacheAssessments = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'apache-')
+                    && str_starts_with($assessment['record_id'], 'assessment:CVE-2026-115560:'),
+            ));
+            self::assertNotSame([], $apacheAssessments);
+            foreach ($apacheAssessments as $assessment) {
+                // The configuration finding does not depend on whether the mapped module still exists.
+                self::assertSame('needs_investigation', $assessment['verdict']);
+                $exposure = array_values(array_filter(
+                    $evaluation['facts'],
+                    static fn(array $fact): bool => $fact['key'] === 'advisory.CVE-2026-115560.' . $assessment['subject_id'] . '.configuration_exposure',
+                ));
+                self::assertCount(1, $exposure);
+            }
+        }
+    }
+
+    public function test_cve_115560_fpm_master_is_correlated_with_its_pools_sharing_one_store(): void
+    {
+        $shared = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/var/lib/php/pra-shared-sessions', '/var/lib/php/pra-shared-sessions');
+        $master = $this->fpmParentWorker($shared, $this->fpmPoolWorker($shared, 'www'));
+        self::assertNull($master['fpm_pool_name']);
+        self::assertTrue($master['worker_namespace_verified']);
+
+        // Only the writer and reader pools carry session directives; the master's own global
+        // context has none, but its pools share one store with different serializers.
+        [, $evaluation] = $this->evaluateInventory($shared);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('needs_investigation', $assessment['verdict']);
+        self::assertStringContainsString('configure the same session store', $assessment['rationale']);
+
+        // Each pool with its own store: nothing is shared, so the master stays unknown.
+        $isolated = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/var/lib/php/pra-writer-sessions', '/var/lib/php/pra-reader-sessions');
+        [, $evaluation] = $this->evaluateInventory($isolated);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('unknown', $assessment['verdict']);
+    }
+
+    public function test_cve_115560_distinct_debian_installs_correlate_only_through_the_shared_default_store(): void
     {
         $inventory = $this->collectInventory('debian-fpm');
         $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled']['observations'][] = [
@@ -1262,8 +1345,14 @@ final class AdvisoryEvaluatorTest extends TestCase
         [, $evaluation] = $this->evaluateInventory($inventory);
         $assessment = $this->assessmentMap($evaluation)['CVE-2026-115560'];
 
-        self::assertSame('unknown', $assessment['verdict']);
+        // Settings of distinct installs are never merged into one same-context writer. Both roots
+        // are Debian packages, though, which share /var/lib/php/sessions by default, so the
+        // shared-store correlation (8.3 enables upload progress with php, 8.2 reads with
+        // php_binary) raises the investigation.
+        self::assertSame('needs_investigation', $assessment['verdict']);
         self::assertSame('unknown', $assessment['patch_status']);
+        self::assertStringContainsString('appear to share one default session location', $assessment['rationale']);
+        self::assertStringNotContainsString('contain upload progress enabled and a serialization handler named', $assessment['rationale']);
     }
 
     public function test_cve_115560_does_not_combine_settings_when_configuration_root_is_unknown(): void
@@ -1314,7 +1403,7 @@ final class AdvisoryEvaluatorTest extends TestCase
                 self::fail('Advisory mitigation facts include source metadata and an as-of revision.');
             }
             self::assertStringStartsWith('https://', $sources[$fact['source_id']]['locator']);
-            self::assertSame('2026-10-25', $value['as_of']);
+            self::assertSame('2026-11-19', $value['as_of']);
             self::assertStringStartsWith('https://', $value['source_url']);
             self::assertNotSame('', $value['revision']);
         }
@@ -1471,6 +1560,784 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertTrue($localCatalogSeen);
         self::assertSame('advisory.catalog', $evaluation['facts'][0]['key']);
         self::assertSame('source.advisory-catalog', $evaluation['facts'][0]['source_id']);
+    }
+
+    public function test_cve_115560_patch_axis_uses_vendor_provenance_independently_of_configuration(): void
+    {
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules();
+        $inventory = $this->collectInventory('synthetic-debian-integrity');
+
+        // Verified fix but unobserved session configuration: never a no-action verdict.
+        $unobservedInventory = $inventory;
+        foreach (['session.upload_progress.enabled', 'session.serialize_handler'] as $setting) {
+            $unobservedInventory['configuration_by_sapi']['fpm'][$setting] = ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
+        }
+        [, $unobservedEvaluation] = $this->evaluateInventory($unobservedInventory, $catalog);
+        $unobserved = $this->assessmentMap($unobservedEvaluation)['CVE-2026-115560'];
+        $unobservedExposure = $this->workerExposure($unobservedEvaluation, 'CVE-2026-115560');
+        self::assertIsArray($unobservedExposure);
+        self::assertSame('unknown', $unobservedExposure['state']);
+        self::assertSame('needs_investigation', $unobserved['verdict']);
+        self::assertSame('verified_fixed', $unobserved['patch_status']);
+        self::assertSame(['patch_status', 'compromise_evidence'], $unobservedExposure['independent_of']);
+
+        // Verified fix, upload progress enabled with a non-advisory serializer: other store writers
+        // are not collected, so this is still not a no-action result.
+        [, $enabledEvaluation] = $this->evaluateInventory($this->withFpmSessionSettings($inventory, 'On', 'php'), $catalog);
+        $enabled = $this->assessmentMap($enabledEvaluation)['CVE-2026-115560'];
+        $enabledExposure = $this->workerExposure($enabledEvaluation, 'CVE-2026-115560');
+        self::assertIsArray($enabledExposure);
+        self::assertSame('unknown', $enabledExposure['state']);
+        self::assertSame('needs_investigation', $enabled['verdict']);
+        self::assertSame('verified_fixed', $enabled['patch_status']);
+        self::assertStringContainsString('cross-store serializer mismatch', $enabled['rationale']);
+
+        // Verified fix and upload progress observed disabled in the collected configuration.
+        [, $cleanEvaluation] = $this->evaluateInventory($this->withFpmSessionSettings($inventory, '0', 'php'), $catalog);
+        $clean = $this->assessmentMap($cleanEvaluation)['CVE-2026-115560'];
+        $cleanExposure = $this->workerExposure($cleanEvaluation, 'CVE-2026-115560');
+        // Locally disabled upload progress is not store-wide proof, so it is still not a no-action
+        // verdict; the patch axis stays verified_fixed with its evidence.
+        self::assertSame('verified_fixed', $clean['patch_status']);
+        self::assertSame('needs_investigation', $clean['verdict']);
+        self::assertSame('unknown', $clean['compromise_evidence']['status']);
+        self::assertContains('fact.worker.1.package_provenance', $clean['patch_evidence_ids']);
+        self::assertStringContainsString('other store writers are not collected', $clean['rationale']);
+        self::assertIsArray($cleanExposure);
+        self::assertSame('not_observed', $cleanExposure['state']);
+
+        $risky = $this->withFpmSessionSettings($inventory, '1', 'php_serialize');
+        [, $riskyEvaluation] = $this->evaluateInventory($risky, $catalog);
+        $assessment = $this->assessmentMap($riskyEvaluation)['CVE-2026-115560'];
+        $exposure = $this->workerExposure($riskyEvaluation, 'CVE-2026-115560');
+
+        self::assertSame('needs_investigation', $assessment['verdict']);
+        self::assertSame('verified_fixed', $assessment['patch_status']);
+        self::assertNotSame([], $assessment['patch_evidence_ids']);
+        foreach ($assessment['patch_evidence_ids'] as $evidenceId) {
+            self::assertStringNotContainsString('configuration_exposure', $evidenceId);
+        }
+        self::assertSame('unknown', $assessment['compromise_evidence']['status']);
+        self::assertStringContainsString('does not make an explicitly enabled upload-progress path safe', $assessment['rationale']);
+        self::assertIsArray($exposure);
+        self::assertSame('needs_investigation', $exposure['state']);
+        self::assertIsArray($exposure['derived_from_fact_ids']);
+        self::assertNotSame([], $exposure['derived_from_fact_ids']);
+    }
+
+    public function test_cve_115560_risky_configuration_on_an_unpatched_runtime_keeps_both_axes(): void
+    {
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules('8.2.36-1~deb12u1');
+        $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), 'On', 'php_binary');
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $assessment = $this->assessmentMap($evaluation)['CVE-2026-115560'];
+        $exposure = $this->workerExposure($evaluation, 'CVE-2026-115560');
+
+        // The upgrade action must survive; the configuration finding stays on its own axis.
+        self::assertSame('potentially_affected', $assessment['verdict']);
+        self::assertSame('potentially_affected', $assessment['patch_status']);
+        self::assertNotSame([], $assessment['patch_evidence_ids']);
+        self::assertStringContainsString('also needs investigation', $assessment['rationale']);
+        self::assertIsArray($exposure);
+        self::assertSame('needs_investigation', $exposure['state']);
+    }
+
+    public function test_schema_and_remediation_accept_needs_investigation_with_verified_fixed_patch(): void
+    {
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules();
+        $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), '1', 'php_serialize');
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+
+        /** @var RuntimeAuditReport $report */
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        $records = array_values(array_filter(
+            $report['records'],
+            static fn(array $record): bool => ($record['record_type'] ?? null) === 'assessment'
+                && is_string($record['record_id'] ?? null)
+                && str_contains($record['record_id'], 'CVE-2026-115560:worker-'),
+        ));
+        self::assertCount(1, $records);
+        self::assertSame('needs_investigation', $records[0]['verdict']);
+        self::assertSame('verified_fixed', $records[0]['patch_status']);
+    }
+
+    public function test_cve_115560_disabled_upload_progress_is_not_a_patch_claim(): void
+    {
+        $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), '0', 'php_serialize');
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $assessment = $this->assessmentMap($evaluation)['CVE-2026-115560'];
+        $exposure = $this->workerExposure($evaluation, 'CVE-2026-115560');
+
+        self::assertSame('unknown', $assessment['verdict']);
+        self::assertSame('unknown', $assessment['patch_status']);
+        self::assertSame([], $assessment['patch_evidence_ids']);
+        self::assertSame('unknown', $assessment['compromise_evidence']['status']);
+        self::assertIsArray($exposure);
+        self::assertSame('not_observed', $exposure['state']);
+    }
+
+    public function test_cve_126714_upload_progress_disabled_does_not_remove_unpatched_exposure(): void
+    {
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules('8.2.36-1~deb12u1');
+        $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), '0', 'php');
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $assessment = $this->assessmentMap($evaluation)['CVE-2026-126714'];
+        $exposure = $this->workerExposure($evaluation, 'CVE-2026-126714');
+
+        self::assertSame('potentially_affected', $assessment['verdict']);
+        self::assertSame('potentially_affected', $assessment['patch_status']);
+        self::assertSame('unknown', $assessment['compromise_evidence']['status']);
+        self::assertIsArray($exposure);
+        self::assertSame('unknown', $exposure['state']);
+        self::assertIsString($exposure['reason']);
+        self::assertStringContainsString('session.save_handler', $exposure['reason']);
+        self::assertSame(['fact.configuration.fpm.session.save_handler'], $exposure['derived_from_fact_ids']);
+    }
+
+    public function test_cve_126714_without_vendor_rule_stays_unknown_despite_upstream_threshold(): void
+    {
+        [, $evaluation] = $this->evaluate('synthetic-debian-integrity');
+        $assessment = $this->assessmentMap($evaluation)['CVE-2026-126714'];
+
+        self::assertSame('unknown', $assessment['verdict']);
+        self::assertSame('unknown', $assessment['patch_status']);
+        self::assertSame([], $assessment['patch_evidence_ids']);
+    }
+
+    public function test_bundled_catalog_assesses_every_target_without_a_budget_gap(): void
+    {
+        [$inventory, $evaluation] = $this->evaluate('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
+        foreach ($report['records'] as $record) {
+            foreach (is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
+                self::assertIsArray($entry);
+                self::assertNotSame('advisory.assessment-budget', $entry['check_id'] ?? null);
+            }
+        }
+    }
+
+    public function test_large_catalog_on_a_multi_version_host_reports_omitted_subjects_instead_of_failing(): void
+    {
+        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
+        $inventory = $this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 12);
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        // 256 / 19 advisories = 13 targets assessed; the 17-target host (16 plus the inactive FPM
+        // executable) loses 4, packages first.
+        self::assertSame(13 * 19, $report['summary']['assessment_count']);
+        self::assertLessThanOrEqual(AdvisoryEvaluator::MAX_ASSESSMENTS, $report['summary']['assessment_count']);
+        $omitted = $evaluation['omitted_subject_ids'] ?? [];
+        self::assertCount(4, $omitted);
+        self::assertSame(4, $report['summary']['omitted_subject_count']);
+        foreach ($omitted as $subjectId) {
+            self::assertStringStartsWith('package-', $subjectId);
+        }
+        $assessedSubjects = array_unique(array_column($evaluation['assessments'], 'subject_id'));
+        self::assertNotSame([], array_filter($assessedSubjects, static fn(string $id): bool => str_starts_with($id, 'worker-')));
+        self::assertNotSame([], array_filter($assessedSubjects, static fn(string $id): bool => str_starts_with($id, 'cli-')));
+        self::assertSame([], array_intersect($assessedSubjects, $omitted));
+
+        $budgetEntry = null;
+        foreach ($report['records'] as $record) {
+            foreach (is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
+                if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment-budget') {
+                    $budgetEntry = $entry;
+                }
+            }
+        }
+        self::assertIsArray($budgetEntry);
+        self::assertSame('blocked', $budgetEntry['status']);
+        self::assertIsString($budgetEntry['gap']);
+        self::assertStringContainsString('4 runtime subject(s) were not assessed', $budgetEntry['gap']);
+        self::assertStringContainsString('further identical workers', $budgetEntry['gap']);
+        self::assertStringContainsString($omitted[0], $budgetEntry['gap']);
+    }
+
+    public function test_fact_budget_keeps_a_host_with_many_php_packages_reportable(): void
+    {
+        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
+        $inventory = $this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 400);
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        foreach ($report['records'] as $record) {
+            if (($record['record_type'] ?? null) === 'observation' && is_array($record['facts'] ?? null)) {
+                self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION, count($record['facts']));
+            }
+        }
+        self::assertGreaterThan(0, $report['summary']['omitted_subject_count']);
+        self::assertSame(count($evaluation['omitted_subject_ids'] ?? []), $report['summary']['omitted_subject_count']);
+        // The running web worker is always among the assessed subjects.
+        self::assertNotSame([], array_filter(
+            array_column($evaluation['assessments'], 'subject_id'),
+            static fn(string $id): bool => str_starts_with($id, 'worker-'),
+        ));
+    }
+
+    public function test_identical_pool_children_do_not_push_out_the_cli_or_packages(): void
+    {
+        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
+        $inventory = $this->collectInventory('debian-fpm');
+        $master = $inventory['workers'][0];
+        for ($child = 1; $child <= 15; ++$child) {
+            $copy = $master;
+            $copy['id'] = 'worker-' . (500 + $child) . '-1';
+            $copy['pid'] = 500 + $child;
+            $inventory['workers'][] = $copy;
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
+
+        self::assertContains($master['id'], $assessed);
+        self::assertNotSame([], array_filter($assessed, static fn(string $id): bool => str_starts_with($id, 'cli-')));
+        self::assertNotSame([], array_filter($assessed, static fn(string $id): bool => str_starts_with($id, 'package-')));
+        $omitted = $evaluation['omitted_subject_ids'] ?? [];
+        self::assertNotSame([], $omitted);
+        foreach ($omitted as $subjectId) {
+            self::assertMatchesRegularExpression('/\Aworker-5[0-9]{2}-1\z/', $subjectId);
+        }
+    }
+
+    public function test_target_selection_keeps_the_cli_and_packages_ahead_of_identical_pool_children(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $master = $inventory['workers'][0];
+        for ($child = 1; $child <= 140; ++$child) {
+            $copy = $master;
+            $copy['id'] = 'worker-' . (1000 + $child) . '-1';
+            $copy['pid'] = 1000 + $child;
+            $inventory['workers'][] = $copy;
+        }
+
+        // One advisory keeps every selected target inside the report budget.
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogFromTemplate(1, static fn(int $index): array => []));
+        $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
+
+        self::assertCount(128, $assessed);
+        self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
+        self::assertContains($master['id'], $assessed);
+        self::assertNotSame([], array_filter($assessed, static fn(string $id): bool => str_starts_with($id, 'cli-')));
+        self::assertNotSame([], array_filter($assessed, static fn(string $id): bool => str_starts_with($id, 'package-')));
+        self::assertSame('blocked', $evaluation['coverage'][0]['status'] ?? null);
+    }
+
+    public function test_a_worker_on_a_deleted_module_is_never_ranked_as_an_identical_child(): void
+    {
+        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
+        $inventory = $this->collectInventory('ubuntu-apache');
+        $template = $inventory['workers'][0];
+        self::assertSame('apache', $template['kind']);
+        for ($child = 1; $child <= 14; ++$child) {
+            $copy = $template;
+            $copy['pid'] = 700 + $child;
+            $copy['id'] = 'apache-' . (700 + $child);
+            $copy['process_start_ticks_since_boot'] = 1;
+            $inventory['workers'][] = $copy;
+        }
+        $stale = $template;
+        $stale['pid'] = 799;
+        $stale['id'] = 'apache-799';
+        $stale['process_start_ticks_since_boot'] = 1;
+        $stale['apache_php_module_deleted'] = true;
+        $inventory['workers'][] = $stale;
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
+
+        self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
+        self::assertContains('apache-799-1-1', $assessed);
+        self::assertNotContains('apache-799-1-1', $evaluation['omitted_subject_ids'] ?? []);
+    }
+
+    public function test_an_inventory_that_leaves_no_fact_room_reports_every_subject_as_omitted(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $catalogFacts = 1;
+        foreach ($catalog->advisories as $advisory) {
+            $catalogFacts += 2 + count($advisory['mitigations']);
+        }
+        $inventory = $this->collectInventory('debian-fpm');
+        [, $unbudgeted] = $this->evaluateInventory($inventory, $catalog);
+        $subjects = array_values(array_unique(array_column($unbudgeted['assessments'], 'subject_id')));
+        // The least padding at which no target fits in the 1 MiB report any more.
+        [$low, $high] = [count($inventory['facts']), 20_000];
+        while ($low < $high) {
+            $middle = intdiv($low + $high, 2);
+            [, $probe] = $this->evaluateInventory($this->withPaddingFacts($inventory, $middle), $catalog);
+            [$low, $high] = $probe['assessments'] === [] ? [$low, $middle] : [$middle + 1, $high];
+        }
+        $inventory = $this->withPaddingFacts($inventory, $low);
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        self::assertSame([], $evaluation['assessments']);
+        self::assertSame(0, $report['summary']['assessment_count']);
+        // Omitted subjects are listed in relevance order: the CLI ranks before the inactive FPM executable.
+        self::assertEqualsCanonicalizing($subjects, $evaluation['omitted_subject_ids'] ?? []);
+        self::assertSame(count($subjects), $report['summary']['omitted_subject_count']);
+        self::assertSame(count($inventory['facts']) + $catalogFacts, $this->observationFactCount($report));
+        self::assertSame('blocked', $this->budgetEntry($report)['status'] ?? null);
+    }
+
+    public function test_long_source_urls_cannot_push_the_report_over_its_byte_limit(): void
+    {
+        // 64 advisories x 4 targets pass the assessment and fact limits, but maximal titles,
+        // source URLs and mitigation text in every assessment would push the report past 1 MiB.
+        $catalog = $this->catalogFromTemplate(64, static function (int $index): array {
+            $url = 'https://example.invalid/' . str_repeat('a', 226) . sprintf('/%05d', $index);
+            self::assertSame(256, strlen($url));
+
+            return [
+                'title' => str_repeat('T', 256),
+                'source_url' => $url,
+                'mitigations' => [['setting' => str_repeat('s', 512), 'value' => str_repeat('v', 1024), 'effect' => 'partial', 'source_url' => $url]],
+                'vendor_rules' => [],
+            ];
+        });
+        $inventory = $this->collectInventory('debian-fpm');
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        self::assertLessThanOrEqual(EvidenceValidator::MAX_INPUT_BYTES, strlen($json));
+        self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
+        self::assertGreaterThan(0, $report['summary']['assessment_count']);
+        // The running web worker is admitted first.
+        self::assertNotSame([], array_filter(
+            array_column($evaluation['assessments'], 'subject_id'),
+            static fn(string $id): bool => str_starts_with($id, 'worker-'),
+        ));
+    }
+
+    public function test_vendor_rule_sources_that_would_exceed_the_source_limit_omit_targets_instead_of_failing(): void
+    {
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules();
+        $inventory = $this->collectInventory('debian-fpm');
+        [, $catalogOnly] = $this->evaluateInventory($this->withPaddingSources($inventory, 0), $catalog);
+        $vendorSource = 'https://example.invalid/synthetic-test-rule';
+        self::assertContains($vendorSource, array_column($catalogOnly['sources'], 'locator'));
+        $catalogSources = count($catalogOnly['sources']) - 1;
+        $room = RuntimeAuditReportBuilder::MAX_SOURCES_PER_OBSERVATION - count($inventory['sources']) - $catalogSources;
+
+        // Exactly full without the vendor-rule source: the matching FPM worker is still admitted,
+        // and its vendor-rule source goes into a further observation.
+        $full = $this->withPaddingSources($inventory, $room);
+        [, $evaluation] = $this->evaluateInventory($full, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($full, $evaluation);
+        self::assertContains($vendorSource, array_column($evaluation['sources'], 'locator'));
+        self::assertContains($catalogOnly['assessments'][0]['subject_id'], array_column($evaluation['assessments'], 'subject_id'));
+        self::assertGreaterThan(1, $this->observationCount($report));
+
+        // One source of room more and the worker is assessed with its vendor-rule source.
+        $fits = $this->withPaddingSources($inventory, $room - 1);
+        [, $evaluation] = $this->evaluateInventory($fits, $catalog);
+        (new RuntimeAuditReportBuilder())->build($fits, $evaluation);
+        self::assertContains($vendorSource, array_column($evaluation['sources'], 'locator'));
+        self::assertContains($catalogOnly['assessments'][0]['subject_id'], array_column($evaluation['assessments'], 'subject_id'));
+    }
+
+    public function test_a_packaged_apache_worker_with_unknown_module_deletion_state_keeps_its_rank(): void
+    {
+        $inventory = $this->collectInventory('ubuntu-apache');
+        $template = $inventory['workers'][0];
+        self::assertSame('apache', $template['kind']);
+        self::assertFalse($template['apache_php_module_deleted']);
+        for ($child = 1; $child <= 14; ++$child) {
+            $copy = $template;
+            $copy['pid'] = 700 + $child;
+            $copy['id'] = 'apache-' . (700 + $child);
+            $copy['process_start_ticks_since_boot'] = 1;
+            $inventory['workers'][] = $copy;
+        }
+        $unknown = $template;
+        $unknown['pid'] = 799;
+        $unknown['id'] = 'apache-799';
+        $unknown['process_start_ticks_since_boot'] = 1;
+        $unknown['apache_php_module_deleted'] = null;
+        $inventory['workers'][] = $unknown;
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
+        self::assertContains('apache-799-1-1', array_column($evaluation['assessments'], 'subject_id'));
+        self::assertNotContains('apache-799-1-1', $evaluation['omitted_subject_ids'] ?? []);
+    }
+
+    public function test_an_inventory_too_large_for_the_fixed_evidence_fails_with_a_clear_error(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $catalogFacts = 1;
+        foreach ($catalog->advisories as $advisory) {
+            $catalogFacts += 2 + count($advisory['mitigations']);
+        }
+        // Past one observation's fact limit, but inside 1 MiB: a valid chunked report.
+        $inventory = $this->withPaddingFacts($this->collectInventory('debian-fpm'), RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION - $catalogFacts + 1);
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        self::assertGreaterThan(1, $this->observationCount($report));
+        self::assertNotSame([], $evaluation['assessments']);
+
+        // Past 1 MiB: nothing is assessed, and the overflow is inventory plus catalog evidence alone.
+        $inventory = $this->withPaddingFacts($inventory, 20_000);
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        self::assertSame([], $evaluation['assessments']);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage(sprintf(
+            'exceeds the 1048576-byte report limit (%d bytes): inventory evidence (20000 facts, %d sources, ',
+            RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation),
+            count($inventory['sources']),
+        ));
+        (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+    }
+
+    public function test_an_inventory_with_too_many_sources_for_the_fixed_evidence_fails_with_a_clear_error(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        // Catalog-level sources: the catalog record plus every advisory and mitigation URL.
+        // Vendor-rule sources only appear for admitted targets, and none is admitted here.
+        $urls = [];
+        foreach (AdvisoryCatalog::load()->advisories as $advisory) {
+            $urls[$advisory['source_url']] = true;
+            foreach ($advisory['mitigations'] as $mitigation) {
+                $urls[$mitigation['source_url']] = true;
+            }
+        }
+        $catalogSources = 1 + count($urls);
+        // Past one observation's source limit, but inside 1 MiB: a valid chunked report.
+        $inventory = $this->withPaddingSources($inventory, RuntimeAuditReportBuilder::MAX_SOURCES_PER_OBSERVATION - count($inventory['sources']) - $catalogSources + 1);
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        self::assertGreaterThan(1, $this->observationCount($report));
+        self::assertNotSame([], $evaluation['assessments']);
+
+        // Past 1 MiB: nothing is assessed and the report fails with the inventory part named.
+        $inventory = $this->withPaddingSources($inventory, 5_000);
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        self::assertSame([], $evaluation['assessments']);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage(sprintf('exceeds the 1048576-byte report limit (%d bytes): inventory evidence (%d facts, %d sources, ', RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation), count($inventory['facts']), count($inventory['sources'])));
+        (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+    }
+
+    public function test_a_catalog_at_the_source_url_cap_builds_a_report_within_the_source_limit(): void
+    {
+        // 32 advisories x (main + mitigation + matching vendor rule) = 96 distinct URLs, the cap.
+        $catalog = $this->catalogFromTemplate(32, static fn(int $index): array => [
+            'source_url' => 'https://example.invalid/advisory/' . $index,
+            'mitigations' => [['setting' => 'x', 'value' => 'y', 'effect' => 'partial', 'source_url' => 'https://example.invalid/mitigation/' . $index]],
+            'vendor_rules' => [[
+                'vendor' => 'debian', 'release' => 'bookworm', 'package_names' => ['php8.2-fpm'],
+                'fixed_version' => '8.2.35-1~deb12u1', 'source_url' => 'https://example.invalid/rule/' . $index, 'revision' => '2026-11-19',
+            ]],
+        ]);
+        $inventory = $this->collectInventory('debian-fpm');
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        $locators = array_column($evaluation['sources'], 'locator');
+        self::assertContains('https://example.invalid/rule/0', $locators);
+        foreach ($report['records'] as $record) {
+            if (($record['record_type'] ?? null) === 'observation' && is_array($record['sources'] ?? null)) {
+                self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_SOURCES_PER_OBSERVATION, count($record['sources']));
+            }
+        }
+        self::assertGreaterThan(0, $report['summary']['assessment_count']);
+    }
+
+    public function test_identical_unpackaged_container_workers_do_not_push_out_the_cli(): void
+    {
+        $inventory = $this->collectInventory('container-fpm');
+        $master = $inventory['workers'][0];
+        self::assertSame('fpm', $master['kind']);
+        self::assertIsString($master['executable_path']);
+        for ($child = 1; $child <= 15; ++$child) {
+            $copy = $master;
+            $copy['id'] = 'worker-' . (500 + $child) . '-1';
+            $copy['pid'] = 500 + $child;
+            $inventory['workers'][] = $copy;
+        }
+        // Another FPM binary on the same host is a distinct runtime, not an identical child.
+        $other = $master;
+        $other['id'] = 'worker-600-1';
+        $other['pid'] = 600;
+        $other['executable_path'] = '/opt/other/sbin/php-fpm';
+        $inventory['workers'][] = $other;
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
+        $omitted = $evaluation['omitted_subject_ids'] ?? [];
+
+        self::assertContains($master['id'], $assessed);
+        self::assertContains('worker-600-1', $assessed);
+        self::assertNotSame([], array_filter($assessed, static fn(string $id): bool => str_starts_with($id, 'cli-')));
+        self::assertNotSame([], $omitted);
+        foreach ($omitted as $subjectId) {
+            self::assertMatchesRegularExpression('/\Aworker-5[0-9]{2}-1\z/', $subjectId);
+        }
+    }
+
+    public function test_unpackaged_workers_on_a_deleted_binary_keep_their_rank(): void
+    {
+        $inventory = $this->collectInventory('container-fpm');
+        $master = $inventory['workers'][0];
+        for ($child = 1; $child <= 15; ++$child) {
+            $copy = $master;
+            $copy['id'] = 'worker-' . (500 + $child) . '-1';
+            $copy['pid'] = 500 + $child;
+            $inventory['workers'][] = $copy;
+        }
+        $stale = $master;
+        $stale['id'] = 'worker-599-1';
+        $stale['pid'] = 599;
+        $stale['executable_deleted'] = true;
+        $inventory['workers'][] = $stale;
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        self::assertContains('worker-599-1', array_column($evaluation['assessments'], 'subject_id'));
+        self::assertNotContains('worker-599-1', $evaluation['omitted_subject_ids'] ?? []);
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withPaddingFacts(array $inventory, int $total): array
+    {
+        $sourceId = $inventory['facts'][0]['source_id'];
+        for ($index = count($inventory['facts']); $index < $total; ++$index) {
+            $inventory['facts'][] = ['fact_id' => 'fact.padding.' . $index, 'key' => 'padding.' . $index, 'value' => $index, 'source_id' => $sourceId];
+        }
+        self::assertCount($total, $inventory['facts']);
+
+        return $inventory;
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withPaddingSources(array $inventory, int $count): array
+    {
+        $template = $inventory['sources'][0];
+        $offset = count(array_filter($inventory['sources'], static fn(array $source): bool => str_starts_with($source['source_id'], 'source.padding-')));
+        for ($index = $offset; $index < $offset + $count; ++$index) {
+            $source = $template;
+            $source['source_id'] = 'source.padding-' . $index;
+            $source['locator'] = 'padding:' . $index;
+            $inventory['sources'][] = $source;
+            // Every observation needs a fact, so a source is only placed with a fact citing it.
+            $inventory['facts'][] = ['fact_id' => 'fact.padding-source.' . $index, 'key' => 'padding_source.' . $index, 'value' => $index, 'source_id' => $source['source_id']];
+        }
+
+        return $inventory;
+    }
+
+    /** @param array<string, mixed> $report */
+    private function observationCount(array $report): int
+    {
+        return count(array_filter(
+            is_array($report['records'] ?? null) ? $report['records'] : [],
+            static fn(mixed $record): bool => is_array($record) && ($record['record_type'] ?? null) === 'observation',
+        ));
+    }
+
+    /** @param array<string, mixed> $report */
+    private function observationFactCount(array $report): int
+    {
+        $count = 0;
+        foreach (is_array($report['records'] ?? null) ? $report['records'] : [] as $record) {
+            if (is_array($record) && ($record['record_type'] ?? null) === 'observation' && is_array($record['facts'] ?? null)) {
+                $count += count($record['facts']);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     * @return array<mixed>|null
+     */
+    private function budgetEntry(array $report): ?array
+    {
+        foreach (is_array($report['records'] ?? null) ? $report['records'] : [] as $record) {
+            foreach (is_array($record) && is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
+                if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment-budget') {
+                    return $entry;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** @param callable(int): array<string, mixed> $overrides */
+    private function catalogFromTemplate(int $count, callable $overrides): AdvisoryCatalog
+    {
+        $json = file_get_contents(AdvisoryCatalog::defaultPath());
+        self::assertIsString($json);
+        $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['advisories']);
+        $template = $data['advisories'][0];
+        self::assertIsArray($template);
+        $data['advisories'] = [];
+        for ($index = 0; $index < $count; ++$index) {
+            $data['advisories'][] = array_merge($template, ['cve' => sprintf('CVE-2026-9%05d', $index)], $overrides($index));
+        }
+        $path = sys_get_temp_dir() . '/pra-budget-catalog-' . bin2hex(random_bytes(8)) . '.json';
+        file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+        try {
+            return AdvisoryCatalog::load($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    public static function syntheticCatalogWithAdvisoryCount(int $count): AdvisoryCatalog
+    {
+        $json = file_get_contents(AdvisoryCatalog::defaultPath());
+        self::assertIsString($json);
+        $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['advisories']);
+        $template = $data['advisories'][0];
+        for ($index = count($data['advisories']); $index < $count; ++$index) {
+            $copy = $template;
+            self::assertIsArray($copy);
+            $copy['cve'] = sprintf('CVE-2026-9%05d', $index);
+            $data['advisories'][] = $copy;
+        }
+        $path = sys_get_temp_dir() . '/pra-budget-catalog-' . bin2hex(random_bytes(8)) . '.json';
+        file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR));
+        try {
+            return AdvisoryCatalog::load($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withExtraPhpPackages(array $inventory, int $count): array
+    {
+        $sourceId = $inventory['facts'][0]['source_id'];
+        for ($added = 0; $added < $count; ++$added) {
+            $index = count($inventory['packages']);
+            $version = sprintf('8.%d.%d-1', 3 + intdiv($added, 4), $added);
+            $inventory['packages'][] = ['name' => sprintf('php8.%d-%s', 3 + intdiv($added, 4), ['cli', 'fpm', 'cgi', 'cli'][$added % 4]), 'version' => $version];
+            $inventory['facts'][] = ['fact_id' => 'fact.package.' . $index . '.version', 'key' => 'package.' . $index . '.version', 'value' => $version, 'source_id' => $sourceId];
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * Synthetic vendor rules for tests only; the bundled catalog carries no November vendor rules.
+     */
+    private function catalogWithSyntheticNovemberDebianRules(string $fixedVersion = '8.2.35-1~deb12u1'): AdvisoryCatalog
+    {
+        $json = file_get_contents(AdvisoryCatalog::defaultPath());
+        self::assertIsString($json);
+        $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['advisories']);
+        foreach ($data['advisories'] as &$advisory) {
+            self::assertIsArray($advisory);
+            if (!in_array($advisory['cve'], ['CVE-2026-115560', 'CVE-2026-126714'], true)) {
+                continue;
+            }
+            $advisory['vendor_rules'] = [[
+                'vendor' => 'debian',
+                'release' => 'bookworm',
+                'package_names' => ['php8.2-fpm'],
+                'fixed_version' => $fixedVersion,
+                'source_url' => 'https://example.invalid/synthetic-test-rule',
+                'revision' => '2026-11-19',
+            ]];
+        }
+        unset($advisory);
+        $path = sys_get_temp_dir() . '/pra-advisory-catalog-' . bin2hex(random_bytes(8)) . '.json';
+        file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR));
+        try {
+            return AdvisoryCatalog::load($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withFpmSessionSettings(array $inventory, string $uploadProgress, string $serializer): array
+    {
+        foreach (['session.upload_progress.enabled' => $uploadProgress, 'session.serialize_handler' => $serializer] as $setting => $value) {
+            $inventory['configuration_by_sapi']['fpm'][$setting] = [
+                'value' => $value,
+                'state' => 'observed',
+                'files' => ['/etc/php/8.2/fpm/php.ini'],
+                'observations' => [[
+                    'value' => $value,
+                    'file' => '/etc/php/8.2/fpm/php.ini',
+                    'context' => 'global',
+                    'configuration_root' => '/etc/php/8.2/fpm',
+                ]],
+            ];
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * The fpm-shared-store-mismatch session scenario: session directives only in a writer pool
+     * (upload progress on, php serializer) and a reader pool (php_serialize), none globally.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withFpmPoolSessionStores(array $inventory, string $writerPath, string $readerPath): array
+    {
+        $root = '/usr/local/etc';
+        $file = $root . '/php-fpm.d/zz-sessions.conf';
+        $pools = [
+            'writer' => ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php', 'session.save_path' => $writerPath],
+            'reader' => ['session.serialize_handler' => 'php_serialize', 'session.save_path' => $readerPath],
+        ];
+        foreach (['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path'] as $setting) {
+            $observations = [];
+            foreach ($pools as $pool => $values) {
+                if (isset($values[$setting])) {
+                    $observations[] = ['value' => $values[$setting], 'file' => $file, 'context' => 'pool:' . $pool, 'configuration_root' => $root];
+                }
+            }
+            $values = array_values(array_unique(array_column($observations, 'value')));
+            $inventory['configuration_by_sapi']['fpm'][$setting] = [
+                'value' => count($values) === 1 ? $values[0] : null,
+                'state' => $values === [] ? 'unknown' : (count($values) === 1 ? 'observed' : 'conflict'),
+                'files' => $observations === [] ? [] : [$file],
+                'observations' => $observations,
+            ];
+        }
+
+        return $inventory;
     }
 
     /**
@@ -1820,6 +2687,22 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
 
         return $runtimeId;
+    }
+
+    /**
+     * The configuration_exposure fact value of the (single) FPM worker target for an advisory.
+     *
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    private function workerExposure(array $evaluation, string $cve): mixed
+    {
+        foreach ($evaluation['facts'] as $fact) {
+            if (preg_match('/\Aadvisory\.' . preg_quote($cve, '/') . '\.worker-[0-9]+-[0-9a-z]+\.configuration_exposure\z/', $fact['key']) === 1) {
+                return $fact['value'];
+            }
+        }
+
+        return null;
     }
 
     /**

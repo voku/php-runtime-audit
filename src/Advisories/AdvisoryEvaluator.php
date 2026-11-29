@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Advisories;
 
 use InvalidArgumentException;
+use RuntimeException;
 use voku\PhpRuntimeAudit\RuntimeInventory\FpmVersionName;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
@@ -21,11 +22,22 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * @phpstan-type AdvisoryFact array{fact_id: string, key: string, value: mixed, source_id: string}
  * @phpstan-type AdvisoryAssessment array{record_type: 'assessment', schema_version: '1.0', record_id: string, subject_id: string, assessed_at: string, verdict: string, patch_status: string, patch_evidence_ids: list<string>, compromise_evidence: array{status: 'unknown', evidence_ids: list<string>}, rationale: string}
  * @phpstan-type AdvisoryCoverage array{check_id: string, status: 'attempted'|'blocked', evidence_ids: list<string>, gap: string|null}
- * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
+ * @phpstan-type AssessmentBasis array{verdict: string, patch_status: string, reason: string, configuration_exposure: array{state: string, reason: string, derived_from_fact_ids: list<string>, observed_files: list<string>}|null}
+ * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, omitted_subject_ids?: list<string>}
  */
 final class AdvisoryEvaluator
 {
     private const MAX_TARGETS = 128;
+    /** PHP ini boolean spellings (case-insensitive, trimmed). */
+    private const INI_TRUE_VALUES = ['1', 'on', 'true', 'yes'];
+    private const INI_FALSE_VALUES = ['0', 'off', 'false', 'no', 'none', ''];
+    private const WEB_SAPIS = ['fpm', 'apache2'];
+    /**
+     * Report budget: one assessment per advisory and runtime target. Each costs roughly 2.7 KiB of
+     * output including its facts, so 256 keeps a full report well inside the 1 MiB report limit.
+     * Facts and sources need no budget of their own: the report splits them across observations.
+     */
+    public const MAX_ASSESSMENTS = 256;
 
     /**
      * @phpstan-param RuntimeInventory $inventory
@@ -33,19 +45,40 @@ final class AdvisoryEvaluator
      */
     public function evaluate(array $inventory, AdvisoryCatalog $catalog): array
     {
-        $observedAt = $inventory['observed_at'];
         /** @var list<AdvisoryDefinition> $advisories */
         $advisories = $catalog->advisories;
-        $targetSelection = $this->runtimeTargets($inventory, $advisories);
-        $targets = $targetSelection['targets'];
-        $observedTargetCount = $targetSelection['observed_count'];
-        $omittedTargetCount = max(0, $observedTargetCount - self::MAX_TARGETS);
-        /** @var list<RuntimeTarget> $targets */
-        $targets = $targets;
+        $targets = $this->runtimeTargets($inventory, $advisories);
+        $observedTargetCount = count($targets);
+        // Selection first: the MAX_TARGETS most relevant subjects, counting the rest. Admission
+        // second: the selected subjects, in the same relevance order, within the report budget.
+        $targets = $this->selectTargets($targets);
         if ($targets === []) {
             $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => 'local-host', 'kind' => 'unknown', 'runtime_path' => null, 'runtime_path_fact_id' => null, 'parent_pid' => null, 'process_start_ticks_since_boot' => null, 'fpm_configuration_path' => null, 'fpm_configuration_state' => 'unavailable', 'fpm_pool_name' => null, 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
         }
+        [$targets, $omittedSubjectIds] = $this->admitTargets($inventory, $catalog, $targets, $observedTargetCount);
+        $evaluation = $this->evaluateTargets($inventory, $catalog, $targets, $observedTargetCount);
+        if ($omittedSubjectIds !== []) {
+            $evaluation['omitted_subject_ids'] = $omittedSubjectIds;
+        }
 
+        return $evaluation;
+    }
+
+    /**
+     * Catalog facts and sources for every advisory, the target-selection limit evidence when
+     * more subjects were observed than MAX_TARGETS, plus one assessment (with its facts and any
+     * vendor-rule source) per advisory and given target.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
+     */
+    private function evaluateTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
+    {
+        $observedAt = $inventory['observed_at'];
+        /** @var list<AdvisoryDefinition> $advisories */
+        $advisories = $catalog->advisories;
+        $omittedTargetCount = max(0, $observedTargetCount - self::MAX_TARGETS);
         /** @var list<AdvisorySource> $sources */
         $sources = [[
             'source_id' => 'source.advisory-catalog',
@@ -79,7 +112,7 @@ final class AdvisoryEvaluator
             $targetSelectionFactId = $this->addFact($facts, 'advisory.assessment_targets.truncated', [
                 'limit' => self::MAX_TARGETS,
                 'observed' => $observedTargetCount,
-                'included' => count($targets),
+                'included' => $observedTargetCount - $omittedTargetCount,
                 'omitted' => $omittedTargetCount,
             ], $targetSourceId);
             $coverage[] = [
@@ -169,6 +202,20 @@ final class AdvisoryEvaluator
                     ],
                     $sourceId,
                 );
+                if ($basis['configuration_exposure'] !== null) {
+                    $this->addFact(
+                        $facts,
+                        'advisory.' . $advisory['cve'] . '.' . $targetId . '.configuration_exposure',
+                        [
+                            'state' => $basis['configuration_exposure']['state'],
+                            'reason' => $basis['configuration_exposure']['reason'],
+                            'independent_of' => ['patch_status', 'compromise_evidence'],
+                            'derived_from_fact_ids' => $basis['configuration_exposure']['derived_from_fact_ids'],
+                            'observed_files' => $basis['configuration_exposure']['observed_files'],
+                        ],
+                        $mainSourceId,
+                    );
+                }
                 $evidenceIds = [];
                 foreach ([
                     $target['source_fact_id'],
@@ -208,24 +255,200 @@ final class AdvisoryEvaluator
     }
 
     /**
+     * The MAX_TARGETS most relevant targets in relevance order, returned in observation order.
+     *
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return list<RuntimeTarget>
+     */
+    private function selectTargets(array $targets): array
+    {
+        $selected = [];
+        foreach (array_slice($this->rankTargets($targets), 0, self::MAX_TARGETS) as [$position, $target]) {
+            $selected[$position] = $target;
+        }
+        ksort($selected);
+
+        return array_values($selected);
+    }
+
+    /**
+     * Keep the report inside its limits instead of failing it. Targets are admitted in relevance
+     * order (running web workers, then CLI runtimes, then installed packages, then further
+     * identical workers of an already admitted runtime) while the catalog plus every admitted
+     * target stays within the assessment budget and the report byte limit. The first target that
+     * does not fit and every later one are returned as omitted, so the report can state what was
+     * not assessed rather than imply it was. When the catalog leaves no room for one target, every
+     * target is omitted. Inventory and catalog-level evidence is always emitted; if it alone
+     * exceeds the byte limit, the report builder still rejects the report.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return array{list<RuntimeTarget>, list<string>}
+     */
+    private function admitTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
+    {
+        // Catalog-level output includes the target-selection source, fact and coverage entry.
+        $catalogOnly = $this->evaluateTargets($inventory, $catalog, [], $observedTargetCount);
+        $catalogFactIds = array_fill_keys(array_column($catalogOnly['facts'], 'fact_id'), true);
+        $sourceIds = array_fill_keys(array_column($inventory['sources'], 'source_id'), true)
+            + array_fill_keys(array_column($catalogOnly['sources'], 'source_id'), true);
+        $assessmentCount = 0;
+        // Without room for the inventory and catalog evidence alone, nothing is admitted.
+        $bytes = $this->reportBytes($inventory, $catalogOnly) ?? RuntimeAuditReportBuilder::MAX_REPORT_BYTES + 1;
+
+        // A cheap per-target estimate first: its new sources, facts and assessments.
+        $kept = [];
+        $admissionOrder = [];
+        $omitted = [];
+        foreach ($this->rankTargets($targets) as [$position, $target]) {
+            if ($omitted !== []) {
+                $omitted[] = $target['subject_id'];
+                continue;
+            }
+            $single = $this->evaluateTargets($inventory, $catalog, [$target], $observedTargetCount);
+            $newSources = array_values(array_filter(
+                $single['sources'],
+                static fn(array $source): bool => !isset($sourceIds[$source['source_id']]),
+            ));
+            $targetFacts = array_values(array_filter(
+                $single['facts'],
+                static fn(array $fact): bool => !isset($catalogFactIds[$fact['fact_id']]),
+            ));
+            // Each list element also costs one separating comma in the encoded report.
+            $targetBytes = $this->encodedLength($newSources) + $this->encodedLength($targetFacts)
+                + $this->encodedLength($single['assessments'])
+                + count($newSources) + count($targetFacts) + count($single['assessments']);
+            if ($assessmentCount + count($single['assessments']) > self::MAX_ASSESSMENTS
+                || $bytes + $targetBytes > RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+                $omitted[] = $target['subject_id'];
+                continue;
+            }
+            $assessmentCount += count($single['assessments']);
+            $bytes += $targetBytes;
+            foreach ($newSources as $source) {
+                $sourceIds[$source['source_id']] = true;
+            }
+            $kept[$position] = $target;
+            $admissionOrder[] = $position;
+        }
+        ksort($kept);
+
+        // The estimate cannot see the chunked layout: sources repeated in several observations,
+        // the observation envelopes and the budget coverage entry. Measure the real report and
+        // give back the least relevant admitted targets until it fits.
+        while ($kept !== []) {
+            $evaluation = $this->evaluateTargets($inventory, $catalog, array_values($kept), $observedTargetCount);
+            if ($omitted !== []) {
+                $evaluation['omitted_subject_ids'] = $omitted;
+            }
+            if (($this->reportBytes($inventory, $evaluation) ?? PHP_INT_MAX) <= RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+                break;
+            }
+            $position = array_pop($admissionOrder);
+            if ($position === null) {
+                break;
+            }
+            array_unshift($omitted, $kept[$position]['subject_id']);
+            unset($kept[$position]);
+        }
+
+        return [array_values($kept), $omitted];
+    }
+
+    /**
+     * Relevance order for the report limits. Distinct runtimes first: the first worker per
+     * runtime identity ranks with web workers; further identical pool children rank after
+     * packages so they cannot push out a CLI of another PHP version or a package.
+     *
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return list<array{int, RuntimeTarget}>
+     */
+    private function rankTargets(array $targets): array
+    {
+        $seenRuntimes = [];
+        $ordered = [];
+        foreach ($targets as $position => $target) {
+            $rank = match ($target['kind']) {
+                'fpm', 'apache-mod-php', 'unknown' => 0,
+                'cli' => 1,
+                default => 2,
+            };
+            $identity = $rank === 0 ? $this->workerRuntimeIdentity($target) : null;
+            if ($identity !== null) {
+                if (isset($seenRuntimes[$identity])) {
+                    $rank = 3;
+                }
+                $seenRuntimes[$identity] = true;
+            }
+            $ordered[] = [$rank, $position, $target];
+        }
+        usort($ordered, static fn(array $left, array $right): int => [$left[0], $left[1]] <=> [$right[0], $right[1]]);
+
+        return array_map(static fn(array $entry): array => [$entry[1], $entry[2]], $ordered);
+    }
+
+    /**
+     * Only demonstrably identical workers share an identity: not running a deleted binary or
+     * module, the same provenance result, and either the same packaged runtime and version or,
+     * for unpackaged builds (official container images), the same executable or module path and
+     * version. A worker whose binary identity is not established gets none and always keeps its
+     * rank.
+     *
+     * @phpstan-param RuntimeTarget $target
+     */
+    private function workerRuntimeIdentity(array $target): ?string
+    {
+        if ($target['deleted'] !== false) {
+            return null;
+        }
+        $provenance = $target['provenance_verified'] ? 'verified' : 'unverified';
+        if ($target['package'] !== null && $target['package_version'] !== null) {
+            return implode("\0", ['package', $target['kind'], $target['package'], $target['package_version'], $target['version'] ?? '', $provenance]);
+        }
+        $path = $target['runtime_path'] ?? null;
+        if ($target['package'] === null && is_string($path) && $path !== '' && $target['kind'] === 'fpm' && $target['version'] !== null) {
+            return implode("\0", ['path', $target['kind'], $path, $target['version'], $provenance]);
+        }
+        if ($target['package'] === null && is_string($path) && $path !== '' && $target['kind'] === 'apache-mod-php') {
+            return implode("\0", ['path', $target['kind'], $path, $provenance]);
+        }
+
+        return null;
+    }
+
+    /**
+     * The encoded report size, or null when the builder would reject this evidence outright.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    private function reportBytes(array $inventory, array $evaluation): ?int
+    {
+        try {
+            return RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation);
+        } catch (RuntimeException) {
+            return null;
+        }
+    }
+
+    private function encodedLength(mixed $value): int
+    {
+        return strlen(json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<AdvisoryDefinition> $advisories
-     * @phpstan-return array{targets: list<RuntimeTarget>, observed_count: int}
+     * @phpstan-return list<RuntimeTarget>
      */
     private function runtimeTargets(array $inventory, array $advisories): array
     {
         $packages = $inventory['packages'];
         $facts = $inventory['facts'];
         $targets = [];
-        $observedTargetCount = 0;
         foreach ($inventory['workers'] as $index => $worker) {
             $workerIndex = $index + 1;
             if ($worker['kind'] === 'fpm') {
-                ++$observedTargetCount;
-                if ($observedTargetCount > self::MAX_TARGETS) {
-                    continue;
-                }
-
                 $executablePath = $worker['executable_path'];
                 $runtimePathFactId = $this->factId($facts, 'worker.' . $workerIndex . '.executable_path');
                 $version = $worker['version'];
@@ -291,11 +514,6 @@ final class AdvisoryEvaluator
                 continue;
             }
             foreach ($worker['apache_php_modules'] as $moduleIndex => $modulePath) {
-                ++$observedTargetCount;
-                if ($observedTargetCount > self::MAX_TARGETS) {
-                    continue;
-                }
-
                 $namespaceVerified = $worker['apache_namespace_verified'] ?? false;
                 // The loaded module's filename does not reliably encode its version (modern
                 // builds ship an unversioned libphp.so); dpkg-confirmed provenance of the exact
@@ -311,6 +529,16 @@ final class AdvisoryEvaluator
                         ? 'libapache2-mod-php' . $matches[1]
                         : null);
                 $package = $this->findPackage($packages, $packageName);
+                // Deletion is bound to the exact module path when the worker's maps list deleted
+                // paths. Unknown deletion state stays null: it is not evidence of a deleted module,
+                // but it also never establishes an identity shared with other workers.
+                $deletedPaths = $worker['apache_php_module_deleted_paths'];
+                $moduleDeleted = match (true) {
+                    $deletedPaths !== null && in_array($modulePath, $deletedPaths, true) => true,
+                    $worker['apache_php_module_deleted'] === false => false,
+                    $worker['apache_php_module_deleted'] === true && $deletedPaths !== null && $deletedPaths !== [] => false,
+                    default => null,
+                };
                 $targets[] = [
                     'provenance_verified' => $moduleProvenance
                         && $package !== null
@@ -319,6 +547,9 @@ final class AdvisoryEvaluator
                     'id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'subject_id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'kind' => 'apache-mod-php',
+                    // The module path binds the Debian/Ubuntu apache2 configuration root even for a
+                    // deleted or unknown-state module; identity sharing is guarded by `deleted` in
+                    // workerRuntimeIdentity().
                     'runtime_path' => $modulePath,
                     'runtime_path_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'parent_pid' => $worker['parent_pid'],
@@ -333,9 +564,7 @@ final class AdvisoryEvaluator
                     'package_version' => $package['version'] ?? null,
                     'source_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'package_fact_id' => $package['fact_id'] ?? null,
-                    'deleted' => $worker['apache_php_module_deleted_paths'] === null
-                        ? null
-                        : in_array($modulePath, $worker['apache_php_module_deleted_paths'], true),
+                    'deleted' => $moduleDeleted,
                     'apache_namespace_verified' => $worker['apache_namespace_verified'] ?? false,
                     'worker_namespace_verified' => $worker['worker_namespace_verified'],
                 ];
@@ -345,11 +574,6 @@ final class AdvisoryEvaluator
         /** @var list<array{id: string, binary_path: string, version: string|null}> $fpmExecutables */
         $fpmExecutables = $inventory['fpm_executables'] ?? [];
         foreach ($fpmExecutables as $index => $executable) {
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $packageName = $this->fpmPackageName($executable['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
@@ -382,11 +606,6 @@ final class AdvisoryEvaluator
                 || !is_string($runtime['version'] ?? null)) {
                 continue;
             }
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $packageName = $this->cliPackageName($runtime['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
@@ -410,11 +629,6 @@ final class AdvisoryEvaluator
             if (!$this->isRuntimePackageName($package['name'], $advisories)) {
                 continue;
             }
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $architecture = $package['architecture'] ?? null;
             $packageIdentity = $package['name'] . "\0" . $package['version']
                 . (is_string($architecture) ? "\0" . $architecture : '');
@@ -443,7 +657,7 @@ final class AdvisoryEvaluator
             ];
         }
 
-        return ['targets' => $targets, 'observed_count' => $observedTargetCount];
+        return $targets;
     }
 
     /** @param list<array{name: string, version: string, architecture?: string|null}> $packages
@@ -522,10 +736,8 @@ final class AdvisoryEvaluator
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
 
-        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
-        if ($expectedRoot === null
-            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
-            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+        $expectedRoot = $this->boundConfigurationRoot($target, $inventory);
+        if ($expectedRoot === null) {
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
         $observations = array_values(array_filter(
@@ -544,6 +756,25 @@ final class AdvisoryEvaluator
             'files' => array_values(array_unique(array_column($observations, 'file'))),
             'observations' => $observations,
         ];
+    }
+
+    /**
+     * The configuration root this target's settings may be read from, or null when it is not
+     * established: an unverified namespace, an unbound pool, or a symlinked FPM entrypoint.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function boundConfigurationRoot(array $target, array $inventory): ?string
+    {
+        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
+        if ($expectedRoot === null
+            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
+            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+            return null;
+        }
+
+        return $expectedRoot;
     }
 
     /**
@@ -789,11 +1020,11 @@ final class AdvisoryEvaluator
         array $secondExpected,
     ): bool {
         foreach ($firstSetting['observations'] as $firstObservation) {
-            if (!in_array(strtolower($firstObservation['value']), $firstExpected, true)) {
+            if (!in_array(strtolower(trim($firstObservation['value'])), $firstExpected, true)) {
                 continue;
             }
             foreach ($secondSetting['observations'] as $secondObservation) {
-                if (!in_array(strtolower($secondObservation['value']), $secondExpected, true)) {
+                if (!in_array(strtolower(trim($secondObservation['value'])), $secondExpected, true)) {
                     continue;
                 }
                 if ($firstObservation['configuration_root'] === null
@@ -905,16 +1136,54 @@ final class AdvisoryEvaluator
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param RuntimeTarget $target
      * @phpstan-param VendorRule|null $rule
-     * @phpstan-return array{verdict: string, patch_status: string, reason: string}
+     * @phpstan-return AssessmentBasis
      */
     private function assess(array $advisory, array $inventory, array $target, ?array $rule): array
     {
+        // Patch status, configuration exposure and compromise are independent axes. The patch
+        // axis always comes from the same conservative vendor/provenance path and is never changed
+        // by configuration. Configuration exposure is its own fact (not patch evidence); it can only
+        // turn an unknown or verified_fixed verdict into needs_investigation.
+        $patch = $this->patchAssessment($inventory, $target, $rule);
+
+        $configurationSapi = match ($target['kind']) {
+            'fpm' => 'fpm',
+            'apache-mod-php' => 'apache2',
+            default => null,
+        };
+
+        if ($advisory['cve'] === 'CVE-2026-126714') {
+            $handlerSetting = $configurationSapi === null
+                ? ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []]
+                : $this->configurationForTarget(
+                    $inventory['configuration_by_sapi'][$configurationSapi]['session.save_handler'],
+                    $target,
+                    $inventory,
+                );
+            // Any observed files selection for this runtime (including a global value that pools
+            // may inherit while another pool overrides it) is enough to ask for investigation.
+            $filesConfigured = in_array(
+                'files',
+                array_map(static fn(array $observation): string => strtolower(trim($observation['value'])), $handlerSetting['observations']),
+                true,
+            );
+            $caveat = ' Applications can register their own save handler (session_set_save_handler or framework session storage), which overrides session.save_handler, and disabling upload progress is only a partial measure because applications can store untrusted data in file-backed sessions independently.';
+
+            return $patch + ['configuration_exposure' => [
+                // Configuration can point at the affected backend but can never rule it out.
+                'state' => $filesConfigured ? 'needs_investigation' : 'unknown',
+                'reason' => ($filesConfigured
+                    ? 'The inspected configuration selects the affected files session backend for this runtime or for some of its pools.'
+                    : ($configurationSapi === null
+                        ? 'No PHP web runtime was identified for this subject.'
+                        : 'The inspected configuration does not establish a non-files session backend for this runtime (PHP defaults to files when session.save_handler is unset).'))
+                    . $caveat,
+                'derived_from_fact_ids' => $this->configurationFactIds($inventory, $configurationSapi, ['session.save_handler']),
+                'observed_files' => $handlerSetting['files'],
+            ]];
+        }
+
         if ($advisory['cve'] === 'CVE-2026-115560') {
-            $configurationSapi = match ($target['kind']) {
-                'fpm' => 'fpm',
-                'apache-mod-php' => 'apache2',
-                default => null,
-            };
             $knownWebRuntime = $configurationSapi !== null;
             $settingsObserved = false;
             $uploadSetting = ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
@@ -933,30 +1202,109 @@ final class AdvisoryEvaluator
                 $settingsObserved = $uploadSetting['state'] === 'observed'
                     && $serializeSetting['state'] === 'observed';
             }
-            $riskConfiguration = $knownWebRuntime
+            // not_observed only means the collected configuration has upload progress disabled; it
+            // is not store-wide proof and never clears a verified fix into a no-action verdict.
+            $uploadProgressDisabled = $settingsObserved
+                && is_string($uploadSetting['value'])
+                && in_array(strtolower(trim($uploadSetting['value'])), self::INI_FALSE_VALUES, true);
+            $sameContextRisk = $knownWebRuntime
                 && $this->hasCooccurringConfigurationObservations(
                     $uploadSetting,
-                    ['1', 'on', 'true', 'yes'],
+                    self::INI_TRUE_VALUES,
                     $serializeSetting,
                     ['php_binary', 'php_serialize'],
                 );
-            if ($riskConfiguration) {
+            $unresolvedStoreContexts = false;
+            $sharedStoreMismatch = $configurationSapi === null || $sameContextRisk
+                ? null
+                : $this->sharedStoreSerializerMismatch($inventory, $configurationSapi, $target, $unresolvedStoreContexts);
+            $riskConfiguration = $sameContextRisk || $sharedStoreMismatch !== null;
+            if ($sameContextRisk) {
                 $reason = 'One or more inspected web-SAPI configuration sources contain upload progress enabled and a serialization handler named in the advisory; precedence, per-pool applicability, application code, request path, and runtime handler changes remain unverified.';
+            } elseif ($sharedStoreMismatch !== null) {
+                $reason = $sharedStoreMismatch;
             } elseif (!$knownWebRuntime) {
                 $reason = 'No PHP web runtime was identified; configuration alone cannot establish that the described path is reachable.';
             } elseif (!$settingsObserved) {
-                $reason = 'Relevant configuration is missing or conflicting; .user.ini or Apache per-directory overrides and application code changes are not observed, and no upstream fixed release is listed.';
+                $reason = 'Relevant configuration is missing or conflicting; .user.ini or Apache per-directory overrides and application code changes are not observed.';
+            } elseif (!$uploadProgressDisabled) {
+                $reason = 'Upload progress is enabled in the inspected configuration without an observed same-context or shared-store serializer mismatch, but applications can register their own save handler or store, and readers or writers outside the inspected configuration are not collected, so a cross-store serializer mismatch cannot be excluded.';
             } else {
-                $reason = 'Inspected configuration does not meet the described startup conditions, but .user.ini or Apache per-directory overrides and application code may change effective behavior; applicability remains unknown.';
+                $reason = 'Inspected configuration has upload progress disabled, but administrative scope (php_admin_value), .user.ini or Apache per-directory overrides, other writers of the same session store, and application code are not established; applicability remains unknown.';
+            }
+
+            $exposure = [
+                'state' => $riskConfiguration
+                    ? 'needs_investigation'
+                    // A web context with conflicting session values could share the store unseen.
+                    : ($knownWebRuntime && $uploadProgressDisabled && !$unresolvedStoreContexts ? 'not_observed' : 'unknown'),
+                'reason' => $reason,
+                'derived_from_fact_ids' => $this->configurationFactIds(
+                    $inventory,
+                    $configurationSapi,
+                    $sharedStoreMismatch !== null
+                        ? ['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path']
+                        : ['session.upload_progress.enabled', 'session.serialize_handler'],
+                ),
+                'observed_files' => array_values(array_unique([...$uploadSetting['files'], ...$serializeSetting['files']])),
+            ];
+            if ($riskConfiguration && $patch['patch_status'] === 'potentially_affected') {
+                // Keep the upgrade action: remediation is driven by the verdict, so an unpatched
+                // runtime must not be downgraded to a configuration-only finding.
+                return [
+                    'verdict' => 'potentially_affected',
+                    'patch_status' => 'potentially_affected',
+                    'reason' => $patch['reason'] . ' Configuration exposure (assessed separately, also needs investigation): ' . $reason,
+                    'configuration_exposure' => $exposure,
+                ];
+            }
+            if ($riskConfiguration) {
+                return [
+                    'verdict' => 'needs_investigation',
+                    'patch_status' => $patch['patch_status'],
+                    'reason' => $reason
+                        . ($patch['patch_status'] === 'verified_fixed'
+                            ? ' The verified fix does not make an explicitly enabled upload-progress path safe when readers and writers of the same session store use different serialization handlers.'
+                            : '')
+                        . ' Patch evidence (assessed separately): ' . $patch['reason'],
+                    'configuration_exposure' => $exposure,
+                ];
+            }
+
+            if ($patch['verdict'] === 'verified_fixed') {
+                // A verified fix never becomes a no-action result for this advisory: it requires
+                // matching serializers (or upload progress administratively disabled) across every
+                // writer of a shared session store even after the update. The collector cannot
+                // establish php_admin_value scope, .user.ini/.htaccess overrides, or other store
+                // writers, so even locally disabled upload progress is not store-wide proof.
+                return [
+                    'verdict' => 'needs_investigation',
+                    'patch_status' => 'verified_fixed',
+                    'reason' => 'The patch is verified, but the advisory requires every reader and writer of a shared session store to use the same serialization handler, or upload progress to be administratively disabled for all of them, even after the update; administrative scope, per-directory overrides and other store writers are not collected. Configuration exposure (assessed separately): ' . $reason
+                        . ' Patch evidence (assessed separately): ' . $patch['reason'],
+                    'configuration_exposure' => $exposure,
+                ];
             }
 
             return [
-                'verdict' => $riskConfiguration ? 'needs_investigation' : 'unknown',
-                'patch_status' => 'unknown',
-                'reason' => $reason,
+                'verdict' => $patch['verdict'],
+                'patch_status' => $patch['patch_status'],
+                'reason' => $patch['reason'] . ' Configuration exposure (assessed separately): ' . $reason,
+                'configuration_exposure' => $exposure,
             ];
         }
 
+        return $patch + ['configuration_exposure' => null];
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param VendorRule|null $rule
+     * @phpstan-return array{verdict: string, patch_status: string, reason: string}
+     */
+    private function patchAssessment(array $inventory, array $target, ?array $rule): array
+    {
         $version = $target['version'];
         if ($version === null || $target['deleted']) {
             return [
@@ -968,7 +1316,6 @@ final class AdvisoryEvaluator
             ];
         }
 
-        $rule = $rule ?? null;
         if ($target['package'] !== null && $target['package_version'] === null) {
             return [
                 'verdict' => 'unknown',
@@ -1134,7 +1481,7 @@ final class AdvisoryEvaluator
     /**
      * @phpstan-param AdvisoryDefinition $advisory
      * @phpstan-param RuntimeTarget $target
-     * @phpstan-param array{verdict: string, patch_status: string, reason: string} $basis
+     * @phpstan-param AssessmentBasis $basis
      * @phpstan-param VendorRule|null $rule
      */
     private function rationale(array $advisory, string $asOf, array $target, array $basis, ?array $rule): string
@@ -1151,7 +1498,13 @@ final class AdvisoryEvaluator
             : ' Advisory mitigation guidance: ' . implode('; ', $guidance) . '. These measures are path-specific and do not establish a fixed patch or absence of compromise.';
         $rationale = $basis['reason'] . $version . $package . $source . $mitigations;
 
-        return substr($rationale, 0, 1999);
+        $rationale = substr($rationale, 0, 1999);
+        // Never end inside a multibyte character: invalid UTF-8 would abort report encoding.
+        for ($trim = 0; $trim < 3 && preg_match('//u', $rationale) !== 1; ++$trim) {
+            $rationale = substr($rationale, 0, -1);
+        }
+
+        return preg_match('//u', $rationale) === 1 ? $rationale : (string) preg_replace('/[^\x20-\x7E]/', '?', $rationale);
     }
 
     /**
@@ -1188,6 +1541,173 @@ final class AdvisoryEvaluator
         $facts[] = ['fact_id' => $id, 'key' => $key, 'value' => $value, 'source_id' => $sourceId];
 
         return $id;
+    }
+
+    /**
+     * Inventory facts a configuration-exposure judgment was derived from. Shared-store
+     * correlation reads every web SAPI, so it cites both SAPIs' facts for those settings.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @param list<string> $settings
+     * @return list<string>
+     */
+    private function configurationFactIds(array $inventory, ?string $sapi, array $settings): array
+    {
+        if ($sapi === null) {
+            return [];
+        }
+        $sapis = array_intersect($settings, ['session.save_handler', 'session.save_path']) !== [] && count($settings) > 1
+            ? self::WEB_SAPIS
+            : [$sapi];
+        $ids = [];
+        foreach ($sapis as $factSapi) {
+            foreach ($settings as $setting) {
+                $id = $this->factId($inventory['facts'], 'configuration.' . $factSapi . '.' . $setting);
+                if ($id !== null) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Debian/Ubuntu PHP packages of every version and SAPI (/etc/php/X.Y/{fpm,apache2}) are built
+     * with the same default session.save_path (/var/lib/php/sessions), so the default resolves to
+     * that path and groups with an explicit spelling of it. Other installs (source builds,
+     * containers, RHEL/Remi) keep a per-install default.
+     */
+    private function defaultSessionStore(string $sapi, string $root): string
+    {
+        if (preg_match('#\A/etc/php/[0-9]+\.[0-9]+/(?:fpm|apache2)\z#', $root) === 1) {
+            return '/var/lib/php/sessions';
+        }
+
+        return "default\0" . $sapi . "\0" . $root;
+    }
+
+    /**
+     * Correlate session stores across web contexts (FPM pools, per-root globals, Apache).
+     * A context's effective value is its own observation, else its root's global value, else
+     * PHP's default. Contexts whose configured store matches (or that all use the default
+     * location) and whose serializers differ, while at least one of them explicitly enables
+     * upload progress, are reported. This is a correlation hint from configuration files only:
+     * a match raises an investigation, a non-match never clears anything.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param RuntimeTarget $target
+     */
+    private function sharedStoreSerializerMismatch(array $inventory, string $targetSapi, array $target, bool &$unresolved = false): ?string
+    {
+        $unresolved = false;
+        $settings = ['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path'];
+        $targetRoots = [];
+        foreach ($settings as $setting) {
+            $selected = $this->configurationForTarget($inventory['configuration_by_sapi'][$targetSapi][$setting], $target, $inventory);
+            foreach ($selected['observations'] as $observation) {
+                if (is_string($observation['configuration_root'])) {
+                    $targetRoots[$observation['configuration_root']] = true;
+                }
+            }
+        }
+        // The store check is root-wide: every pool of the target's own root is a member, so a
+        // target whose own context carries no session directive (an FPM master whose pools hold
+        // them all) is still matched to its bound root. Matched that way, only contexts that were
+        // observed count: the implicit global member alone never raises a result for it.
+        $matchedByRootOnly = $targetRoots === [];
+        $ownRoot = $matchedByRootOnly ? $this->boundConfigurationRoot($target, $inventory) : null;
+        if ($ownRoot !== null) {
+            $targetRoots[$ownRoot] = true;
+        }
+        if ($targetRoots === []) {
+            return null;
+        }
+
+        // values[sapi][root][context][setting] = list of observed values
+        $values = [];
+        foreach (['fpm', 'apache2'] as $sapi) {
+            $sapiSettings = $inventory['configuration_by_sapi'][$sapi];
+            foreach ($settings as $setting) {
+                foreach ($sapiSettings[$setting]['observations'] as $observation) {
+                    if (!is_string($observation['configuration_root'])) {
+                        continue;
+                    }
+                    $values[$sapi][$observation['configuration_root']][$observation['context']][$setting][] = trim($observation['value']);
+                }
+            }
+        }
+
+        $groups = [];
+        foreach ($values as $sapi => $roots) {
+            foreach ($roots as $root => $contexts) {
+                $global = $contexts['global'] ?? [];
+                // The global section stays a member even when pools exist: pools without session
+                // directives are not emitted by the collector but inherit exactly these values.
+                // If every pool overrides them this can over-report, which only raises a result.
+                $contextNames = array_keys($contexts);
+                if (!in_array('global', $contextNames, true)) {
+                    $contextNames[] = 'global';
+                }
+                foreach ($contextNames as $context) {
+                    $effective = [];
+                    foreach ($settings as $setting) {
+                        $observed = array_values(array_unique($contexts[$context][$setting] ?? $global[$setting] ?? []));
+                        if (count($observed) > 1) {
+                            $unresolved = true; // conflicting values: this context cannot be judged.
+                            continue 2;
+                        }
+                        $effective[$setting] = $observed[0] ?? null;
+                    }
+                    $handler = strtolower($effective['session.save_handler'] ?? 'files');
+                    $path = $effective['session.save_path'];
+                    if ($path !== null && preg_match('#\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?(/.*)\z#', $path, $pathMatch) === 1) {
+                        // The files handler's "N;" / "N;MODE;" prefix does not change the directory.
+                        $path = rtrim($pathMatch[1], '/') ?: '/';
+                    }
+                    // An unset save_path resolves to a build-specific default: shared within one
+                    // install, and across Debian/Ubuntu packages (see defaultSessionStore()).
+                    $store = $handler . "\0" . ($path === null || $path === ''
+                        ? $this->defaultSessionStore($sapi, (string) $root)
+                        : $path);
+                    $groups[$store][] = [
+                        // Root and pool names come from the host: keep them printable ASCII and bounded.
+                        'label' => substr((string) preg_replace('/[^\x20-\x7E]/', '?', $sapi . ':' . $root . ':' . ($context === 'global' && count($contexts) > 1 ? 'global (pools without overrides)' : $context)), 0, 120),
+                        'is_target' => $sapi === $targetSapi && isset($targetRoots[(string) $root]),
+                        'upload_enabled' => in_array(strtolower((string) $effective['session.upload_progress.enabled']), self::INI_TRUE_VALUES, true),
+                        'serializer' => strtolower($effective['session.serialize_handler'] ?? 'php'),
+                        'default_location' => $path === null || $path === '',
+                        'observed' => isset($contexts[$context]),
+                    ];
+                }
+            }
+        }
+
+        foreach ($groups as $members) {
+            if ($matchedByRootOnly) {
+                $members = array_values(array_filter($members, static fn(array $member): bool => $member['observed']));
+            }
+            // The advisory requires identical serializers for every reader and writer of a
+            // shared store while upload progress is enabled, so any difference is reported.
+            $writers = array_filter($members, static fn(array $member): bool => $member['upload_enabled']);
+            if ($writers === [] || count(array_unique(array_column($members, 'serializer'))) < 2
+                || !in_array(true, array_column($members, 'is_target'), true)) {
+                continue;
+            }
+            $labels = array_slice(array_map(
+                static fn(array $member): string => $member['label'] . ' (serializer ' . $member['serializer'] . ($member['upload_enabled'] ? ', upload progress enabled' : '') . ')',
+                $members,
+            ), 0, 8);
+            $sharing = $members[0]['default_location']
+                ? 'appear to share one default session location (session.save_path unset: pools of one install share its default, and Debian/Ubuntu packages of every SAPI and version share /var/lib/php/sessions; separate pools do not imply separate storage)'
+                : 'configure the same session store';
+
+            return 'Inspected web contexts ' . $sharing . ' with different serialization handlers while upload progress is explicitly enabled in at least one of them; the advisory requires identical handlers for every reader and writer of the store: '
+                . implode('; ', $labels)
+                . '. This comes from configuration files only; applications can register their own save handler or store, and precedence and per-directory overrides remain unverified.';
+        }
+
+        return null;
     }
 
     /** @phpstan-param list<RuntimeFact> $facts */
