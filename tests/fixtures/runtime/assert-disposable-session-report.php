@@ -116,7 +116,9 @@ try {
         if ($kind === 'fpm' && preg_match('/^worker\.([0-9]+)\.kind$/D', $key, $matches) === 1 && $value === 'fpm'
             && is_string($facts['worker.' . $matches[1] . '.version'] ?? null)
             && is_string($facts['worker.' . $matches[1] . '.id'] ?? null)) {
-            $targetId = 'worker-' . $matches[1];
+            // Advisory facts are keyed by the runtime subject (the inventory worker id), not by the
+            // evaluator's internal worker-N target id.
+            $targetId = $facts['worker.' . $matches[1] . '.id'];
             $subjectPrefix = $facts['worker.' . $matches[1] . '.id'];
             break;
         }

@@ -41,7 +41,8 @@ final readonly class BoundedDpkgStatusReader
             || $before['size'] < 1 || $before['size'] > self::MAX_STATUS_BYTES) {
             throw new RuntimeException('Dpkg status is missing, non-regular or oversized.');
         }
-        $stream = @fopen($path, 'rb');
+        // 'n' (O_NONBLOCK): a FIFO swapped in after lstat() must not block open(2); fstat() below rejects it.
+        $stream = @fopen($path, 'rbn');
         if ($stream === false) {
             throw new RuntimeException('Dpkg status cannot be opened for reading.');
         }
@@ -151,7 +152,7 @@ final readonly class BoundedDpkgStatusReader
             if (preg_match('/\A[0-9][A-Za-z0-9.+:~_-]{0,127}\z/D', $version) !== 1) {
                 throw new RuntimeException('Malformed PHP package metadata.');
             }
-            if ($status !== 'install ok installed') {
+            if (!in_array($status, ['install ok installed', 'hold ok installed'], true)) {
                 continue;
             }
             $packages[] = ['name' => $name, 'version' => $version];

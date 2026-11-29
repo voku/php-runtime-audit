@@ -63,6 +63,22 @@ final class BoundedDpkgStatusReaderTest extends TestCase
         self::assertSame($contents, $observation['content']);
     }
 
+    public function testObservesHeldPackagesButExcludesUnselectedOrBrokenStates(): void
+    {
+        $contents = "Package: php8.3-fpm\nStatus: hold ok installed\nVersion: 8.3.6\n\n"
+            . "Package: php8.4-cli\nStatus: deinstall ok installed\nVersion: 8.4.1\n\n"
+            . "Package: php8.5-cli\nStatus: install reinstreq installed\nVersion: 8.5.0\n\n"
+            . "Package: php8.2-fpm\nStatus: hold ok unpacked\nVersion: 8.2.30\n";
+        self::assertNotFalse(file_put_contents($this->root . '/var/lib/dpkg/status', $contents));
+
+        $observation = (new BoundedDpkgStatusReader($this->root))->observe();
+
+        self::assertSame([
+            ['name' => 'php8.3-fpm', 'version' => '8.3.6'],
+        ], $observation['packages']);
+        self::assertSame($contents, $observation['content']);
+    }
+
     /** @return iterable<string, array{string}> */
     public static function malformedStatus(): iterable
     {
@@ -131,6 +147,55 @@ final class BoundedDpkgStatusReaderTest extends TestCase
             static fn(array $source): bool => $source['locator'] === 'file:/var/lib/dpkg/status'
                 && str_starts_with((string) $source['captured_digest'], 'sha256:'),
         ));
+    }
+
+    public function testHeldPackageRemainsDiagnosticWhenDpkgCommandIsBlocked(): void
+    {
+        $contents = "Package: php8.3-fpm\nStatus: hold ok installed\nVersion: 8.3.6\n";
+        self::assertNotFalse(file_put_contents($this->root . '/var/lib/dpkg/status', $contents));
+        self::assertNotFalse(file_put_contents($this->root . '/commands.json', '{"commands":{}}'));
+
+        $inventory = (new \voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector(
+            new \voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner($this->root),
+            $this->root,
+            '2026-10-31T00:00:00Z',
+        ))->collect();
+
+        $facts = array_column($inventory['facts'], 'value', 'key');
+        self::assertSame('unknown', $inventory['package_inventory_state']);
+        self::assertSame('unknown', $facts['packages.state']);
+        self::assertSame([], $inventory['packages']);
+        self::assertSame('observed', $facts['packages.file_observation.state']);
+        self::assertSame(1, $facts['packages.file_observation.package_count']);
+        self::assertSame('php8.3-fpm', $facts['packages.file_observation.0.name']);
+        self::assertSame('8.3.6', $facts['packages.file_observation.0.version']);
+    }
+
+    public function testMaximumObservedPackagesStillBuildAValidReportWhenDpkgCommandIsBlocked(): void
+    {
+        $contents = '';
+        for ($index = 0; $index < 256; ++$index) {
+            $contents .= "Package: php8.3-ext{$index}\nStatus: install ok installed\nVersion: 8.3.6\n\n";
+        }
+        self::assertNotFalse(file_put_contents($this->root . '/var/lib/dpkg/status', $contents));
+        self::assertNotFalse(file_put_contents($this->root . '/commands.json', '{"commands":{}}'));
+
+        $inventory = (new \voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector(
+            new \voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner($this->root),
+            $this->root,
+            '2026-10-31T00:00:00Z',
+        ))->collect();
+
+        $facts = array_column($inventory['facts'], 'value', 'key');
+        self::assertSame(256, $facts['packages.file_observation.package_count']);
+        self::assertSame('php8.3-ext255', $facts['packages.file_observation.255.name']);
+        $coverage = array_column($inventory['coverage'], 'evidence_ids', 'check_id');
+        self::assertLessThanOrEqual(512, count($coverage['runtime.packages']));
+
+        $evaluation = (new \voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator())
+            ->evaluate($inventory, \voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog::load());
+        $report = (new \voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        self::assertNotEmpty($report['records']);
     }
 
     public function testMalformedStatusRemainsUnknownWhenPackageCommandIsBlocked(): void

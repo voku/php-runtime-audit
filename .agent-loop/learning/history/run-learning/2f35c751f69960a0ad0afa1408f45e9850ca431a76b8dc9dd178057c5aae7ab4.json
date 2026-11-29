@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:PRA4-MAIN-SYNC-2:0df369a019420802",
+    "decision": "follow_up_required",
+    "decided_by": "claude",
+    "decided_at": "2026-11-29T03:54:55+00:00",
+    "reason": null,
+    "finding_ids": [],
+    "follow_up_ref": "voku/php-runtime-audit#50",
+    "contract_revision": 2,
+    "implementation_snapshot": "sha256:5f34c389b2fad418c62c35a3c176f2bc9e61e6a8827f06054f027d4a4f0f0529",
+    "validation_evidence_sha256": "sha256:b4b42444f80fc393c4aaee9c470f8ebc5acafdfa741c02a692ce0676619e3b0d",
+    "review_evidence_sha256": "sha256:56286224458a890ea1bcca6df2907a5e2644538d953bdbe645a0fdd0f2253507"
+}

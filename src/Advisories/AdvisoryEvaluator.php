@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Advisories;
 
 use InvalidArgumentException;
-use voku\PhpRuntimeAudit\Evidence\EvidenceValidator;
+use RuntimeException;
+use voku\PhpRuntimeAudit\RuntimeInventory\FpmVersionName;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
 /**
@@ -16,33 +17,27 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * @phpstan-import-type VendorRule from AdvisoryCatalog
  * @phpstan-import-type RuntimeFact from RuntimeInventoryCollector
  * @phpstan-import-type RuntimeConfigSetting from RuntimeInventoryCollector
- * @phpstan-type RuntimeTarget array{id: string, subject_id: string, kind: string, version: string|null, package: string|null, package_version: string|null, source_fact_id: string|null, package_fact_id: string|null, deleted: bool|null, provenance_verified: bool, provenance_fact_id: string|null, runtime_path?: string|null}
+ * @phpstan-type RuntimeTarget array{id: string, subject_id: string, kind: string, runtime_path: string|null, runtime_path_fact_id: string|null, parent_pid: int|null, process_start_ticks_since_boot: int|null, fpm_configuration_path: string|null, fpm_configuration_state: 'default'|'observed'|'pool'|'unavailable', fpm_pool_name: string|null, version: string|null, package: string|null, package_version: string|null, source_fact_id: string|null, package_fact_id: string|null, package_identity_fact_ids?: list<string>, deleted: bool|null, provenance_verified: bool, provenance_fact_id: string|null, worker_namespace_verified?: bool, apache_namespace_verified?: bool}
  * @phpstan-type AdvisorySource array{source_id: string, kind: 'vendor_advisory'|'other', locator: string, captured_at: string, captured_digest: string|null, current_digest: null, freshness: 'unknown'}
  * @phpstan-type AdvisoryFact array{fact_id: string, key: string, value: mixed, source_id: string}
  * @phpstan-type AdvisoryAssessment array{record_type: 'assessment', schema_version: '1.0', record_id: string, subject_id: string, assessed_at: string, verdict: string, patch_status: string, patch_evidence_ids: list<string>, compromise_evidence: array{status: 'unknown', evidence_ids: list<string>}, rationale: string}
+ * @phpstan-type AdvisoryCoverage array{check_id: string, status: 'attempted'|'blocked', evidence_ids: list<string>, gap: string|null}
  * @phpstan-type AssessmentBasis array{verdict: string, patch_status: string, reason: string, configuration_exposure: array{state: string, reason: string, derived_from_fact_ids: list<string>, observed_files: list<string>}|null}
- * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, omitted_subject_ids?: list<string>}
+ * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, omitted_subject_ids?: list<string>}
  */
 final class AdvisoryEvaluator
 {
+    private const MAX_TARGETS = 128;
     /** PHP ini boolean spellings (case-insensitive, trimmed). */
     private const INI_TRUE_VALUES = ['1', 'on', 'true', 'yes'];
     private const INI_FALSE_VALUES = ['0', 'off', 'false', 'no', 'none', ''];
     private const WEB_SAPIS = ['fpm', 'apache2'];
     /**
      * Report budget: one assessment per advisory and runtime target. Each costs roughly 2.7 KiB of
-     * output including its facts, so 256 keeps a full report well inside the 1 MiB evidence limit.
+     * output including its facts, so 256 keeps a full report well inside the 1 MiB report limit.
+     * Facts and sources need no budget of their own: the report splits them across observations.
      */
     public const MAX_ASSESSMENTS = 256;
-    /** The evidence schema's per-observation fact limit, shared by inventory and advisory facts. */
-    public const MAX_REPORT_FACTS = 1024;
-    /** The evidence schema's per-observation source limit, shared by inventory and advisory sources. */
-    public const MAX_REPORT_SOURCES = 256;
-    /**
-     * Bytes held back from the 1 MiB output limit for what the evaluator does not produce itself:
-     * the report summary, the record envelopes and the assessment-budget coverage entry.
-     */
-    private const REPORT_ENVELOPE_RESERVE_BYTES = 16_384;
 
     /**
      * @phpstan-param RuntimeInventory $inventory
@@ -50,14 +45,18 @@ final class AdvisoryEvaluator
      */
     public function evaluate(array $inventory, AdvisoryCatalog $catalog): array
     {
-        $targets = $this->runtimeTargets($inventory);
-        /** @var list<RuntimeTarget> $targets */
-        $targets = $targets;
+        /** @var list<AdvisoryDefinition> $advisories */
+        $advisories = $catalog->advisories;
+        $targets = $this->runtimeTargets($inventory, $advisories);
+        $observedTargetCount = count($targets);
+        // Selection first: the MAX_TARGETS most relevant subjects, counting the rest. Admission
+        // second: the selected subjects, in the same relevance order, within the report budget.
+        $targets = $this->selectTargets($targets);
         if ($targets === []) {
-            $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => 'local-host', 'kind' => 'unknown', 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
+            $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => 'local-host', 'kind' => 'unknown', 'runtime_path' => null, 'runtime_path_fact_id' => null, 'parent_pid' => null, 'process_start_ticks_since_boot' => null, 'fpm_configuration_path' => null, 'fpm_configuration_state' => 'unavailable', 'fpm_pool_name' => null, 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
         }
-        [$targets, $omittedSubjectIds] = $this->admitTargets($inventory, $catalog, $targets);
-        $evaluation = $this->evaluateTargets($inventory, $catalog, $targets);
+        [$targets, $omittedSubjectIds] = $this->admitTargets($inventory, $catalog, $targets, $observedTargetCount);
+        $evaluation = $this->evaluateTargets($inventory, $catalog, $targets, $observedTargetCount);
         if ($omittedSubjectIds !== []) {
             $evaluation['omitted_subject_ids'] = $omittedSubjectIds;
         }
@@ -66,16 +65,20 @@ final class AdvisoryEvaluator
     }
 
     /**
-     * Catalog facts and sources for every advisory, plus one assessment (with its facts and any
+     * Catalog facts and sources for every advisory, the target-selection limit evidence when
+     * more subjects were observed than MAX_TARGETS, plus one assessment (with its facts and any
      * vendor-rule source) per advisory and given target.
      *
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<RuntimeTarget> $targets
-     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>}
+     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
      */
-    private function evaluateTargets(array $inventory, AdvisoryCatalog $catalog, array $targets): array
+    private function evaluateTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
     {
         $observedAt = $inventory['observed_at'];
+        /** @var list<AdvisoryDefinition> $advisories */
+        $advisories = $catalog->advisories;
+        $omittedTargetCount = max(0, $observedTargetCount - self::MAX_TARGETS);
         /** @var list<AdvisorySource> $sources */
         $sources = [[
             'source_id' => 'source.advisory-catalog',
@@ -93,11 +96,38 @@ final class AdvisoryEvaluator
             'as_of' => $catalog->asOf,
             'scope' => 'bundled rules, not captured remote advisory bodies',
         ], 'source.advisory-catalog');
+        /** @var list<AdvisoryCoverage> $coverage */
+        $coverage = [];
+        if ($omittedTargetCount > 0) {
+            $targetSourceId = 'source.advisory-target-selection';
+            $sources[] = [
+                'source_id' => $targetSourceId,
+                'kind' => 'other',
+                'locator' => 'php-runtime-audit:advisory-target-selection',
+                'captured_at' => $catalog->loadedAt,
+                'captured_digest' => null,
+                'current_digest' => null,
+                'freshness' => 'unknown',
+            ];
+            $targetSelectionFactId = $this->addFact($facts, 'advisory.assessment_targets.truncated', [
+                'limit' => self::MAX_TARGETS,
+                'observed' => $observedTargetCount,
+                'included' => $observedTargetCount - $omittedTargetCount,
+                'omitted' => $omittedTargetCount,
+            ], $targetSourceId);
+            $coverage[] = [
+                'check_id' => 'advisory.assessment_targets',
+                'status' => 'blocked',
+                'evidence_ids' => [$targetSelectionFactId],
+                'gap' => sprintf(
+                    'The assessment target limit omitted %d runtime or package subject; omitted subjects have no advisory assessment.',
+                    $omittedTargetCount,
+                ),
+            ];
+        }
         /** @var list<AdvisoryAssessment> $assessments */
         $assessments = [];
         $sourceIds = [];
-        /** @var list<AdvisoryDefinition> $advisories */
-        $advisories = $catalog->advisories;
         foreach ($advisories as $advisory) {
             $mainSourceId = $this->addAdvisorySource($sources, $sourceIds, $advisory['source_url'], $catalog->loadedAt);
             $asOfFact = $this->addFact($facts, 'advisory.' . $advisory['cve'] . '.as_of', $catalog->asOf, $mainSourceId);
@@ -129,7 +159,7 @@ final class AdvisoryEvaluator
                 );
             }
             foreach ($targets as $target) {
-                $targetId = $target['id'];
+                $targetId = $target['subject_id'];
                 $rule = $this->matchingVendorRule($advisory, $inventory, $target);
                 $sourceId = $mainSourceId;
                 if ($rule !== null) {
@@ -150,6 +180,7 @@ final class AdvisoryEvaluator
                     $this->factId($inventory['facts'], 'packages.state'),
                 ], static fn(?string $id): bool => $id !== null));
                 $basis = $this->assess($advisory, $inventory, $target, $rule);
+                $configurationFactIds = $this->configurationFactIdsForTarget($advisory['cve'], $inventory, $target, $facts);
                 $basisFact = $this->addFact(
                     $facts,
                     'advisory.' . $advisory['cve'] . '.' . $targetId . '.assessment_basis',
@@ -158,8 +189,10 @@ final class AdvisoryEvaluator
                         'revision' => $rule['revision'] ?? $advisory['revision'],
                         'source_url' => $rule['source_url'] ?? $advisory['source_url'],
                         'runtime_fact_id' => $target['source_fact_id'],
+                        'runtime_path_fact_id' => $target['runtime_path_fact_id'],
                         'package_fact_id' => $target['package_fact_id'],
                         'worker_package_provenance_fact_id' => $target['provenance_fact_id'],
+                        'configuration_fact_ids' => $configurationFactIds,
                         'vendor_fact_ids' => $vendorEvidenceIds,
                         'vendor' => $inventory['distribution'],
                         'release' => $rule['release'] ?? $this->releaseName($inventory),
@@ -186,7 +219,9 @@ final class AdvisoryEvaluator
                 $evidenceIds = [];
                 foreach ([
                     $target['source_fact_id'],
+                    $target['runtime_path_fact_id'],
                     $target['package_fact_id'],
+                    ...($target['package_identity_fact_ids'] ?? []),
                     $target['provenance_fact_id'],
                     ...$vendorEvidenceIds,
                     $catalogFactId,
@@ -216,46 +251,61 @@ final class AdvisoryEvaluator
             }
         }
 
-        return ['sources' => $sources, 'facts' => $facts, 'assessments' => $assessments];
+        return ['sources' => $sources, 'facts' => $facts, 'assessments' => $assessments, 'coverage' => $coverage];
     }
 
     /**
-     * Keep the report inside the evidence limits instead of failing it. Targets are admitted in
-     * relevance order (running web workers, then CLI runtimes, then installed packages, then
-     * further identical workers of an already admitted runtime) while the measured output of the
-     * catalog plus every admitted target stays within the assessment, fact, source and byte
-     * limits. The first target that does not fit and every later one are returned as omitted, so
-     * the report can state what was not assessed rather than imply it was. When the catalog leaves
-     * no room for one target, every target is omitted. Inventory and catalog-level facts and
-     * sources are always emitted; if they alone exceed the limits, the report builder's schema
-     * guard still rejects the report.
+     * The MAX_TARGETS most relevant targets in relevance order, returned in observation order.
+     *
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return list<RuntimeTarget>
+     */
+    private function selectTargets(array $targets): array
+    {
+        $selected = [];
+        foreach (array_slice($this->rankTargets($targets), 0, self::MAX_TARGETS) as [$position, $target]) {
+            $selected[$position] = $target;
+        }
+        ksort($selected);
+
+        return array_values($selected);
+    }
+
+    /**
+     * Keep the report inside its limits instead of failing it. Targets are admitted in relevance
+     * order (running web workers, then CLI runtimes, then installed packages, then further
+     * identical workers of an already admitted runtime) while the catalog plus every admitted
+     * target stays within the assessment budget and the report byte limit. The first target that
+     * does not fit and every later one are returned as omitted, so the report can state what was
+     * not assessed rather than imply it was. When the catalog leaves no room for one target, every
+     * target is omitted. Inventory and catalog-level evidence is always emitted; if it alone
+     * exceeds the byte limit, the report builder still rejects the report.
      *
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<RuntimeTarget> $targets
      * @phpstan-return array{list<RuntimeTarget>, list<string>}
      */
-    private function admitTargets(array $inventory, AdvisoryCatalog $catalog, array $targets): array
+    private function admitTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
     {
-        $catalogOnly = $this->evaluateTargets($inventory, $catalog, []);
-        $catalogFactCount = count($catalogOnly['facts']);
+        // Catalog-level output includes the target-selection source, fact and coverage entry.
+        $catalogOnly = $this->evaluateTargets($inventory, $catalog, [], $observedTargetCount);
         $catalogFactIds = array_fill_keys(array_column($catalogOnly['facts'], 'fact_id'), true);
-        $catalogSourceIds = array_fill_keys(array_column($catalogOnly['sources'], 'source_id'), true);
-        $sourceIds = array_fill_keys(array_column($inventory['sources'], 'source_id'), true) + $catalogSourceIds;
-        $factCount = count($inventory['facts']) + $catalogFactCount;
+        $sourceIds = array_fill_keys(array_column($inventory['sources'], 'source_id'), true)
+            + array_fill_keys(array_column($catalogOnly['sources'], 'source_id'), true);
         $assessmentCount = 0;
-        $bytes = self::REPORT_ENVELOPE_RESERVE_BYTES
-            + $this->encodedLength($inventory['sources']) + $this->encodedLength($inventory['facts'])
-            + $this->encodedLength($inventory['coverage'])
-            + $this->encodedLength($catalogOnly['sources']) + $this->encodedLength($catalogOnly['facts']);
+        // Without room for the inventory and catalog evidence alone, nothing is admitted.
+        $bytes = $this->reportBytes($inventory, $catalogOnly) ?? RuntimeAuditReportBuilder::MAX_REPORT_BYTES + 1;
 
+        // A cheap per-target estimate first: its new sources, facts and assessments.
         $kept = [];
+        $admissionOrder = [];
         $omitted = [];
         foreach ($this->rankTargets($targets) as [$position, $target]) {
             if ($omitted !== []) {
                 $omitted[] = $target['subject_id'];
                 continue;
             }
-            $single = $this->evaluateTargets($inventory, $catalog, [$target]);
+            $single = $this->evaluateTargets($inventory, $catalog, [$target], $observedTargetCount);
             $newSources = array_values(array_filter(
                 $single['sources'],
                 static fn(array $source): bool => !isset($sourceIds[$source['source_id']]),
@@ -269,21 +319,38 @@ final class AdvisoryEvaluator
                 + $this->encodedLength($single['assessments'])
                 + count($newSources) + count($targetFacts) + count($single['assessments']);
             if ($assessmentCount + count($single['assessments']) > self::MAX_ASSESSMENTS
-                || $factCount + count($targetFacts) > self::MAX_REPORT_FACTS
-                || count($sourceIds) + count($newSources) > self::MAX_REPORT_SOURCES
-                || $bytes + $targetBytes > EvidenceValidator::MAX_INPUT_BYTES) {
+                || $bytes + $targetBytes > RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
                 $omitted[] = $target['subject_id'];
                 continue;
             }
             $assessmentCount += count($single['assessments']);
-            $factCount += count($targetFacts);
             $bytes += $targetBytes;
             foreach ($newSources as $source) {
                 $sourceIds[$source['source_id']] = true;
             }
             $kept[$position] = $target;
+            $admissionOrder[] = $position;
         }
         ksort($kept);
+
+        // The estimate cannot see the chunked layout: sources repeated in several observations,
+        // the observation envelopes and the budget coverage entry. Measure the real report and
+        // give back the least relevant admitted targets until it fits.
+        while ($kept !== []) {
+            $evaluation = $this->evaluateTargets($inventory, $catalog, array_values($kept), $observedTargetCount);
+            if ($omitted !== []) {
+                $evaluation['omitted_subject_ids'] = $omitted;
+            }
+            if (($this->reportBytes($inventory, $evaluation) ?? PHP_INT_MAX) <= RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+                break;
+            }
+            $position = array_pop($admissionOrder);
+            if ($position === null) {
+                break;
+            }
+            array_unshift($omitted, $kept[$position]['subject_id']);
+            unset($kept[$position]);
+        }
 
         return [array_values($kept), $omitted];
     }
@@ -349,6 +416,21 @@ final class AdvisoryEvaluator
         return null;
     }
 
+    /**
+     * The encoded report size, or null when the builder would reject this evidence outright.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    private function reportBytes(array $inventory, array $evaluation): ?int
+    {
+        try {
+            return RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation);
+        } catch (RuntimeException) {
+            return null;
+        }
+    }
+
     private function encodedLength(mixed $value): int
     {
         return strlen(json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
@@ -356,9 +438,10 @@ final class AdvisoryEvaluator
 
     /**
      * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param list<AdvisoryDefinition> $advisories
      * @phpstan-return list<RuntimeTarget>
      */
-    private function runtimeTargets(array $inventory): array
+    private function runtimeTargets(array $inventory, array $advisories): array
     {
         $packages = $inventory['packages'];
         $facts = $inventory['facts'];
@@ -367,7 +450,36 @@ final class AdvisoryEvaluator
             $workerIndex = $index + 1;
             if ($worker['kind'] === 'fpm') {
                 $executablePath = $worker['executable_path'];
-                $packageName = $this->fpmPackageName($executablePath, $inventory['distribution'] ?? '');
+                $runtimePathFactId = $this->factId($facts, 'worker.' . $workerIndex . '.executable_path');
+                $version = $worker['version'];
+                $sourceFactId = $this->factId($facts, 'worker.' . $workerIndex . '.version');
+                if ($worker['fpm_configuration_state'] === 'pool'
+                    && ($executablePath === null || $version === null)) {
+                    $parentRuntime = $this->fpmParentRuntime($worker, $inventory);
+                    if ($parentRuntime !== null) {
+                        $parentPath = $parentRuntime['worker']['executable_path'];
+                        $parentVersion = $parentRuntime['worker']['version'];
+                        if (is_string($parentPath)
+                            && ($executablePath === null || $executablePath === $parentPath)
+                            && ($version === null || $version === $parentVersion)) {
+                            $executablePath = $parentPath;
+                            $runtimePathFactId = $this->factId(
+                                $facts,
+                                'worker.' . ($parentRuntime['index'] + 1) . '.executable_path',
+                            );
+                            if (is_string($parentVersion)) {
+                                $version = $parentVersion;
+                            }
+                            $sourceFactId = $this->factId(
+                                $facts,
+                                'worker.' . ($parentRuntime['index'] + 1) . '.version',
+                            );
+                        }
+                    }
+                }
+                $packageName = $worker['worker_namespace_verified']
+                    ? $this->fpmPackageName($executablePath, $inventory['distribution'] ?? '')
+                    : null;
                 $package = $this->findPackage($packages, $packageName);
                 if ($package === null && is_string($executablePath) && str_starts_with($executablePath, '/usr/local/')) {
                     $packageName = null;
@@ -381,13 +493,20 @@ final class AdvisoryEvaluator
                     'id' => 'worker-' . $workerIndex,
                     'subject_id' => $worker['id'],
                     'kind' => 'fpm',
-                    'version' => $worker['version'],
+                    'runtime_path' => $executablePath,
+                    'runtime_path_fact_id' => $runtimePathFactId,
+                    'parent_pid' => $worker['parent_pid'],
+                    'process_start_ticks_since_boot' => $worker['process_start_ticks_since_boot'],
+                    'fpm_configuration_path' => $worker['fpm_configuration_path'],
+                    'fpm_configuration_state' => $worker['fpm_configuration_state'],
+                    'fpm_pool_name' => $worker['fpm_pool_name'],
+                    'version' => $version,
                     'package' => $packageName,
                     'package_version' => $package['version'] ?? null,
-                    'source_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.version'),
+                    'source_fact_id' => $sourceFactId,
                     'package_fact_id' => $package['fact_id'] ?? null,
                     'deleted' => $worker['executable_deleted'],
-                    'runtime_path' => is_string($executablePath) ? $executablePath : null,
+                    'worker_namespace_verified' => $worker['worker_namespace_verified'],
                 ];
                 continue;
             }
@@ -395,19 +514,31 @@ final class AdvisoryEvaluator
                 continue;
             }
             foreach ($worker['apache_php_modules'] as $moduleIndex => $modulePath) {
+                $namespaceVerified = $worker['apache_namespace_verified'] ?? false;
                 // The loaded module's filename does not reliably encode its version (modern
                 // builds ship an unversioned libphp.so); dpkg-confirmed provenance of the exact
                 // loaded path is authoritative when available, with the filename guess as a
-                // fallback for hosts without local package-database confirmation.
-                $moduleProvenance = $worker['package_provenance']['verified']
+                // fallback only when the worker's mount namespace and process root are verified.
+                $moduleProvenance = $namespaceVerified
+                    && $worker['package_provenance']['verified']
                     && $worker['package_provenance']['executable_path'] === $modulePath;
                 $moduleName = basename($modulePath);
                 $packageName = $moduleProvenance
                     ? $worker['package_provenance']['package_name']
-                    : (preg_match('/\Alibphp([0-9]+\.[0-9]+)\.so\z/', $moduleName, $matches) === 1
+                    : ($namespaceVerified && preg_match('/\Alibphp([0-9]+\.[0-9]+)\.so\z/', $moduleName, $matches) === 1
                         ? 'libapache2-mod-php' . $matches[1]
                         : null);
                 $package = $this->findPackage($packages, $packageName);
+                // Deletion is bound to the exact module path when the worker's maps list deleted
+                // paths. Unknown deletion state stays null: it is not evidence of a deleted module,
+                // but it also never establishes an identity shared with other workers.
+                $deletedPaths = $worker['apache_php_module_deleted_paths'];
+                $moduleDeleted = match (true) {
+                    $deletedPaths !== null && in_array($modulePath, $deletedPaths, true) => true,
+                    $worker['apache_php_module_deleted'] === false => false,
+                    $worker['apache_php_module_deleted'] === true && $deletedPaths !== null && $deletedPaths !== [] => false,
+                    default => null,
+                };
                 $targets[] = [
                     'provenance_verified' => $moduleProvenance
                         && $package !== null
@@ -416,6 +547,16 @@ final class AdvisoryEvaluator
                     'id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'subject_id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'kind' => 'apache-mod-php',
+                    // The module path binds the Debian/Ubuntu apache2 configuration root even for a
+                    // deleted or unknown-state module; identity sharing is guarded by `deleted` in
+                    // workerRuntimeIdentity().
+                    'runtime_path' => $modulePath,
+                    'runtime_path_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
+                    'parent_pid' => $worker['parent_pid'],
+                    'process_start_ticks_since_boot' => $worker['process_start_ticks_since_boot'],
+                    'fpm_configuration_path' => null,
+                    'fpm_configuration_state' => 'unavailable',
+                    'fpm_pool_name' => null,
                     // Package inventory is installed-state evidence. It cannot establish which
                     // mod_php binary is still mapped into an already-running Apache process.
                     'version' => null,
@@ -423,13 +564,38 @@ final class AdvisoryEvaluator
                     'package_version' => $package['version'] ?? null,
                     'source_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'package_fact_id' => $package['fact_id'] ?? null,
-                    // Unknown deletion state stays null: it is not evidence of a deleted module,
-                    // but it also never establishes an identity shared with other workers.
-                    'deleted' => $worker['apache_php_module_deleted'],
-                    // A module whose deletion state is unknown has no established identity.
-                    'runtime_path' => $worker['apache_php_module_deleted'] === false ? $modulePath : null,
+                    'deleted' => $moduleDeleted,
+                    'apache_namespace_verified' => $worker['apache_namespace_verified'] ?? false,
+                    'worker_namespace_verified' => $worker['worker_namespace_verified'],
                 ];
             }
+        }
+
+        /** @var list<array{id: string, binary_path: string, version: string|null}> $fpmExecutables */
+        $fpmExecutables = $inventory['fpm_executables'] ?? [];
+        foreach ($fpmExecutables as $index => $executable) {
+            $packageName = $this->fpmPackageName($executable['binary_path'], $inventory['distribution'] ?? '');
+            $package = $this->findPackage($packages, $packageName);
+            $targets[] = [
+                'id' => $executable['id'],
+                'subject_id' => $executable['id'],
+                'kind' => 'fpm-executable',
+                'runtime_path' => $executable['binary_path'],
+                'runtime_path_fact_id' => $this->factId($facts, 'runtime.fpm_executable.' . ($index + 1) . '.binary_path'),
+                'parent_pid' => null,
+                'process_start_ticks_since_boot' => null,
+                'fpm_configuration_path' => null,
+                'fpm_configuration_state' => 'unavailable',
+                'fpm_pool_name' => null,
+                'version' => $executable['version'],
+                'package' => $packageName,
+                'package_version' => $package['version'] ?? null,
+                'source_fact_id' => $this->factId($facts, 'runtime.fpm_executable.' . ($index + 1) . '.version'),
+                'package_fact_id' => $package['fact_id'] ?? null,
+                'deleted' => false,
+                'provenance_verified' => false,
+                'provenance_fact_id' => null,
+            ];
         }
 
         $runtimeIndex = 0;
@@ -444,6 +610,13 @@ final class AdvisoryEvaluator
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
                 'id' => $runtime['id'], 'subject_id' => $runtime['id'], 'kind' => 'cli',
+                'runtime_path' => $runtime['binary_path'],
+                'runtime_path_fact_id' => $this->factId($facts, 'runtime.cli.' . $runtimeIndex . '.binary_path'),
+                'parent_pid' => null,
+                'process_start_ticks_since_boot' => null,
+                'fpm_configuration_path' => null,
+                'fpm_configuration_state' => 'unavailable',
+                'fpm_pool_name' => null,
                 'version' => $runtime['version'], 'package' => $packageName,
                 'package_version' => $package['version'] ?? null,
                 'source_fact_id' => $this->factId($facts, 'runtime.cli.' . $runtimeIndex . '.version'),
@@ -453,25 +626,41 @@ final class AdvisoryEvaluator
         }
 
         foreach ($packages as $index => $package) {
-            if (!$this->isRuntimePackageName($package['name'])) {
+            if (!$this->isRuntimePackageName($package['name'], $advisories)) {
                 continue;
             }
-            $packageId = 'package-' . substr(hash('sha256', $package['name'] . "\0" . $package['version']), 0, 20);
+            $architecture = $package['architecture'] ?? null;
+            $packageIdentity = $package['name'] . "\0" . $package['version']
+                . (is_string($architecture) ? "\0" . $architecture : '');
+            $packageId = 'package-' . substr(hash('sha256', $packageIdentity), 0, 20);
             $packageFactId = $this->factId($facts, 'package.' . $index . '.version');
+            $packageIdentityFactIds = array_values(array_filter([
+                $this->factId($facts, 'package.' . $index . '.name'),
+                $this->factId($facts, 'package.' . $index . '.architecture'),
+            ], static fn(?string $factId): bool => $factId !== null));
             $targets[] = [
                 'id' => $packageId, 'subject_id' => $packageId, 'kind' => 'package',
+                'runtime_path' => null,
+                'runtime_path_fact_id' => null,
+                'parent_pid' => null,
+                'process_start_ticks_since_boot' => null,
+                'fpm_configuration_path' => null,
+                'fpm_configuration_state' => 'unavailable',
+                'fpm_pool_name' => null,
                 'version' => $this->upstreamVersion($package['version']), 'package' => $package['name'],
                 'package_version' => $package['version'], 'source_fact_id' => $packageFactId,
-                'package_fact_id' => $packageFactId, 'deleted' => false,
+                'package_fact_id' => $packageFactId,
+                'package_identity_fact_ids' => $packageIdentityFactIds,
+                'deleted' => false,
                 'provenance_verified' => $inventory['package_inventory_state'] === 'attempted' && $packageFactId !== null,
                 'provenance_fact_id' => $packageFactId,
             ];
         }
 
-        return array_slice($targets, 0, 512);
+        return $targets;
     }
 
-    /** @param list<array{name: string, version: string}> $packages
+    /** @param list<array{name: string, version: string, architecture?: string|null}> $packages
      * @return array{version: string, fact_id: string}|null
      */
     private function findPackage(array $packages, ?string $name): ?array
@@ -479,20 +668,24 @@ final class AdvisoryEvaluator
         if ($name === null) {
             return null;
         }
-        $matches = [];
+        $match = null;
         foreach ($packages as $index => $package) {
             if ($package['name'] === $name) {
-                $matches[$package['version']][] = ['version' => $package['version'], 'fact_id' => 'fact.package.' . $index . '.version'];
+                if ($match !== null) {
+                    return null;
+                }
+                $match = ['version' => $package['version'], 'fact_id' => 'fact.package.' . $index . '.version'];
             }
         }
-        if (count($matches) !== 1) {
-            return null;
-        }
-        return array_values($matches)[0][0];
+
+        return $match;
     }
 
     private function cliPackageName(string $path, string $distribution): ?string
     {
+        if (str_starts_with($path, '/usr/local/')) {
+            return null;
+        }
         if (preg_match('~\A/opt/remi/php([0-9]{2,3})/root/usr/bin/php\z~', $path, $matches) === 1) {
             return 'php' . $matches[1] . '-php-cli';
         }
@@ -508,17 +701,29 @@ final class AdvisoryEvaluator
         return basename($path) === 'php' ? 'php-cli' : null;
     }
 
-    private function isRuntimePackageName(string $name): bool
+    /** @phpstan-param list<AdvisoryDefinition> $advisories */
+    private function isRuntimePackageName(string $name, array $advisories): bool
     {
-        return preg_match('/\Aphp[0-9]{2,3}-php-(?:cli|fpm|cgi)\z/', $name) === 1
+        if (preg_match('/\Aphp[0-9]{2,3}-php-(?:cli|fpm|cgi)\z/', $name) === 1
             || preg_match('/\Aphp(?:[0-9]+(?:\.[0-9]+)?|[0-9]{2,3})?-(?:cli|fpm|cgi)\z/', $name) === 1
             || preg_match('/\Alibapache2-mod-php(?:[0-9]+(?:\.[0-9]+)?)?\z/', $name) === 1
-            || preg_match('/\Aphp[0-9]{2,3}\z/', $name) === 1;
+            || preg_match('/\Aphp[0-9]{2,3}\z/', $name) === 1) {
+            return true;
+        }
+
+        foreach ($advisories as $advisory) {
+            foreach ($advisory['vendor_rules'] as $rule) {
+                if (in_array($name, $rule['package_names'], true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
-     * Select config observations only when their path identifies this PHP branch.
-     * Generic roots are usable only when there is a single known web runtime branch.
+     * Select config observations only when the observed root matches this runtime's known layout.
      *
      * @phpstan-param RuntimeConfigSetting $setting
      * @phpstan-param RuntimeTarget $target
@@ -527,38 +732,21 @@ final class AdvisoryEvaluator
      */
     private function configurationForTarget(array $setting, array $target, array $inventory): array
     {
-        $branch = $this->versionBranch($target['version'] ?? $target['package_version']);
-        if ($branch === null) {
+        if ($setting['state'] === 'unknown' && $setting['observations'] === []) {
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
-        $compactBranch = str_replace('.', '', $branch);
-        $roots = [];
-        foreach ($setting['observations'] as $observation) {
-            $root = $observation['configuration_root'];
-            if (!is_string($root)) {
-                continue;
-            }
-            if (preg_match('#(?:\A|/)php/' . preg_quote($branch, '#') . '/fpm\z#', $root) === 1
-                || preg_match('#(?:\A|/)php' . preg_quote($compactBranch, '#') . '(?:/|\z)#', $root) === 1) {
-                $roots[$root] = true;
-            }
+
+        $expectedRoot = $this->boundConfigurationRoot($target, $inventory);
+        if ($expectedRoot === null) {
+            return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
-        if (count($roots) !== 1) {
-            $allRoots = [];
-            foreach ($setting['observations'] as $observation) {
-                if (is_string($observation['configuration_root'])) {
-                    $allRoots[$observation['configuration_root']] = true;
-                }
-            }
-            if ($roots !== [] || count($allRoots) !== 1 || $this->fpmBranches($inventory) !== [$branch]) {
-                return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
-            }
-            $roots = $allRoots;
-        }
-        $root = array_key_first($roots);
         $observations = array_values(array_filter(
             $setting['observations'],
-            static fn(array $observation): bool => $observation['configuration_root'] === $root,
+            static fn(array $observation): bool => $observation['configuration_root'] === $expectedRoot
+                && ($target['kind'] !== 'fpm'
+                    || $observation['context'] === 'global'
+                    || ($target['fpm_pool_name'] !== null
+                        && $observation['context'] === 'pool:' . $target['fpm_pool_name'])),
         ));
         $values = array_values(array_unique(array_column($observations, 'value')));
         $state = count($values) > 1 ? 'conflict' : ($values === [] ? 'unknown' : 'observed');
@@ -570,57 +758,253 @@ final class AdvisoryEvaluator
         ];
     }
 
-    /** @phpstan-param RuntimeInventory $inventory
-     * @return list<string>
+    /**
+     * The configuration root this target's settings may be read from, or null when it is not
+     * established: an unverified namespace, an unbound pool, or a symlinked FPM entrypoint.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
      */
-    private function fpmBranches(array $inventory): array
+    private function boundConfigurationRoot(array $target, array $inventory): ?string
     {
-        $branches = [];
-        foreach ($inventory['workers'] as $worker) {
-            if ($worker['kind'] === 'fpm') {
-                $branch = $this->versionBranch($worker['version']);
-                if ($branch !== null) {
-                    $branches[$branch] = true;
-                }
-            } elseif ($worker['apache_php_modules'] !== null) {
-                $resolved = false;
-                foreach ($worker['apache_php_modules'] as $modulePath) {
-                    if (preg_match('/\Alibphp([0-9]+\.[0-9]+)\.so\z/', basename($modulePath), $matches) === 1) {
-                        $branches[$matches[1]] = true;
-                        $resolved = true;
-                    }
-                }
-                // Filename-based detection fails on unversioned module builds (e.g. libphp.so);
-                // fall back to a dpkg-confirmed provenance match for the exact loaded module.
-                if (!$resolved && $worker['package_provenance']['verified']
-                    && in_array($worker['package_provenance']['executable_path'], $worker['apache_php_modules'], true)) {
-                    $branch = $this->versionBranch($worker['package_provenance']['package_version']);
-                    if ($branch !== null) {
-                        $branches[$branch] = true;
-                    }
-                }
+        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
+        if ($expectedRoot === null
+            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
+            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+            return null;
+        }
+
+        return $expectedRoot;
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function fpmEntrypointSymlinked(string $configurationRoot, array $inventory): bool
+    {
+        foreach ($inventory['facts'] as $fact) {
+            if ($fact['key'] === 'configuration.fpm_entrypoint_symlink_roots'
+                && is_array($fact['value'])
+                && in_array($configurationRoot, $fact['value'], true)) {
+                return true;
             }
         }
-        foreach ($inventory['packages'] as $package) {
-            if (!is_string($package['name'] ?? null) || !is_string($package['version'] ?? null)) {
+
+        return false;
+    }
+
+    /**
+     * Bind FPM settings to the worker's explicit config path, or to its captured parent when the
+     * process title has discarded argv. A custom or unavailable config never falls back to the
+     * executable's default config tree.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function configurationRootForTarget(array $target, array $inventory): ?string
+    {
+        if ($target['kind'] === 'fpm') {
+            if (!($target['worker_namespace_verified'] ?? false)) {
+                return null;
+            }
+            $expectedRoot = $this->defaultFpmConfigurationRoot($target, $inventory);
+            if ($expectedRoot === null) {
+                return null;
+            }
+
+            $configurationPath = $target['fpm_configuration_path'];
+            $configurationState = $target['fpm_configuration_state'];
+            if ($configurationState === 'pool') {
+                $parent = $this->fpmConfigurationParent($target, $inventory);
+                if ($parent === null) {
+                    return null;
+                }
+                if (!$parent['worker_namespace_verified']) {
+                    return null;
+                }
+                $configurationPath = $parent['fpm_configuration_path'];
+                $configurationState = $parent['fpm_configuration_state'];
+            }
+
+            if ($configurationState === 'default') {
+                return $expectedRoot;
+            }
+
+            return $configurationState === 'observed' && $configurationPath === $expectedRoot . '/php-fpm.conf'
+                ? $expectedRoot
+                : null;
+        }
+
+        if ($target['kind'] === 'apache-mod-php'
+            && ($target['apache_namespace_verified'] ?? false)
+            && in_array($inventory['distribution'] ?? null, ['debian', 'ubuntu'], true)
+            && $target['runtime_path'] !== null) {
+            if (preg_match('~\A/usr/lib/apache2/modules/libphp([0-9]+\.[0-9]+)\.so\z~', $target['runtime_path'], $matches) === 1) {
+                return '/etc/php/' . $matches[1] . '/apache2';
+            }
+
+            if ($target['runtime_path'] === '/usr/lib/apache2/modules/libphp.so'
+                && $target['provenance_verified']
+                && is_string($target['package'])
+                && preg_match('/\Alibapache2-mod-php([0-9]+\.[0-9]+)\z/', $target['package'], $matches) === 1
+                && $this->versionBranch($target['package_version']) === $matches[1]) {
+                return '/etc/php/' . $matches[1] . '/apache2';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Return the known compile-time/default config root for supported FPM executable layouts.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function defaultFpmConfigurationRoot(array $target, array $inventory): ?string
+    {
+        $runtimePath = $target['runtime_path'];
+        if ($runtimePath === '/usr/local/sbin/php-fpm') {
+            return '/usr/local/etc';
+        }
+        if (in_array($inventory['distribution'] ?? null, ['centos', 'fedora', 'almalinux', 'ol', 'rocky', 'rhel'], true)
+            && $runtimePath === '/usr/sbin/php-fpm') {
+            return '/etc';
+        }
+        $branch = $this->versionBranch($target['version']);
+        if ($runtimePath === null || $branch === null) {
+            return null;
+        }
+        if (preg_match('~\A/opt/remi/php([0-9]{2,3})/root/usr/sbin/php-fpm\z~', $runtimePath, $matches) === 1) {
+            $pathBranch = FpmVersionName::fromCompactBranch($matches[1]);
+            return $branch === $pathBranch ? '/etc/opt/remi/php' . $matches[1] : null;
+        }
+        if (preg_match('~\A/usr/sbin/php-fpm([0-9]+)\.([0-9]+)\z~', $runtimePath, $matches) === 1) {
+            $pathBranch = $matches[1] . '.' . $matches[2];
+            return $branch === $pathBranch ? '/etc/php/' . $pathBranch . '/fpm' : null;
+        }
+        if (($inventory['distribution'] ?? null) === 'alpine'
+            && preg_match('~\A/usr/sbin/php-fpm([0-9]{2,3})\z~', $runtimePath, $matches) === 1) {
+            $pathBranch = FpmVersionName::fromCompactBranch($matches[1]);
+            return $branch === $pathBranch ? '/etc/php' . $matches[1] : null;
+        }
+        return null;
+    }
+
+    /**
+     * A pool process can hide argv and deny access to its executable link. Bind it to a
+     * captured FPM parent only when the process identity and start-time ordering agree.
+     *
+     * @phpstan-param RuntimeInventory['workers'][int] $worker
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return array{worker: RuntimeInventory['workers'][int], index: int}|null
+     */
+    private function fpmParentRuntime(array $worker, array $inventory): ?array
+    {
+        if ($worker['parent_pid'] === null
+            || $worker['process_start_ticks_since_boot'] === null
+            || !$worker['worker_namespace_verified']
+            || $worker['fpm_configuration_state'] !== 'pool'
+            || $worker['fpm_pool_name'] === null) {
+            return null;
+        }
+
+        foreach ($inventory['workers'] as $index => $candidate) {
+            if ($candidate['kind'] !== 'fpm'
+                || $candidate['pid'] !== $worker['parent_pid']
+                || $candidate['process_start_ticks_since_boot'] === null
+                || $candidate['process_start_ticks_since_boot'] >= $worker['process_start_ticks_since_boot']
+                || !$candidate['worker_namespace_verified']
+                || $candidate['executable_path'] === null
+                || $candidate['executable_deleted'] !== false
+                || $candidate['fpm_pool_name'] !== null
+                || !in_array($candidate['fpm_configuration_state'], ['default', 'observed'], true)) {
                 continue;
             }
-            if (preg_match('/\Aphp[0-9]{2,3}-php-fpm\z/', $package['name']) === 1
-                || preg_match('/\Aphp(?:[0-9]+\.[0-9]+)?-fpm\z/', $package['name']) === 1
-                || preg_match('/\Aphp[0-9]{2,3}-fpm\z/', $package['name']) === 1) {
-                $branch = $this->versionBranch($package['version']);
-            } elseif (preg_match('/\Alibapache2-mod-php([0-9]+\.[0-9]+)\z/', $package['name'], $matches) === 1) {
-                $branch = $matches[1];
-            } else {
-                $branch = null;
+            $workerVersion = FpmVersionName::fromProcessName(basename($worker['process_name'] ?? ''));
+            $parentVersion = FpmVersionName::fromProcessName(basename($candidate['executable_path']));
+            if ($workerVersion !== null && $workerVersion !== $parentVersion) {
+                continue;
             }
-            if ($branch !== null) {
-                $branches[$branch] = true;
+
+            return ['worker' => $candidate, 'index' => $index];
+        }
+
+        return null;
+    }
+
+    /**
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory['workers'][int]|null
+     */
+    private function fpmConfigurationParent(array $target, array $inventory): ?array
+    {
+        if ($target['parent_pid'] === null
+            || $target['runtime_path'] === null
+            || $target['process_start_ticks_since_boot'] === null) {
+            return null;
+        }
+        foreach ($inventory['workers'] as $worker) {
+            if ($worker['kind'] === 'fpm'
+                && $worker['pid'] === $target['parent_pid']
+                && $worker['process_start_ticks_since_boot'] !== null
+                && $worker['process_start_ticks_since_boot'] < $target['process_start_ticks_since_boot']
+                && $worker['executable_path'] === $target['runtime_path']
+                && $worker['executable_deleted'] === false
+                && $worker['fpm_pool_name'] === null
+                && in_array($worker['fpm_configuration_state'], ['default', 'observed'], true)
+                && $worker['version'] === $target['version']) {
+                return $worker;
             }
         }
-        $result = array_keys($branches);
-        sort($result, SORT_STRING);
-        return $result;
+
+        return null;
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param list<AdvisoryFact> $facts
+     * @return list<string>
+     */
+    private function configurationFactIdsForTarget(string $cve, array $inventory, array $target, array &$facts): array
+    {
+        if ($cve !== 'CVE-2026-115560') {
+            return [];
+        }
+        $sapi = match ($target['kind']) {
+            'fpm' => 'fpm',
+            'apache-mod-php' => 'apache2',
+            default => null,
+        };
+        if ($sapi === null) {
+            return [];
+        }
+
+        $factIds = [];
+        foreach (['session.upload_progress.enabled', 'session.serialize_handler'] as $settingName) {
+            $setting = $this->configurationForTarget(
+                $inventory['configuration_by_sapi'][$sapi][$settingName],
+                $target,
+                $inventory,
+            );
+            if ($setting['observations'] === []) {
+                continue;
+            }
+            $sourceId = $this->factSourceId($inventory['facts'], 'configuration.' . $sapi . '.' . $settingName);
+            if ($sourceId !== null) {
+                $targetKey = substr(hash('sha256', $target['id']), 0, 16);
+                $factIds[] = $this->addFact(
+                    $facts,
+                    'configuration.target.' . $targetKey . '.' . $sapi . '.' . $settingName,
+                    $setting,
+                    $sourceId,
+                );
+            }
+        }
+
+        return array_values(array_unique($factIds));
     }
 
     /**
@@ -959,10 +1343,16 @@ final class AdvisoryEvaluator
                 ];
             }
             if ($comparison === 0 && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
+                $identityGap = match ($target['kind']) {
+                    'package' => 'the package subject does not prove a running runtime maps to that package',
+                    'cli' => 'the CLI executable has not been proven to come from that package',
+                    'fpm-executable' => 'the FPM executable has not been proven to come from that package',
+                    default => 'ownership, integrity and loaded worker identity have not been established',
+                };
                 return [
                     'verdict' => 'unknown',
                     'patch_status' => 'unknown',
-                    'reason' => 'The installed package matches the sourced fixed build, but ownership, integrity and loaded worker identity have not been established. Package inventory and matching upstream versions alone cannot prove a running fix.',
+                    'reason' => 'The installed package matches the sourced fixed build, but ' . $identityGap . '. Package inventory and matching upstream versions alone cannot prove a running fix.',
                 ];
             }
             if ($comparison === 0) {
@@ -982,12 +1372,26 @@ final class AdvisoryEvaluator
                 ];
             }
 
+            if ($target['kind'] !== 'package'
+                && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
+                return [
+                    'verdict' => 'unknown',
+                    'patch_status' => 'unknown',
+                    'reason' => 'The installed vendor package is below the sourced fixed build, but executable/package ownership is not established for this runtime subject.',
+                ];
+            }
+
+            $affectedSubject = match ($target['kind']) {
+                'cli' => 'The CLI executable reports a runtime version matching the installed vendor package below the sourced fixed build.',
+                'fpm-executable' => 'The FPM executable reports a runtime version matching the installed vendor package below the sourced fixed build.',
+                default => 'The running web worker maps to a vendor package below the sourced fixed build for the identified release.',
+            };
             return [
                 'verdict' => 'potentially_affected',
                 'patch_status' => 'potentially_affected',
                 'reason' => $target['kind'] === 'package'
                     ? 'The installed package inventory is below the sourced fixed build for this package subject; active worker code identity is assessed separately.'
-                    : 'The running web worker maps to a vendor package below the sourced fixed build for the identified release.',
+                    : $affectedSubject,
             ];
         }
 
@@ -1207,6 +1611,15 @@ final class AdvisoryEvaluator
                 }
             }
         }
+        // The store check is root-wide: every pool of the target's own root is a member, so a
+        // target whose own context carries no session directive (an FPM master whose pools hold
+        // them all) is still matched to its bound root. Matched that way, only contexts that were
+        // observed count: the implicit global member alone never raises a result for it.
+        $matchedByRootOnly = $targetRoots === [];
+        $ownRoot = $matchedByRootOnly ? $this->boundConfigurationRoot($target, $inventory) : null;
+        if ($ownRoot !== null) {
+            $targetRoots[$ownRoot] = true;
+        }
         if ($targetRoots === []) {
             return null;
         }
@@ -1264,12 +1677,16 @@ final class AdvisoryEvaluator
                         'upload_enabled' => in_array(strtolower((string) $effective['session.upload_progress.enabled']), self::INI_TRUE_VALUES, true),
                         'serializer' => strtolower($effective['session.serialize_handler'] ?? 'php'),
                         'default_location' => $path === null || $path === '',
+                        'observed' => isset($contexts[$context]),
                     ];
                 }
             }
         }
 
         foreach ($groups as $members) {
+            if ($matchedByRootOnly) {
+                $members = array_values(array_filter($members, static fn(array $member): bool => $member['observed']));
+            }
             // The advisory requires identical serializers for every reader and writer of a
             // shared store while upload progress is enabled, so any difference is reported.
             $writers = array_filter($members, static fn(array $member): bool => $member['upload_enabled']);
@@ -1299,6 +1716,18 @@ final class AdvisoryEvaluator
         foreach ($facts as $fact) {
             if ($fact['key'] === $key) {
                 return $fact['fact_id'];
+            }
+        }
+
+        return null;
+    }
+
+    /** @phpstan-param list<RuntimeFact> $facts */
+    private function factSourceId(array $facts, string $key): ?string
+    {
+        foreach ($facts as $fact) {
+            if ($fact['key'] === $key) {
+                return $fact['source_id'];
             }
         }
 
