@@ -1271,6 +1271,29 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('needs_investigation', $poolAssessment['verdict']);
     }
 
+    public function test_cve_115560_fpm_master_is_correlated_with_its_pools_sharing_one_store(): void
+    {
+        $shared = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/var/lib/php/pra-shared-sessions', '/var/lib/php/pra-shared-sessions');
+        $master = $this->fpmParentWorker($shared, $this->fpmPoolWorker($shared, 'www'));
+        self::assertNull($master['fpm_pool_name']);
+        self::assertTrue($master['worker_namespace_verified']);
+
+        // Only the writer and reader pools carry session directives; the master's own global
+        // context has none, but its pools share one store with different serializers.
+        [, $evaluation] = $this->evaluateInventory($shared);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('needs_investigation', $assessment['verdict']);
+        self::assertStringContainsString('configure the same session store', $assessment['rationale']);
+
+        // Each pool with its own store: nothing is shared, so the master stays unknown.
+        $isolated = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/var/lib/php/pra-writer-sessions', '/var/lib/php/pra-reader-sessions');
+        [, $evaluation] = $this->evaluateInventory($isolated);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('unknown', $assessment['verdict']);
+    }
+
     public function test_cve_115560_distinct_debian_installs_correlate_only_through_the_shared_default_store(): void
     {
         $inventory = $this->collectInventory('debian-fpm');
@@ -2245,6 +2268,40 @@ final class AdvisoryEvaluatorTest extends TestCase
                     'context' => 'global',
                     'configuration_root' => '/etc/php/8.2/fpm',
                 ]],
+            ];
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * The fpm-shared-store-mismatch session scenario: session directives only in a writer pool
+     * (upload progress on, php serializer) and a reader pool (php_serialize), none globally.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withFpmPoolSessionStores(array $inventory, string $writerPath, string $readerPath): array
+    {
+        $root = '/usr/local/etc';
+        $file = $root . '/php-fpm.d/zz-sessions.conf';
+        $pools = [
+            'writer' => ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php', 'session.save_path' => $writerPath],
+            'reader' => ['session.serialize_handler' => 'php_serialize', 'session.save_path' => $readerPath],
+        ];
+        foreach (['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path'] as $setting) {
+            $observations = [];
+            foreach ($pools as $pool => $values) {
+                if (isset($values[$setting])) {
+                    $observations[] = ['value' => $values[$setting], 'file' => $file, 'context' => 'pool:' . $pool, 'configuration_root' => $root];
+                }
+            }
+            $values = array_values(array_unique(array_column($observations, 'value')));
+            $inventory['configuration_by_sapi']['fpm'][$setting] = [
+                'value' => count($values) === 1 ? $values[0] : null,
+                'state' => $values === [] ? 'unknown' : (count($values) === 1 ? 'observed' : 'conflict'),
+                'files' => $observations === [] ? [] : [$file],
+                'observations' => $observations,
             ];
         }
 

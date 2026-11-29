@@ -735,10 +735,8 @@ final class AdvisoryEvaluator
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
 
-        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
-        if ($expectedRoot === null
-            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
-            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+        $expectedRoot = $this->boundConfigurationRoot($target, $inventory);
+        if ($expectedRoot === null) {
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
         $observations = array_values(array_filter(
@@ -757,6 +755,25 @@ final class AdvisoryEvaluator
             'files' => array_values(array_unique(array_column($observations, 'file'))),
             'observations' => $observations,
         ];
+    }
+
+    /**
+     * The configuration root this target's settings may be read from, or null when it is not
+     * established: an unverified namespace, an unbound pool, or a symlinked FPM entrypoint.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function boundConfigurationRoot(array $target, array $inventory): ?string
+    {
+        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
+        if ($expectedRoot === null
+            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
+            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+            return null;
+        }
+
+        return $expectedRoot;
     }
 
     /**
@@ -1593,6 +1610,15 @@ final class AdvisoryEvaluator
                 }
             }
         }
+        // The store check is root-wide: every pool of the target's own root is a member, so a
+        // target whose own context carries no session directive (an FPM master whose pools hold
+        // them all) is still matched to its bound root. Matched that way, only contexts that were
+        // observed count: the implicit global member alone never raises a result for it.
+        $matchedByRootOnly = $targetRoots === [];
+        $ownRoot = $matchedByRootOnly ? $this->boundConfigurationRoot($target, $inventory) : null;
+        if ($ownRoot !== null) {
+            $targetRoots[$ownRoot] = true;
+        }
         if ($targetRoots === []) {
             return null;
         }
@@ -1650,12 +1676,16 @@ final class AdvisoryEvaluator
                         'upload_enabled' => in_array(strtolower((string) $effective['session.upload_progress.enabled']), self::INI_TRUE_VALUES, true),
                         'serializer' => strtolower($effective['session.serialize_handler'] ?? 'php'),
                         'default_location' => $path === null || $path === '',
+                        'observed' => isset($contexts[$context]),
                     ];
                 }
             }
         }
 
         foreach ($groups as $members) {
+            if ($matchedByRootOnly) {
+                $members = array_values(array_filter($members, static fn(array $member): bool => $member['observed']));
+            }
             // The advisory requires identical serializers for every reader and writer of a
             // shared store while upload progress is enabled, so any difference is reported.
             $writers = array_filter($members, static fn(array $member): bool => $member['upload_enabled']);
