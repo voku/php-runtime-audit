@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Advisories;
 
 use InvalidArgumentException;
+use RuntimeException;
 use voku\PhpRuntimeAudit\RuntimeInventory\FpmVersionName;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
@@ -22,7 +23,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * @phpstan-type AdvisoryAssessment array{record_type: 'assessment', schema_version: '1.0', record_id: string, subject_id: string, assessed_at: string, verdict: string, patch_status: string, patch_evidence_ids: list<string>, compromise_evidence: array{status: 'unknown', evidence_ids: list<string>}, rationale: string}
  * @phpstan-type AdvisoryCoverage array{check_id: string, status: 'attempted'|'blocked', evidence_ids: list<string>, gap: string|null}
  * @phpstan-type AssessmentBasis array{verdict: string, patch_status: string, reason: string, configuration_exposure: array{state: string, reason: string, derived_from_fact_ids: list<string>, observed_files: list<string>}|null}
- * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
+ * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, omitted_subject_ids?: list<string>}
  */
 final class AdvisoryEvaluator
 {
@@ -31,6 +32,12 @@ final class AdvisoryEvaluator
     private const INI_TRUE_VALUES = ['1', 'on', 'true', 'yes'];
     private const INI_FALSE_VALUES = ['0', 'off', 'false', 'no', 'none', ''];
     private const WEB_SAPIS = ['fpm', 'apache2'];
+    /**
+     * Report budget: one assessment per advisory and runtime target. Each costs roughly 2.7 KiB of
+     * output including its facts, so 256 keeps a full report well inside the 1 MiB report limit.
+     * Facts and sources need no budget of their own: the report splits them across observations.
+     */
+    public const MAX_ASSESSMENTS = 256;
 
     /**
      * @phpstan-param RuntimeInventory $inventory
@@ -38,19 +45,40 @@ final class AdvisoryEvaluator
      */
     public function evaluate(array $inventory, AdvisoryCatalog $catalog): array
     {
-        $observedAt = $inventory['observed_at'];
         /** @var list<AdvisoryDefinition> $advisories */
         $advisories = $catalog->advisories;
-        $targetSelection = $this->runtimeTargets($inventory, $advisories);
-        $targets = $targetSelection['targets'];
-        $observedTargetCount = $targetSelection['observed_count'];
-        $omittedTargetCount = max(0, $observedTargetCount - self::MAX_TARGETS);
-        /** @var list<RuntimeTarget> $targets */
-        $targets = $targets;
+        $targets = $this->runtimeTargets($inventory, $advisories);
+        $observedTargetCount = count($targets);
+        // Selection first: the MAX_TARGETS most relevant subjects, counting the rest. Admission
+        // second: the selected subjects, in the same relevance order, within the report budget.
+        $targets = $this->selectTargets($targets);
         if ($targets === []) {
             $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => 'local-host', 'kind' => 'unknown', 'runtime_path' => null, 'runtime_path_fact_id' => null, 'parent_pid' => null, 'process_start_ticks_since_boot' => null, 'fpm_configuration_path' => null, 'fpm_configuration_state' => 'unavailable', 'fpm_pool_name' => null, 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
         }
+        [$targets, $omittedSubjectIds] = $this->admitTargets($inventory, $catalog, $targets, $observedTargetCount);
+        $evaluation = $this->evaluateTargets($inventory, $catalog, $targets, $observedTargetCount);
+        if ($omittedSubjectIds !== []) {
+            $evaluation['omitted_subject_ids'] = $omittedSubjectIds;
+        }
 
+        return $evaluation;
+    }
+
+    /**
+     * Catalog facts and sources for every advisory, the target-selection limit evidence when
+     * more subjects were observed than MAX_TARGETS, plus one assessment (with its facts and any
+     * vendor-rule source) per advisory and given target.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
+     */
+    private function evaluateTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
+    {
+        $observedAt = $inventory['observed_at'];
+        /** @var list<AdvisoryDefinition> $advisories */
+        $advisories = $catalog->advisories;
+        $omittedTargetCount = max(0, $observedTargetCount - self::MAX_TARGETS);
         /** @var list<AdvisorySource> $sources */
         $sources = [[
             'source_id' => 'source.advisory-catalog',
@@ -84,7 +112,7 @@ final class AdvisoryEvaluator
             $targetSelectionFactId = $this->addFact($facts, 'advisory.assessment_targets.truncated', [
                 'limit' => self::MAX_TARGETS,
                 'observed' => $observedTargetCount,
-                'included' => count($targets),
+                'included' => $observedTargetCount - $omittedTargetCount,
                 'omitted' => $omittedTargetCount,
             ], $targetSourceId);
             $coverage[] = [
@@ -227,24 +255,200 @@ final class AdvisoryEvaluator
     }
 
     /**
+     * The MAX_TARGETS most relevant targets in relevance order, returned in observation order.
+     *
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return list<RuntimeTarget>
+     */
+    private function selectTargets(array $targets): array
+    {
+        $selected = [];
+        foreach (array_slice($this->rankTargets($targets), 0, self::MAX_TARGETS) as [$position, $target]) {
+            $selected[$position] = $target;
+        }
+        ksort($selected);
+
+        return array_values($selected);
+    }
+
+    /**
+     * Keep the report inside its limits instead of failing it. Targets are admitted in relevance
+     * order (running web workers, then CLI runtimes, then installed packages, then further
+     * identical workers of an already admitted runtime) while the catalog plus every admitted
+     * target stays within the assessment budget and the report byte limit. The first target that
+     * does not fit and every later one are returned as omitted, so the report can state what was
+     * not assessed rather than imply it was. When the catalog leaves no room for one target, every
+     * target is omitted. Inventory and catalog-level evidence is always emitted; if it alone
+     * exceeds the byte limit, the report builder still rejects the report.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return array{list<RuntimeTarget>, list<string>}
+     */
+    private function admitTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
+    {
+        // Catalog-level output includes the target-selection source, fact and coverage entry.
+        $catalogOnly = $this->evaluateTargets($inventory, $catalog, [], $observedTargetCount);
+        $catalogFactIds = array_fill_keys(array_column($catalogOnly['facts'], 'fact_id'), true);
+        $sourceIds = array_fill_keys(array_column($inventory['sources'], 'source_id'), true)
+            + array_fill_keys(array_column($catalogOnly['sources'], 'source_id'), true);
+        $assessmentCount = 0;
+        // Without room for the inventory and catalog evidence alone, nothing is admitted.
+        $bytes = $this->reportBytes($inventory, $catalogOnly) ?? RuntimeAuditReportBuilder::MAX_REPORT_BYTES + 1;
+
+        // A cheap per-target estimate first: its new sources, facts and assessments.
+        $kept = [];
+        $admissionOrder = [];
+        $omitted = [];
+        foreach ($this->rankTargets($targets) as [$position, $target]) {
+            if ($omitted !== []) {
+                $omitted[] = $target['subject_id'];
+                continue;
+            }
+            $single = $this->evaluateTargets($inventory, $catalog, [$target], $observedTargetCount);
+            $newSources = array_values(array_filter(
+                $single['sources'],
+                static fn(array $source): bool => !isset($sourceIds[$source['source_id']]),
+            ));
+            $targetFacts = array_values(array_filter(
+                $single['facts'],
+                static fn(array $fact): bool => !isset($catalogFactIds[$fact['fact_id']]),
+            ));
+            // Each list element also costs one separating comma in the encoded report.
+            $targetBytes = $this->encodedLength($newSources) + $this->encodedLength($targetFacts)
+                + $this->encodedLength($single['assessments'])
+                + count($newSources) + count($targetFacts) + count($single['assessments']);
+            if ($assessmentCount + count($single['assessments']) > self::MAX_ASSESSMENTS
+                || $bytes + $targetBytes > RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+                $omitted[] = $target['subject_id'];
+                continue;
+            }
+            $assessmentCount += count($single['assessments']);
+            $bytes += $targetBytes;
+            foreach ($newSources as $source) {
+                $sourceIds[$source['source_id']] = true;
+            }
+            $kept[$position] = $target;
+            $admissionOrder[] = $position;
+        }
+        ksort($kept);
+
+        // The estimate cannot see the chunked layout: sources repeated in several observations,
+        // the observation envelopes and the budget coverage entry. Measure the real report and
+        // give back the least relevant admitted targets until it fits.
+        while ($kept !== []) {
+            $evaluation = $this->evaluateTargets($inventory, $catalog, array_values($kept), $observedTargetCount);
+            if ($omitted !== []) {
+                $evaluation['omitted_subject_ids'] = $omitted;
+            }
+            if (($this->reportBytes($inventory, $evaluation) ?? PHP_INT_MAX) <= RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+                break;
+            }
+            $position = array_pop($admissionOrder);
+            if ($position === null) {
+                break;
+            }
+            array_unshift($omitted, $kept[$position]['subject_id']);
+            unset($kept[$position]);
+        }
+
+        return [array_values($kept), $omitted];
+    }
+
+    /**
+     * Relevance order for the report limits. Distinct runtimes first: the first worker per
+     * runtime identity ranks with web workers; further identical pool children rank after
+     * packages so they cannot push out a CLI of another PHP version or a package.
+     *
+     * @phpstan-param list<RuntimeTarget> $targets
+     * @phpstan-return list<array{int, RuntimeTarget}>
+     */
+    private function rankTargets(array $targets): array
+    {
+        $seenRuntimes = [];
+        $ordered = [];
+        foreach ($targets as $position => $target) {
+            $rank = match ($target['kind']) {
+                'fpm', 'apache-mod-php', 'unknown' => 0,
+                'cli' => 1,
+                default => 2,
+            };
+            $identity = $rank === 0 ? $this->workerRuntimeIdentity($target) : null;
+            if ($identity !== null) {
+                if (isset($seenRuntimes[$identity])) {
+                    $rank = 3;
+                }
+                $seenRuntimes[$identity] = true;
+            }
+            $ordered[] = [$rank, $position, $target];
+        }
+        usort($ordered, static fn(array $left, array $right): int => [$left[0], $left[1]] <=> [$right[0], $right[1]]);
+
+        return array_map(static fn(array $entry): array => [$entry[1], $entry[2]], $ordered);
+    }
+
+    /**
+     * Only demonstrably identical workers share an identity: not running a deleted binary or
+     * module, the same provenance result, and either the same packaged runtime and version or,
+     * for unpackaged builds (official container images), the same executable or module path and
+     * version. A worker whose binary identity is not established gets none and always keeps its
+     * rank.
+     *
+     * @phpstan-param RuntimeTarget $target
+     */
+    private function workerRuntimeIdentity(array $target): ?string
+    {
+        if ($target['deleted'] !== false) {
+            return null;
+        }
+        $provenance = $target['provenance_verified'] ? 'verified' : 'unverified';
+        if ($target['package'] !== null && $target['package_version'] !== null) {
+            return implode("\0", ['package', $target['kind'], $target['package'], $target['package_version'], $target['version'] ?? '', $provenance]);
+        }
+        $path = $target['runtime_path'] ?? null;
+        if ($target['package'] === null && is_string($path) && $path !== '' && $target['kind'] === 'fpm' && $target['version'] !== null) {
+            return implode("\0", ['path', $target['kind'], $path, $target['version'], $provenance]);
+        }
+        if ($target['package'] === null && is_string($path) && $path !== '' && $target['kind'] === 'apache-mod-php') {
+            return implode("\0", ['path', $target['kind'], $path, $provenance]);
+        }
+
+        return null;
+    }
+
+    /**
+     * The encoded report size, or null when the builder would reject this evidence outright.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    private function reportBytes(array $inventory, array $evaluation): ?int
+    {
+        try {
+            return RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation);
+        } catch (RuntimeException) {
+            return null;
+        }
+    }
+
+    private function encodedLength(mixed $value): int
+    {
+        return strlen(json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<AdvisoryDefinition> $advisories
-     * @phpstan-return array{targets: list<RuntimeTarget>, observed_count: int}
+     * @phpstan-return list<RuntimeTarget>
      */
     private function runtimeTargets(array $inventory, array $advisories): array
     {
         $packages = $inventory['packages'];
         $facts = $inventory['facts'];
         $targets = [];
-        $observedTargetCount = 0;
         foreach ($inventory['workers'] as $index => $worker) {
             $workerIndex = $index + 1;
             if ($worker['kind'] === 'fpm') {
-                ++$observedTargetCount;
-                if ($observedTargetCount > self::MAX_TARGETS) {
-                    continue;
-                }
-
                 $executablePath = $worker['executable_path'];
                 $runtimePathFactId = $this->factId($facts, 'worker.' . $workerIndex . '.executable_path');
                 $version = $worker['version'];
@@ -310,11 +514,6 @@ final class AdvisoryEvaluator
                 continue;
             }
             foreach ($worker['apache_php_modules'] as $moduleIndex => $modulePath) {
-                ++$observedTargetCount;
-                if ($observedTargetCount > self::MAX_TARGETS) {
-                    continue;
-                }
-
                 $namespaceVerified = $worker['apache_namespace_verified'] ?? false;
                 // The loaded module's filename does not reliably encode its version (modern
                 // builds ship an unversioned libphp.so); dpkg-confirmed provenance of the exact
@@ -330,6 +529,16 @@ final class AdvisoryEvaluator
                         ? 'libapache2-mod-php' . $matches[1]
                         : null);
                 $package = $this->findPackage($packages, $packageName);
+                // Deletion is bound to the exact module path when the worker's maps list deleted
+                // paths. Unknown deletion state stays null: it is not evidence of a deleted module,
+                // but it also never establishes an identity shared with other workers.
+                $deletedPaths = $worker['apache_php_module_deleted_paths'];
+                $moduleDeleted = match (true) {
+                    $deletedPaths !== null && in_array($modulePath, $deletedPaths, true) => true,
+                    $worker['apache_php_module_deleted'] === false => false,
+                    $worker['apache_php_module_deleted'] === true && $deletedPaths !== null && $deletedPaths !== [] => false,
+                    default => null,
+                };
                 $targets[] = [
                     'provenance_verified' => $moduleProvenance
                         && $package !== null
@@ -338,6 +547,9 @@ final class AdvisoryEvaluator
                     'id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'subject_id' => 'apache-' . $worker['pid'] . '-' . ($worker['process_start_ticks_since_boot'] ?? 'unknown') . '-' . ($moduleIndex + 1),
                     'kind' => 'apache-mod-php',
+                    // The module path binds the Debian/Ubuntu apache2 configuration root even for a
+                    // deleted or unknown-state module; identity sharing is guarded by `deleted` in
+                    // workerRuntimeIdentity().
                     'runtime_path' => $modulePath,
                     'runtime_path_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'parent_pid' => $worker['parent_pid'],
@@ -352,9 +564,7 @@ final class AdvisoryEvaluator
                     'package_version' => $package['version'] ?? null,
                     'source_fact_id' => $this->factId($facts, 'worker.' . $workerIndex . '.apache_php_modules'),
                     'package_fact_id' => $package['fact_id'] ?? null,
-                    'deleted' => $worker['apache_php_module_deleted_paths'] === null
-                        ? null
-                        : in_array($modulePath, $worker['apache_php_module_deleted_paths'], true),
+                    'deleted' => $moduleDeleted,
                     'apache_namespace_verified' => $worker['apache_namespace_verified'] ?? false,
                     'worker_namespace_verified' => $worker['worker_namespace_verified'],
                 ];
@@ -364,11 +574,6 @@ final class AdvisoryEvaluator
         /** @var list<array{id: string, binary_path: string, version: string|null}> $fpmExecutables */
         $fpmExecutables = $inventory['fpm_executables'] ?? [];
         foreach ($fpmExecutables as $index => $executable) {
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $packageName = $this->fpmPackageName($executable['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
@@ -401,11 +606,6 @@ final class AdvisoryEvaluator
                 || !is_string($runtime['version'] ?? null)) {
                 continue;
             }
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $packageName = $this->cliPackageName($runtime['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
@@ -429,11 +629,6 @@ final class AdvisoryEvaluator
             if (!$this->isRuntimePackageName($package['name'], $advisories)) {
                 continue;
             }
-            ++$observedTargetCount;
-            if ($observedTargetCount > self::MAX_TARGETS) {
-                continue;
-            }
-
             $architecture = $package['architecture'] ?? null;
             $packageIdentity = $package['name'] . "\0" . $package['version']
                 . (is_string($architecture) ? "\0" . $architecture : '');
@@ -462,7 +657,7 @@ final class AdvisoryEvaluator
             ];
         }
 
-        return ['targets' => $targets, 'observed_count' => $observedTargetCount];
+        return $targets;
     }
 
     /** @param list<array{name: string, version: string, architecture?: string|null}> $packages
@@ -541,10 +736,8 @@ final class AdvisoryEvaluator
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
 
-        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
-        if ($expectedRoot === null
-            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
-            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+        $expectedRoot = $this->boundConfigurationRoot($target, $inventory);
+        if ($expectedRoot === null) {
             return ['value' => null, 'state' => 'unknown', 'files' => [], 'observations' => []];
         }
         $observations = array_values(array_filter(
@@ -563,6 +756,25 @@ final class AdvisoryEvaluator
             'files' => array_values(array_unique(array_column($observations, 'file'))),
             'observations' => $observations,
         ];
+    }
+
+    /**
+     * The configuration root this target's settings may be read from, or null when it is not
+     * established: an unverified namespace, an unbound pool, or a symlinked FPM entrypoint.
+     *
+     * @phpstan-param RuntimeTarget $target
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function boundConfigurationRoot(array $target, array $inventory): ?string
+    {
+        $expectedRoot = $this->configurationRootForTarget($target, $inventory);
+        if ($expectedRoot === null
+            || ($target['kind'] === 'fpm' && $target['fpm_configuration_state'] === 'pool' && $target['fpm_pool_name'] === null)
+            || ($target['kind'] === 'fpm' && $this->fpmEntrypointSymlinked($expectedRoot, $inventory))) {
+            return null;
+        }
+
+        return $expectedRoot;
     }
 
     /**
@@ -1399,6 +1611,15 @@ final class AdvisoryEvaluator
                 }
             }
         }
+        // The store check is root-wide: every pool of the target's own root is a member, so a
+        // target whose own context carries no session directive (an FPM master whose pools hold
+        // them all) is still matched to its bound root. Matched that way, only contexts that were
+        // observed count: the implicit global member alone never raises a result for it.
+        $matchedByRootOnly = $targetRoots === [];
+        $ownRoot = $matchedByRootOnly ? $this->boundConfigurationRoot($target, $inventory) : null;
+        if ($ownRoot !== null) {
+            $targetRoots[$ownRoot] = true;
+        }
         if ($targetRoots === []) {
             return null;
         }
@@ -1456,12 +1677,16 @@ final class AdvisoryEvaluator
                         'upload_enabled' => in_array(strtolower((string) $effective['session.upload_progress.enabled']), self::INI_TRUE_VALUES, true),
                         'serializer' => strtolower($effective['session.serialize_handler'] ?? 'php'),
                         'default_location' => $path === null || $path === '',
+                        'observed' => isset($contexts[$context]),
                     ];
                 }
             }
         }
 
         foreach ($groups as $members) {
+            if ($matchedByRootOnly) {
+                $members = array_values(array_filter($members, static fn(array $member): bool => $member['observed']));
+            }
             // The advisory requires identical serializers for every reader and writer of a
             // shared store while upload progress is enabled, so any difference is reported.
             $writers = array_filter($members, static fn(array $member): bool => $member['upload_enabled']);

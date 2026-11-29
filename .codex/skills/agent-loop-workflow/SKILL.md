@@ -1,6 +1,8 @@
 ---
 name: agent-loop-workflow
 description: Operate a governed agent-loop task end to end, including implementation requests, by routing through enter/finish and obeying the lifecycle kernel's structured next step instead of reproducing workflow policy in host prose.
+metadata:
+  author: Lars Moelleken <lars@moelleken.org>
 ---
 
 # Agent Loop Workflow
@@ -17,6 +19,43 @@ vendor/bin/agent-loop enter <task-id> --format=json
 Obey `next_action_kind` / `next_action` from that result. `AGENTS.md` already defines how to treat each kind, so this skill does not restate it: a third copy of a rule the router and the result both carry is a second source of truth that can drift from its authority.
 
 A task router may choose a specialist skill, never a lifecycle phase. Only the current result routes task start/progress, Recall or repair, Learning, review, and close.
+
+### Human-decision recommendations
+
+Every current `next_action_kind=decision_required` question now includes a separate
+`human_decision.recommendation`. Treat its `suggested_choice`, `reason`, and
+`evidence_keys` as **advice, never authorization**. Show the recommendation
+alongside the exact approval subject and supported choices; do not execute
+`approve`, `accept-risk`, review acknowledgement, supersession, or Learning
+on its behalf. An `abstain` means the available evidence cannot support a
+recommendation, not that the human gate can be skipped.
+
+Without explicitly configured inference, recommendations are conservative
+local rules. When a project explicitly sets
+`interaction.decision_advice.mode=assist` with
+`provider=system_one`, an endpoint, and
+`data_classification=public_metadata`, the optional model can advise at
+the existing human gate. `shadow` records its selected option without
+changing the visible recommendation; `off` makes no network request.
+The adapter receives **only counts and decision category**, never Contract
+goals, paths, tasks, reviews, or private text. It does not know enough to
+verify human approval. Provider failure falls back to deterministic advice.
+Repository `init.json` is **not trusted operator consent**. Automated human-gate
+provider calls additionally require the trusted launcher to set an exact
+`AGENT_LOOP_DECISION_APPROVED_ENDPOINT`, and, if a token environment variable
+is configured, an exact `AGENT_LOOP_DECISION_APPROVED_TOKEN_ENV`. Never
+supply grants through repository-controlled files or load credentials solely
+because `token_env` appears in a project configuration.
+
+### Optional host-neutral specialist hint
+
+After `enter`, only when specialist selection could materially change the first investigation, a developer may explicitly request read-only advice:
+
+```bash
+vendor/bin/agent-loop decision route --mode=assist --task-id=<task-id> --contract-revision=<approved-revision> --data-classification=public --public-state="<public-only short task summary>" --endpoint="https://<explicit trusted host>/v1/systemone" --token-env=DECISION_MODEL_TOKEN --format=json
+```
+
+`off` is the default and makes no network request. `rules` leaves existing host routing unchanged; `shadow` records an observed decision-model choice without surfacing it as a hint. Use only public task text, never automatically forward Contract, Session or Recall contents. A non-null `routing_hint` in `assist` is optional advisory input to the invoking host, not a command to call the specialist. The host retains final selection and must obey the unchanged `enter` result. If the provider abstains or fails, continue without a hint. Never interpret a routing receipt as approval, mutation authority, or lifecycle state.
 
 ## End-to-End Implementation Front Door
 
@@ -51,13 +90,13 @@ Then obey the returned `next_action_kind` / `next_action` until `none` / complet
 
 ## Decision & Review Presentation
 
-Before asking for any `decision_required` action, present the smallest complete developer-readable projection of the decision subject. Use the task's configured `prompting.language` for explanatory prose. Read the normalized `prompting` projection from `agent-loop workflow context <task-id> --format=json` when needed; the default is `en`. Preserve exact source text, technical identifiers, paths, commands, citations, and machine-readable status tokens. For explanatory messages from pipeline Attention, translate the explanation for the developer while retaining the exact owner evidence.
+Before asking for any `decision_required` action, present the smallest complete developer-readable projection of the decision subject. When the owner result carries `human_decision.card`, that card **is** the decision card: present its content fields (title, subject, why now, may change, out of scope, proof, unknown, what it authorizes, choices) and keep commands, paths and identifiers verbatim. Its `language` is the language the card text is written in and `requested_language` is what the session or project asked for; when `unknown` says the text needs translating, translate only the prose. Do not write a second card of your own. Only when `card` is absent or `null`, compose one from the `human_decision` subject as described below. Use the task's configured `prompting.language` (or the host session language, see below) for your own explanatory prose. Read the normalized `prompting` projection from `agent-loop workflow context <task-id> --format=json` when needed; the default is `en`. Preserve exact source text, technical identifiers, paths, commands, citations, and machine-readable status tokens. For explanatory messages from pipeline Attention, translate the explanation for the developer while retaining the exact owner evidence.
 
 Apply this contract only when the current owner result says `decision_required`. Follow `command`, `command_template`, and `host_work` without turning them into confirmation questions. Ordinary review acknowledgement and Learning disposition remain agent work unless the owner explicitly marks a human decision as required.
 
 The message must make the human's choice clear:
 
-**Approval briefing first, details second.** Before any approval question, give a short, plain-language decision card grounded in the current `human_decision` projection (or equivalent owner evidence), not a generic progress summary. Cover: **what exact revision/digest is being approved and why now; what will be allowed to change; what remains explicitly out of scope; what proof exists versus what is unverified; what approving, requesting changes, or declining actually does**. For a revision, summarize changes relative to the last genuinely approved baseline when owner evidence provides one. If a required fact is unavailable, mark it unknown rather than inventing it. Never say tests passed when only a validation plan exists. Brevity removes filler, not conditions, unresolved risks or identity anchors.
+**Approval briefing first, details second.** Before any approval question, give a short, plain-language decision card grounded in the current `human_decision` projection (prefer `human_decision.card`; this paragraph describes what to cover when you must compose the card yourself), not a generic progress summary. Cover: **what exact revision/digest is being approved and why now; what will be allowed to change; what remains explicitly out of scope; what proof exists versus what is unverified; what approving, requesting changes, or declining actually does**. For a revision, summarize changes relative to the last genuinely approved baseline when owner evidence provides one. If a required fact is unavailable, mark it unknown rather than inventing it. Never say tests passed when only a validation plan exists. Brevity removes filler, not conditions, unresolved risks or identity anchors.
 
 Keep the card readable at a glance; offer the full typed Contract/review evidence immediately below it or through existing owner-backed links. If `control_plane_presentation.status=ready`, include its exact task URL as an optional rich view. If it is `unreachable` and a `start_command` exists, show that command as an explicit **manual** option; do not auto-start a service, assume a URL is live, or treat viewing the UI as approval. For `wrong_project`, `wrong_service`, `probe_failed`, or missing UI, retain the CLI/JSON evidence and do not fabricate a clickable task URL. Never replace an exact Contract or review record with a compressed paraphrase.
 

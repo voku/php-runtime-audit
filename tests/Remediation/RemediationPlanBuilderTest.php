@@ -554,6 +554,47 @@ final class RemediationPlanBuilderTest extends TestCase
         }
     }
 
+    public function test_omitted_assessments_surface_as_a_report_warning(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $sourceId = $inventory['facts'][0]['source_id'];
+        for ($added = 0; $added < 12; ++$added) {
+            $index = count($inventory['packages']);
+            $inventory['packages'][] = ['name' => sprintf('php8.%d-cli', 3 + $added % 3), 'version' => '8.3.' . $added . '-1'];
+            $inventory['facts'][] = ['fact_id' => 'fact.package.' . $index . '.version', 'key' => 'package.' . $index . '.version', 'value' => '8.3.' . $added . '-1', 'source_id' => $sourceId];
+        }
+        $catalog = \voku\PhpRuntimeAudit\Tests\Advisories\AdvisoryEvaluatorTest::syntheticCatalogWithAdvisoryCount(19);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, $catalog));
+
+        $warnings = (new RemediationPlanBuilder($catalog))->build($report)->warnings;
+        $budgetWarnings = array_filter($warnings, static fn(string $warning): bool => str_contains($warning, 'Not every runtime subject was assessed'));
+        self::assertCount(1, $budgetWarnings);
+        self::assertSame([], array_filter(
+            $this->buildPlanFor('debian-fpm')->warnings,
+            static fn(string $warning): bool => str_contains($warning, 'Not every runtime subject was assessed'),
+        ));
+    }
+
+    public function test_omitted_assessment_targets_surface_as_a_report_warning(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $master = $inventory['workers'][0];
+        for ($child = 1; $child <= 130; ++$child) {
+            $copy = $master;
+            $copy['id'] = 'worker-' . (1000 + $child) . '-1';
+            $copy['pid'] = 1000 + $child;
+            $inventory['workers'][] = $copy;
+        }
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+
+        $warnings = (new RemediationPlanBuilder())->build($report)->warnings;
+        self::assertCount(1, array_filter($warnings, static fn(string $warning): bool => str_contains($warning, 'assessment target limit')));
+        self::assertSame([], array_filter(
+            $this->buildPlanFor('debian-fpm')->warnings,
+            static fn(string $warning): bool => str_contains($warning, 'assessment target limit'),
+        ));
+    }
+
     private function buildPlanFor(string $fixture): RemediationPlan
     {
         $inventory = $this->collectInventory($fixture);
