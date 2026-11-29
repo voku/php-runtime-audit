@@ -19,17 +19,17 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * @phpstan-type ReportSource array{source_id: string, kind: string, locator: string, captured_at: string, captured_digest: string|null, current_digest: string|null, freshness: string}
  * @phpstan-type ReportFact array{fact_id: string, key: string, value: mixed, source_id: string}
  * @phpstan-type ObservationChunk array{sources: list<ReportSource>, facts: list<ReportFact>}
- * @phpstan-type RuntimeAuditReport array{report_schema_version: '1.0', summary: array{observed_at: string, distribution: string|null, distribution_version: string|null, container: bool|null, web_worker_count: int, coverage_count: int, assessment_count: int, verdict_counts: array<string, int>, compromise_evidence: 'unknown'}, records: list<array<string, mixed>>}
+ * @phpstan-type RuntimeAuditReport array{report_schema_version: '1.0', summary: array{observed_at: string, distribution: string|null, distribution_version: string|null, container: bool|null, web_worker_count: int, coverage_count: int, assessment_count: int, omitted_subject_count: int, verdict_counts: array<string, int>, compromise_evidence: 'unknown'}, records: list<array<string, mixed>>}
  */
 final readonly class RuntimeAuditReportBuilder
 {
-    private const MAX_SOURCES_PER_OBSERVATION = 256;
-    private const MAX_FACTS_PER_OBSERVATION = 1024;
+    /** The evidence schema's per-observation limits; larger evidence is split across observations. */
+    public const MAX_FACTS_PER_OBSERVATION = 1024;
+    public const MAX_SOURCES_PER_OBSERVATION = 256;
     public const MAX_REPORT_RECORDS = 16_384;
     public const MAX_REPORT_FACTS = 32_768;
-    private const MAX_ASSESSMENTS = 8192;
-    // The bounded catalog and target limits can produce thousands of individually validated records.
-    public const MAX_REPORT_BYTES = 64 * 1024 * 1024;
+    /** The whole report is evidence input too, so it shares the validator's size limit. */
+    public const MAX_REPORT_BYTES = EvidenceValidator::MAX_INPUT_BYTES;
 
     public function __construct(private EvidenceValidator $validator = new EvidenceValidator()) {}
 
@@ -40,6 +40,47 @@ final readonly class RuntimeAuditReportBuilder
      */
     public function build(array $inventory, array $evaluation): array
     {
+        $report = self::unvalidatedReport($inventory, $evaluation);
+        $bytes = self::encodedLength($report);
+        if ($bytes > self::MAX_REPORT_BYTES) {
+            throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-byte report limit (%d bytes)', self::MAX_REPORT_BYTES, $bytes));
+        }
+
+        $records = [];
+        foreach ($report['records'] as $record) {
+            $type = is_string($record['record_type'] ?? null) ? RecordType::tryFrom($record['record_type']) : null;
+            if ($type === null) {
+                throw new RuntimeException('Generated evidence record has no known record type.');
+            }
+            $records[] = $this->validateRecord($record, $type);
+        }
+        $report['records'] = $records;
+        if (self::encodedLength($report) > self::MAX_REPORT_BYTES) {
+            throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-byte report limit after validation', self::MAX_REPORT_BYTES));
+        }
+
+        return $report;
+    }
+
+    /**
+     * Encoded size of the report that build() would emit for this evidence, so the evaluator can
+     * budget against the real chunked layout, including sources repeated across observations.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    public static function reportBytes(array $inventory, array $evaluation): int
+    {
+        return self::encodedLength(self::unvalidatedReport($inventory, $evaluation));
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     * @phpstan-return RuntimeAuditReport
+     */
+    private static function unvalidatedReport(array $inventory, array $evaluation): array
+    {
         /** @var array<string, ReportSource> $sourcesById */
         $sourcesById = [];
         foreach (array_merge($inventory['sources'], $evaluation['sources']) as $source) {
@@ -48,17 +89,17 @@ final readonly class RuntimeAuditReportBuilder
         /** @var list<ReportFact> $facts */
         $facts = array_merge($inventory['facts'], $evaluation['facts']);
         if (count($facts) > self::MAX_REPORT_FACTS) {
-            throw new RuntimeException('Generated local evidence exceeds the bounded report fact limit.');
+            throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-fact report limit', self::MAX_REPORT_FACTS));
         }
         $assessments = $evaluation['assessments'];
-        if (count($assessments) > self::MAX_ASSESSMENTS) {
-            throw new RuntimeException('Generated local evidence exceeds the bounded assessment limit.');
+        if (count($assessments) > AdvisoryEvaluator::MAX_ASSESSMENTS) {
+            throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-assessment report limit', AdvisoryEvaluator::MAX_ASSESSMENTS));
         }
 
         $timestamp = strtotime($inventory['observed_at']);
         $records = [];
-        foreach ($this->observationChunks($sourcesById, $facts) as $chunk) {
-            $observation = [
+        foreach (self::observationChunks($sourcesById, $facts) as $chunk) {
+            $records[] = [
                 'record_type' => 'observation',
                 'schema_version' => '1.0',
                 'observation_id' => 'observation.runtime-inventory.'
@@ -71,11 +112,10 @@ final readonly class RuntimeAuditReportBuilder
                 'sources' => $chunk['sources'],
                 'facts' => $chunk['facts'],
             ];
-            $records[] = $this->validateRecord($observation, RecordType::Observation);
         }
 
         $coverageEntries = [];
-        foreach ($inventory['coverage'] as $entry) {
+        foreach ([...$inventory['coverage'], ...$evaluation['coverage']] as $entry) {
             $coverageEntries[] = [
                 'subject_id' => $inventory['asset_id'],
                 'check_id' => $entry['check_id'],
@@ -84,16 +124,26 @@ final readonly class RuntimeAuditReportBuilder
                 'gap' => $entry['gap'],
             ];
         }
-        foreach ($evaluation['coverage'] as $entry) {
+        $omitted = $evaluation['omitted_subject_ids'] ?? [];
+        if ($omitted !== []) {
+            // Never imply full coverage: subjects beyond the assessment budget are reported as not assessed.
+            $listed = implode(', ', array_slice($omitted, 0, 12)) . (count($omitted) > 12 ? ', ...' : '');
+            $gap = sprintf(
+                'The report budget (%d assessments, one per advisory and runtime subject, within the %d-byte report limit) was reached, so %d runtime subject(s) were not assessed. Running web workers were assessed first, then CLI runtimes, then packages, then further identical workers of an already assessed runtime. Not assessed: %s.',
+                AdvisoryEvaluator::MAX_ASSESSMENTS,
+                self::MAX_REPORT_BYTES,
+                count($omitted),
+                $listed,
+            );
             $coverageEntries[] = [
                 'subject_id' => $inventory['asset_id'],
-                'check_id' => $entry['check_id'],
-                'status' => $entry['status'],
-                'evidence_ids' => array_values(array_unique($entry['evidence_ids'])),
-                'gap' => $entry['gap'],
+                'check_id' => 'advisory.assessment-budget',
+                'status' => 'blocked',
+                'evidence_ids' => [],
+                'gap' => strlen($gap) > 1000 ? substr($gap, 0, 997) . '...' : $gap,
             ];
         }
-        $coverageRecord = [
+        $records[] = [
             'record_type' => 'coverage',
             'schema_version' => '1.0',
             'record_id' => 'coverage.runtime-inventory.'
@@ -102,9 +152,8 @@ final readonly class RuntimeAuditReportBuilder
             'recorded_at' => $inventory['observed_at'],
             'entries' => $coverageEntries,
         ];
-        $records[] = $this->validateRecord($coverageRecord, RecordType::Coverage);
         foreach ($assessments as $assessment) {
-            $records[] = $this->validateRecord($assessment, RecordType::Assessment);
+            $records[] = $assessment;
         }
         if (count($records) > self::MAX_REPORT_RECORDS) {
             throw new RuntimeException('Generated local evidence exceeds the bounded report record limit.');
@@ -117,19 +166,40 @@ final readonly class RuntimeAuditReportBuilder
             'web_worker_count' => count($inventory['workers']),
             'coverage_count' => count($coverageEntries),
             'assessment_count' => count($assessments),
-            'verdict_counts' => $this->verdictCounts($assessments),
+            'omitted_subject_count' => count($omitted),
+            'verdict_counts' => self::verdictCounts($assessments),
             'compromise_evidence' => 'unknown',
         ];
-        $report = ['report_schema_version' => '1.0', 'summary' => $summary, 'records' => $records];
-        $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        if (strlen($json) > self::MAX_REPORT_BYTES) {
-            throw new RuntimeException(sprintf(
-                'Generated report exceeds the %d MiB output limit.',
-                intdiv(self::MAX_REPORT_BYTES, 1024 * 1024),
-            ));
-        }
 
-        return $report;
+        return ['report_schema_version' => '1.0', 'summary' => $summary, 'records' => $records];
+    }
+
+    /**
+     * Name the inventory and advisory parts, so an oversized inventory is recognisable as such:
+     * the evaluator keeps assessments within the budget, but inventory and catalog-level evidence
+     * is always emitted.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param AdvisoryEvaluation $evaluation
+     */
+    private static function oversizedEvidence(array $inventory, array $evaluation, string $limit): RuntimeException
+    {
+        return new RuntimeException(sprintf(
+            'Generated local evidence exceeds %s: inventory evidence (%d facts, %d sources, %d bytes) plus advisory evidence (%d facts, %d sources, %d assessments, %d bytes).',
+            $limit,
+            count($inventory['facts']),
+            count($inventory['sources']),
+            self::encodedLength([$inventory['facts'], $inventory['sources']]),
+            count($evaluation['facts']),
+            count($evaluation['sources']),
+            count($evaluation['assessments']),
+            self::encodedLength([$evaluation['facts'], $evaluation['sources'], $evaluation['assessments']]),
+        ));
+    }
+
+    private static function encodedLength(mixed $value): int
+    {
+        return strlen(json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     /**
@@ -137,7 +207,7 @@ final readonly class RuntimeAuditReportBuilder
      * @phpstan-param list<ReportFact> $facts
      * @phpstan-return list<ObservationChunk>
      */
-    private function observationChunks(array $sourcesById, array $facts): array
+    private static function observationChunks(array $sourcesById, array $facts): array
     {
         if ($facts === []) {
             throw new RuntimeException('Generated local evidence contains no facts.');
@@ -156,7 +226,7 @@ final readonly class RuntimeAuditReportBuilder
         /** @var array<string, true> $retainedSourceIds */
         $retainedSourceIds = [];
         foreach ($facts as $fact) {
-            $factSourceIds = $this->sourceIdsForFact($fact, $sourceIdsByLocator, $sourcesById);
+            $factSourceIds = self::sourceIdsForFact($fact, $sourceIdsByLocator, $sourcesById);
             if (count($factSourceIds) > self::MAX_SOURCES_PER_OBSERVATION) {
                 throw new RuntimeException('Generated local evidence fact exceeds the bounded source limit.');
             }
@@ -211,7 +281,7 @@ final readonly class RuntimeAuditReportBuilder
      * @param array<string, ReportSource> $sourcesById
      * @return list<string>
      */
-    private function sourceIdsForFact(array $fact, array $sourceIdsByLocator, array $sourcesById): array
+    private static function sourceIdsForFact(array $fact, array $sourceIdsByLocator, array $sourcesById): array
     {
         $sourceIds = [$fact['source_id']];
         $pendingValues = [$fact['value']];
@@ -290,7 +360,7 @@ final readonly class RuntimeAuditReportBuilder
      * @phpstan-param list<AdvisoryAssessment> $assessments
      * @phpstan-return array<string, int>
      */
-    private function verdictCounts(array $assessments): array
+    private static function verdictCounts(array $assessments): array
     {
         $counts = ['verified_fixed' => 0, 'potentially_affected' => 0, 'unknown' => 0, 'needs_investigation' => 0];
         foreach ($assessments as $assessment) {
