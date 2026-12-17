@@ -143,7 +143,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('unknown', $assessmentsBySubject[$executableId]['patch_status']);
     }
 
-    public function test_vendor_catalog_package_names_are_always_assessed_as_package_subjects(): void
+    public function test_vendor_catalog_package_names_are_recognised_as_package_subjects(): void
     {
         $inventory = $this->collectInventory('rhel10-fpm');
         $packageSourceId = null;
