@@ -32,11 +32,17 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('unknown', $assessment['CVE-2026-115560']['patch_status']);
         self::assertSame('unknown', $assessment['CVE-2026-115560']['verdict']);
         self::assertSame('unknown', $assessment['CVE-2026-109618']['compromise_evidence']['status']);
+        // No vendor rule is sourced for the 2026-12-17 advisories, so none can be reported fixed.
+        foreach (AdvisoryCatalog::load()->advisories as $advisory) {
+            if ($advisory['revision'] === '2026-12-17') {
+                self::assertSame('unknown', $assessment[$advisory['cve']]['patch_status'], $advisory['cve']);
+            }
+        }
 
         /** @var RuntimeAuditReport $report */
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
-        // 5 runtime targets (including the inactive FPM executable) x 19 bundled advisories.
-        self::assertSame(95, $report['summary']['assessment_count']);
+        // 5 runtime targets (including the inactive FPM executable) x 34 bundled advisories.
+        self::assertSame(170, $report['summary']['assessment_count']);
         self::assertSame(5, $report['summary']['coverage_count']);
         self::assertSame('unknown', $report['summary']['compromise_evidence']);
         self::assertSame('coverage', $report['records'][1]['record_type']);
@@ -170,7 +176,9 @@ final class AdvisoryEvaluatorTest extends TestCase
             ];
         }
 
-        [, $evaluation] = $this->evaluateInventory($inventory);
+        // Pinned to 19 advisories so all subjects fit the assessment budget: this test covers
+        // package-name recognition; budget omission is covered by the budget tests.
+        [, $evaluation] = $this->evaluateInventory($inventory, self::syntheticCatalogWithAdvisoryCount(19));
         $assessmentsBySubject = [];
         foreach ($evaluation['assessments'] as $assessment) {
             $assessmentsBySubject[$assessment['subject_id']] = $assessment;
@@ -475,10 +483,10 @@ final class AdvisoryEvaluatorTest extends TestCase
 
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         // The 128 selected targets are then admitted within the 256-assessment report budget:
-        // 256 / 19 bundled advisories = 13 targets, so both omissions are reported.
-        self::assertSame(13 * 19, $report['summary']['assessment_count']);
-        self::assertSame(128 - 13, $report['summary']['omitted_subject_count']);
-        self::assertCount(128 - 13, $evaluation['omitted_subject_ids'] ?? []);
+        // 256 / 34 bundled advisories = 7 targets, so both omissions are reported.
+        self::assertSame(7 * 34, $report['summary']['assessment_count']);
+        self::assertSame(128 - 7, $report['summary']['omitted_subject_count']);
+        self::assertCount(128 - 7, $evaluation['omitted_subject_ids'] ?? []);
         $coverageGaps = [];
         foreach ($report['records'] as $record) {
             foreach (is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
@@ -490,7 +498,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertIsString($coverageGaps['advisory.assessment_targets'] ?? null);
         self::assertStringContainsString('omitted 73', $coverageGaps['advisory.assessment_targets']);
         self::assertIsString($coverageGaps['advisory.assessment-budget'] ?? null);
-        self::assertStringContainsString('115 runtime subject(s) were not assessed', $coverageGaps['advisory.assessment-budget']);
+        self::assertStringContainsString('121 runtime subject(s) were not assessed', $coverageGaps['advisory.assessment-budget']);
     }
 
     public function test_report_supports_the_catalog_and_runtime_assessment_limits_together(): void
@@ -1403,7 +1411,7 @@ final class AdvisoryEvaluatorTest extends TestCase
                 self::fail('Advisory mitigation facts include source metadata and an as-of revision.');
             }
             self::assertStringStartsWith('https://', $sources[$fact['source_id']]['locator']);
-            self::assertSame('2026-11-19', $value['as_of']);
+            self::assertSame('2026-12-17', $value['as_of']);
             self::assertStringStartsWith('https://', $value['source_url']);
             self::assertNotSame('', $value['revision']);
         }
@@ -2216,6 +2224,9 @@ final class AdvisoryEvaluatorTest extends TestCase
         $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
         self::assertIsArray($data['advisories']);
+        // Trim the bundled catalog when fewer advisories are asked for, so budget tests stay
+        // independent of how many advisories are bundled.
+        $data['advisories'] = array_slice($data['advisories'], 0, $count);
         $template = $data['advisories'][0];
         for ($index = count($data['advisories']); $index < $count; ++$index) {
             $copy = $template;

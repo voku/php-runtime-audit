@@ -1,0 +1,160 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-17 before calling agent-loop finish PRA-17",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-17T15:11:00+00:00",
+            "approved_by": "voku",
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-17/contract.json",
+                "sha256": "sha256:42177fcb8dc968da887bab925aba3c84c56080db349a7db912213646e49abf26"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-17",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "The catalog loads with as_of 2026-12-17 and 34 unique CVEs/GHSAs; each of the 15 December entries has revision 2026-12-17, its GHSA source_url, fixed_upstream exactly {8.2: 8.2.37, 8.3: 8.3.38, 8.4: 8.4.29, 8.5: 8.5.14, 8.6: 8.6.1}, empty mitigations and empty vendor_rules, pinned by a data-provider test.",
+                "October and November entries are byte-for-byte unchanged.",
+                "Without vendor rules every December advisory yields patch_status unknown; no assessment becomes verified_fixed or safe.",
+                "Budget tests assert 7 x 34 = 238 assessments for the bundled catalog and report the omitted subjects as a blocked advisory.assessment-budget entry; the synthetic 19-advisory budget test still asserts 13 x 19.",
+                "README advisory list, as-of date and per-report subject count (7) and CHANGELOG match the catalog."
+            ],
+            "goal": "Add the 15 php-src advisories released 2026-12-17 to the bundled catalog as data only (CVE-2026-151113, 150630, CVE-2024-8928, CVE-2026-150739, 150387, 151070, 151083, 150691, 150690, 151112, 150728, 151055, 151056, 128988, 150185), in ChangeLog order (Apache and Core first), each with its GHSA source_url, revision 2026-12-17, fixed_upstream 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1 as listed for every branch in the PHP 8 ChangeLog and the 2026-12-17 php.net release announcement, no mitigations (GHSA pages were not readable from the session, so none is sourced) and no vendor_rules; catalog as_of becomes 2026-12-17 (34 advisories). No evaluator or verdict code changes: the assessment budget becomes floor(256/34)=7 runtime subjects per report, and subjects beyond it keep being reported as a blocked advisory.assessment-budget coverage entry. Update catalog/evaluator tests for the new counts and date, make syntheticCatalogWithAdvisoryCount() trim the bundled catalog when asked for fewer advisories, keep the package-name recognition test on a fixed 19-advisory catalog so it tests name matching rather than the budget, and update README and CHANGELOG (noting CVE-2024-8928 is recorded as upstream published it).",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-17/contract.json",
+                "sha256": "sha256:42177fcb8dc968da887bab925aba3c84c56080db349a7db912213646e49abf26"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-17/contract.json",
+                "sha256": "sha256:42177fcb8dc968da887bab925aba3c84c56080db349a7db912213646e49abf26"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-17:92116a1df71007cd",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:7b75a40ad7d3b774a68ba89a85ec5c4075e4e75303703d47829e1f40b8190fb7",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:329ebf4d0c6c3d9a04a27c46f174d2078898b583fcdfc3af9f6fdd1780c272bd"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-17:92116a1df71007cd",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "1fe26ce2f6ef8359b69887159fc2799b9e8c14644d5c40e3b6a0d7efd56f6448",
+            "compilation_id": "compilation.PRA-17.2026-12-17-151100.393bcd22",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "f679c45b751b7e8ff83e40ca18170335fd3117c0f2c6c89cea51cdc6c32ecc9b",
+            "source": {
+                "path": ".agent-loop/recall/PRA-17/meta.json",
+                "sha256": "sha256:550efa6bda6d874cfb75c6807eb8b2137e731d76fccd964aabd09be371fe25ff"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-17/reviews/PRA-17.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "df5aee9a0c60a506752d5d1e47277ea623ef01f0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-17-pra-17-r2-091aba60",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-17-pra-17-r2-091aba60/session.json",
+                "sha256": "sha256:137da68f0ab53cfb2c345b3838b816add68e2b3dbe0a3bce121e00b5be5df547"
+            },
+            "state": "active",
+            "task_id": "PRA-17"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-17 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-17",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:9e54f4073984ed89a38175a4ba6cc12b9a7c84975fba296f6ef83eab361d5c85",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-17:92116a1df71007cd",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-17"
+}

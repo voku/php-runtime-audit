@@ -20,7 +20,7 @@ final class AdvisoryCatalogTest extends TestCase
         $advisories = $this->byCve($catalog);
         $expected = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'];
 
-        self::assertSame('2026-11-19', $catalog->asOf);
+        self::assertSame('2026-12-17', $catalog->asOf);
         foreach (['CVE-2026-115560', 'CVE-2026-126714'] as $cve) {
             self::assertArrayHasKey($cve, $advisories);
             self::assertSame($expected, $advisories[$cve]['fixed_upstream']);
@@ -88,10 +88,61 @@ final class AdvisoryCatalogTest extends TestCase
         $november = array_filter($catalog->advisories, static fn(array $advisory): bool => $advisory['revision'] === '2026-11-19');
 
         self::assertCount(17, $november);
-        self::assertCount(19, $catalog->advisories);
+        self::assertCount(34, $catalog->advisories);
         // One entry per CVE and one per GHSA: no advisory is listed twice under another id.
-        self::assertCount(19, array_unique(array_column($catalog->advisories, 'cve')));
+        self::assertCount(34, array_unique(array_column($catalog->advisories, 'cve')));
+        self::assertCount(34, array_unique(array_column($catalog->advisories, 'source_url')));
         self::assertCount(17, array_unique(array_column($november, 'source_url')));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function decemberAdvisories(): iterable
+    {
+        // In PHP 8 ChangeLog order for 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 (released 2026-12-17).
+        yield 'CVE-2026-151113' => ['CVE-2026-151113', '6mvj-rw88-vq2q'];
+        yield 'CVE-2026-150630' => ['CVE-2026-150630', 'q3c8-9r63-7m6r'];
+        // Recorded as upstream published it, although the id carries a 2024 prefix.
+        yield 'CVE-2024-8928' => ['CVE-2024-8928', '626f-5vcj-8h2p'];
+        yield 'CVE-2026-150739' => ['CVE-2026-150739', '2cjx-4p9f-p5vq'];
+        yield 'CVE-2026-150387' => ['CVE-2026-150387', 'q8fm-p8fx-h6r6'];
+        yield 'CVE-2026-151070' => ['CVE-2026-151070', '2pc2-jj6q-5rph'];
+        yield 'CVE-2026-151083' => ['CVE-2026-151083', '588p-2r25-9crr'];
+        yield 'CVE-2026-150691' => ['CVE-2026-150691', '72xx-jh52-448m'];
+        yield 'CVE-2026-150690' => ['CVE-2026-150690', '846w-7xwm-8x7c'];
+        yield 'CVE-2026-151112' => ['CVE-2026-151112', 'jh9v-8282-q3w8'];
+        yield 'CVE-2026-150728' => ['CVE-2026-150728', '8mvj-9vcm-2r68'];
+        yield 'CVE-2026-151055' => ['CVE-2026-151055', 'm3cq-rxj5-32q9'];
+        yield 'CVE-2026-151056' => ['CVE-2026-151056', '2j6r-mvv5-p6pf'];
+        yield 'CVE-2026-128988' => ['CVE-2026-128988', '8w5p-3fr7-83xp'];
+        yield 'CVE-2026-150185' => ['CVE-2026-150185', 'm3cg-vcm6-v2vc'];
+    }
+
+    #[DataProvider('decemberAdvisories')]
+    public function test_bundled_catalog_carries_the_december_advisory(string $cve, string $ghsa): void
+    {
+        $advisories = $this->byCve(AdvisoryCatalog::load());
+
+        self::assertArrayHasKey($cve, $advisories);
+        $advisory = $advisories[$cve];
+        self::assertSame('https://github.com/php/php-src/security/advisories/GHSA-' . $ghsa, $advisory['source_url']);
+        self::assertSame('2026-12-17', $advisory['revision']);
+        // Every supported branch, 8.6 included: the ChangeLog lists the fix in each release.
+        self::assertSame(['8.2' => '8.2.37', '8.3' => '8.3.38', '8.4' => '8.4.29', '8.5' => '8.5.14', '8.6' => '8.6.1'], $advisory['fixed_upstream']);
+        // No mitigation or vendor backport is sourced for the December advisories yet.
+        self::assertSame([], $advisory['mitigations']);
+        self::assertSame([], $advisory['vendor_rules']);
+    }
+
+    public function test_bundled_catalog_appends_every_2026_12_17_advisory_once_in_changelog_order(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $december = array_values(array_filter($catalog->advisories, static fn(array $advisory): bool => $advisory['revision'] === '2026-12-17'));
+
+        self::assertSame($december, array_slice($catalog->advisories, 19));
+        self::assertSame(
+            array_map(static fn(array $row): string => $row[0], array_values(iterator_to_array(self::decemberAdvisories()))),
+            array_column($december, 'cve'),
+        );
     }
 
     public function test_cve_126714_upload_progress_mitigation_is_only_partial(): void

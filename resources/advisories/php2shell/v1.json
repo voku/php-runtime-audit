@@ -289,6 +289,24 @@
       "vendor_rules": []
     },
     {
+      "cve": "CVE-2026-150691",
+      "title": "JIT memory corruption after a process is terminated during a compilation",
+      "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m",
+      "revision": "2026-12-17",
+      "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
+      "mitigations": [],
+      "vendor_rules": []
+    },
+    {
+      "cve": "CVE-2026-150690",
+      "title": "OPcache shared cache type confusion can crash PHP workers",
+      "source_url": "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c",
+      "revision": "2026-12-17",
+      "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
+      "mitigations": [],
+      "vendor_rules": []
+    },
+    {
       "cve": "CVE-2026-151112",
       "title": "PDO Firebird BLOB fetch can return uninitialized memory",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jh9v-8282-q3w8",
@@ -337,24 +355,6 @@
       "cve": "CVE-2026-150185",
       "title": "Stale multibyte state in shell escaping can hang requests on ZTS builds",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-m3cg-vcm6-v2vc",
-      "revision": "2026-12-17",
-      "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
-      "vendor_rules": []
-    },
-    {
-      "cve": "CVE-2026-150690",
-      "title": "OPcache shared cache type confusion can crash PHP workers",
-      "source_url": "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c",
-      "revision": "2026-12-17",
-      "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
-      "vendor_rules": []
-    },
-    {
-      "cve": "CVE-2026-150691",
-      "title": "JIT memory corruption after a process is terminated during a compilation",
-      "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
