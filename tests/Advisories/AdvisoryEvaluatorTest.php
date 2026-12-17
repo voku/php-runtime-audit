@@ -814,24 +814,32 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('unknown', $this->assessmentMap($evaluation)['CVE-2026-109618']['patch_status']);
     }
 
-    /** @return iterable<string, array{string, string, string}> */
+    /** @return iterable<string, array{0: string, 1: string, 2: string, 3?: string}> */
     public static function vendorBuildsRelativeToTheSourcedFix(): iterable
     {
         yield 'newer dpkg revision of the fixed upstream release' => ['8.2.35-1~deb12u0', 'verified_fixed', 'newer than the sourced fixed build 8.2.35-1~deb12u0'];
-        yield 'newer upstream release than the fixed build' => ['8.2.34-1~deb12u1', 'verified_fixed', 'newer than the sourced fixed build 8.2.34-1~deb12u1'];
+        yield 'newer upstream release than the fixed build, at the upstream fix' => ['8.2.34-1~deb12u1', 'verified_fixed', 'newer than the sourced fixed build 8.2.34-1~deb12u1'];
+        yield 'newer upstream release still below the upstream fix' => ['8.2.34-1~deb12u1', 'unknown', 'neither a later revision of that same vendor build line', '8.2.36'];
+        yield 'another vendor line sorting later, below the upstream fix' => ['8.2.35-0+deb12u9', 'unknown', 'may be another vendor', '8.2.36'];
+        yield 'later revision of the same vendor line, below the upstream fix' => ['8.2.35-1~deb12u0', 'verified_fixed', 'newer than the sourced fixed build 8.2.35-1~deb12u0', '8.2.36'];
         yield 'exact fixed build' => ['8.2.35-1~deb12u1', 'verified_fixed', 'exact sourced fixed vendor package build'];
         yield 'older dpkg revision than the fixed build' => ['8.2.35-1~deb12u2', 'potentially_affected', 'below the sourced fixed build'];
     }
 
     #[DataProvider('vendorBuildsRelativeToTheSourcedFix')]
-    public function test_installed_vendor_build_is_ordered_against_the_sourced_fixed_build(string $fixedVersion, string $patchStatus, string $reason): void
+    public function test_installed_vendor_build_is_ordered_against_the_sourced_fixed_build(string $fixedVersion, string $patchStatus, string $reason, ?string $upstreamFix = null): void
     {
         $inventory = $this->collectInventory('synthetic-debian-integrity');
-        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogWithBookwormFixedVersion('CVE-2026-109618', $fixedVersion));
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogWithBookwormFixedVersion('CVE-2026-109618', $fixedVersion, $upstreamFix));
         $assessment = $this->assessmentMap($evaluation)['CVE-2026-109618'];
 
         self::assertSame($patchStatus, $assessment['patch_status']);
         self::assertStringContainsString($reason, $assessment['rationale']);
+        if ($patchStatus === 'unknown') {
+            self::assertSame('unknown', $this->factMap($evaluation)['advisory.CVE-2026-109618.' . $assessment['subject_id'] . '.applicability'] ?? null);
+
+            return;
+        }
         self::assertContains('fact.worker.1.package_provenance', $assessment['patch_evidence_ids']);
     }
 
@@ -2384,7 +2392,7 @@ final class AdvisoryEvaluatorTest extends TestCase
     /**
      * Synthetic vendor rules for tests only; the bundled catalog carries no November vendor rules.
      */
-    private function catalogWithBookwormFixedVersion(string $cve, string $fixedVersion): AdvisoryCatalog
+    private function catalogWithBookwormFixedVersion(string $cve, string $fixedVersion, ?string $upstreamFix = null): AdvisoryCatalog
     {
         $json = file_get_contents(AdvisoryCatalog::defaultPath());
         self::assertIsString($json);
@@ -2395,6 +2403,10 @@ final class AdvisoryEvaluatorTest extends TestCase
             self::assertIsArray($advisory);
             if ($advisory['cve'] !== $cve) {
                 continue;
+            }
+            if ($upstreamFix !== null) {
+                self::assertIsArray($advisory['fixed_upstream']);
+                $advisory['fixed_upstream']['8.2'] = $upstreamFix;
             }
             self::assertIsArray($advisory['vendor_rules']);
             foreach ($advisory['vendor_rules'] as &$rule) {

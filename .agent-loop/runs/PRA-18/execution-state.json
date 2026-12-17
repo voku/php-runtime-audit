@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:f83f339bc3a5b33e14c2b24f178cb691631e46b7",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
     "history": [
         {
@@ -132,6 +132,44 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:5140c811",
                 "summary": "Implemented: empty dpkg match as complete inventory; trailing-tab fix; upstream-release verdicts with fail-closed guards (dpkg/apk only, no PHP-named record, plain release, listed branch); DpkgVersion ordering so newer vendor builds count as fixed under existing provenance rules; upgrade_php_release action, configuration_review_required, per-runtime summary and merged sections in REPORT.md; disposable checks assert upstream verdicts. Validation passed: composer test (439), analyse, format-check, disposable runtime checks.",
+                "task_id": "PRA-18",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T23:12:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T23:12:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:81ee2991d733b9d746701a56b72c3044e44a42df1345ce37af0ed8aecbdced6d",
+                    "execution-evidence:sha256:a8ebc14d23ba924241d0516ca71f4a75443ef94eae188a9654cb613c9506c964"
+                ],
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:f83f339bc3a5b33e14c2b24f178cb691631e46b7",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "schema_version": "1.0",
+                "task_id": "PRA-18",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:81ee2991d733b9d746701a56b72c3044e44a42df1345ce37af0ed8aecbdced6d",
+                    "execution-evidence:sha256:a8ebc14d23ba924241d0516ca71f4a75443ef94eae188a9654cb613c9506c964"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:f83f339bc3a5b33e14c2b24f178cb691631e46b7",
+                "context_id": "claude-correctness-review-pra-18-a1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:65ed6a4a",
+                "summary": "Material: AdvisoryEvaluator treats any dpkg- or upstream-newer installed build as verified_fixed, including third-party builds (e.g. sury) below the advisory's upstream fix that lack the vendor backport; reproduced verified_fixed for PHP 8.2.35 below upstream fix 8.2.36 against rule 8.2.35-1~deb12u1. Fix: newer counts as fixed only for a same-vendor-line revision increase or a runtime release at/above fixed_upstream; otherwise unknown.",
                 "task_id": "PRA-18",
                 "validation_references": []
             }

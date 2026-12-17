@@ -1356,6 +1356,13 @@ final class AdvisoryEvaluator
                     'reason' => 'The installed vendor package version does not exactly identify the sourced fixed build and cannot be compared safely.',
                 ];
             }
+            if ($comparison > 0 && !$this->newerBuildCoversFix($target['package_version'], $rule['fixed_version'], $advisory)) {
+                return [
+                    'verdict' => 'unknown',
+                    'patch_status' => 'unknown',
+                    'reason' => 'The installed vendor package is newer than the sourced fixed build ' . $rule['fixed_version'] . ', but it is neither a later revision of that same vendor build line nor a release at or above the upstream fix, so it may be another vendor\'s build without the backport.',
+                ];
+            }
             if ($comparison >= 0 && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
                 $identityGap = match ($target['kind']) {
                     'package' => 'the package subject does not prove a running runtime maps to that package',
@@ -1434,6 +1441,7 @@ final class AdvisoryEvaluator
     {
         return $target['kind'] !== 'package'
             && $target['kind'] !== 'unknown'
+            && ($target['kind'] !== 'fpm' || ($target['worker_namespace_verified'] ?? false) === true)
             && $target['deleted'] !== true
             && $target['package'] === null
             && $target['package_version'] === null
@@ -1523,7 +1531,40 @@ final class AdvisoryEvaluator
             return 'unknown';
         }
 
+        if ($comparison > 0 && !$this->newerBuildCoversFix($target['package_version'], $rule['fixed_version'], $advisory)) {
+            return 'unknown';
+        }
+
         return $comparison < 0 ? 'true' : 'false';
+    }
+
+    /**
+     * A build that sorts after the sourced fixed build carries the fix only when it continues that
+     * vendor's own build line (same upstream release and revision, only the final number raised,
+     * e.g. 0ubuntu0.24.04.13 -> .14 or deb12u1 -> deb12u2), or when its upstream release is at or
+     * above the upstream fix. Another vendor's build of the same package name (a PPA, for example)
+     * can sort later without the backport, so anything else is not proof.
+     *
+     * @phpstan-param AdvisoryDefinition $advisory
+     */
+    private function newerBuildCoversFix(string $installed, string $fixed, array $advisory): bool
+    {
+        $installed = trim($installed);
+        $fixed = trim($fixed);
+        $installedUpstream = $this->upstreamVersion($installed);
+        $branch = $this->versionBranch($installed);
+        $upstreamFix = $branch !== null ? ($advisory['fixed_upstream'][$branch] ?? null) : null;
+        if ($installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
+            return true;
+        }
+        if (preg_match('/\A(.*[^0-9])([0-9]+)\z/', $installed, $installedParts) !== 1
+            || preg_match('/\A(.*[^0-9])([0-9]+)\z/', $fixed, $fixedParts) !== 1) {
+            return false;
+        }
+
+        return $installedParts[1] === $fixedParts[1]
+            && str_contains($installedParts[1], '-')
+            && (int) $installedParts[2] > (int) $fixedParts[2];
     }
 
     private function compareVendorVersions(string $installed, string $fixed, ?string $packageManager): ?int
