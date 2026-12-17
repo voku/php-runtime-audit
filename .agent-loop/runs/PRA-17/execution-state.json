@@ -1,11 +1,355 @@
 {
     "attention": null,
-    "candidate_revision": "df5aee9a0c60a506752d5d1e47277ea623ef01f0",
+    "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-17T15:22:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:22:46+00:00",
+                "artifact_references": [],
+                "candidate_revision": "df5aee9a0c60a506752d5d1e47277ea623ef01f0",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "df5aee9a0c60a506752d5d1e47277ea623ef01f0",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "outcome": "completed",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:3b38c425",
+                "summary": "Investigated: PHP 8 ChangeLog and the 2026-12-17 php.net announcement list the same 15 GHSA/CVE fixes in 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1; none was in the catalog. AdvisoryCatalog accepts any major.minor branch, enforces 96 source URLs, 256 catalog facts and 64 advisories; fixed_upstream is only emitted as a reference fact (AdvisoryEvaluator.php:136). The 256-assessment budget gives floor(256/34)=7 subjects; 7 advisory tests pinned the 2026-11-19 date, 19 advisories and the 13-subject budget, and syntheticCatalogWithAdvisoryCount() only appended advisories. GHSA pages were not readable from the session.",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:22:54+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:22:54+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:214581bc9dba7d6cfb69f00614fcb79d92fd4c73edc73c48a855bb79055da17b",
+                    "execution-evidence:sha256:4beeac4a566a0d45a1c0784c50fcdc0732eb49b78be5430dae4ec826548b7915",
+                    "execution-evidence:sha256:203a2a3c546f8d5a0102125ad437572c1ec9cbc4282b6b4a5f066cc07b8d1420",
+                    "execution-evidence:sha256:84828744dd0690b053daf4f9e470771e14fca53f821f38eee70b3d44baf2a4fb",
+                    "execution-evidence:sha256:4c86875e7024693bb20b6be621a21829fae4d5a36a3e231fb1ba86f4c9c94fa5"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:214581bc9dba7d6cfb69f00614fcb79d92fd4c73edc73c48a855bb79055da17b",
+                    "execution-evidence:sha256:4beeac4a566a0d45a1c0784c50fcdc0732eb49b78be5430dae4ec826548b7915",
+                    "execution-evidence:sha256:203a2a3c546f8d5a0102125ad437572c1ec9cbc4282b6b4a5f066cc07b8d1420",
+                    "execution-evidence:sha256:84828744dd0690b053daf4f9e470771e14fca53f821f38eee70b3d44baf2a4fb",
+                    "execution-evidence:sha256:4c86875e7024693bb20b6be621a21829fae4d5a36a3e231fb1ba86f4c9c94fa5"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "context_id": "claude-main-session-pra-17",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "outcome": "completed",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:7a5f2027",
+                "summary": "Built: 15 December advisories appended to resources/advisories/php2shell/v1.json in 8.2.37 ChangeLog order (as_of 2026-12-17, fixed_upstream 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1, no mitigations or vendor rules); catalog and evaluator tests updated for 34 advisories, the 7-subject budget and as_of; syntheticCatalogWithAdvisoryCount() trims the catalog; the package-subject test runs on a 19-advisory catalog and is renamed to what it checks; README and CHANGELOG updated. Validation: composer test (399 tests), composer analyse (PHPStan 2.3.6 level max, no errors), composer format-check and the disposable runtime checks all passed.",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:24:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:24:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:55ad708a1bad141b6ba9e91bde91d47cd805b34dc564796721b9db806b53ae35",
+                    "execution-evidence:sha256:1adab58bc343eb8c63ac2c3239ffe40691fb2527b34c88f3b8aea716087d653d",
+                    "execution-evidence:sha256:b4434e086f0287ceab2929af8e27137bc26167978d6882092a823ca8ba2ce8a4",
+                    "execution-evidence:sha256:741c68368daf2eca2645043b55651964749fafb0a118ce51efb6ed96604f0fe1",
+                    "execution-evidence:sha256:9ef4d8f9977daa910b6765409ac14bf90155a0c152d6b4a5638b00822f1c6682"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:55ad708a1bad141b6ba9e91bde91d47cd805b34dc564796721b9db806b53ae35",
+                    "execution-evidence:sha256:1adab58bc343eb8c63ac2c3239ffe40691fb2527b34c88f3b8aea716087d653d",
+                    "execution-evidence:sha256:b4434e086f0287ceab2929af8e27137bc26167978d6882092a823ca8ba2ce8a4",
+                    "execution-evidence:sha256:741c68368daf2eca2645043b55651964749fafb0a118ce51efb6ed96604f0fe1",
+                    "execution-evidence:sha256:9ef4d8f9977daa910b6765409ac14bf90155a0c152d6b4a5638b00822f1c6682"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "context_id": "correctness-reviewer-a51f779d42326e426",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "observations": [
+                    "PHP 8 ChangeLog dates the 8.6.1 section 03 Dec 2026 while the php.net announcement and the other branches release it on 17 Dec; README/CHANGELOG use 2026-12-17.",
+                    "8.2.37/8.3.38 list CVE-2026-150691 before CVE-2026-150690, 8.4.29+ the reverse; the catalog follows the 8.2/8.3 order.",
+                    "The never-fixed assertion for December advisories covers the debian-fpm fixture only; evaluator code shows verified_fixed requires a vendor rule."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:5efe467a",
+                "summary": "Independent reviewer: all 15 December advisories match the PHP 8 ChangeLog (GHSA, CVE, title; fixed in 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1 and nowhere else); October/November entries unchanged; 34 unique CVEs and source URLs; no vendor rules so verified_fixed cannot occur (AdvisoryEvaluator.php:1092-1103, 1358-1361); budget tests assert 7x34 and 13x19; README/CHANGELOG match; tests/Advisories OK (124 tests).",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:28:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:28:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3311bd74c1266a3482236991eaefa1d877c4babe2f7c340fbcca16270f4e6a6a",
+                    "execution-evidence:sha256:bd56a449486cdd113f01cea0d62f6d352707308b0039fe033b132892f991a22f",
+                    "execution-evidence:sha256:ecf6e6d97c9caa9a13ecd51c91f6282addb50712054e86986df44d36c11392de"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3311bd74c1266a3482236991eaefa1d877c4babe2f7c340fbcca16270f4e6a6a",
+                    "execution-evidence:sha256:bd56a449486cdd113f01cea0d62f6d352707308b0039fe033b132892f991a22f",
+                    "execution-evidence:sha256:ecf6e6d97c9caa9a13ecd51c91f6282addb50712054e86986df44d36c11392de"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:cc19f6435ed0e0c41a4ff2d01e7bdb972f19bb86",
+                "context_id": "blindspot-reviewer-a0ee949b6135fd76c",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:ae5fae03",
+                "summary": "Independent blind-spot reviewer: data, tests and budget math correct (399 tests OK; Oct/Nov entries byte-identical; 15 GHSA/CVE/thresholds match the ChangeLog; catalog within caps; bundled fixtures unchanged in subject count). Required: README/CHANGELOG (and a test comment) date 8.6.1 to 2026-12-17 while the PHP 8 ChangeLog section header says 03 Dec 2026; disclose the discrepancy alongside the php.net announcement. Nit: the test comment should say the order follows the 8.2.37/8.3.38 sections. Non-blocking: the 7-subject budget omits one package on rhel10-fpm plus 3 packages (accepted by contract); GHSA pages and CVE-2024-8928 unverified.",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:28:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:28:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:2c3ae5a590612e3864d79df7fb5a5e0eb4c7a0f24e67a7720f99aff45a51383e",
+                    "execution-evidence:sha256:20f37b64108b939107e1c360ee62c760e2788292fccb9070263c90688989bc62",
+                    "execution-evidence:sha256:064e71508ee0d7899c3a8e32bc616d7dbf9ca7bfa5fedcb947cbb5ec7b42234f"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:2c3ae5a590612e3864d79df7fb5a5e0eb4c7a0f24e67a7720f99aff45a51383e",
+                    "execution-evidence:sha256:20f37b64108b939107e1c360ee62c760e2788292fccb9070263c90688989bc62",
+                    "execution-evidence:sha256:064e71508ee0d7899c3a8e32bc616d7dbf9ca7bfa5fedcb947cbb5ec7b42234f"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "context_id": "claude-main-session-pra-17",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "outcome": "completed",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:3150f354",
+                "summary": "Build attempt 2: README and CHANGELOG now say the 15 advisories are fixed in 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1, released together per the php.net announcement of 2026-12-17, and disclose that the PHP 8 ChangeLog dates its 8.6.1 section 03 Dec 2026; CHANGELOG and the decemberAdvisories() comment say the order follows the 8.2.37/8.3.38 sections. composer test (399 tests) and composer format-check pass.",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:29:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:29:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:34c50de6861655a8afc0286406fb6372b9965b1f53ca385a2cbaa2bd68ea018e",
+                    "execution-evidence:sha256:8f6fd0f4cc3dc98687d20ccec5a626e9f9230edb17ed98bb3f5f4523ecc9cd4e",
+                    "execution-evidence:sha256:1af2e0658fa6d93b3c7254b476c57060210aad9d6b2140d29417f433256f1181",
+                    "execution-evidence:sha256:496f2e878e051450f040ba843ce39b98d59d97eab058938ae6f266d7650cc454",
+                    "execution-evidence:sha256:0c91a18a727863fa759635da055f4d6d5096304941a38706040d060e7ae4b6d1"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:34c50de6861655a8afc0286406fb6372b9965b1f53ca385a2cbaa2bd68ea018e",
+                    "execution-evidence:sha256:8f6fd0f4cc3dc98687d20ccec5a626e9f9230edb17ed98bb3f5f4523ecc9cd4e",
+                    "execution-evidence:sha256:1af2e0658fa6d93b3c7254b476c57060210aad9d6b2140d29417f433256f1181",
+                    "execution-evidence:sha256:496f2e878e051450f040ba843ce39b98d59d97eab058938ae6f266d7650cc454",
+                    "execution-evidence:sha256:0c91a18a727863fa759635da055f4d6d5096304941a38706040d060e7ae4b6d1"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "context_id": "correctness-reviewer-a51f779d42326e426",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "observations": [
+                    "Two parenthetical groups sit back to back in the README/CHANGELOG sentence; readability nit only."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:6538d30c",
+                "summary": "Re-review attempt 2: new README/CHANGELOG wording is accurate (ChangeLog dates the 8.6.1 section 03 Dec 2026; the php.net 2026-12-17 announcement releases 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1 together); order claim narrowed to the 8.2.37/8.3.38 sections, which match the catalog exactly; catalog JSON and evaluator test unchanged since the attempt-1 review; tests/Advisories OK (124 tests).",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:30:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:30:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:92c2270f833a0202373ec6b81eb9df51f67d5ee2afe6cabd36de90850aaa4b03",
+                    "execution-evidence:sha256:e45fd8f5b0bc3c8879bdfc162403cd0d46e606550824cdb2a4ab270754caa005",
+                    "execution-evidence:sha256:15ea3166c9aeff7e13684952013756f02f8908d95283f1849af2d2ce5126ec6e",
+                    "execution-evidence:sha256:7ea6ec1705862927410511826d96f7977f9916ecd7a489383db4eff5c8633a5e",
+                    "execution-evidence:sha256:2b3571f1a2d13e16a30322e966900042597476fbaf4943dea7a638bf3f65b856"
+                ],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:92c2270f833a0202373ec6b81eb9df51f67d5ee2afe6cabd36de90850aaa4b03",
+                    "execution-evidence:sha256:e45fd8f5b0bc3c8879bdfc162403cd0d46e606550824cdb2a4ab270754caa005",
+                    "execution-evidence:sha256:15ea3166c9aeff7e13684952013756f02f8908d95283f1849af2d2ce5126ec6e",
+                    "execution-evidence:sha256:7ea6ec1705862927410511826d96f7977f9916ecd7a489383db4eff5c8633a5e",
+                    "execution-evidence:sha256:2b3571f1a2d13e16a30322e966900042597476fbaf4943dea7a638bf3f65b856"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "context_id": "blindspot-reviewer-a0ee949b6135fd76c",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "observations": [
+                    "Follow-up: the 7-subject budget omits a package subject on rhel10-fpm plus 3 packages.",
+                    "Follow-up: GHSA pages and CVE-2024-8928 provenance unverified; December data rests on the ChangeLog and announcement."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:930d2eed",
+                "summary": "Blind-spot re-review attempt 2: required finding resolved; the php.net announcement 2026-12-17-1 confirms 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1 released together on 17 Dec 2026; README/CHANGELOG cite it and disclose the ChangeLog's 03 Dec date for 8.6.1; order claim narrowed to the 8.2.37/8.3.38 sections; scope unchanged; phpunit OK (399 tests).",
+                "task_id": "PRA-17",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T15:30:47+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T15:30:47+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "schema_version": "1.0",
+                "task_id": "PRA-17",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:b4d72919a0f8f7f853aab6fb4734e69cf4a3d5036a50c9ed13c69c554e88b748",
+                    "execution-evidence:sha256:339b28010a1a34aedb72e12d032798b505d01c5c1f281a57b3b5f540a872ac59",
+                    "execution-evidence:sha256:946e75b1627aab9be7ccbbfdcd062b22428c39dbfadbdd242af689299de47e76",
+                    "execution-evidence:sha256:445cbfa898cc54e334293c9d6f410ee0693af4d1ccc8af24dad2e6f916e143e0"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:df5aee9a0c60a506752d5d1e47277ea623ef01f0:a07843456d830c527ff44abfbc4e93425a7049c1",
+                "consistency_references": [
+                    "execution-evidence:sha256:a5e0db6e0450ff929f9fe9363b943be213ec95a48ab18712c08e59ba52734342"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:dd8169b6beeafebd5ee6242b8541e6513e294bb5c4246fd0fe7b248da473a32d",
+                "outcome": "pass",
+                "run_id": "run:PRA-17:92116a1df71007cd",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:acde02283d1fd13c57cf10df36584ca7d825fe208a725a682e48038a811780c8",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-17: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-17 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-17:92116a1df71007cd binds active Session 2026-12-17-pra-17-r2-091aba60 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-17 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-17",
+                "validation_references": [
+                    "execution-evidence:sha256:b4d72919a0f8f7f853aab6fb4734e69cf4a3d5036a50c9ed13c69c554e88b748",
+                    "execution-evidence:sha256:339b28010a1a34aedb72e12d032798b505d01c5c1f281a57b3b5f540a872ac59",
+                    "execution-evidence:sha256:946e75b1627aab9be7ccbbfdcd062b22428c39dbfadbdd242af689299de47e76",
+                    "execution-evidence:sha256:445cbfa898cc54e334293c9d6f410ee0693af4d1ccc8af24dad2e6f916e143e0"
+                ]
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],

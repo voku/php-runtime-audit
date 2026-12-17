@@ -98,7 +98,8 @@ final class AdvisoryCatalogTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function decemberAdvisories(): iterable
     {
-        // In PHP 8 ChangeLog order for 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 (released 2026-12-17).
+        // In the order of the PHP 8 ChangeLog sections for 8.2.37 and 8.3.38; the same 15 fixes are listed for
+        // 8.4.29, 8.5.14 and 8.6.1, released together per the php.net announcement of 2026-12-17.
         yield 'CVE-2026-151113' => ['CVE-2026-151113', '6mvj-rw88-vq2q'];
         yield 'CVE-2026-150630' => ['CVE-2026-150630', 'q3c8-9r63-7m6r'];
         // Recorded as upstream published it, although the id carries a 2024 prefix.
