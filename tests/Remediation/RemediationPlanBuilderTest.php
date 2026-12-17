@@ -618,8 +618,8 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
-        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38.', $firstScreen);
-        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 |', $firstScreen);
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\).', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\) |', $firstScreen);
         // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
         self::assertSame(9, substr_count($markdown, "\n### "));
         self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
@@ -713,6 +713,30 @@ final class RemediationPlanBuilderTest extends TestCase
             $root,
             '2026-10-25T00:00:00Z',
         ))->collect();
+    }
+
+    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(): void
+    {
+        $root = dirname(__DIR__) . '/fixtures/runtime/container-fpm-upstream';
+        $commands = file_get_contents($root . '/commands.json');
+        self::assertIsString($commands);
+        // The fixture runner reads only commands.json, so the filesystem evidence stays the fixture's own.
+        $runnerRoot = sys_get_temp_dir() . '/pra-eol-' . bin2hex(random_bytes(8));
+        mkdir($runnerRoot);
+        file_put_contents($runnerRoot . '/commands.json', str_replace('8.3.36', '7.4.33', $commands));
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($runnerRoot), $root, '2026-10-25T00:00:00Z'))->collect();
+        } finally {
+            unlink($runnerRoot . '/commands.json');
+            rmdir($runnerRoot);
+        }
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
+        $plan = (new RemediationPlanBuilder())->build((new RuntimeAuditReportBuilder())->build($inventory, $evaluation));
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+
+        self::assertStringContainsString('| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |', $markdown);
+        self::assertStringNotContainsString('no vendor backport applies', $markdown);
     }
 
     public function test_a_merged_report_section_keeps_every_advisorys_configuration_review(): void

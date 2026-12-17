@@ -1462,14 +1462,15 @@ final class AdvisoryEvaluator
      */
     private function upstreamBuildAssessment(array $advisory, ?string $version): array
     {
-        $prefix = 'Upstream PHP build: the package database was read completely and no installed PHP package can provide this runtime, so no vendor backport applies.';
+        // The cause leads each reason: REPORT.md summarises a reason by its first sentence.
+        $basis = 'Basis: upstream PHP build (the package database was read completely and no installed PHP package can provide this runtime, so only the upstream release version is evidence).';
         $runtimeUpstream = $this->upstreamVersion($version);
         $branch = $this->versionBranch($version);
         if ($version === null || $runtimeUpstream === null || $branch === null || $runtimeUpstream !== trim($version)) {
             return [
                 'verdict' => 'unknown',
                 'patch_status' => 'unknown',
-                'reason' => $prefix . ' Its version label is not a plain upstream release version, so it is not compared with the upstream fix.',
+                'reason' => 'The runtime version label is not a plain upstream release version, so it is not compared with the upstream fix. ' . $basis,
             ];
         }
         $fixed = $advisory['fixed_upstream'][$branch] ?? null;
@@ -1477,21 +1478,21 @@ final class AdvisoryEvaluator
             return [
                 'verdict' => 'unknown',
                 'patch_status' => 'unknown',
-                'reason' => $prefix . ' This advisory revision lists upstream fixes only for PHP ' . implode(', ', array_keys($advisory['fixed_upstream'])) . ', not for the ' . $branch . ' branch; whether that branch is affected is not encoded.',
+                'reason' => 'This advisory revision lists upstream fixes only for PHP ' . implode(', ', array_keys($advisory['fixed_upstream'])) . ', not for the ' . $branch . ' branch, so whether that branch is affected is not encoded; a branch without listed fixes may be end of life. ' . $basis,
             ];
         }
         if (version_compare($runtimeUpstream, $fixed, '<')) {
             return [
                 'verdict' => 'potentially_affected',
                 'patch_status' => 'potentially_affected',
-                'reason' => $prefix . ' PHP ' . $runtimeUpstream . ' is below the upstream fix ' . $fixed . '; upgrade to PHP ' . $fixed . ' or later.',
+                'reason' => 'PHP ' . $runtimeUpstream . ' is below the upstream fix ' . $fixed . '; upgrade to PHP ' . $fixed . ' or later. ' . $basis,
             ];
         }
 
         return [
             'verdict' => 'verified_fixed',
             'patch_status' => 'verified_fixed',
-            'reason' => $prefix . ' PHP ' . $runtimeUpstream . ' is at or above the upstream fix ' . $fixed . ' (basis: upstream release version; locally patched or modified source is not detected).',
+            'reason' => 'PHP ' . $runtimeUpstream . ' is at or above the upstream fix ' . $fixed . '; locally patched or modified source is not detected. ' . $basis,
         ];
     }
 

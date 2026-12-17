@@ -157,7 +157,12 @@ final class RemediationReportMarkdownRenderer
             $steps[] = sprintf('Review the flagged configuration (%d advisories)', $reviews);
         }
         if ($steps !== []) {
-            return implode('; then ', $steps);
+            // An upgrade does not settle advisories the evidence could not decide; say so next to it.
+            $undecided = ($counts['no_verdict'] ?? 0) > 0
+                ? sprintf(' (%d more advisories have no verdict; see Details)', $counts['no_verdict'])
+                : '';
+
+            return implode('; then ', $steps) . $undecided;
         }
         if ($unknownSubject) {
             return 'Identify which PHP runtime serves this host, then re-run the audit';
@@ -167,7 +172,13 @@ final class RemediationReportMarkdownRenderer
             foreach ($actions as $action) {
                 if (self::bucket($action->kind) === 'no_verdict') {
                     // The first clause carries the cause; later sentences add per-advisory detail.
-                    $clauses = preg_split('/(?<=[.;])\s/', $action->reason ?? $action->why, 2);
+                    $reason = $action->reason ?? $action->why;
+                    // Advisories list different branches, so a branch gap is summarised by the branch alone.
+                    if (preg_match('/\AThis advisory revision lists upstream fixes only for PHP [0-9., ]+, not for the ([0-9]+\.[0-9]+) branch\b/', $reason, $branch) === 1) {
+                        $reasons['no advisory in this pack lists a fix for the PHP ' . $branch[1] . ' branch, which may be end of life; consider moving to a supported PHP branch'] = true;
+                        continue;
+                    }
+                    $clauses = preg_split('/(?<=[.;])\s/', $reason, 2);
                     $reasons[rtrim(is_array($clauses) ? $clauses[0] : '', '.;')] = true;
                 }
             }

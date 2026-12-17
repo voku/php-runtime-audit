@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 5,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
     "history": [
         {
@@ -643,6 +643,44 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:4:a2482ac9",
                 "summary": "PASS. Fresh reviewer re-ran composer test (458 OK), analyse, format-check; fuzzed DpkgVersion against dpkg (4000 pairs, 0 mismatches); tried rollback, pre-release, PPA, suffix and cross-release builds, forged upstream bases and renderer merging without finding a defect.",
+                "task_id": "PRA-18",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T23:40:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T23:40:22+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:bbb99b43b713af47ccd0877be84c3d9e54475e3a50a60deb9d5a1b6b47f0ad90",
+                    "execution-evidence:sha256:11026cbc6d2fb2f41cc37988d765cd785396744c326f369e193bd5fab71224ac"
+                ],
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "schema_version": "1.0",
+                "task_id": "PRA-18",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:bbb99b43b713af47ccd0877be84c3d9e54475e3a50a60deb9d5a1b6b47f0ad90",
+                    "execution-evidence:sha256:11026cbc6d2fb2f41cc37988d765cd785396744c326f369e193bd5fab71224ac"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
+                "context_id": "blindspot-review-a4b16",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:f2debc66",
+                "summary": "B1: upstreamBuildAssessment puts the shared 'Upstream PHP build: ... no vendor backport applies.' sentence before every unknown cause, and the REPORT.md summary takes the first sentence as the cause. On an upstream build of a branch without catalog fixes (e.g. 7.4.33) the summary reads 'No change proposed ... cannot decide 34 advisories: upstream PHP build ... no vendor backport applies', hiding the real cause and reading as reassurance.",
                 "task_id": "PRA-18",
                 "validation_references": []
             }

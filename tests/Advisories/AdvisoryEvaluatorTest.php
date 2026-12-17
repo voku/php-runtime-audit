@@ -878,7 +878,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $affected = $this->assessmentForSubject($evaluation, 'CVE-2024-8928', $worker);
         self::assertNotNull($affected);
         self::assertSame('potentially_affected', $affected['patch_status']);
-        self::assertStringContainsString('PHP 8.3.36 is below the upstream fix 8.3.38; upgrade to PHP 8.3.38 or later.', $affected['rationale']);
+        self::assertStringStartsWith('PHP 8.3.36 is below the upstream fix 8.3.38; upgrade to PHP 8.3.38 or later.', $affected['rationale']);
         foreach (['fact.packages.inventory_count', 'fact.packages.php_named_record_count', 'fact.packages.truncated', 'fact.packages.state'] as $factId) {
             self::assertContains($factId, $affected['patch_evidence_ids']);
         }
@@ -886,12 +886,12 @@ final class AdvisoryEvaluatorTest extends TestCase
         $fixed = $this->assessmentForSubject($evaluation, 'CVE-2026-109618', $worker);
         self::assertNotNull($fixed);
         self::assertSame('verified_fixed', $fixed['patch_status']);
-        self::assertStringContainsString('PHP 8.3.36 is at or above the upstream fix 8.3.36 (basis: upstream release version', $fixed['rationale']);
+        self::assertStringContainsString('PHP 8.3.36 is at or above the upstream fix 8.3.36; locally patched or modified source is not detected. Basis: upstream PHP build', $fixed['rationale']);
 
         $otherBranch = $this->assessmentForSubject($evaluation, 'CVE-2026-129474', $worker);
         self::assertNotNull($otherBranch);
         self::assertSame('unknown', $otherBranch['patch_status']);
-        self::assertStringContainsString('lists upstream fixes only for PHP 8.5, not for the 8.3 branch', $otherBranch['rationale']);
+        self::assertStringStartsWith('This advisory revision lists upstream fixes only for PHP 8.5, not for the 8.3 branch', $otherBranch['rationale']);
         self::assertSame([], $otherBranch['patch_evidence_ids']);
 
         $facts = $this->factMap($evaluation);
