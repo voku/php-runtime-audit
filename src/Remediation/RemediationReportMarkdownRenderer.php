@@ -175,7 +175,11 @@ final class RemediationReportMarkdownRenderer
                     $reason = $action->reason ?? $action->why;
                     // Advisories list different branches, so a branch gap is summarised by the branch alone.
                     if (preg_match('/\AThis advisory revision lists upstream fixes only for PHP [0-9., ]+, not for the ([0-9]+\.[0-9]+) branch\b/', $reason, $branch) === 1) {
-                        $reasons['no advisory in this pack lists a fix for the PHP ' . $branch[1] . ' branch, which may be end of life; consider moving to a supported PHP branch'] = true;
+                        // Only a branch that no assessed advisory covers at all hints at end of life; a newer
+                        // branch is also missing from advisories published before it existed.
+                        $reasons[($counts['fixed'] ?? 0) === 0 && ($counts['upgrade'] ?? 0) === 0
+                            ? 'no advisory in this pack lists a fix for the PHP ' . $branch[1] . ' branch, which may be end of life; consider moving to a supported PHP branch'
+                            : 'these advisories list no fix for the PHP ' . $branch[1] . ' branch, so whether it is affected is not encoded'] = true;
                         continue;
                     }
                     $clauses = preg_split('/(?<=[.;])\s/', $reason, 2);

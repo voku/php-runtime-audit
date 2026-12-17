@@ -715,7 +715,15 @@ final class RemediationPlanBuilderTest extends TestCase
         ))->collect();
     }
 
-    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(): void
+    /** @return iterable<string, array{string, string}> */
+    public static function upstreamBranchGaps(): iterable
+    {
+        yield 'a branch no advisory covers' => ['7.4.33', '| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |'];
+        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |'];
+    }
+
+    #[DataProvider('upstreamBranchGaps')]
+    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(string $version, string $row): void
     {
         $root = dirname(__DIR__) . '/fixtures/runtime/container-fpm-upstream';
         $commands = file_get_contents($root . '/commands.json');
@@ -723,7 +731,7 @@ final class RemediationPlanBuilderTest extends TestCase
         // The fixture runner reads only commands.json, so the filesystem evidence stays the fixture's own.
         $runnerRoot = sys_get_temp_dir() . '/pra-eol-' . bin2hex(random_bytes(8));
         mkdir($runnerRoot);
-        file_put_contents($runnerRoot . '/commands.json', str_replace('8.3.36', '7.4.33', $commands));
+        file_put_contents($runnerRoot . '/commands.json', str_replace('8.3.36', $version, $commands));
         try {
             $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($runnerRoot), $root, '2026-10-25T00:00:00Z'))->collect();
         } finally {
@@ -735,7 +743,7 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
 
-        self::assertStringContainsString('| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |', $markdown);
+        self::assertStringContainsString($row, $markdown);
         self::assertStringNotContainsString('no vendor backport applies', $markdown);
     }
 

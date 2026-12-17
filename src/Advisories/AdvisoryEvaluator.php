@@ -1478,7 +1478,7 @@ final class AdvisoryEvaluator
             return [
                 'verdict' => 'unknown',
                 'patch_status' => 'unknown',
-                'reason' => 'This advisory revision lists upstream fixes only for PHP ' . implode(', ', array_keys($advisory['fixed_upstream'])) . ', not for the ' . $branch . ' branch, so whether that branch is affected is not encoded; a branch without listed fixes may be end of life. ' . $basis,
+                'reason' => 'This advisory revision lists upstream fixes only for PHP ' . implode(', ', array_keys($advisory['fixed_upstream'])) . ', not for the ' . $branch . ' branch, so whether that branch is affected is not encoded (the branch may be end of life, or newer than this advisory). ' . $basis,
             ];
         }
         if (version_compare($runtimeUpstream, $fixed, '<')) {
