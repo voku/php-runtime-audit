@@ -17,6 +17,11 @@ final readonly class RemediationAction
      * @param list<string> $evidenceIds fact_ids from the report's own observation, never fabricated
      * @param list<string> $prerequisites
      * @param list<string> $unknowns explicit open questions; never silently omitted
+     * @param string|null $reason the assessment's own short reason, shown when sections are merged
+     * @param string|null $upgradeFrom the verified upstream runtime version, for upgrade_php_release only
+     * @param string|null $upgradeTo the catalogued upstream fixed version, for upgrade_php_release only
+     * @param string|null $sourceUrl the catalogued advisory source, listed per advisory when sections are merged
+     * @param bool $configurationReview an upgrade proposal whose advisory also has a configuration finding for this subject
      */
     public function __construct(
         public string $actionId,
@@ -34,6 +39,11 @@ final readonly class RemediationAction
         public string $verification,
         public array $unknowns,
         public bool $maintenanceWindowRequired,
+        public ?string $reason = null,
+        public ?string $upgradeFrom = null,
+        public ?string $upgradeTo = null,
+        public ?string $sourceUrl = null,
+        public bool $configurationReview = false,
     ) {
         $this->requiresHumanApproval = true;
     }
@@ -41,6 +51,13 @@ final readonly class RemediationAction
     /** @return array<string, mixed> */
     public function toArray(): array
     {
+        $upgrade = $this->upgradeFrom !== null && $this->upgradeTo !== null
+            ? ['upgrade' => ['from' => $this->upgradeFrom, 'to' => $this->upgradeTo]]
+            : [];
+        if ($this->configurationReview) {
+            $upgrade['configuration_review_required'] = true;
+        }
+
         return [
             'record_type' => 'remediation_action',
             'schema_version' => '1.0',
@@ -60,6 +77,6 @@ final readonly class RemediationAction
             'rollback' => $this->rollback,
             'verification' => $this->verification,
             'unknown' => $this->unknowns,
-        ];
+        ] + $upgrade;
     }
 }

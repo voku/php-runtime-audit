@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/upstream-verdicts.php';
+
 try {
     if (!isset($argv[1], $argv[2]) || !in_array($argv[2], ['fpm', 'apache'], true)) {
         throw new RuntimeException('Expected a disposable report path and runtime kind.');
@@ -21,6 +23,7 @@ try {
     }
     $expectedVersionPrefix = isset($argv[3]) && $argv[3] !== '' ? $argv[3] : null;
     $facts = [];
+    $factValuesById = [];
     $assessments = [];
     foreach ($report['records'] as $record) {
         if (!is_array($record)) {
@@ -30,14 +33,16 @@ try {
             foreach ($record['facts'] as $fact) {
                 if (is_array($fact) && is_string($fact['key'] ?? null)) {
                     $facts[$fact['key']] = $fact['value'] ?? null;
+                    if (is_string($fact['fact_id'] ?? null)) {
+                        $factValuesById[$fact['fact_id']] = $fact['value'] ?? null;
+                    }
                 }
             }
         }
         if (($record['record_type'] ?? null) === 'assessment') {
-            if (($record['patch_status'] ?? null) === 'verified_fixed'
-                || !is_array($record['compromise_evidence'] ?? null)
+            if (!is_array($record['compromise_evidence'] ?? null)
                 || ($record['compromise_evidence']['status'] ?? null) !== 'unknown') {
-                throw new RuntimeException('These source-built PHP images have no verified vendor-package provenance.');
+                throw new RuntimeException('Compromise evidence must stay unknown, independent of patch status.');
             }
             $assessments[] = $record;
         }
@@ -84,24 +89,38 @@ try {
             $expectedVersionPrefix,
         ));
     }
+    // Source-built images: every patch verdict rests on the upstream release, and the runtime's
+    // own version is compared with the catalogued upstream fix instead of staying unknown.
+    $verdictCounts = assertUpstreamReleaseVerdicts($facts, $factValuesById, $assessments);
+    if ($verdictCounts['upstream'] === 0) {
+        throw new RuntimeException('Expected upstream-release patch verdicts for this source-built image, but every assessment stayed unknown.');
+    }
     if ($argv[2] === 'fpm') {
         $setting = $facts['configuration.fpm.session.serialize_handler'] ?? null;
         $poolSeen = is_array($setting) && is_array($setting['files'] ?? null)
             && in_array('/usr/local/etc/php-fpm.d/zz-pra-fixture.conf', $setting['files'], true);
         $investigationSeen = false;
         foreach ($assessments as $assessment) {
-            $investigationSeen = $investigationSeen || (is_string($assessment['record_id'] ?? null)
-                && str_contains($assessment['record_id'], 'CVE-2026-115560')
-                && ($assessment['verdict'] ?? null) === 'needs_investigation'
-                && ($assessment['patch_status'] ?? null) === 'unknown');
+            if (!is_string($assessment['record_id'] ?? null) || !str_contains($assessment['record_id'], 'CVE-2026-115560')
+                || !is_string($assessment['subject_id'] ?? null) || !str_starts_with($assessment['subject_id'], 'worker-')) {
+                continue;
+            }
+            // The configuration finding is its own axis: it is reported as the verdict only while
+            // the patch axis is unknown or fixed; an unpatched runtime keeps potentially_affected.
+            $exposure = $facts['advisory.CVE-2026-115560.' . $assessment['subject_id'] . '.configuration_exposure'] ?? null;
+            $patchStatus = $assessment['patch_status'] ?? null;
+            $expectedVerdict = $patchStatus === 'potentially_affected' ? 'potentially_affected' : 'needs_investigation';
+            $investigationSeen = $investigationSeen || (is_array($exposure)
+                && ($exposure['state'] ?? null) === 'needs_investigation'
+                && ($assessment['verdict'] ?? null) === $expectedVerdict);
         }
         if (!$poolSeen || !$investigationSeen) {
             throw new RuntimeException('Official FPM pool override was omitted or its operational risk was conflated with patch status.');
         }
     }
     echo $argv[2], ' (audited-runtime-version ', $expectedVersionPrefix ?? 'unpinned', '*): ',
-    'real worker/CLI evidence and vendor uncertainty verified; ',
-    (string) $report['summary']['web_worker_count'], " workers.\n";
+    'real worker/CLI evidence verified; ', (string) $verdictCounts['upstream'], ' upstream-release verdicts, ',
+    (string) $verdictCounts['unknown'], ' unknown; ', (string) $report['summary']['web_worker_count'], " workers.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Disposable runtime check failed: ' . $error->getMessage() . "\n");
     exit(1);

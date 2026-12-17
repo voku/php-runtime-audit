@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\Remediation;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
@@ -593,6 +594,78 @@ final class RemediationPlanBuilderTest extends TestCase
             $this->buildPlanFor('debian-fpm')->warnings,
             static fn(string $warning): bool => str_contains($warning, 'assessment target limit'),
         ));
+    }
+
+    public function test_upstream_build_below_the_fix_gets_one_php_release_upgrade_and_keeps_its_fixed_verdicts(): void
+    {
+        $plan = $this->buildPlanFor('container-fpm-upstream');
+
+        $upgrades = array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::UpgradePhpRelease));
+        $fixed = array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::NoActionRequired));
+        self::assertCount(3 * 28, $upgrades);
+        self::assertCount(3 * 2, $fixed, 'Upstream-release fixed verdicts are not downgraded to unknown.');
+        self::assertSame([], array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::UpgradePackage)));
+        foreach ($upgrades as $action) {
+            self::assertSame('8.3.36', $action->upgradeFrom);
+            self::assertContains($action->upgradeTo, ['8.3.37', '8.3.38']);
+            self::assertTrue($action->maintenanceWindowRequired);
+            self::assertStringContainsString('PHP ' . $action->upgradeTo . ' or later', $action->action);
+            self::assertStringNotContainsString(';', $action->action, 'The action text must never read like a shell command.');
+            self::assertSame(['from' => '8.3.36', 'to' => $action->upgradeTo], $action->toArray()['upgrade']);
+        }
+        self::assertSame([], $plan->warnings);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38.', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 |', $firstScreen);
+        // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
+        self::assertSame(9, substr_count($markdown, "\n### "));
+        self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
+        foreach ($upgrades as $action) {
+            self::assertStringContainsString(str_replace('-', '\\-', $action->cve), $markdown);
+        }
+    }
+
+    /** @return iterable<string, array{string, mixed}> */
+    public static function forgedUpstreamReleaseEvidence(): iterable
+    {
+        yield 'a PHP-named package record' => ['packages.php_named_record_count', 1];
+        yield 'a truncated package inventory' => ['packages.truncated', true];
+        yield 'an incomplete package inventory' => ['packages.state', 'incomplete'];
+        yield 'a non-release runtime version' => ['worker.1.version', '8.3.99-custom'];
+    }
+
+    #[DataProvider('forgedUpstreamReleaseEvidence')]
+    public function test_an_upstream_release_basis_needs_its_cited_package_free_evidence(string $key, mixed $value): void
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        $records = $report['records'];
+        foreach ($records as $recordIndex => $record) {
+            if (($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && ($fact['key'] ?? null) === $key) {
+                    $fact['value'] = $value;
+                }
+                $facts[] = $fact;
+            }
+            $record['facts'] = $facts;
+            $records[$recordIndex] = $record;
+        }
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+        $workerActions = array_values(array_filter($plan->actions, static fn($action): bool => str_starts_with($action->subjectId, 'worker-')));
+        self::assertNotSame([], $workerActions);
+        foreach ($workerActions as $action) {
+            self::assertNotSame(RemediationActionKind::UpgradePhpRelease, $action->kind);
+            self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind);
+        }
     }
 
     private function buildPlanFor(string $fixture): RemediationPlan

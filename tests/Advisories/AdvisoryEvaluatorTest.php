@@ -1757,6 +1757,19 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertStringContainsString('also needs investigation', $assessment['rationale']);
         self::assertIsArray($exposure);
         self::assertSame('needs_investigation', $exposure['state']);
+
+        // The upgrade proposal carries the configuration finding: upgrading alone does not resolve it.
+        $plan = (new RemediationPlanBuilder($catalog))->build((new RuntimeAuditReportBuilder())->build($inventory, $evaluation));
+        $actions = array_values(array_filter(
+            $plan->actions,
+            static fn($action): bool => $action->cve === 'CVE-2026-115560' && $action->subjectId === $assessment['subject_id'],
+        ));
+        self::assertCount(1, $actions);
+        self::assertSame('upgrade_package', $actions[0]->kind->value);
+        self::assertTrue($actions[0]->configurationReview);
+        self::assertTrue($actions[0]->toArray()['configuration_review_required'] ?? null);
+        self::assertStringContainsString('upgrading alone does not resolve it', implode(' ', $actions[0]->prerequisites));
+        self::assertNotSame([], array_filter($actions[0]->evidenceIds, static fn(string $id): bool => str_starts_with($id, 'fact.configuration.')));
     }
 
     public function test_schema_and_remediation_accept_needs_investigation_with_verified_fixed_patch(): void

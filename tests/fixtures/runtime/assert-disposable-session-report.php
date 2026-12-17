@@ -8,14 +8,19 @@ declare(strict_types=1);
  * Usage: php assert-disposable-session-report.php <report.json> <scenario> [<remediation-plan.json>]
  *
  * Expectations are deliberately conservative: configuration evidence may raise an investigation,
- * but nothing here may ever look patched (these source-built images have no vendor provenance),
- * compromise stays unknown, and the fixture credential must never appear in any output.
+ * patch verdicts may only come from comparing the source-built runtime's own release with the
+ * upstream fix (these images have no PHP package), compromise stays unknown, and the fixture
+ * credential must never appear in any output.
  */
+
+require __DIR__ . '/upstream-verdicts.php';
 
 const FIXTURE_SECRETS = ['PRA-FIXTURE-SECRET', '10.9.8.7', 'auth='];
 
 /**
- * scenario => [runtime kind, CVE-2026-115560 verdict, 115560 exposure, 126714 exposure, rationale needle|null, redacted save_path scheme|null]
+ * scenario => [runtime kind, CVE-2026-115560 verdict while its patch axis is not potentially_affected
+ * (an unpatched runtime keeps potentially_affected, and the exposure column still applies),
+ * 115560 exposure, 126714 exposure, rationale needle|null, redacted save_path scheme|null]
  *
  * @var array<string, array{string, string, string, string, string|null, string|null}>
  */
@@ -84,6 +89,8 @@ try {
     $facts = [];
     /** @var array<string, true> $factIds */
     $factIds = [];
+    /** @var array<string, mixed> $factValuesById */
+    $factValuesById = [];
     /** @var list<array<mixed>> $assessments */
     $assessments = [];
     foreach ($report['records'] as $record) {
@@ -95,19 +102,20 @@ try {
                 $facts[$fact['key']] = $fact['value'] ?? null;
                 if (is_string($fact['fact_id'] ?? null)) {
                     $factIds[$fact['fact_id']] = true;
+                    $factValuesById[$fact['fact_id']] = $fact['value'] ?? null;
                 }
             }
         }
         if (($record['record_type'] ?? null) === 'assessment') {
-            if (in_array($record['patch_status'] ?? null, ['verified_fixed'], true)
-                || ($record['verdict'] ?? null) === 'verified_fixed'
-                || !is_array($record['compromise_evidence'] ?? null)
+            if (!is_array($record['compromise_evidence'] ?? null)
                 || ($record['compromise_evidence']['status'] ?? null) !== 'unknown') {
-                throw new RuntimeException('Source-built images must never look patched, and compromise must stay unknown.');
+                throw new RuntimeException('Compromise must stay unknown, independent of patch status.');
             }
             $assessments[] = $record;
         }
     }
+
+    assertUpstreamReleaseVerdicts($facts, $factValuesById, $assessments);
 
     // The audited web target: the versioned FPM master, or the first Apache module target.
     $targetId = null;
@@ -151,6 +159,9 @@ try {
     };
 
     $assessment = $assessmentFor('CVE-2026-115560', $subjectPrefix);
+    if (($assessment['patch_status'] ?? null) === 'potentially_affected') {
+        $expectedVerdict = 'potentially_affected';
+    }
     if (($assessment['verdict'] ?? null) !== $expectedVerdict) {
         throw new RuntimeException(sprintf('CVE-2026-115560 verdict for %s: expected %s, got %s.', $argv[2], $expectedVerdict, json_encode($assessment['verdict'] ?? null)));
     }
@@ -164,9 +175,10 @@ try {
             throw new RuntimeException(sprintf('%s exposure for %s: expected %s, got %s.', $cve, $argv[2], $expectedState, $state));
         }
     }
-    // CVE-2026-126714's verdict is patch-driven only; without vendor provenance it stays unknown.
-    if (($assessmentFor('CVE-2026-126714', $subjectPrefix)['verdict'] ?? null) !== 'unknown') {
-        throw new RuntimeException('CVE-2026-126714 verdict must stay patch-driven (unknown) for ' . $argv[2] . '.');
+    // CVE-2026-126714's verdict is patch-driven only: configuration never changes it.
+    $assessment126714 = $assessmentFor('CVE-2026-126714', $subjectPrefix);
+    if (($assessment126714['verdict'] ?? null) !== ($assessment126714['patch_status'] ?? false)) {
+        throw new RuntimeException('CVE-2026-126714 verdict must stay patch-driven for ' . $argv[2] . '.');
     }
     // Mixed CLI/web settings: the CLI subject never inherits a web pool's configuration risk.
     foreach ($assessments as $candidate) {
@@ -198,9 +210,20 @@ try {
             if (!is_array($action) || ($action['cve'] ?? null) !== 'CVE-2026-115560' || ($action['subject_id'] ?? null) !== $subjectPrefix) {
                 continue;
             }
-            if (($action['kind'] ?? null) !== 'investigate_configuration' || ($action['requires_human_approval'] ?? null) !== true
-                || !is_array($action['evidence_ids'] ?? null) || $action['evidence_ids'] === []) {
-                throw new RuntimeException('The remediation action is not a human-gated configuration investigation with evidence.');
+            // A configuration investigation, or an upgrade that carries the configuration finding
+            // along because upgrading alone does not resolve it.
+            $configurationAction = ($action['kind'] ?? null) === 'investigate_configuration'
+                || (in_array($action['kind'] ?? null, ['upgrade_php_release', 'upgrade_package'], true)
+                    && ($action['configuration_review_required'] ?? null) === true);
+            if (!$configurationAction || ($action['requires_human_approval'] ?? null) !== true
+                || !is_array($action['evidence_ids'] ?? null)
+                || array_filter($action['evidence_ids'], static fn(mixed $id): bool => is_string($id) && str_starts_with($id, 'fact.configuration.')) === []) {
+                throw new RuntimeException(sprintf(
+                    'The remediation action is not a human-gated configuration review citing configuration evidence (kind %s, configuration_review_required %s, %d evidence ids).',
+                    json_encode($action['kind'] ?? null),
+                    json_encode($action['configuration_review_required'] ?? null),
+                    is_array($action['evidence_ids'] ?? null) ? count($action['evidence_ids']) : 0,
+                ));
             }
             foreach ($action['evidence_ids'] as $evidenceId) {
                 if (!is_string($evidenceId) || !isset($factIds[$evidenceId])) {

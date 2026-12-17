@@ -179,7 +179,8 @@ final class AdvisoryEvaluator
                     $this->factId($inventory['facts'], 'packages.manager'),
                     $this->factId($inventory['facts'], 'packages.state'),
                 ], static fn(?string $id): bool => $id !== null));
-                if ($rule === null && $this->isUpstreamBuild($inventory, $target)) {
+                $upstreamBuild = $rule === null && $this->isUpstreamBuild($inventory, $target);
+                if ($upstreamBuild) {
                     // The upstream-build verdict rests on the package database being complete and empty.
                     foreach (['packages.inventory_count', 'packages.php_named_record_count', 'packages.truncated'] as $key) {
                         $id = $this->factId($inventory['facts'], $key);
@@ -207,6 +208,9 @@ final class AdvisoryEvaluator
                         'release' => $rule['release'] ?? $this->releaseName($inventory),
                         'package_manager' => $inventory['package_manager'],
                         'upstream_fixed_fact_id' => $fixedUpstreamFact,
+                        // Which kind of evidence a patch verdict rests on: a sourced vendor
+                        // fixed-build rule, or the upstream release of a package-free build.
+                        'patch_basis' => $rule !== null ? 'vendor_rule' : ($upstreamBuild ? 'upstream_release' : null),
                         'reason' => $basis['reason'],
                     ],
                     $sourceId,
