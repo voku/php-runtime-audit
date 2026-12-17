@@ -843,6 +843,29 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertContains('fact.worker.1.package_provenance', $assessment['patch_evidence_ids']);
     }
 
+    /** @return iterable<string, array{string, string, bool}> */
+    public static function newerVendorBuilds(): iterable
+    {
+        yield 'final release at the upstream fix' => ['8.2.36-1', '8.2.7-1ubuntu0.1', true];
+        yield 'epoch-prefixed final release at the upstream fix' => ['1:8.2.36-1', '8.2.7-1ubuntu0.1', true];
+        yield 'tilde release candidate of the upstream fix' => ['8.2.36~rc1-1', '8.2.7-1ubuntu0.1', false];
+        yield 'uppercase release candidate of the upstream fix' => ['8.2.36RC1-1', '8.2.7-1ubuntu0.1', false];
+        yield 'another vendor line below the upstream fix' => ['8.2.10-1ppa1', '8.2.7-1ubuntu0.1', false];
+        yield 'later revision of the same vendor line' => ['8.2.7-1ubuntu0.2', '8.2.7-1ubuntu0.1', true];
+        yield 'later Debian security revision' => ['8.2.35-1~deb12u2', '8.2.35-1~deb12u1', true];
+        yield 'version without a revision below the upstream fix' => ['8.2.10', '8.2.7', false];
+    }
+
+    #[DataProvider('newerVendorBuilds')]
+    public function test_a_newer_vendor_build_covers_the_fix_only_on_its_own_line_or_a_final_upstream_fix(string $installed, string $fixed, bool $covers): void
+    {
+        $advisory = AdvisoryCatalog::load()->advisories[0];
+        $advisory['fixed_upstream'] = ['8.2' => '8.2.36'];
+        $method = new \ReflectionMethod(AdvisoryEvaluator::class, 'newerBuildCoversFix');
+
+        self::assertSame($covers, $method->invoke(new AdvisoryEvaluator(), $installed, $fixed, $advisory));
+    }
+
     public function test_upstream_build_on_a_package_database_without_php_is_compared_with_the_upstream_fix(): void
     {
         [, $evaluation] = $this->evaluate('container-fpm-upstream');

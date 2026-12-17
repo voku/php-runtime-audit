@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:1136bc4e42f58301e1263557f16229f6afd9bdf4",
     "contract_revision": 2,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 3,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
     "history": [
         {
@@ -268,6 +268,46 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:3da9b880",
                 "summary": "Attempt 2 fixes F1: a vendor build sorting after the sourced fixed build is verified_fixed only when it continues the same vendor build line (same prefix, larger final number) or its upstream release is at or above fixed_upstream[branch]; otherwise patch_status and applicability stay unknown. Added provider cases (newer upstream below fix, other vendor line, same line below upstream fix). FPM upstream-build detection now requires worker_namespace_verified. composer test 442 OK, analyse clean, format-check clean.",
+                "task_id": "PRA-18",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T23:19:10+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T23:19:10+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:27bb27029a03db8ee5a0773631f7e4e11688fc6b7cf4158180f88689448d2d95",
+                    "execution-evidence:sha256:b0ffe6faf5517ff67480d2eb354e20f89dceb31e023cf982c24d06568ff3257b",
+                    "execution-evidence:sha256:86ecf67f3755a79a4231443e80ad6a4b44739fbb9638952aea7a5c26948f3461"
+                ],
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:1136bc4e42f58301e1263557f16229f6afd9bdf4",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "schema_version": "1.0",
+                "task_id": "PRA-18",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:27bb27029a03db8ee5a0773631f7e4e11688fc6b7cf4158180f88689448d2d95",
+                    "execution-evidence:sha256:b0ffe6faf5517ff67480d2eb354e20f89dceb31e023cf982c24d06568ff3257b",
+                    "execution-evidence:sha256:86ecf67f3755a79a4231443e80ad6a4b44739fbb9638952aea7a5c26948f3461"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:1136bc4e42f58301e1263557f16229f6afd9bdf4",
+                "context_id": "correctness-review-a6add",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:bbf48b35",
+                "summary": "B1: newerBuildCoversFix treats pre-release vendor builds (8.2.20~rc1-1, 8.2.20RC1-1) as the final upstream release and yields verified_fixed. B2: RemediationPlanBuilder::upstreamReleaseBasis does not require cited packages.manager in dpkg/apk matching basis.package_manager nor packages.inventory_count === 0; forged rpm/count reports still produce fixed verdicts and upgrade actions. B3: REPORT.md merged sections render prerequisites from the lead action only, dropping the configuration-review prerequisite and not marking which advisory needs it.",
                 "task_id": "PRA-18",
                 "validation_references": []
             }

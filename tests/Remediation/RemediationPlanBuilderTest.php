@@ -12,6 +12,7 @@ use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlan;
+use voku\PhpRuntimeAudit\Remediation\RemediationAction;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
@@ -634,6 +635,8 @@ final class RemediationPlanBuilderTest extends TestCase
         yield 'a truncated package inventory' => ['packages.truncated', true];
         yield 'an incomplete package inventory' => ['packages.state', 'incomplete'];
         yield 'a non-release runtime version' => ['worker.1.version', '8.3.99-custom'];
+        yield 'an rpm package database' => ['packages.manager', 'rpm'];
+        yield 'a package inventory with records' => ['packages.inventory_count', 1];
     }
 
     #[DataProvider('forgedUpstreamReleaseEvidence')]
@@ -687,5 +690,38 @@ final class RemediationPlanBuilderTest extends TestCase
             $root,
             '2026-10-25T00:00:00Z',
         ))->collect();
+    }
+
+    public function test_a_merged_report_section_keeps_every_advisorys_configuration_review(): void
+    {
+        $action = static fn(string $cve, bool $review): RemediationAction => new RemediationAction(
+            'action-' . $cve,
+            'cli-aaaa',
+            'PHP CLI',
+            $cve,
+            'Title ' . $cve,
+            RemediationActionKind::UpgradePackage,
+            'why',
+            [],
+            $review ? ['Take a backup.', 'Review the flagged configuration; upgrading alone does not resolve it.'] : ['Take a backup.'],
+            'Upgrade the package.',
+            'risk',
+            'rollback',
+            'verify',
+            [],
+            false,
+            configurationReview: $review,
+        );
+        $plan = new RemediationPlan('2026-12-17T00:00:00+00:00', null, [
+            $action('CVE-2024-0001', false),
+            $action('CVE-2024-0002', true),
+        ], []);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+
+        self::assertMatchesRegularExpression('/^- CVE\\\\?-2024\\\\?-0002 .* — \\*\\*configuration review required\\*\\*$/m', $markdown);
+        self::assertDoesNotMatchRegularExpression('/^- CVE\\\\?-2024\\\\?-0001 .*configuration review required/m', $markdown);
+        self::assertStringContainsString('upgrading alone does not resolve it.', $markdown);
+        self::assertSame(1, substr_count($markdown, '- Take a backup.'));
     }
 }

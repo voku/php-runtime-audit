@@ -461,6 +461,9 @@ final class RemediationPlanBuilder
         if (!is_array($basis) || ($basis['patch_basis'] ?? null) !== 'upstream_release'
             || ($basis['source_url'] ?? null) !== $advisory['source_url'] || !self::hasVisibleText($basis['reason'] ?? null)
             || ($cited['packages.state']['value'] ?? null) !== 'attempted'
+            || !in_array($cited['packages.manager']['value'] ?? null, ['dpkg', 'apk'], true)
+            || ($basis['package_manager'] ?? null) !== $cited['packages.manager']['value']
+            || ($cited['packages.inventory_count']['value'] ?? null) !== 0
             || ($cited['packages.php_named_record_count']['value'] ?? null) !== 0
             || ($cited['packages.truncated']['value'] ?? null) !== false) {
             return null;

@@ -246,10 +246,11 @@ final class RemediationReportMarkdownRenderer
         $lines[] = '**ADVISORIES**';
         foreach ($group as $action) {
             $lines[] = sprintf(
-                '- %s — %s%s%s',
+                '- %s — %s%s%s%s',
                 SafeText::markdown($action->cve),
                 SafeText::markdown($action->advisoryTitle),
                 $action->upgradeTo !== null ? ' (fixed upstream in ' . SafeText::markdown($action->upgradeTo, 32) . ')' : '',
+                $action->configurationReview ? ' — **configuration review required**' : '',
                 $action->sourceUrl !== null ? ' — ' . SafeText::markdown($action->sourceUrl, 256) : '',
             );
         }
@@ -291,13 +292,22 @@ final class RemediationReportMarkdownRenderer
         }
         $lines[] = '';
 
-        $lines[] = '**PREREQUISITES**';
-        if ($lead->prerequisites === []) {
-            $lines[] = '- _None._';
-        } else {
-            foreach ($lead->prerequisites as $prerequisite) {
-                $lines[] = sprintf('- %s', SafeText::markdown($prerequisite, 512));
+        // Every advisory's prerequisites apply to the merged section, not only the lead's.
+        $prerequisites = [];
+        foreach ([$lead, ...$group] as $action) {
+            foreach ($action->prerequisites as $prerequisite) {
+                $prerequisites[$prerequisite] = true;
             }
+        }
+        $lines[] = '**PREREQUISITES**';
+        if ($prerequisites === []) {
+            $lines[] = '- _None._';
+        }
+        foreach (array_slice(array_keys($prerequisites), 0, self::MAX_REASONS) as $prerequisite) {
+            $lines[] = sprintf('- %s', SafeText::markdown((string) $prerequisite, 512));
+        }
+        if (count($prerequisites) > self::MAX_REASONS) {
+            $lines[] = sprintf('- _%d more distinct prerequisites are in the JSON plan._', count($prerequisites) - self::MAX_REASONS);
         }
         $lines[] = '';
         $lines[] = sprintf('**ACTION**  %s', SafeText::markdown(self::withoutSourceNote($lead), 1024));

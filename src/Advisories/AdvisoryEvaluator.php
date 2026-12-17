@@ -1554,7 +1554,9 @@ final class AdvisoryEvaluator
         $installedUpstream = $this->upstreamVersion($installed);
         $branch = $this->versionBranch($installed);
         $upstreamFix = $branch !== null ? ($advisory['fixed_upstream'][$branch] ?? null) : null;
-        if ($installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
+        // A pre-release label (8.2.20~rc1, 8.2.20RC1) is not the final release, so it cannot vouch for the upstream fix.
+        $finalRelease = preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:[-+]|\z)/', $installed) === 1;
+        if ($finalRelease && $installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
             return true;
         }
         if (preg_match('/\A(.*[^0-9])([0-9]+)\z/', $installed, $installedParts) !== 1
