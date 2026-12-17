@@ -1,0 +1,41 @@
+{
+    "acceptance_criteria": [],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "df5aee9a0c60a506752d5d1e47277ea623ef01f0",
+    "behavior_anchors": [],
+    "created_at": "2026-12-17T15:09:48+00:00",
+    "goal": "Add the 15 php-src advisories released 2026-12-17 to the bundled catalog as data only (CVE-2026-151113, 150630, CVE-2024-8928, CVE-2026-150739, 150387, 151070, 151083, 150691, 150690, 151112, 150728, 151055, 151056, 128988, 150185), in ChangeLog order (Apache and Core first), each with its GHSA source_url, revision 2026-12-17, fixed_upstream 8.2.37/8.3.38/8.4.29/8.5.14/8.6.1 as listed for every branch in the PHP 8 ChangeLog and the 2026-12-17 php.net release announcement, no mitigations (GHSA pages were not readable from the session, so none is sourced) and no vendor_rules; catalog as_of becomes 2026-12-17 (34 advisories). No evaluator or verdict code changes: the assessment budget becomes floor(256/34)=7 runtime subjects per report, and subjects beyond it keep being reported as a blocked advisory.assessment-budget coverage entry. Update catalog/evaluator tests for the new counts and date, make syntheticCatalogWithAdvisoryCount() trim the bundled catalog when asked for fewer advisories, keep the package-name recognition test on a fixed 19-advisory catalog so it tests name matching rather than the budget, and update README and CHANGELOG (noting CVE-2024-8928 is recorded as upstream published it).",
+    "kind": "task_contract",
+    "non_goals": [
+        "Raising the 256-assessment or 1 MiB report limits",
+        "Adding 8.6 thresholds to the November advisories",
+        "Vendor backport rules"
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "resources/advisories/php2shell/v1.json",
+        "tests/Advisories/AdvisoryCatalogTest.php",
+        "tests/Advisories/AdvisoryEvaluatorTest.php",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "superseded",
+    "tags": [],
+    "task_id": "PRA-17",
+    "updated_at": "2026-12-17T15:09:56+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
