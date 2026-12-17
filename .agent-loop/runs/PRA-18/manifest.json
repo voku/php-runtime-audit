@@ -1,9 +1,9 @@
 {
     "disagreements": [],
     "mode": "governed",
-    "next_action": "perform the approved host-native implementation for PRA-18 before calling agent-loop finish PRA-18",
+    "next_action": "none",
     "next_action_invocation": null,
-    "next_action_kind": "host_work",
+    "next_action_kind": "none",
     "references": {
         "approval": {
             "approved_at": "2026-12-17T23:06:36+00:00",
@@ -69,11 +69,17 @@
             "state": "not_required"
         },
         "learning": {
+            "decided_at": "2026-12-17T23:57:00+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
             "observation_mode": "checked",
             "owner": "agent-learning",
-            "review_observations": [],
             "run_id": "run:PRA-18:502fde82c1731980",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/11f1e303538152f23fd8378f90701b0c12160288723297eac9071f092e9be2c5.json",
+                "sha256": "sha256:267d177bd67cb1b6bee47ed5e197aa45001b8ea4eca1401b3f627ac45ef67478"
+            },
+            "state": "decided"
         },
         "map": {
             "observation_mode": "checked",
@@ -114,8 +120,11 @@
         "review": {
             "observation_mode": "checked",
             "owner": "agent-recall-compiler",
-            "path": ".agent-loop/recall/PRA-18/reviews/PRA-18.blindspots.json",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/recall/PRA-18/reviews/PRA-18.blindspots.json",
+                "sha256": "sha256:c1ea3642850e9711320ea415429c2cee1caddfb6b4b3204494366a2b76905494"
+            },
+            "state": "warn"
         },
         "search_index": {
             "observation_mode": "checked",
@@ -131,37 +140,27 @@
             "session_id": "2026-12-17-pra-18-r2-f8ae7400",
             "source": {
                 "path": ".agent-loop/sessions/2026-12-17-pra-18-r2-f8ae7400/session.json",
-                "sha256": "sha256:f67abe615eb9f4e3b43152d58b0151aed102ea905db0dd2ee02e33dcac4626c4"
+                "sha256": "sha256:07c09d791df498a488c5c7b5b014e4560e83919ddd3c2ac5b18cf2b425668bea"
             },
-            "state": "active",
+            "state": "done",
             "task_id": "PRA-18"
         },
         "verification": {
-            "action": "agent-loop workflow status PRA-18 --format=json",
-            "action_invocation": {
-                "arguments": [
-                    "workflow",
-                    "status",
-                    "PRA-18",
-                    "--format=json"
-                ],
-                "executable": "agent-loop",
-                "template": false
-            },
-            "gate": "execution_review",
-            "implementation_snapshot": "sha256:3513ea8d9051da9fa4bbf6e3294db6928429ae01957e9333a6609e40d76d1202",
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:2207f84312c791cddb9405fa37d5f09e45747669b66a3b9a479855d27990173e",
             "observation_mode": "checked",
             "owner": "agent-loop",
-            "reason": "independent review pipeline is incomplete at stage investigate",
-            "recall_outcome_draft": null,
-            "repair_action": null,
-            "repair_invocation": null,
-            "state": "blocked",
-            "validation_failed": false
+            "run_id": "run:PRA-18:502fde82c1731980",
+            "source": {
+                "path": ".agent-loop/runs/PRA-18/verification.json",
+                "sha256": "sha256:ccac34cd1b2afe668736b8a53ff9eac6acb9dc607efef40f229b594a38d8c3c9"
+            },
+            "source_session_id": "2026-12-17-pra-18-r2-f8ae7400",
+            "state": "passed"
         }
     },
     "run_id": "run:PRA-18:502fde82c1731980",
     "schema_version": "1.0",
-    "state": "incomplete",
+    "state": "complete",
     "task_id": "PRA-18"
 }

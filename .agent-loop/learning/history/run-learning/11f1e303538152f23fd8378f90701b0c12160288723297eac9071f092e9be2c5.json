@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "decision": "follow_up_required",
+    "decided_by": "claude",
+    "decided_at": "2026-12-17T23:57:00+00:00",
+    "reason": "Reviewer observations left open: CVE-2026-115560 requires-after-update configuration step not flagged when exposure is unknown; runtime_fact_id not bound to the subject; merged sections show only the lead's unknowns; other-line same-upstream builds can be potentially_affected; same-build-line rule vs a bare -N rule; branches newer than the pack get the end-of-life hint; patch_basis label on earlier-branch verdicts (listed in PR #54; PRA-17 follow-ups in #53).",
+    "finding_ids": [],
+    "follow_up_ref": "https://github.com/voku/php-runtime-audit/pull/54",
+    "contract_revision": 2,
+    "implementation_snapshot": "sha256:2207f84312c791cddb9405fa37d5f09e45747669b66a3b9a479855d27990173e",
+    "validation_evidence_sha256": "sha256:c2b5e7faa4ac401a9bdd42502e240af6aeef0979dd69ca8aaebc9461d8cbe0fa",
+    "review_evidence_sha256": "sha256:c1ea3642850e9711320ea415429c2cee1caddfb6b4b3204494366a2b76905494"
+}
