@@ -1,0 +1,16 @@
+{
+    "attempt": 4,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:36:27+00:00",
+    "reference": "execution-evidence:sha256:a094a047af9d8c992fa2369fe859dadee87f5b71246614481e58dca8fe273909",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:5077762d8d5459c7d4b958ede097539820e4ff017327722b1a522f84f0652878",
+    "source_reference": "workspace-file:tests/fixtures/runtime/container-fpm-upstream/commands.json",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-18"
+}
