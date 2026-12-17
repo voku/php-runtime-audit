@@ -552,6 +552,65 @@ final class RuntimeInventoryCollectorTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{array<string, mixed>, string, int|null}> */
+    public static function dpkgQueryOutcomes(): iterable
+    {
+        yield 'no package matches the PHP pattern' => [['exit_code' => 1, 'stdout' => '', 'stderr' => "dpkg-query: no packages found matching *php*\n"], 'attempted', 0];
+        yield 'exit 1 with a different message' => [['exit_code' => 1, 'stdout' => '', 'stderr' => "dpkg-query: error: cannot access archive\n"], 'unknown', null];
+        yield 'exit 1 with output' => [['exit_code' => 1, 'stdout' => "php8.2-cli\t8.2.35-1\tinstall ok installed\tamd64\n", 'stderr' => "dpkg-query: no packages found matching *php*\n"], 'unknown', null];
+        yield 'exit 2 with the no-match message' => [['exit_code' => 2, 'stdout' => '', 'stderr' => "dpkg-query: no packages found matching *php*\n"], 'unknown', null];
+        yield 'timed out no-match' => [['exit_code' => 1, 'stdout' => '', 'stderr' => "dpkg-query: no packages found matching *php*\n", 'timed_out' => true], 'unknown', null];
+    }
+
+    /** @param array<string, mixed> $result */
+    #[DataProvider('dpkgQueryOutcomes')]
+    public function test_an_empty_dpkg_php_match_is_a_complete_empty_inventory(array $result, string $state, ?int $recordCount): void
+    {
+        $root = sys_get_temp_dir() . '/pra-dpkg-empty-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        mkdir($root . '/var/lib/dpkg', 0777, true);
+        file_put_contents($root . '/usr/bin/dpkg-query', 'fixture package query');
+        file_put_contents($root . '/var/lib/dpkg/status', "Package: libc6\nStatus: install ok installed\nArchitecture: amd64\n");
+        file_put_contents($root . '/commands.json', json_encode(['commands' => ['dpkg-packages' => $result]], JSON_THROW_ON_ERROR));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-12-17T00:00:00Z', ''))->collect();
+
+            self::assertSame('dpkg', $inventory['package_manager']);
+            self::assertSame($state, $inventory['package_inventory_state']);
+            self::assertSame([], $inventory['packages']);
+            self::assertSame($recordCount, $this->factValue($inventory, 'packages.php_named_record_count'));
+            $commandResult = $this->factValue($inventory, 'command.dpkg-packages.result');
+            self::assertIsArray($commandResult);
+            self::assertSame($result['exit_code'], $commandResult['exit_code'], 'the raw exit code stays visible');
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    public function test_php_named_records_are_counted_before_the_php_package_name_filter(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-dpkg-named-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        mkdir($root . '/var/lib/dpkg', 0777, true);
+        file_put_contents($root . '/usr/bin/dpkg-query', 'fixture package query');
+        file_put_contents($root . '/var/lib/dpkg/status', 'fixture package status');
+        file_put_contents($root . '/commands.json', json_encode(['commands' => ['dpkg-packages' => [
+            'exit_code' => 0,
+            'stdout' => "ea-php82\t8.2.35-1\tinstall ok installed\tamd64\nphpmyadmin\t5.2.1-1\tinstall ok installed\tall\n",
+        ]]], JSON_THROW_ON_ERROR));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-12-17T00:00:00Z', ''))->collect();
+
+            self::assertSame([], $inventory['packages']);
+            self::assertSame(0, $this->factValue($inventory, 'packages.inventory_count'));
+            self::assertSame(2, $this->factValue($inventory, 'packages.php_named_record_count'));
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
     public function test_discovered_runtime_command_rejects_paths_outside_approved_roots(): void
     {
         $this->expectException(\InvalidArgumentException::class);

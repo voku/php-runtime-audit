@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\Advisories;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
@@ -811,6 +812,113 @@ final class AdvisoryEvaluatorTest extends TestCase
         [, $evaluation] = $this->evaluateInventory($inventory);
 
         self::assertSame('unknown', $this->assessmentMap($evaluation)['CVE-2026-109618']['patch_status']);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function vendorBuildsRelativeToTheSourcedFix(): iterable
+    {
+        yield 'newer dpkg revision of the fixed upstream release' => ['8.2.35-1~deb12u0', 'verified_fixed', 'newer than the sourced fixed build 8.2.35-1~deb12u0'];
+        yield 'newer upstream release than the fixed build' => ['8.2.34-1~deb12u1', 'verified_fixed', 'newer than the sourced fixed build 8.2.34-1~deb12u1'];
+        yield 'exact fixed build' => ['8.2.35-1~deb12u1', 'verified_fixed', 'exact sourced fixed vendor package build'];
+        yield 'older dpkg revision than the fixed build' => ['8.2.35-1~deb12u2', 'potentially_affected', 'below the sourced fixed build'];
+    }
+
+    #[DataProvider('vendorBuildsRelativeToTheSourcedFix')]
+    public function test_installed_vendor_build_is_ordered_against_the_sourced_fixed_build(string $fixedVersion, string $patchStatus, string $reason): void
+    {
+        $inventory = $this->collectInventory('synthetic-debian-integrity');
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogWithBookwormFixedVersion('CVE-2026-109618', $fixedVersion));
+        $assessment = $this->assessmentMap($evaluation)['CVE-2026-109618'];
+
+        self::assertSame($patchStatus, $assessment['patch_status']);
+        self::assertStringContainsString($reason, $assessment['rationale']);
+        self::assertContains('fact.worker.1.package_provenance', $assessment['patch_evidence_ids']);
+    }
+
+    public function test_upstream_build_on_a_package_database_without_php_is_compared_with_the_upstream_fix(): void
+    {
+        [, $evaluation] = $this->evaluate('container-fpm-upstream');
+        $worker = $evaluation['assessments'][0]['subject_id'];
+        self::assertStringStartsWith('worker-', $worker);
+
+        $affected = $this->assessmentForSubject($evaluation, 'CVE-2024-8928', $worker);
+        self::assertNotNull($affected);
+        self::assertSame('potentially_affected', $affected['patch_status']);
+        self::assertStringContainsString('PHP 8.3.36 is below the upstream fix 8.3.38; upgrade to PHP 8.3.38 or later.', $affected['rationale']);
+        foreach (['fact.packages.inventory_count', 'fact.packages.php_named_record_count', 'fact.packages.truncated', 'fact.packages.state'] as $factId) {
+            self::assertContains($factId, $affected['patch_evidence_ids']);
+        }
+
+        $fixed = $this->assessmentForSubject($evaluation, 'CVE-2026-109618', $worker);
+        self::assertNotNull($fixed);
+        self::assertSame('verified_fixed', $fixed['patch_status']);
+        self::assertStringContainsString('PHP 8.3.36 is at or above the upstream fix 8.3.36 (basis: upstream release version', $fixed['rationale']);
+
+        $otherBranch = $this->assessmentForSubject($evaluation, 'CVE-2026-129474', $worker);
+        self::assertNotNull($otherBranch);
+        self::assertSame('unknown', $otherBranch['patch_status']);
+        self::assertStringContainsString('lists upstream fixes only for PHP 8.5, not for the 8.3 branch', $otherBranch['rationale']);
+        self::assertSame([], $otherBranch['patch_evidence_ids']);
+
+        $facts = $this->factMap($evaluation);
+        self::assertSame('true', $facts['advisory.CVE-2024-8928.' . $worker . '.applicability'] ?? null);
+        self::assertSame('false', $facts['advisory.CVE-2026-109618.' . $worker . '.applicability'] ?? null);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function inventoriesThatDoNotProveAnUpstreamBuild(): iterable
+    {
+        yield 'a PHP-named package outside the PHP package name pattern' => ['php-named-record'];
+        yield 'a truncated package inventory' => ['truncated'];
+        yield 'an incomplete package inventory' => ['incomplete'];
+        yield 'an rpm query restricted to php* names' => ['rpm'];
+        yield 'a missing record count fact' => ['missing-record-count'];
+        yield 'a non-release version label' => ['dev-version'];
+    }
+
+    #[DataProvider('inventoriesThatDoNotProveAnUpstreamBuild')]
+    public function test_upstream_build_verdicts_fail_closed_without_a_complete_php_free_package_database(string $mutation): void
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+        $factValues = match ($mutation) {
+            'php-named-record' => ['packages.php_named_record_count' => 1],
+            'truncated' => ['packages.truncated' => true],
+            'rpm' => ['packages.manager' => 'rpm'],
+            'dev-version' => ['worker.1.version' => '8.3.36-dev', 'runtime.cli.1.version' => '8.3.36-dev', 'runtime.fpm_executable.1.version' => '8.3.36-dev'],
+            default => [],
+        };
+        $facts = [];
+        foreach ($inventory['facts'] as $fact) {
+            if ($mutation === 'missing-record-count' && $fact['key'] === 'packages.php_named_record_count') {
+                continue;
+            }
+            if (array_key_exists($fact['key'], $factValues)) {
+                $fact['value'] = $factValues[$fact['key']];
+            }
+            $facts[] = $fact;
+        }
+        $inventory['facts'] = $facts;
+        if ($mutation === 'incomplete') {
+            $inventory['package_inventory_state'] = 'incomplete';
+        } elseif ($mutation === 'rpm') {
+            $inventory['package_manager'] = 'rpm';
+        } elseif ($mutation === 'dev-version') {
+            foreach ($inventory['workers'] as $index => $worker) {
+                $inventory['workers'][$index]['version'] = '8.3.36-dev';
+            }
+            foreach ($inventory['runtimes'] as $index => $runtime) {
+                $inventory['runtimes'][$index]['version'] = '8.3.36-dev';
+            }
+            foreach ($inventory['fpm_executables'] as $index => $executable) {
+                $inventory['fpm_executables'][$index]['version'] = '8.3.36-dev';
+            }
+        }
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        self::assertNotSame([], $evaluation['assessments']);
+        foreach ($evaluation['assessments'] as $assessment) {
+            self::assertSame('unknown', $assessment['patch_status'], $assessment['record_id']);
+        }
     }
 
     public function test_apache_package_fix_does_not_prove_loaded_module_was_restarted(): void
@@ -2263,6 +2371,37 @@ final class AdvisoryEvaluatorTest extends TestCase
     /**
      * Synthetic vendor rules for tests only; the bundled catalog carries no November vendor rules.
      */
+    private function catalogWithBookwormFixedVersion(string $cve, string $fixedVersion): AdvisoryCatalog
+    {
+        $json = file_get_contents(AdvisoryCatalog::defaultPath());
+        self::assertIsString($json);
+        $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['advisories']);
+        foreach ($data['advisories'] as &$advisory) {
+            self::assertIsArray($advisory);
+            if ($advisory['cve'] !== $cve) {
+                continue;
+            }
+            self::assertIsArray($advisory['vendor_rules']);
+            foreach ($advisory['vendor_rules'] as &$rule) {
+                self::assertIsArray($rule);
+                if ($rule['release'] === 'bookworm') {
+                    $rule['fixed_version'] = $fixedVersion;
+                }
+            }
+            unset($rule);
+        }
+        unset($advisory);
+        $path = sys_get_temp_dir() . '/pra-advisory-catalog-' . bin2hex(random_bytes(8)) . '.json';
+        file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR));
+        try {
+            return AdvisoryCatalog::load($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
     private function catalogWithSyntheticNovemberDebianRules(string $fixedVersion = '8.2.35-1~deb12u1'): AdvisoryCatalog
     {
         $json = file_get_contents(AdvisoryCatalog::defaultPath());
