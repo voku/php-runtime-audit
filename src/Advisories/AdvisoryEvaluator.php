@@ -1554,8 +1554,10 @@ final class AdvisoryEvaluator
         $installedUpstream = $this->upstreamVersion($installed);
         $branch = $this->versionBranch($installed);
         $upstreamFix = $branch !== null ? ($advisory['fixed_upstream'][$branch] ?? null) : null;
-        // A pre-release label (8.2.20~rc1, 8.2.20RC1) is not the final release, so it cannot vouch for the upstream fix.
-        $finalRelease = preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:[-+]|\z)/', $installed) === 1;
+        // Only a plain final release can vouch for the upstream fix: a pre-release label (8.2.20~rc1,
+        // 8.2.20RC1) is not the release, and a rollback label (8.2.37+really8.2.35) ships older code.
+        // A letters-only repack suffix such as +dfsg is allowed.
+        $finalRelease = preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:\+(?!really)[a-z]+)?(?:-[0-9A-Za-z.+~]+)?\z/', $installed) === 1;
         if ($finalRelease && $installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
             return true;
         }

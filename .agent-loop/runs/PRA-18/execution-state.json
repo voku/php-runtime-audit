@@ -1,17 +1,9 @@
 {
-    "attention": {
-        "created_at": "2026-12-17T23:28:05+00:00",
-        "id": "attention:04a3e5d9e0d5a806",
-        "kind": "review_changes_required",
-        "message": "Review requested changes in 3 rounds; a human decides how to continue. F1: newerBuildCoversFix final-release regex accepts any '+' suffix, so a Debian rollback label 8.2.37+really8.2.35-1~deb12u2 is read as upstream 8.2.37 at/above the fix and package subjects become verified_fixed although the shipped code is 8.2.35~deb12u2 below fixed deb12u3.",
-        "run_id": "run:PRA-18:502fde82c1731980",
-        "stage_id": "correctness-review",
-        "task_id": "PRA-18"
-    },
+    "attention": null,
     "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:fc02ab32182d450acd6fa03614157e986c456479",
     "contract_revision": 2,
-    "current_attempt": 3,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 4,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
     "history": [
         {
@@ -456,7 +448,7 @@
         }
     ],
     "kind": "governed_execution_state",
-    "last_attention_id": null,
+    "last_attention_id": "attention:04a3e5d9e0d5a806",
     "recovery_history": [],
     "run_id": "run:PRA-18:502fde82c1731980",
     "schema_version": "1.0",

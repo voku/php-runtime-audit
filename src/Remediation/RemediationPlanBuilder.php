@@ -449,7 +449,8 @@ final class RemediationPlanBuilder
         }
         $cited = [];
         foreach ($citedFactIds as $factId) {
-            if (isset($duplicateFactIds[$factId])) {
+            // Two cited facts with one key cannot both be trusted, so a repeated key proves nothing.
+            if (isset($duplicateFactIds[$factId]) || isset($cited[$factsById[$factId]['key']])) {
                 return null;
             }
             $cited[$factsById[$factId]['key']] = $factsById[$factId];
@@ -470,6 +471,7 @@ final class RemediationPlanBuilder
         }
         $runtimeFactId = $basis['runtime_fact_id'] ?? null;
         $runtime = is_string($runtimeFactId) && in_array($runtimeFactId, $citedFactIds, true)
+            && str_ends_with($factsById[$runtimeFactId]['key'], '.version')
             ? $factsById[$runtimeFactId]['value']
             : null;
         if (!is_string($runtime) || preg_match('/\A([0-9]{1,3}\.[0-9]{1,3})\.[0-9]{1,4}\z/', $runtime, $matches) !== 1) {

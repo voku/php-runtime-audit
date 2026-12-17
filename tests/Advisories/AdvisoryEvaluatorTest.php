@@ -854,6 +854,9 @@ final class AdvisoryEvaluatorTest extends TestCase
         yield 'later revision of the same vendor line' => ['8.2.7-1ubuntu0.2', '8.2.7-1ubuntu0.1', true];
         yield 'later Debian security revision' => ['8.2.35-1~deb12u2', '8.2.35-1~deb12u1', true];
         yield 'version without a revision below the upstream fix' => ['8.2.10', '8.2.7', false];
+        yield 'Debian rollback label naming the upstream fix' => ['8.2.37+really8.2.35-1~deb12u2', '8.2.35-1~deb12u1', false];
+        yield 'letters-only repack suffix at the upstream fix' => ['8.2.36+dfsg-1', '8.2.7-1ubuntu0.1', true];
+        yield 'version-bearing suffix at the upstream fix' => ['8.2.36+8.2.30-1', '8.2.7-1ubuntu0.1', false];
     }
 
     #[DataProvider('newerVendorBuilds')]

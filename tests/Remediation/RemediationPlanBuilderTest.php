@@ -628,6 +628,9 @@ final class RemediationPlanBuilderTest extends TestCase
         }
     }
 
+    private const RENAME_KEY = '__rename_key__';
+    private const DUPLICATE_FACT = '__duplicate_fact__';
+
     /** @return iterable<string, array{string, mixed}> */
     public static function forgedUpstreamReleaseEvidence(): iterable
     {
@@ -637,6 +640,8 @@ final class RemediationPlanBuilderTest extends TestCase
         yield 'a non-release runtime version' => ['worker.1.version', '8.3.99-custom'];
         yield 'an rpm package database' => ['packages.manager', 'rpm'];
         yield 'a package inventory with records' => ['packages.inventory_count', 1];
+        yield 'a runtime version cited from a non-version fact' => ['worker.1.version', self::RENAME_KEY];
+        yield 'a second cited fact with the same key' => ['packages.state', self::DUPLICATE_FACT];
     }
 
     #[DataProvider('forgedUpstreamReleaseEvidence')]
@@ -653,12 +658,30 @@ final class RemediationPlanBuilderTest extends TestCase
             $facts = [];
             foreach ($record['facts'] as $fact) {
                 if (is_array($fact) && ($fact['key'] ?? null) === $key) {
-                    $fact['value'] = $value;
+                    if ($value === self::DUPLICATE_FACT) {
+                        self::assertIsString($fact['fact_id']);
+                        $facts[] = $fact;
+                        $duplicateOf = $fact['fact_id'];
+                        $fact['fact_id'] = $duplicateOf . '.duplicate';
+                    } elseif ($value === self::RENAME_KEY) {
+                        $fact['key'] = 'worker.1.label';
+                    } else {
+                        $fact['value'] = $value;
+                    }
                 }
                 $facts[] = $fact;
             }
             $record['facts'] = $facts;
             $records[$recordIndex] = $record;
+        }
+        if (isset($duplicateOf)) {
+            foreach ($records as $recordIndex => $record) {
+                if (($record['record_type'] ?? null) === 'assessment' && is_array($record['patch_evidence_ids'] ?? null)
+                    && in_array($duplicateOf, $record['patch_evidence_ids'], true)) {
+                    $record['patch_evidence_ids'][] = $duplicateOf . '.duplicate';
+                    $records[$recordIndex] = $record;
+                }
+            }
         }
         $report['records'] = $records;
 
