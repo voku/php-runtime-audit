@@ -163,7 +163,20 @@ final class RemediationReportMarkdownRenderer
             return 'Identify which PHP runtime serves this host, then re-run the audit';
         }
         if (($counts['no_verdict'] ?? 0) > 0) {
-            return sprintf('No change proposed: %d advisories lack vendor or version evidence. Check your vendor\'s security notices for this package', $counts['no_verdict']);
+            $reasons = [];
+            foreach ($actions as $action) {
+                if (self::bucket($action->kind) === 'no_verdict') {
+                    // The first clause carries the cause; later sentences add per-advisory detail.
+                    $clauses = preg_split('/(?<=[.;])\s/', $action->reason ?? $action->why, 2);
+                    $reasons[rtrim(is_array($clauses) ? $clauses[0] : '', '.;')] = true;
+                }
+            }
+
+            return sprintf(
+                'No change proposed: the evidence cannot decide %d advisories%s',
+                $counts['no_verdict'],
+                count($reasons) === 1 ? ': ' . lcfirst((string) array_key_first($reasons)) : '; see the reasons in its sections',
+            );
         }
 
         return 'None: every assessed advisory is fixed';

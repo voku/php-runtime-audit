@@ -588,6 +588,31 @@ final class RuntimeInventoryCollectorTest extends TestCase
         }
     }
 
+    public function test_an_absent_package_as_the_last_dpkg_record_keeps_the_inventory_complete(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-dpkg-last-absent-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        mkdir($root . '/var/lib/dpkg', 0777, true);
+        file_put_contents($root . '/usr/bin/dpkg-query', 'fixture package query');
+        file_put_contents($root . '/var/lib/dpkg/status', 'fixture package status');
+        // Real dpkg-query output on Ubuntu 24.04: an absent package has empty version and
+        // architecture fields, so the last line ends with a tab.
+        file_put_contents($root . '/commands.json', json_encode(['commands' => ['dpkg-packages' => [
+            'exit_code' => 0,
+            'stdout' => "php8.3-cli\t8.3.6-0ubuntu0.24.04.14\tinstall ok installed\tamd64\npkg-php-tools\t\tunknown ok not-installed\t\n",
+        ]]], JSON_THROW_ON_ERROR));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-12-17T00:00:00Z', ''))->collect();
+
+            self::assertSame('attempted', $inventory['package_inventory_state']);
+            self::assertSame([['name' => 'php8.3-cli', 'version' => '8.3.6-0ubuntu0.24.04.14', 'architecture' => 'amd64']], $inventory['packages']);
+            self::assertSame(2, $this->factValue($inventory, 'packages.php_named_record_count'));
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
     public function test_php_named_records_are_counted_before_the_php_package_name_filter(): void
     {
         $root = sys_get_temp_dir() . '/pra-dpkg-named-' . bin2hex(random_bytes(6));

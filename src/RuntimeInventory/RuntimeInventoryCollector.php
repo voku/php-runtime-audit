@@ -758,7 +758,12 @@ final class RuntimeInventoryCollector
         $packages = [];
         $packageIdentityCounts = [];
         $ambiguousIdentities = [];
-        $packageOutput = trim($result->stdout);
+        // Only line breaks are trimmed: a record's last field can be empty (dpkg prints an absent
+        // package as "name\t\tunknown ok not-installed\t"), and its tab must survive.
+        $packageOutput = rtrim($result->stdout, "\r\n");
+        if (trim($packageOutput) === '') {
+            $packageOutput = '';
+        }
         $packageLines = $packageOutput === '' ? [] : preg_split('/\r?\n/', $packageOutput);
         // Every record whose name mentions PHP, before any parsing or name filter: zero means no
         // package of any naming scheme (ea-php82, php74-php-fpm, ...) can provide a PHP runtime.
