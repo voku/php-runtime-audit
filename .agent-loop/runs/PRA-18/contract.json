@@ -7,11 +7,11 @@
         "Disposable runtime checks assert the new upstream-build verdicts for the pinned official images instead of all-unknown."
     ],
     "acceptance_observations": [],
-    "approved_at": "2026-12-17T22:38:48+00:00",
+    "approved_at": "2026-12-17T23:06:36+00:00",
     "approved_by": "voku",
     "base_commit": "44e433bc32bd624963265224f94e7d4892f56f31",
     "behavior_anchors": [],
-    "created_at": "2026-12-17T22:32:13+00:00",
+    "created_at": "2026-12-17T23:05:54+00:00",
     "goal": "Dogfooding the CI PHAR showed it cannot give an actionable answer: on the official php:8.2-fpm image running PHP 8.2.35 (below the 8.2.36/8.2.37 fixes) it reports 170 x unknown, and on Ubuntu 24.04 (php8.3-cli 8.3.6-0ubuntu0.24.04.14, newer than the sourced noble fix .13) it reports 102 x unknown, in a 220-290 KB REPORT.md of identical sections with no summary. Fix the three causes, fail-closed everywhere else: (1) Collector: dpkg-query exiting 1 with 'no packages found matching' is a complete, empty package inventory, not query_failed. (2) Evaluator, upstream builds: when the package inventory is complete, no installed package can own the runtime (no PHP package installed or the binary is not owned by one), and the runtime version is verified, compare it with fixed_upstream for its branch: below the fix -> potentially_affected with an 'upgrade to >= X' reason; at or above -> verified_fixed with an explicit upstream-release basis; branch not listed or any doubt -> unknown as today. (3) Evaluator, vendor builds: an installed vendor build newer than a sourced fixed build for the same release, compared with the existing vendor version comparison, counts as fixed exactly like an equal build (same provenance requirements). (4) Report DX: REPORT.md opens with a per-runtime summary (runtime, version, counts per verdict, one recommended action, e.g. 'Upgrade PHP 8.2.35 -> 8.2.37') and collapses advisories that share subject, kind and action into one section listing the CVEs, instead of one section per CVE; the JSON plan keeps one action per assessment. Unknown stays unknown when evidence is missing; no new automatic remediation.",
     "kind": "task_contract",
     "non_goals": [
@@ -26,7 +26,7 @@
     "rejected_at": null,
     "rejected_by": null,
     "rejection_reason": null,
-    "revision": 1,
+    "revision": 2,
     "schema_version": "1.0",
     "scope": [
         "tests/RuntimeInventory",
@@ -34,12 +34,16 @@
         "tests/Remediation",
         "tests/fixtures",
         "README.md",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "src/RuntimeInventory",
+        "src/Advisories",
+        "src/Remediation",
+        "composer.json"
     ],
     "status": "approved",
     "tags": [],
     "task_id": "PRA-18",
-    "updated_at": "2026-12-17T22:38:48+00:00",
+    "updated_at": "2026-12-17T23:06:36+00:00",
     "validation": [
         "composer test",
         "composer analyse",

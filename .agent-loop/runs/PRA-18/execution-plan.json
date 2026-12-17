@@ -1,13 +1,13 @@
 {
     "base_commit": "44e433bc32bd624963265224f94e7d4892f56f31",
-    "contract_revision": 1,
+    "contract_revision": 2,
     "contract_source": {
         "path": ".agent-loop/contracts/PRA-18/contract.json",
-        "sha256": "sha256:b1a749dfa3fe67f1ae26fe1df72808f63e70778c52da2b78ede65184e47a3686"
+        "sha256": "sha256:59a6fa95efe9afef8462846e48368c03c314b7ea88bc7c4c04f586d4f7b7d6f6"
     },
-    "digest": "sha256:c56863e27857076e11ed59f7a53c63f84012e02f011e618db13415a9ae814388",
+    "digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
     "kind": "governed_execution_plan",
-    "prepared_at": "2026-12-17T22:38:48+00:00",
+    "prepared_at": "2026-12-17T23:06:38+00:00",
     "profile": "standard",
     "roles": [
         {
@@ -44,7 +44,7 @@
             ]
         }
     ],
-    "run_id": "run:PRA-18:830c0c96c24bd7ed",
+    "run_id": "run:PRA-18:502fde82c1731980",
     "schema_version": "1.0",
     "stages": [
         {
