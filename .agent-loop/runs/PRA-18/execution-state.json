@@ -1,5 +1,13 @@
 {
-    "attention": null,
+    "attention": {
+        "created_at": "2026-12-17T23:28:05+00:00",
+        "id": "attention:04a3e5d9e0d5a806",
+        "kind": "review_changes_required",
+        "message": "Review requested changes in 3 rounds; a human decides how to continue. F1: newerBuildCoversFix final-release regex accepts any '+' suffix, so a Debian rollback label 8.2.37+really8.2.35-1~deb12u2 is read as upstream 8.2.37 at/above the fix and package subjects become verified_fixed although the shipped code is 8.2.35~deb12u2 below fixed deb12u3.",
+        "run_id": "run:PRA-18:502fde82c1731980",
+        "stage_id": "correctness-review",
+        "task_id": "PRA-18"
+    },
     "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:fc02ab32182d450acd6fa03614157e986c456479",
     "contract_revision": 2,
     "current_attempt": 3,
@@ -406,6 +414,42 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:3:db1f96bc",
                 "summary": "Attempt 3 fixes B1 (pre-release vendor labels no longer satisfy the upstream-fix branch of newerBuildCoversFix), B2 (upstreamReleaseBasis requires cited packages.manager dpkg/apk matching basis.package_manager and packages.inventory_count 0; forged rpm/count cases added), B3 (merged sections render the union of prerequisites and mark advisories requiring configuration review; renderer test added). Each new test fails with its fix reverted. composer test 453 OK, analyse clean, format-check clean, disposable runtime checks exit 0.",
+                "task_id": "PRA-18",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-17T23:28:05+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-17T23:28:05+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7b5b128189b407c7c3bbdd5964d66b05c11017a6825c4e703b0b3e171216de07"
+                ],
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:fc02ab32182d450acd6fa03614157e986c456479",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "schema_version": "1.0",
+                "task_id": "PRA-18",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7b5b128189b407c7c3bbdd5964d66b05c11017a6825c4e703b0b3e171216de07"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:fc02ab32182d450acd6fa03614157e986c456479",
+                "context_id": "correctness-review-abd7f",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-18:502fde82c1731980",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:ea989ba8",
+                "summary": "F1: newerBuildCoversFix final-release regex accepts any '+' suffix, so a Debian rollback label 8.2.37+really8.2.35-1~deb12u2 is read as upstream 8.2.37 at/above the fix and package subjects become verified_fixed although the shipped code is 8.2.35~deb12u2 below fixed deb12u3.",
                 "task_id": "PRA-18",
                 "validation_references": []
             }
