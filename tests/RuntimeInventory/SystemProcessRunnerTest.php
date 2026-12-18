@@ -75,7 +75,7 @@ final class SystemProcessRunnerTest extends TestCase
 
             self::assertNull($result->exitCode, 'the command was not executed');
             self::assertSame('', $result->stdout);
-            self::assertSame('network isolation is unavailable; command was not executed', $result->error);
+            self::assertSame(SystemProcessRunner::ERROR_SANDBOX_REFUSED, $result->error);
         }
         self::assertSame(1, $selfTests);
     }
@@ -87,26 +87,51 @@ final class SystemProcessRunnerTest extends TestCase
 
         $result = $runner->run(ProcessCommand::DpkgPackages);
 
-        self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
+        self::assertNotSame(SystemProcessRunner::ERROR_SANDBOX_REFUSED, $result->error);
     }
 
     public function test_the_real_self_test_agrees_with_running_a_command_in_the_sandbox(): void
     {
         self::requireTheSandboxPath();
-        $prefix = (new \ReflectionClassConstant(SystemProcessRunner::class, 'SANDBOX_PREFIX'))->getValue();
-        self::assertIsArray($prefix);
         $execute = new \ReflectionMethod(SystemProcessRunner::class, 'execute');
-        $boundary = $execute->invoke(new SystemProcessRunner(), [...array_values($prefix), '/usr/bin/setpriv', '--version'], 3.0, 4096);
+        $boundary = $execute->invoke(new SystemProcessRunner(), SystemProcessRunner::sandboxedArgv(['/usr/bin/setpriv', '--version']), 3.0, 4096);
         self::assertInstanceOf(ProcessResult::class, $boundary);
 
         $result = (new SystemProcessRunner())->run(ProcessCommand::DpkgPackages);
 
         if (SystemProcessRunner::isCleanRefusal($boundary)) {
-            self::assertSame('network isolation is unavailable; command was not executed', $result->error);
+            self::assertSame(SystemProcessRunner::ERROR_SANDBOX_REFUSED, $result->error);
             self::assertNull($result->exitCode);
         } else {
-            self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
+            self::assertNotSame(SystemProcessRunner::ERROR_SANDBOX_REFUSED, $result->error);
         }
+    }
+
+    public function test_the_sandbox_wraps_the_whole_command_after_its_fixed_prefix(): void
+    {
+        self::assertSame(
+            ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', '/usr/bin/dpkg-query', '-W', '--', '--flag-looking-argument'],
+            SystemProcessRunner::sandboxedArgv(['/usr/bin/dpkg-query', '-W', '--', '--flag-looking-argument']),
+            'no new privileges, then a new user and network namespace, and "--" before the target so its arguments are never options',
+        );
+    }
+
+    public function test_missing_sandbox_tools_have_their_own_error_and_withhold_the_command(): void
+    {
+        if (NetworkIsolation::currentNamespaceIsIsolated()) {
+            self::markTestSkipped('an already isolated process runs commands without the sandbox tools');
+        }
+        if (!is_executable('/usr/bin/dpkg-query') || is_link('/usr/bin/dpkg-query')) {
+            self::markTestSkipped('/usr/bin/dpkg-query is unavailable on this platform.');
+        }
+        if (is_executable('/usr/bin/setpriv') && is_executable('/usr/bin/unshare')) {
+            self::markTestSkipped('setpriv and unshare are installed on this platform.');
+        }
+
+        $result = (new SystemProcessRunner(static fn(): bool => true))->run(ProcessCommand::DpkgPackages);
+
+        self::assertNull($result->exitCode);
+        self::assertSame(SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, $result->error);
     }
 
     /** @return iterable<string, array{ProcessResult, bool}> */

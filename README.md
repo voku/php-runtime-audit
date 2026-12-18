@@ -36,7 +36,14 @@ php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report 
 
 Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Nothing is written to disk, no packages are changed, and no service is restarted.
 
-Every command the collector runs (the PHP probes and the package query) runs in a fresh user and network namespace that it creates with `setpriv` and `unshare` from util-linux. If that sandbox cannot be created (the tools are missing, or user namespaces are refused, for example by Docker's default seccomp profile in a container with network access, or by a host policy such as Ubuntu's restriction of unprivileged user namespaces), no command is run: the report has no runtime or package facts from commands, patch status stays unknown, and `REPORT.md` says so under *Report warnings* (coverage entry `runtime.command_isolation`). Facts read from `/proc` and from configuration files are still collected. Run the audit as root on the host with util-linux installed, or start the container without network access and without privilege escalation, which the collector accepts as isolation of its own (on `php:8.5` images also pass `-d register_argc_argv=1` to `php`):
+Every command the collector runs (the PHP probes and the package query) runs in a fresh user and network namespace that it creates with `/usr/bin/setpriv` and `/usr/bin/unshare` from util-linux (`--no-new-privs`, then `--user --map-root-user --net`). A process that is already isolated (only a loopback interface, no-new-privileges set, and neither `CAP_NET_ADMIN` nor `CAP_SYS_ADMIN`) runs the commands directly, without that sandbox. Otherwise, if the sandbox cannot be created, no command is run: the report has no runtime or package facts from commands, patch status stays unknown, and `REPORT.md` says why under *Report warnings* (coverage entry `runtime.command_isolation`). It names one of two causes:
+
+- `setpriv` or `unshare` is missing: install util-linux (on Alpine, `util-linux-misc`).
+- The sandbox self-test exited non-zero. Usually user namespaces were refused, for example by Docker's default seccomp profile in a container with network access, or by a host policy such as Ubuntu's restriction of unprivileged user namespaces. Any other clean non-zero exit is reported the same way.
+
+A self-test that times out, is cut off or cannot start is inconclusive and gives no warning: each command still runs in its own sandbox and fails closed. Facts read from `/proc` and from configuration files are collected either way.
+
+To audit an existing deployment, run the audit as root on its host with util-linux installed. The container below is a new one started from `IMAGE` without network access and without privilege escalation, which the collector accepts as isolation of its own. It audits the image's packages and PHP binaries, not the workers of an already running container with network access (on `php:8.5` images also pass `-d register_argc_argv=1` to `php`):
 
 ```bash
 docker run --rm --network none --security-opt no-new-privileges \

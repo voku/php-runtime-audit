@@ -22,6 +22,8 @@ final readonly class RemediationAction
      * @param string|null $upgradeTo the catalogued upstream fixed version, for upgrade_php_release only
      * @param string|null $sourceUrl the catalogued advisory source, listed per advisory when sections are merged
      * @param bool $configurationReview an upgrade proposal whose advisory also has a configuration finding for this subject
+     * @param string|null $fixedBuild the catalogued vendor fixed build, for upgrade_package only; never read from the report
+     * @param string|null $fixedBuildVendor the vendor of that catalogued rule, which decides how builds are ordered
      */
     public function __construct(
         public string $actionId,
@@ -44,6 +46,8 @@ final readonly class RemediationAction
         public ?string $upgradeTo = null,
         public ?string $sourceUrl = null,
         public bool $configurationReview = false,
+        public ?string $fixedBuild = null,
+        public ?string $fixedBuildVendor = null,
     ) {
         $this->requiresHumanApproval = true;
     }
@@ -54,6 +58,9 @@ final readonly class RemediationAction
         $upgrade = $this->upgradeFrom !== null && $this->upgradeTo !== null
             ? ['upgrade' => ['from' => $this->upgradeFrom, 'to' => $this->upgradeTo]]
             : [];
+        if ($this->fixedBuild !== null) {
+            $upgrade['fixed_build'] = $this->fixedBuild;
+        }
         if ($this->configurationReview) {
             $upgrade['configuration_review_required'] = true;
         }

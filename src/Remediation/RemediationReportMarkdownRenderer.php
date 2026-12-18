@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
+use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
+
 /**
  * Renders a RemediationPlan as a human-readable REPORT.md. Pure text formatting; no I/O.
  *
@@ -15,6 +17,9 @@ final class RemediationReportMarkdownRenderer
 {
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
+
+    /** How the evaluator appends a configuration-exposure note to an assessment's patch reason. */
+    private const CONFIGURATION_NOTE_MARKER = ' Configuration exposure (assessed separately): ';
 
     /** Kinds in the order a reader should act on them. */
     private const KIND_ORDER = [
@@ -130,6 +135,7 @@ final class RemediationReportMarkdownRenderer
         $upgradeFrom = null;
         $upgradeTo = null;
         $packageUpgrades = 0;
+        $packageBuilds = [];
         $unknownSubject = false;
         $configurationReviews = 0;
         foreach ($actions as $action) {
@@ -140,6 +146,7 @@ final class RemediationReportMarkdownRenderer
                 }
             } elseif ($action->kind === RemediationActionKind::UpgradePackage) {
                 ++$packageUpgrades;
+                $packageBuilds[] = $action;
             } elseif ($action->kind === RemediationActionKind::InvestigateUnknownSubject) {
                 $unknownSubject = true;
             }
@@ -151,7 +158,10 @@ final class RemediationReportMarkdownRenderer
             $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo);
         }
         if ($packageUpgrades > 0) {
-            $steps[] = sprintf('Upgrade the vendor PHP package to its fixed build (%d advisories)', $packageUpgrades);
+            $target = $packageBuilds !== [] ? self::packageUpgradeTarget($packageBuilds) : null;
+            $steps[] = $target !== null
+                ? sprintf('Upgrade the vendor PHP package to %s or later (%d advisories)', $target, $packageUpgrades)
+                : sprintf('Upgrade the vendor PHP package to its fixed build (%d advisories)', $packageUpgrades);
         }
         $reviews = ($counts['review'] ?? 0) + $configurationReviews;
         if ($reviews > 0) {
@@ -214,6 +224,42 @@ final class RemediationReportMarkdownRenderer
         return 'None: every assessed advisory is fixed';
     }
 
+    /**
+     * One build that covers every package upgrade: the highest by dpkg ordering when every rule is
+     * Debian's or Ubuntu's, otherwise only a build that all of them share. Null when any is unnamed.
+     *
+     * @param non-empty-list<RemediationAction> $actions
+     */
+    private static function packageUpgradeTarget(array $actions): ?string
+    {
+        $target = null;
+        $dpkg = true;
+        $equal = true;
+        foreach ($actions as $action) {
+            if ($action->fixedBuild === null) {
+                return null;
+            }
+            $dpkg = $dpkg && in_array($action->fixedBuildVendor, ['debian', 'ubuntu'], true);
+            if ($target === null) {
+                $target = $action->fixedBuild;
+                continue;
+            }
+            if ($action->fixedBuild === $target) {
+                continue;
+            }
+            $equal = false;
+            $order = DpkgVersion::compare($action->fixedBuild, $target);
+            if ($order === null) {
+                return null;
+            }
+            if ($order > 0) {
+                $target = $action->fixedBuild;
+            }
+        }
+
+        return $equal || $dpkg ? $target : null;
+    }
+
     private static function bucket(RemediationActionKind $kind): string
     {
         return match ($kind) {
@@ -267,6 +313,21 @@ final class RemediationReportMarkdownRenderer
                 $lead = $action;
             }
         }
+        // For a package upgrade, the build that covers every advisory in the group; when none can be
+        // named (unordered vendor builds, or one unnamed), the action names no build at all.
+        $actionText = null;
+        if ($first->kind === RemediationActionKind::UpgradePackage) {
+            $target = self::packageUpgradeTarget($group);
+            foreach ($group as $action) {
+                if ($target !== null && $action->fixedBuild === $target) {
+                    $lead = $action;
+                    break;
+                }
+            }
+            if ($target === null && array_filter($group, static fn(RemediationAction $action): bool => $action->fixedBuild !== null) !== []) {
+                $actionText = RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION . ' The authoritative fixed version is in each advisory source listed above.';
+            }
+        }
 
         $lines[] = sprintf('### %s — %s (%d)', SafeText::markdown($first->subjectLabel), self::kindTitle($first->kind), count($group));
         $lines[] = '';
@@ -281,17 +342,29 @@ final class RemediationReportMarkdownRenderer
                 '- %s — %s%s%s%s',
                 SafeText::markdown($action->cve),
                 SafeText::markdown($action->advisoryTitle),
-                $action->upgradeTo !== null ? ' (fixed upstream in ' . SafeText::markdown($action->upgradeTo, 32) . ')' : '',
+                match (true) {
+                    $action->upgradeTo !== null => ' (fixed upstream in ' . SafeText::markdown($action->upgradeTo, 32) . ')',
+                    $action->fixedBuild !== null => ' (fixed in ' . SafeText::markdown($action->fixedBuild, 128) . ')',
+                    default => '',
+                },
                 $action->configurationReview ? ' — **configuration review required**' : '',
                 $action->sourceUrl !== null ? ' — ' . SafeText::markdown($action->sourceUrl, 256) : '',
             );
         }
         $lines[] = '';
 
+        // An advisory with a configuration finding carries the same patch reason plus a separately
+        // assessed configuration note; list each part once instead of the reason twice.
         $reasons = [];
+        $configurationNotes = [];
         foreach ($group as $action) {
-            $reasons[$action->reason ?? $action->why] = true;
+            $parts = explode(self::CONFIGURATION_NOTE_MARKER, $action->reason ?? $action->why, 2);
+            $reasons[$parts[0]] = true;
+            if (isset($parts[1]) && trim($parts[1]) !== '') {
+                $configurationNotes[ltrim(self::CONFIGURATION_NOTE_MARKER) . $parts[1]] = true;
+            }
         }
+        $reasons += $configurationNotes;
         $lines[] = '**WHY**';
         foreach (array_slice(array_keys($reasons), 0, self::MAX_REASONS) as $reason) {
             $lines[] = sprintf('- %s', SafeText::markdown((string) $reason, 1024));
@@ -342,7 +415,7 @@ final class RemediationReportMarkdownRenderer
             $lines[] = sprintf('- _%d more distinct prerequisites are in the JSON plan._', count($prerequisites) - self::MAX_REASONS);
         }
         $lines[] = '';
-        $lines[] = sprintf('**ACTION**  %s', SafeText::markdown(self::withoutSourceNote($lead), 1024));
+        $lines[] = sprintf('**ACTION**  %s', SafeText::markdown($actionText ?? self::withoutSourceNote($lead), 1024));
         $lines[] = '';
         $lines[] = sprintf('**RISK**  %s', SafeText::markdown($lead->risk, 512));
         $lines[] = '';

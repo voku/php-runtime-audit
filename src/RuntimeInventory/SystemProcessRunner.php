@@ -11,6 +11,10 @@ final class SystemProcessRunner implements ProcessRunner
 {
     private const SANDBOX_PREFIX = ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--'];
 
+    public const ERROR_SANDBOX_TOOLS_MISSING = 'network isolation tools are unavailable; command was not executed';
+
+    public const ERROR_SANDBOX_REFUSED = 'network isolation is unavailable; command was not executed';
+
     private ?bool $sandboxAvailable = null;
 
     /**
@@ -59,14 +63,14 @@ final class SystemProcessRunner implements ProcessRunner
         // Fixed util-linux tools create a fresh network namespace with no external interfaces.
         // NoNewPrivs is inherited across unshare/exec; user namespaces need no host privilege.
         if (!is_executable('/usr/bin/setpriv') || !is_executable('/usr/bin/unshare')) {
-            return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
+            return new ProcessResult(null, '', error: self::ERROR_SANDBOX_TOOLS_MISSING);
         }
         if (!$this->sandboxIsAvailable()) {
             // The kernel or a container's seccomp profile refused the namespaces: run nothing, so a
             // failed boundary is reported as such instead of as a failed query.
-            return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
+            return new ProcessResult(null, '', error: self::ERROR_SANDBOX_REFUSED);
         }
-        $isolated = [...self::SANDBOX_PREFIX, ...$argv];
+        $isolated = self::sandboxedArgv($argv);
         $result = $this->execute($isolated, $command->timeoutSeconds(), $command->outputLimitBytes());
         if (!$result->succeeded()) {
             // Never expose partial facts when the boundary could not be established or execution failed.
@@ -94,12 +98,24 @@ final class SystemProcessRunner implements ProcessRunner
             if ($this->sandboxSelfTest !== null) {
                 $this->sandboxAvailable = ($this->sandboxSelfTest)();
             } else {
-                $selfTest = $this->execute([...self::SANDBOX_PREFIX, '/usr/bin/setpriv', '--version'], 3.0, 4096);
+                $selfTest = $this->execute(self::sandboxedArgv(['/usr/bin/setpriv', '--version']), 3.0, 4096);
                 $this->sandboxAvailable = !self::isCleanRefusal($selfTest);
             }
         }
 
         return $this->sandboxAvailable;
+    }
+
+    /**
+     * The only way a command line is wrapped for execution outside an already-isolated namespace.
+     *
+     * @param list<string> $argv
+     *
+     * @return list<string>
+     */
+    public static function sandboxedArgv(array $argv): array
+    {
+        return [...self::SANDBOX_PREFIX, ...$argv];
     }
 
     public static function isCleanRefusal(ProcessResult $selfTest): bool

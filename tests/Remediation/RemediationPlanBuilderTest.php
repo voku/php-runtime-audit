@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
+use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
@@ -19,6 +20,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommandSpec;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessResult;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
+use voku\PhpRuntimeAudit\RuntimeInventory\SystemProcessRunner;
 
 /**
  * @phpstan-import-type RuntimeInventory from RuntimeInventoryCollector
@@ -600,13 +602,23 @@ final class RemediationPlanBuilderTest extends TestCase
         ));
     }
 
-    public function test_an_unavailable_command_sandbox_is_named_in_the_report_and_decides_nothing(): void
+    /** @return iterable<string, array{string, string}> */
+    public static function sandboxCauses(): iterable
+    {
+        yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed (most often user namespaces were refused)'];
+        yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Install util-linux (Alpine: util-linux-misc)'];
+    }
+
+    #[DataProvider('sandboxCauses')]
+    public function test_an_unavailable_command_sandbox_is_named_in_the_report_and_decides_nothing(string $error, string $cause): void
     {
         $root = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';
-        $refusingRunner = new class implements ProcessRunner {
+        $refusingRunner = new class ($error) implements ProcessRunner {
+            public function __construct(private readonly string $error) {}
+
             public function run(ProcessCommandSpec $command): ProcessResult
             {
-                return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
+                return new ProcessResult(null, '', error: $this->error);
             }
         };
         $inventory = (new RuntimeInventoryCollector($refusingRunner, $root, '2026-10-25T00:00:00Z'))->collect();
@@ -616,6 +628,7 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $isolationWarnings = array_values(array_filter($plan->warnings, static fn(string $warning): bool => str_contains($warning, 'runtime.command_isolation')));
         self::assertCount(1, $isolationWarnings);
+        self::assertStringContainsString($cause, $isolationWarnings[0]);
         self::assertStringContainsString('--network none --security-opt no-new-privileges', $isolationWarnings[0]);
         self::assertLessThanOrEqual(256, strlen($isolationWarnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
         self::assertNotSame([], $plan->actions);
@@ -626,14 +639,31 @@ final class RemediationPlanBuilderTest extends TestCase
         $warningsAt = strpos($markdown, "## Report warnings");
         self::assertIsInt($warningsAt);
         self::assertLessThan(strpos($markdown, '## Details'), $warningsAt, 'the cause is shown before the details');
-        self::assertStringContainsString('setpriv/unshare missing or user namespaces refused', $markdown);
-        self::assertStringContainsString('Run as root on the host', $markdown);
+        self::assertStringContainsString($cause, $markdown);
         self::assertStringContainsString('no-new-privileges (runtime.command\\_isolation).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
 
         self::assertSame([], array_values(array_filter(
             $this->buildPlanFor('debian-fpm')->warnings,
             static fn(string $warning): bool => str_contains($warning, 'runtime.command_isolation'),
         )));
+    }
+
+    public function test_an_unrecognised_command_isolation_gap_keeps_the_warning_that_names_both_causes(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $report['records'][] = ['record_type' => 'coverage', 'entries' => [[
+            'check_id' => 'runtime.command_isolation', 'status' => 'blocked', 'evidence_ids' => [], 'gap' => 'an older collector wording',
+        ]]];
+
+        $warnings = array_values(array_filter(
+            (new RemediationPlanBuilder())->build($report)->warnings,
+            static fn(string $warning): bool => str_contains($warning, 'runtime.command_isolation'),
+        ));
+
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('setpriv/unshare missing or user namespaces refused', $warnings[0]);
+        self::assertLessThanOrEqual(256, strlen($warnings[0]));
     }
 
     public function test_upstream_build_below_the_fix_gets_one_php_release_upgrade_and_keeps_its_fixed_verdicts(): void
@@ -690,47 +720,118 @@ final class RemediationPlanBuilderTest extends TestCase
         $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         $records = $report['records'];
+        $tampered = 0;
         foreach ($records as $recordIndex => $record) {
-            if (($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+            if (!is_array($record['facts'] ?? null)) {
                 continue;
             }
             $facts = [];
             foreach ($record['facts'] as $fact) {
-                if (is_array($fact) && ($fact['key'] ?? null) === $key) {
-                    if ($value === self::DUPLICATE_FACT) {
-                        self::assertIsString($fact['fact_id']);
-                        $facts[] = $fact;
-                        $duplicateOf = $fact['fact_id'];
-                        $fact['fact_id'] = $duplicateOf . '.duplicate';
-                    } elseif ($value === self::RENAME_KEY) {
-                        $fact['key'] = 'worker.1.label';
-                    } else {
-                        $fact['value'] = $value;
-                    }
+                if (is_array($fact) && is_string($fact['key'] ?? null) && str_ends_with($fact['key'], '.assessment_basis')) {
+                    $basis = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
+                    self::assertIsArray($basis);
+                    // A report cannot choose the build: an unknown revision selects no rule, and a
+                    // fixed_version written into the basis is never read.
+                    $basis['revision'] = '1999-01-01';
+                    $basis['fixed_version'] = '99:9.9.9';
+                    $fact['value'] = $basis;
+                    ++$tampered;
                 }
                 $facts[] = $fact;
             }
-            $record['facts'] = $facts;
-            $records[$recordIndex] = $record;
+            $records[$recordIndex]['facts'] = $facts;
         }
-        if (isset($duplicateOf)) {
-            foreach ($records as $recordIndex => $record) {
-                if (($record['record_type'] ?? null) === 'assessment' && is_array($record['patch_evidence_ids'] ?? null)
-                    && in_array($duplicateOf, $record['patch_evidence_ids'], true)) {
-                    $record['patch_evidence_ids'][] = $duplicateOf . '.duplicate';
-                    $records[$recordIndex] = $record;
-                }
-            }
-        }
+        self::assertGreaterThan(0, $tampered);
         $report['records'] = $records;
 
         $plan = (new RemediationPlanBuilder())->build($report);
-        $workerActions = array_values(array_filter($plan->actions, static fn($action): bool => str_starts_with($action->subjectId, 'worker-')));
-        self::assertNotSame([], $workerActions);
-        foreach ($workerActions as $action) {
-            self::assertNotSame(RemediationActionKind::UpgradePhpRelease, $action->kind);
-            self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind);
+
+        $upgrades = array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->kind === RemediationActionKind::UpgradePackage));
+        self::assertNotSame([], $upgrades, 'the verdict does not depend on naming a build');
+        foreach ($upgrades as $action) {
+            self::assertNull($action->fixedBuild);
+            self::assertStringStartsWith(RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION, $action->action);
+            self::assertArrayNotHasKey('fixed_build', $action->toArray());
         }
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        self::assertStringContainsString('Upgrade the vendor PHP package to its fixed build (', $markdown);
+        self::assertStringNotContainsString('9.9.9', $markdown);
+    }
+
+    /** @return iterable<string, array{string, list<string>, string|null}> */
+    public static function packageBuildGroups(): iterable
+    {
+        yield 'Debian builds are ordered the dpkg way' => ['debian', ['8.2.35-1~deb12u1', '8.2.37-1~deb12u1', '8.2.36-1~deb12u1'], '8.2.37-1\~deb12u1'];
+        yield 'equal RHEL builds are named' => ['rhel', ['8.3.36-1.el10_2', '8.3.36-1.el10_2'], '8.3.36-1.el10\_2'];
+        yield 'differing RHEL builds have no dpkg order, so none is named' => ['rhel', ['8.3.36-1.el10_2', '8.3.37-1.el10_2'], null];
+    }
+
+    /** @param list<string> $builds */
+    #[DataProvider('packageBuildGroups')]
+    public function test_the_report_names_one_package_build_only_when_it_covers_every_advisory(string $vendor, array $builds, ?string $named): void
+    {
+        $actions = [];
+        foreach ($builds as $index => $build) {
+            $cve = 'CVE-2026-' . (90000 + $index);
+            $actions[] = new RemediationAction(
+                'action-' . $cve,
+                'package-aaaa',
+                'Installed package php',
+                $cve,
+                'Title ' . $cve,
+                RemediationActionKind::UpgradePackage,
+                'why',
+                [],
+                [],
+                sprintf('Upgrade the vendor-maintained PHP package identified for this subject to %s or later (the fixed build in the catalogued vendor rule), using your distribution\'s normal package manager.', $build),
+                'risk',
+                'rollback',
+                'verify',
+                [],
+                true,
+                fixedBuild: $build,
+                fixedBuildVendor: $vendor,
+            );
+        }
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, $actions, []));
+
+        if ($named === null) {
+            self::assertStringContainsString('Upgrade the vendor PHP package to its fixed build (' . count($builds) . ' advisories)', $markdown);
+            self::assertStringContainsString('**ACTION**  ' . RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION, $markdown);
+            self::assertStringNotContainsString('or later', $markdown);
+
+            return;
+        }
+        self::assertStringContainsString('Upgrade the vendor PHP package to ' . $named . ' or later (' . count($builds) . ' advisories)', $markdown);
+        self::assertStringContainsString('subject to ' . $named . ' or later', $markdown);
+    }
+
+    public function test_a_reason_with_a_configuration_note_is_not_listed_twice(): void
+    {
+        $markdown = (new RemediationReportMarkdownRenderer())->render($this->buildPlanFor('debian-fpm-vulnerable'));
+
+        $sections = 0;
+        foreach (explode("**WHY**\n", $markdown) as $index => $chunk) {
+            if ($index === 0) {
+                continue;
+            }
+            $bullets = [];
+            foreach (explode("\n", $chunk) as $line) {
+                if (!str_starts_with($line, '- ')) {
+                    break;
+                }
+                $bullets[] = $line;
+            }
+            self::assertNotSame([], $bullets);
+            foreach ($bullets as $bullet) {
+                $at = strpos($bullet, 'Configuration exposure (assessed separately):');
+                self::assertTrue($at === false || $at === 2, 'a configuration note is its own bullet: ' . $bullet);
+            }
+            self::assertSame($bullets, array_values(array_unique($bullets)));
+            $sections += (int) in_array('- The installed package inventory is below the sourced fixed build for this package subject; active worker code identity is assessed separately.', $bullets, true);
+        }
+        self::assertGreaterThan(0, $sections, 'the fixture has upgrade sections whose reasons carried a configuration note');
     }
 
     private function buildPlanFor(string $fixture): RemediationPlan
