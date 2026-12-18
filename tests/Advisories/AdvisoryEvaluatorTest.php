@@ -1041,6 +1041,33 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
     }
 
+    public function test_bookworm_packages_are_ordered_against_the_sourced_debian_november_build(): void
+    {
+        $tracker = 'https://security-tracker.debian.org/tracker/CVE-2026-126714';
+        $inventory = $this->collectInventory('debian-fpm');
+        $patched = $inventory;
+        foreach ($patched['packages'] as $index => $package) {
+            self::assertSame('8.2.35-1~deb12u1', $package['version']);
+            $patched['packages'][$index]['version'] = '8.2.36-1~deb12u1';
+        }
+
+        foreach (['8.2.35-1~deb12u1' => [$inventory, 'potentially_affected'], '8.2.36-1~deb12u1' => [$patched, 'verified_fixed']] as $build => [$candidate, $expected]) {
+            [, $evaluation] = $this->evaluateInventory($candidate);
+            $november = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                    && str_starts_with($assessment['record_id'], 'assessment:CVE-2026-126714:'),
+            ));
+
+            // php8.2-cli and php8.2-fpm are both ordered against the build DLA-4916-1 published, as the tracker records it.
+            self::assertCount(2, $november, $build);
+            foreach ($november as $assessment) {
+                self::assertSame($expected, $assessment['patch_status'], $build);
+                self::assertStringContainsString('Source: ' . $tracker . ' (revision 2026-11-19;', $assessment['rationale'], $build);
+            }
+        }
+    }
+
     public function test_deleted_apache_module_state_is_bound_to_its_exact_module_subject(): void
     {
         $inventory = $this->collectInventoryWithMixedApacheModuleDeletion();
@@ -1853,7 +1880,7 @@ final class AdvisoryEvaluatorTest extends TestCase
 
     public function test_cve_115560_risky_configuration_on_an_unpatched_runtime_keeps_both_axes(): void
     {
-        $catalog = $this->catalogWithSyntheticNovemberDebianRules('8.2.36-1~deb12u1');
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules(['8.2.36-1~deb12u1']);
         $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), 'On', 'php_binary');
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
@@ -1905,7 +1932,7 @@ final class AdvisoryEvaluatorTest extends TestCase
     {
         $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), '0', 'php_serialize');
 
-        [, $evaluation] = $this->evaluateInventory($inventory);
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogWithSyntheticNovemberDebianRules([]));
         $assessment = $this->assessmentMap($evaluation)['CVE-2026-115560'];
         $exposure = $this->workerExposure($evaluation, 'CVE-2026-115560');
 
@@ -1919,7 +1946,7 @@ final class AdvisoryEvaluatorTest extends TestCase
 
     public function test_cve_126714_upload_progress_disabled_does_not_remove_unpatched_exposure(): void
     {
-        $catalog = $this->catalogWithSyntheticNovemberDebianRules('8.2.36-1~deb12u1');
+        $catalog = $this->catalogWithSyntheticNovemberDebianRules(['8.2.36-1~deb12u1']);
         $inventory = $this->withFpmSessionSettings($this->collectInventory('synthetic-debian-integrity'), '0', 'php');
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
@@ -1938,7 +1965,8 @@ final class AdvisoryEvaluatorTest extends TestCase
 
     public function test_cve_126714_without_vendor_rule_stays_unknown_despite_upstream_threshold(): void
     {
-        [, $evaluation] = $this->evaluate('synthetic-debian-integrity');
+        $inventory = $this->collectInventory('synthetic-debian-integrity');
+        [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogWithSyntheticNovemberDebianRules([]));
         $assessment = $this->assessmentMap($evaluation)['CVE-2026-126714'];
 
         self::assertSame('unknown', $assessment['verdict']);
@@ -2529,7 +2557,13 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
     }
 
-    private function catalogWithSyntheticNovemberDebianRules(string $fixedVersion = '8.2.35-1~deb12u1'): AdvisoryCatalog
+    /**
+     * Replaces the bundled vendor rules of CVE-2026-115560 and CVE-2026-126714 with one synthetic bookworm rule per
+     * fixed version: none for an empty list.
+     *
+     * @param list<string> $fixedVersions
+     */
+    private function catalogWithSyntheticNovemberDebianRules(array $fixedVersions = ['8.2.35-1~deb12u1']): AdvisoryCatalog
     {
         $json = file_get_contents(AdvisoryCatalog::defaultPath());
         self::assertIsString($json);
@@ -2541,14 +2575,14 @@ final class AdvisoryEvaluatorTest extends TestCase
             if (!in_array($advisory['cve'], ['CVE-2026-115560', 'CVE-2026-126714'], true)) {
                 continue;
             }
-            $advisory['vendor_rules'] = [[
+            $advisory['vendor_rules'] = array_map(static fn(string $fixedVersion): array => [
                 'vendor' => 'debian',
                 'release' => 'bookworm',
                 'package_names' => ['php8.2-fpm'],
                 'fixed_version' => $fixedVersion,
                 'source_url' => 'https://example.invalid/synthetic-test-rule',
                 'revision' => '2026-11-19',
-            ]];
+            ], $fixedVersions);
         }
         unset($advisory);
         $path = sys_get_temp_dir() . '/pra-advisory-catalog-' . bin2hex(random_bytes(8)) . '.json';

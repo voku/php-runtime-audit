@@ -58,6 +58,8 @@
         {"setting": "session.save_path", "value": "isolated per application when serializer formats differ; separate FPM pools do not imply separate stores", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-115560", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-115560", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -74,6 +76,8 @@
         {"setting": "session.save_handler", "value": "a backend that replaces records atomically instead of files; the built-in files handler still needs the PHP update", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-126714", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-126714", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -89,6 +93,8 @@
         {"setting": "nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse", "value": "off (the front end closes its backend connection after every request)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129289", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129289", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -104,6 +110,8 @@
         {"setting": "error_log", "value": "a non-file destination such as syslog, with startup diagnostics (e.g. an invalid date.timezone) corrected and all workers restarted", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-gr4f-wgx5-jpfv"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129496", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129496", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -148,6 +156,7 @@
         {"setting": "pm.max_requests", "value": "1 for PHP-FPM pools (performance cost)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129481", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -163,6 +172,8 @@
         {"setting": "catch_workers_output", "value": "no in affected pools", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jm4m-qfqx-967m"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129291", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129291", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.8", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.8/changelog", "revision": "2026-12-07"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.4", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.4/changelog", "revision": "2026-12-07"}
@@ -178,6 +189,8 @@
         {"setting": "request_terminate_timeout", "value": "a bounded PHP-FPM request timeout (limits exposure, does not remove the parsing behaviour)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mmf9-xm3v-hg2x"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-127960", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-127960", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -191,6 +204,8 @@
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
       "mitigations": [],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128064", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128064", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -204,6 +219,8 @@
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
       "mitigations": [],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128090", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128090", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -217,6 +234,8 @@
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
       "mitigations": [],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-15353", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-15353", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -230,6 +249,8 @@
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
       "mitigations": [],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129506", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129506", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -243,6 +264,7 @@
       "fixed_upstream": {"8.4": "8.4.28", "8.5": "8.5.13"},
       "mitigations": [],
       "vendor_rules": [
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129501", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
       ]
@@ -269,6 +291,8 @@
         {"setting": "pm.status_path", "value": "disabled, or its full HTML output not used", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-3mg3-cr28-46gc"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129292", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129292", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
@@ -284,6 +308,8 @@
         {"setting": "cgi.fix_pathinfo", "value": "0 for php-cgi (PHP-FPM and Apache mod_php are not affected)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-5j3f-64r7-f564"}
       ],
       "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129538", "revision": "2026-11-19"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129538", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
