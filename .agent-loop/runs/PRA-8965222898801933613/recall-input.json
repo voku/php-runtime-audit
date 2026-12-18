@@ -1,0 +1,10 @@
+{
+    "contract": {
+        "path": "contract.json",
+        "revision": 1,
+        "sha256": "sha256:0d90dfe4dfbc33abdf4be54bcd283d209d0eccdef8a58166fba45a0fe8351820"
+    },
+    "kind": "governed_recall_input",
+    "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+    "schema_version": "1.0"
+}

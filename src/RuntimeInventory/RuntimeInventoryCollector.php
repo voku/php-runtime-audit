@@ -37,6 +37,12 @@ final class RuntimeInventoryCollector
     /** /usr/bin/setpriv or /usr/bin/unshare is not installed (or not executable), so no sandbox was attempted. */
     public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv in /bin (busybox or its setpriv package), not at /usr/bin/setpriv unless /usr is merged, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
 
+    /**
+     * The collector could read its own /proc links but not those of a PHP-FPM worker whose version
+     * stayed unresolved: after FPM drops privileges the kernel denies them to an unprivileged reader.
+     */
+    public const FPM_WORKER_ACCESS_DENIED_GAP = 'A PHP-FPM worker\'s /proc exe, ns/mnt or root links were denied after FPM dropped privileges, so its version stays unknown. FPM on the host: audit there as root. FPM in a container: audit a disposable copy run with --network none, --security-opt no-new-privileges and --cap-add SYS_PTRACE, never the live one.';
+
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;
     private const MAX_CONFIG_FILES = 64;
@@ -76,6 +82,7 @@ final class RuntimeInventoryCollector
     private string $observedAt;
     private string $workerDiscoveryState = 'unknown';
     private bool $workerDiscoveryTruncated = false;
+    private bool $fpmWorkerLinksDenied = false;
     private bool $workerDiscoveryIncomplete = false;
     private bool $runtimeDiscoveryTruncated = false;
     private bool $runtimeDiscoveryIncomplete = false;
@@ -119,6 +126,7 @@ final class RuntimeInventoryCollector
         $this->phpCommands = [];
         $this->workerDiscoveryState = 'unknown';
         $this->workerDiscoveryTruncated = false;
+        $this->fpmWorkerLinksDenied = false;
         $this->workerDiscoveryIncomplete = false;
         $this->runtimeDiscoveryTruncated = false;
         $this->runtimeDiscoveryIncomplete = false;
@@ -1054,6 +1062,13 @@ final class RuntimeInventoryCollector
             $workerDetailsIncomplete = !$identityStable || !is_string($exeLink) || $executable === null;
             if ($kind === 'fpm' && $version === null) {
                 $workerDetailsIncomplete = true;
+                // stat stays readable after FPM drops privileges. A worker that exited, or is a zombie
+                // awaiting its reap, loses these links too, whoever reads them: that is no access problem.
+                if (!is_string($exeLink) && $namespaceEvidence['worker_links_unreadable']
+                    && $this->sameProcessSnapshot($identityBefore, $identityAfter, (int) $entry, $name)
+                    && $this->processIsLive($statBefore) && $this->processIsLive($statAfter)) {
+                    $this->fpmWorkerLinksDenied = true;
+                }
             }
             if ($kind === 'apache' && ($maps === null || trim($maps) === '' || $moduleDeleted === true)) {
                 $workerDetailsIncomplete = true;
@@ -1164,6 +1179,9 @@ final class RuntimeInventoryCollector
         foreach ($workers as $worker) {
             if ($worker['kind'] === 'fpm' && ($worker['version'] === null || $worker['executable_deleted'])) {
                 $workerGaps[] = 'A PHP-FPM worker was found, but its active runtime version could not be resolved.';
+                if ($this->fpmWorkerLinksDenied) {
+                    $workerGaps[] = self::FPM_WORKER_ACCESS_DENIED_GAP;
+                }
             }
             if ($worker['kind'] === 'apache' && $worker['apache_php_modules'] === null) {
                 $workerGaps[] = 'An Apache worker was found, but its loaded PHP module mapping could not be read.';
@@ -1961,7 +1979,10 @@ final class RuntimeInventoryCollector
      * Configuration and package paths are attributable only when the worker and collector resolve
      * paths from the same mount namespace and process root.
      *
-     * @return array{verified: bool, evidence: string}
+     * worker_links_unreadable is true when the collector read its own mount namespace and root but
+     * not the worker's: an access problem, not a namespace mismatch.
+     *
+     * @return array{verified: bool, worker_links_unreadable: bool, evidence: string}
      */
     private function workerNamespaceEvidence(string $base): array
     {
@@ -1994,6 +2015,13 @@ final class RuntimeInventoryCollector
 
         return [
             'verified' => $mountNamespaceMatches && $rootMatches,
+            // A readable worker identity that differs from the collector's is a real mismatch, not
+            // an access problem, even when the other link is unreadable.
+            'worker_links_unreadable' => $collectorMountNamespace !== null
+                && $collectorRootStat !== false
+                && ($workerMountNamespace === null || $workerRootStat === false)
+                && ($workerMountNamespace === null || $mountNamespaceMatches)
+                && ($workerRootStat === false || $rootMatches),
             'evidence' => json_encode([
                 'collector_mount_namespace' => $collectorMountNamespace,
                 'worker_mount_namespace' => $workerMountNamespace,
@@ -2176,6 +2204,18 @@ final class RuntimeInventoryCollector
             'command' => $command,
             'start_ticks' => (int) $fields[$startTimeIndex],
         ];
+    }
+
+    /** proc(5) field 3: a zombie (Z) or dead (X, x) task has released its exe, namespace and root links. */
+    private function processIsLive(?string $stat): bool
+    {
+        $close = $stat === null ? false : strrpos($stat, ')');
+        if ($stat === null || $close === false) {
+            return false;
+        }
+        $state = substr(ltrim(substr($stat, $close + 1)), 0, 1);
+
+        return $state !== '' && !in_array($state, ['Z', 'X', 'x'], true);
     }
 
     /** @param ProcessIdentity|null $identity */

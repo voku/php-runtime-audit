@@ -1,0 +1,184 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T16:53:06+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217275972616694/contract.json",
+                "sha256": "sha256:5c722c63202d2c09d819b139a3ddec011d7516d95fde3b0c31f15ae1f34b78f5"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965217275972616694",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "edcd2cb1a79143ab17bf368f38cc5d89d04a19f5d47b88a45f33354a0e80e173",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965217275972616694.md",
+                "sha256": "sha256:edcd2cb1a79143ab17bf368f38cc5d89d04a19f5d47b88a45f33354a0e80e173"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A collector test with an FPM worker whose /proc links are unreadable emits the new gap sentence; a test with a readable but different namespace does not.",
+                "A plan-builder test shows the warning when the runtime.workers gap contains the sentence and none otherwise; the warning is at most 256 bytes and names --cap-add SYS_PTRACE.",
+                "Live FPM dogfood in the php:8.2.35 image: without SYS_PTRACE REPORT.md shows the warning; with --cap-add SYS_PTRACE it does not and all workers resolve.",
+                "README and CHANGELOG updated."
+            ],
+            "goal": "When a PHP-FPM worker's version cannot be resolved because the kernel denied the collector access to that worker's /proc links (exe, ns/mnt or root unreadable while the collector's own are readable), the runtime.workers coverage gap carries a distinct, exact-matchable sentence, and REPORT.md shows a warning (at most 256 bytes) that names the cause and the fix: run as root on the host, or add --cap-add SYS_PTRACE to the container. The README container example documents SYS_PTRACE for live PHP-FPM.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217275972616694/contract.json",
+                "sha256": "sha256:5c722c63202d2c09d819b139a3ddec011d7516d95fde3b0c31f15ae1f34b78f5"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965217275972616694/contract.json",
+                "sha256": "sha256:5c722c63202d2c09d819b139a3ddec011d7516d95fde3b0c31f15ae1f34b78f5"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T20:00:49+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/1021692b3ddcc7df0587659fbb4fae0d2a5deb1e235b936bcfbc873a35303916.json",
+                "sha256": "sha256:d8f18d4b5895b145a77d3a208ff867977b7c6fe1f4abec060cf2a563f4f99d2d"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:64e3a96e9c649475e4ac341f22225810edb27997c2b7cb7a5c2cca6c4612944e",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:7bd3930272235fb309483f03a4f6d8d073fe29e7f954d3c97c3c17fb1884f3e3"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 4,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "d02f20e4cdb3ce2d754aee057377f910dee9bdf0530147821c9ad33fca202b77",
+            "compilation_id": "compilation.PRA-8965217275972616694.2026-12-18-165307.550ffa54",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "6f1c0f11b78620f8b43d4aa5886750c16df5d8e449e5900590cb758d15cc0948",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217275972616694/meta.json",
+                "sha256": "sha256:0ffe67686afddf7636be5d9435c8fc722ee6aa9f5428e6e6c359d4eafb0b999b"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217275972616694/reviews/PRA-8965217275972616694.blindspots.json",
+                "sha256": "sha256:c9146fb252a207bee1567f3acf2dfb529555a3813d4c6d343dc499e756a88aa1"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "641444c19338adebe92b6956d069749aa2d604e0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965217275972616694-r1-fadc03ba",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965217275972616694-r1-fadc03ba/session.json",
+                "sha256": "sha256:6743a998a9e4bda2da3ea85c5a1b96e1c15b397a191a1a59ebc2ed31ee161f5d"
+            },
+            "state": "done",
+            "task_id": "PRA-8965217275972616694"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:97c7a31af1bb46774fbf18112807821ef28dfba447f7d0744fca95a871e31383",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965217275972616694/verification.json",
+                "sha256": "sha256:18bc5abca0c5976ec3134dc13774e95e813feb6a3819a495e933db7ed141bf88"
+            },
+            "source_session_id": "2026-12-18-pra-8965217275972616694-r1-fadc03ba",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965217275972616694"
+}

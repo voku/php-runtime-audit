@@ -1,0 +1,566 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T16:53:33+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:53:33+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:06a45f3a39575ebe97300abfa003efa3779094cbd3eb35127cf918bc86437a60",
+                    "execution-evidence:sha256:db63cf3075560dee5dc08433baeccec9e189da6760d203020ee2294b182853d7",
+                    "execution-evidence:sha256:d48035561e6755712f5f6ba4981210bead9b25819074c1e9cff59ca24a5f71a7"
+                ],
+                "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:06a45f3a39575ebe97300abfa003efa3779094cbd3eb35127cf918bc86437a60",
+                    "execution-evidence:sha256:db63cf3075560dee5dc08433baeccec9e189da6760d203020ee2294b182853d7",
+                    "execution-evidence:sha256:d48035561e6755712f5f6ba4981210bead9b25819074c1e9cff59ca24a5f71a7"
+                ],
+                "attempt": 1,
+                "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:51475f3b",
+                "summary": "workerNamespaceEvidence (RuntimeInventoryCollector.php:1966) returns only verified; a denied worker yields null worker ns/mnt identity and failed root stat, plus unreadable exe, while the collector's own links read. Worker gaps are built in buildCoverage (~1164) from the workers list; RemediationPlanBuilder matches coverage gaps by exact public constants (~78). No test or tool asserts runtime.workers gap text (only summarize.php lists the check id). Plan: expose worker_links_unreadable from workerNamespaceEvidence, track it in a reset-per-collect property, append a public FPM_WORKER_ACCESS_DENIED_GAP sentence, and add a str_contains-matched <=256-byte warning in the plan builder.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:56:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:56:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:6adaab5fcc7b2ae5a0885040b0936354fc49b2177f3a971ae3561d9db007568a",
+                    "execution-evidence:sha256:2c18762a0700ad112a323b801bcc754d0a60ad1be6640784f93a258a9640b298",
+                    "execution-evidence:sha256:d1618a059ebca249ea4bc2e5f300ed4cd20451ee4eae1aeeb817bc51f30e5057",
+                    "execution-evidence:sha256:9b8e19113b957e52753bda65eb656f97b90957886430880968f1f2f2f92cd872",
+                    "execution-evidence:sha256:96123de3dd399fc51d3681209656fd7c3405b0b610418e348f174c6a5b9b9aad",
+                    "execution-evidence:sha256:de50c865f00bceab941f10feaad0ec9ceba4e7053855ed0846f8c5faeb502675"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:6adaab5fcc7b2ae5a0885040b0936354fc49b2177f3a971ae3561d9db007568a",
+                    "execution-evidence:sha256:2c18762a0700ad112a323b801bcc754d0a60ad1be6640784f93a258a9640b298",
+                    "execution-evidence:sha256:d1618a059ebca249ea4bc2e5f300ed4cd20451ee4eae1aeeb817bc51f30e5057",
+                    "execution-evidence:sha256:9b8e19113b957e52753bda65eb656f97b90957886430880968f1f2f2f92cd872",
+                    "execution-evidence:sha256:96123de3dd399fc51d3681209656fd7c3405b0b610418e348f174c6a5b9b9aad",
+                    "execution-evidence:sha256:de50c865f00bceab941f10feaad0ec9ceba4e7053855ed0846f8c5faeb502675"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:b77e2c9f",
+                "summary": "Commit 5795000: FPM_WORKER_ACCESS_DENIED_GAP const and worker_links_unreadable namespace evidence in the collector; str_contains-matched 203-byte runtime.workers warning in RemediationPlanBuilder; 7-case collector data provider and 4-case plan-builder provider plus a no-warning baseline; README SYS_PTRACE paragraph and CHANGELOG Fixed entry. composer test 567 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM: warning without SYS_PTRACE, none with it (5 of 5 subjects resolve).",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:58:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:58:22+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c22c20878e045f4abbd36fd77396ecb9ff237f232a516ad7dd268d5dac7a0aa3"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c22c20878e045f4abbd36fd77396ecb9ff237f232a516ad7dd268d5dac7a0aa3"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:f111a82c",
+                "summary": "F1 (low/medium, verified): a worker that exits between the comm read and the link reads (ENOENT on exe, ns/mnt, root) sets the access-denied flag, so REPORT.md blames the kernel and recommends SYS_PTRACE for a race. Fix: also require /proc/<pid>/stat readable before and after. Observation: README 'only to read those links' too narrow; the audit also hashes the executable via /proc/<pid>/exe.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:59:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:59:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ecd6b39a18a448a99f5e399247c49c571714272d46bb0c3e7b7d369d48267b44",
+                    "execution-evidence:sha256:2e54b540e90ec91a09256772b342d227387c3f36f3dc199856e1a3a0035a469a",
+                    "execution-evidence:sha256:a94d26d229127b4050bebbe84107f16faecaa267730a3990e4077bf5944b0d6d",
+                    "execution-evidence:sha256:0172b22810403292301c37eb2286e5e2dc3e5a059392738cec5c285839bad1a8",
+                    "execution-evidence:sha256:9e591fcb8447aba9902344f2bbd3730c286b584d463c4563b39e3811f2a7613d",
+                    "execution-evidence:sha256:127f1b84cb7de1c4da28740acd9925e68798f36a4c8dd5790c3cc09d0c89e9a2"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ecd6b39a18a448a99f5e399247c49c571714272d46bb0c3e7b7d369d48267b44",
+                    "execution-evidence:sha256:2e54b540e90ec91a09256772b342d227387c3f36f3dc199856e1a3a0035a469a",
+                    "execution-evidence:sha256:a94d26d229127b4050bebbe84107f16faecaa267730a3990e4077bf5944b0d6d",
+                    "execution-evidence:sha256:0172b22810403292301c37eb2286e5e2dc3e5a059392738cec5c285839bad1a8",
+                    "execution-evidence:sha256:9e591fcb8447aba9902344f2bbd3730c286b584d463c4563b39e3811f2a7613d",
+                    "execution-evidence:sha256:127f1b84cb7de1c4da28740acd9925e68798f36a4c8dd5790c3cc09d0c89e9a2"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:009fb059",
+                "summary": "Commit 438ce18 fixes F1: the access-denied flag also requires /proc/<pid>/stat readable before and after the link reads; new collector case 'worker exited: links and stat gone' expects no access gap and fails without the fix. README wording narrowed to 'those workers' /proc entries'. composer test 568 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM re-run: warning without SYS_PTRACE, none with it.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:00:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:00:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:73eea42a0f2d3a5ae3b664a901b63dbdf3f63887e0074e2b19426cefca0063b8"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:73eea42a0f2d3a5ae3b664a901b63dbdf3f63887e0074e2b19426cefca0063b8"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "context_id": "correctness-review-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:98670ef8",
+                "summary": "F1 (medium): a zombie or exiting FPM worker keeps /proc/<pid>/stat readable (state Z/X) while exe, ns/mnt and root fail, so the access sentence fires even with SYS_PTRACE or as root; the before/after stat check also does not require the same process (pid reuse). Fix: require sameProcessSnapshot and a live state (not Z/X). F2 (low): add a zombie-state fixture case. F3 (info): run-wide flag can mix causes across workers; acceptable.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:02:32+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:02:32+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a3aa40243991948a76d079620d20d1fea4f61d8493030a5de486891ca4871e9e",
+                    "execution-evidence:sha256:ff5a4e710fc79d1d020b0f8ca2cbc499112bba9a2af0143f6f70aeb0eba4d324",
+                    "execution-evidence:sha256:d811a55413f781d4bd4bfeba2acfe8d4dca1d8ffa668cd1884d82f2dc3f3a985",
+                    "execution-evidence:sha256:3621840d1a2605ba2acf641ad1858ea391421ed05ff6514d41f446c70344165a",
+                    "execution-evidence:sha256:2fd58756a52bcb925c40ec42d79c79410b04383f2be9115e673335967ce1eaac",
+                    "execution-evidence:sha256:5259395d7727142c4d04a08b03049b6a17cc93378ea3e778ba2e6c144b58f2b2"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a3aa40243991948a76d079620d20d1fea4f61d8493030a5de486891ca4871e9e",
+                    "execution-evidence:sha256:ff5a4e710fc79d1d020b0f8ca2cbc499112bba9a2af0143f6f70aeb0eba4d324",
+                    "execution-evidence:sha256:d811a55413f781d4bd4bfeba2acfe8d4dca1d8ffa668cd1884d82f2dc3f3a985",
+                    "execution-evidence:sha256:3621840d1a2605ba2acf641ad1858ea391421ed05ff6514d41f446c70344165a",
+                    "execution-evidence:sha256:2fd58756a52bcb925c40ec42d79c79410b04383f2be9115e673335967ce1eaac",
+                    "execution-evidence:sha256:5259395d7727142c4d04a08b03049b6a17cc93378ea3e778ba2e6c144b58f2b2"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "build-3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:0ef36264",
+                "summary": "Commits 19f2896 and 474a589 fix review-2 F1/F2: the access flag now requires sameProcessSnapshot (pid, ppid, start ticks) before and after, and a live stat state (not Z, X, x) via processIsLive; new fixture cases zombie Z and dead X expect no sentence (both fail without the fix), sleeping S with denied links expects it. 474a589 restores the identityMatches docblock (PHPStan). composer test 571 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM with 19f2896 PHAR: warning without SYS_PTRACE, none with it, 5 of 5 resolve with it. F3 (run-wide flag) accepted as informational.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:05:05+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:05:05+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:0827f6ff75fa056c9543701b30781a941a1c3bf0bc2db962fd4f66b652c47caa",
+                    "execution-evidence:sha256:fc395fa530028f181774d51936476ac849e25c1eedf9f954fa47adf5c6dbe65d",
+                    "execution-evidence:sha256:43a5b1dc4162c8f0ae352d9582aebe27c98ed61350837050c0132eb0954f64ca",
+                    "execution-evidence:sha256:97567b56adb3ffe99fc4e47ab2e2fb40d46f522245b9562c4296f13b35cc58fe",
+                    "execution-evidence:sha256:be506e413529d520ebe12e7d6ead2a73a58cd9c02ba57a2caa85b9ef0fa1cdc0",
+                    "execution-evidence:sha256:ad419fccff33dcd222e5f16d273d1b38de4a019af3c766cb50b7bab7e873ec46"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:0827f6ff75fa056c9543701b30781a941a1c3bf0bc2db962fd4f66b652c47caa",
+                    "execution-evidence:sha256:fc395fa530028f181774d51936476ac849e25c1eedf9f954fa47adf5c6dbe65d",
+                    "execution-evidence:sha256:43a5b1dc4162c8f0ae352d9582aebe27c98ed61350837050c0132eb0954f64ca",
+                    "execution-evidence:sha256:97567b56adb3ffe99fc4e47ab2e2fb40d46f522245b9562c4296f13b35cc58fe",
+                    "execution-evidence:sha256:be506e413529d520ebe12e7d6ead2a73a58cd9c02ba57a2caa85b9ef0fa1cdc0",
+                    "execution-evidence:sha256:ad419fccff33dcd222e5f16d273d1b38de4a019af3c766cb50b7bab7e873ec46"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "correctness-review-3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: distinguish EACCES from ENOENT, add different-root and pid-reuse test cases, mention LSM ptrace policy."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:fa77497a",
+                "summary": "Pass on 641444c..474a589: full suite 571 OK, analyse and format-check clean; no existing runtime fixture emits the new sentence; namespace mismatch, exited, zombie, pid-reuse, hidepid and deleted-exe cases do not fire. Observations (non-blocking): microsecond do_exit window (ENOENT vs EACCES not distinguished), sameProcessSnapshot not tested in isolation, no readable-different-root case, LSM-denied ptrace may need more than SYS_PTRACE.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:07:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:07:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:51638beeb54c0a4f6b6624d4226d4a5e7bdfd54204f61c2eac8d4d5901d6b662"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:51638beeb54c0a4f6b6624d4226d4a5e7bdfd54204f61c2eac8d4d5901d6b662"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "blindspot-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:7c4c08f0",
+                "summary": "B1 (medium): 'Run as root on the host' does not help when FPM runs in a container (docker exec case): from the host the worker is in a different readable namespace, stays unknown, and the warning disappears. B2 (medium): 'add --cap-add SYS_PTRACE to the container' does not say which container; an operator may add it to the production container, giving the PHP app ptrace over its container. Fix: tie each remedy to where FPM runs and limit the capability to a disposable, network-less audit container; README needs a runnable example.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:48:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:48:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1e03c55f04b6db3eed6b15e5b062107b5ef6c3c8765fd263a7280a7fa39aefdc",
+                    "execution-evidence:sha256:da6b62cc0d294c71c58619c03b0ae172c154cd12febffcd299ad71c27758dd93",
+                    "execution-evidence:sha256:e7ced295e5f552c87aa77d5e49ecfc8b9b78ef6a3b359fa8c296a97fb2695e27",
+                    "execution-evidence:sha256:8b34bd648338eaa422ee4345294713e4d2ac8fe93733ffcb011ee2c4da6e43de",
+                    "execution-evidence:sha256:422823953e635516c2dbd09d4c7cdbea0d00a0d0fcda193cb4106d1c26f482e6",
+                    "execution-evidence:sha256:0abe5c2db830228edb15a5c46550b5388692be495e67ca4cfbb78a0d8e5327c3"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1e03c55f04b6db3eed6b15e5b062107b5ef6c3c8765fd263a7280a7fa39aefdc",
+                    "execution-evidence:sha256:da6b62cc0d294c71c58619c03b0ae172c154cd12febffcd299ad71c27758dd93",
+                    "execution-evidence:sha256:e7ced295e5f552c87aa77d5e49ecfc8b9b78ef6a3b359fa8c296a97fb2695e27",
+                    "execution-evidence:sha256:8b34bd648338eaa422ee4345294713e4d2ac8fe93733ffcb011ee2c4da6e43de",
+                    "execution-evidence:sha256:422823953e635516c2dbd09d4c7cdbea0d00a0d0fcda193cb4106d1c26f482e6",
+                    "execution-evidence:sha256:0abe5c2db830228edb15a5c46550b5388692be495e67ca4cfbb78a0d8e5327c3"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "build-4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:4:51345943",
+                "summary": "Commit 467ae51 fixes blind-spot B1/B2: the warning (251 bytes) and gap name the fix per location (host FPM: audit as root there; FPM in a container: audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one); README shows a runnable disposable-container FPM audit command and limits the capability to it; CHANGELOG updated. composer test 571 OK, analyse and format-check OK. Live php:8.2.35: README command gives no warning and 5 of 5 subjects; without the capability the reworded warning appears and 3 of 5.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:50:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:50:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e1ac73d56a1551efc5d734f42734a7b52b256bfa2fb3058ca85ce7e4229aa5cf",
+                    "execution-evidence:sha256:d09ac9fe81b741511e9895181a3941bd32627d8c30b8b9d2831f83fc375f936f",
+                    "execution-evidence:sha256:93852daab41cf885cc9c276febf0f117f2c6ad9f0efa031ded381dd6a5878c96",
+                    "execution-evidence:sha256:359defe06600f76dbf68a59e5705f9797c5a2a74195c07993f12b032ee4e4314",
+                    "execution-evidence:sha256:11804027fe5b0062ce4ae4eb92d8337ddb259b4948c0a706264fabd1842ef43f",
+                    "execution-evidence:sha256:a5c15a2efc1d7dacbf54dfbda4403a5ef3e8eec29f21b063909b25ad08bcf990"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e1ac73d56a1551efc5d734f42734a7b52b256bfa2fb3058ca85ce7e4229aa5cf",
+                    "execution-evidence:sha256:d09ac9fe81b741511e9895181a3941bd32627d8c30b8b9d2831f83fc375f936f",
+                    "execution-evidence:sha256:93852daab41cf885cc9c276febf0f117f2c6ad9f0efa031ded381dd6a5878c96",
+                    "execution-evidence:sha256:359defe06600f76dbf68a59e5705f9797c5a2a74195c07993f12b032ee4e4314",
+                    "execution-evidence:sha256:11804027fe5b0062ce4ae4eb92d8337ddb259b4948c0a706264fabd1842ef43f",
+                    "execution-evidence:sha256:a5c15a2efc1d7dacbf54dfbda4403a5ef3e8eec29f21b063909b25ad08bcf990"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "correctness-review-4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: test the longest combined runtime.workers gap stays <=1000 bytes; README example waits a fixed second for FPM workers."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:4:b418ba3e",
+                "summary": "Pass on 641444c..467ae51: 136 filtered tests OK; warning 251 bytes reaches REPORT.md whole; worst-case runtime.workers gap 933 of 1000 schema bytes; flag conditions and non-goals hold; README command correct. Observations: gap headroom only 67 bytes (add a max-length test); README sleep 1 is a fixed wait.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:51:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:51:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7a92d459b2f4cf9f4d43fb72598e1109956f87c0ee49665f241d663e74d3acda",
+                    "execution-evidence:sha256:1bab55b8fe8d7243fb8a5b42362b14a49a3a725d132011478288e9aadef5082c",
+                    "execution-evidence:sha256:1d303d52b214c96b1ab7a77e42857aac65b288cf9bb719ec29ee5f4b5b89eedc",
+                    "execution-evidence:sha256:3c343249139f9dbbd421ac9467dd39b9e7648fde8389b90570abd59d541eef6b",
+                    "execution-evidence:sha256:3076e151edc20f9277e9000885334a447085dca9836b56c3a8588bc9187e8af8",
+                    "execution-evidence:sha256:fb239527e6bfe022e90480798ea9fe721a6dcec921fe8ba14107b0b81511cd83"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7a92d459b2f4cf9f4d43fb72598e1109956f87c0ee49665f241d663e74d3acda",
+                    "execution-evidence:sha256:1bab55b8fe8d7243fb8a5b42362b14a49a3a725d132011478288e9aadef5082c",
+                    "execution-evidence:sha256:1d303d52b214c96b1ab7a77e42857aac65b288cf9bb719ec29ee5f4b5b89eedc",
+                    "execution-evidence:sha256:3c343249139f9dbbd421ac9467dd39b9e7648fde8389b90570abd59d541eef6b",
+                    "execution-evidence:sha256:3076e151edc20f9277e9000885334a447085dca9836b56c3a8588bc9187e8af8",
+                    "execution-evidence:sha256:fb239527e6bfe022e90480798ea9fe721a6dcec921fe8ba14107b0b81511cd83"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "blindspot-review-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: README should say to audit the running container's image ID (docker inspect --format '{{.Image}}') with the same config mounts, and that runtime changes inside the live container are not covered.",
+                    "Follow-up: warning omits --security-opt no-new-privileges; README command assumptions (php-fpm name, sh, entrypoint); Kubernetes guidance."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:82f47cd4",
+                "summary": "Pass on 641444c..467ae51: warning fits and reaches REPORT.md; no consumer breaks; no clash with runtime.command_isolation; wording consistent across warning, gap and README; README command fails loudly on missing php-fpm. Non-blocking: (1) 'disposable copy of its image' does not say to use the running container's image ID and config mounts, so tag drift could suggest fixed; (2) warning omits no-new-privileges; (3) README command assumes php-fpm on PATH, sh and pass-through ENTRYPOINT; (4) no Kubernetes/Podman guidance; (5) LSM ptrace case.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:52:04+00:00",
+            "handoff": null,
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "consistency_references": [
+                    "execution-evidence:sha256:7d2f8500b665cef670725c2835e2513b0e3fe5fcf5c3edcf51a188100976a6a8"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "failed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:3b0078e2012f9d5c9f749de7782c7a774e2397b7d79717a5bf63357062ddd0b3",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nCannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": [
+                    "execution-evidence:sha256:c26613afe4458ae0c9b22e194555a82f58e41ec787c02a31816cbeaf822dbd4c",
+                    "execution-evidence:sha256:ceb2303ac206ee849cfd327d8766e1751a46a43b18a29827f733b7442443f57d",
+                    "execution-evidence:sha256:38302cd09b417af421f5979a584bbea009a003bc863dde8b3477c13a9351d673",
+                    "execution-evidence:sha256:b8df95b55ba2a12a16f033dc9cc57ce1beebd374e6f95e01a8c36bb98e8b4738"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:59:10+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:59:10+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:1ffe2f1ba8a3ef6c9bf885aff260ae32796c5aa4f52fe70819f23a6c1f062d9e",
+                    "execution-evidence:sha256:c84608a591480c2a748c20abf54218f783753d197abe361fe2eff4d29dbb6c76",
+                    "execution-evidence:sha256:646bedc491c4434bf7c537e0a07c8a0488547d2e8c61cce4a89d576a283c8917",
+                    "execution-evidence:sha256:2fdf70ae8f6a113779b0badb940eb72298216bd67057ac8d3961e00fa6e54056"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "consistency_references": [
+                    "execution-evidence:sha256:cc5e3b4058470d08a452875514744b55c9294d8dfd310ad16ed66b92988ac3b9"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:048aa45dfbef9cbe07bbca0410af6f67095c7b33ecaa774a49e15477a2bae7ed",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": [
+                    "execution-evidence:sha256:1ffe2f1ba8a3ef6c9bf885aff260ae32796c5aa4f52fe70819f23a6c1f062d9e",
+                    "execution-evidence:sha256:c84608a591480c2a748c20abf54218f783753d197abe361fe2eff4d29dbb6c76",
+                    "execution-evidence:sha256:646bedc491c4434bf7c537e0a07c8a0488547d2e8c61cce4a89d576a283c8917",
+                    "execution-evidence:sha256:2fdf70ae8f6a113779b0badb940eb72298216bd67057ac8d3961e00fa6e54056"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965217275972616694"
+}

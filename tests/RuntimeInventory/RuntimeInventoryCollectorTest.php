@@ -844,6 +844,122 @@ final class RuntimeInventoryCollectorTest extends TestCase
         );
     }
 
+    /** @return iterable<string, array{list<string>, array<string, string>, bool}> */
+    public static function fpmWorkerLinkAccess(): iterable
+    {
+        yield 'every link readable' => [[], [], false];
+        yield 'exe, ns/mnt and root denied' => [['exe', 'ns/mnt', 'root'], [], true];
+        yield 'exe and ns/mnt denied' => [['exe', 'ns/mnt'], [], true];
+        yield 'exe and root denied' => [['exe', 'root'], [], true];
+        yield 'only exe denied, namespace and root readable' => [['exe'], [], false];
+        yield 'worker exited: links and stat gone' => [['exe', 'ns/mnt', 'root', 'stat'], [], false];
+        yield 'zombie worker: links gone, stat state Z' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) Z 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], false];
+        yield 'dead worker: links gone, stat state X' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) X 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], false];
+        yield 'sleeping worker: links denied, stat state S' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) S 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], true];
+        yield 'readable but different mount namespace' => [[], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different namespace, exe denied' => [['exe'], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different namespace, exe and root denied' => [['exe', 'root'], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different root, exe and ns/mnt denied' => [['exe', 'ns/mnt'], ['root' => 'fixture-root:another-root'], false];
+    }
+
+    /**
+     * @param list<string> $deniedLinks
+     * @param array<string, string> $replacedLinks
+     */
+    #[DataProvider('fpmWorkerLinkAccess')]
+    public function test_denied_fpm_worker_proc_links_name_the_access_cause_only_when_they_are_unreadable(
+        array $deniedLinks,
+        array $replacedLinks,
+        bool $expectAccessGap,
+    ): void {
+        $fixtureRoot = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';
+        $root = sys_get_temp_dir() . '/pra-fpm-links-' . bin2hex(random_bytes(6));
+        $this->copyDirectory($fixtureRoot, $root);
+        foreach ($deniedLinks as $link) {
+            unlink($root . '/proc/123/' . $link);
+        }
+        foreach ($replacedLinks as $link => $content) {
+            file_put_contents($root . '/proc/123/' . $link, $content);
+        }
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(
+                new FixtureProcessRunner($root),
+                $root,
+                '2026-10-25T00:00:00Z',
+            ))->collect();
+            $workerCoverage = array_values(array_filter(
+                $inventory['coverage'],
+                static fn(array $entry): bool => $entry['check_id'] === 'runtime.workers',
+            ));
+            self::assertCount(1, $workerCoverage);
+            $gap = $workerCoverage[0]['gap'] ?? '';
+
+            if ($deniedLinks === [] && $replacedLinks === []) {
+                self::assertSame('8.2.35', $inventory['workers'][0]['version']);
+            } else {
+                self::assertNull($inventory['workers'][0]['version']);
+                self::assertStringContainsString('its active runtime version could not be resolved', $gap);
+            }
+            self::assertSame(
+                $expectAccessGap,
+                str_contains($gap, RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP),
+            );
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    public function test_the_longest_possible_runtime_workers_gap_fits_the_coverage_schema(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 2) . '/src/RuntimeInventory/RuntimeInventoryCollector.php');
+        self::assertIsString($source);
+        self::assertSame(9, preg_match_all('/\$workerGaps\[\] = \'([^\']+)\';/', $source, $matches));
+        $sentences = $matches[1];
+        $sentences[] = RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP;
+        // workers.state is either unknown or partial, never both; "No PHP-FPM process" excludes every FPM sentence.
+        $unknownState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'could not be read completely')));
+        $partialState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'inaccessible or incomplete')));
+        self::assertCount(1, $unknownState);
+        self::assertCount(1, $partialState);
+        $longest = array_values(array_filter(
+            $sentences,
+            static fn(string $s): bool => !str_starts_with($s, 'No PHP-FPM process')
+                && $s !== (strlen($unknownState[0]) >= strlen($partialState[0]) ? $partialState[0] : $unknownState[0]),
+        ));
+        self::assertCount(8, $longest);
+
+        $schema = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/resources/schemas/evidence/v1/coverage.schema.json'), true);
+        self::assertIsArray($schema);
+        $limit = $this->schemaMaxLength($schema, 'gap');
+        self::assertSame(1000, $limit);
+        self::assertLessThanOrEqual($limit, strlen(implode(' ', $longest)), 'every worker gap sentence that can occur together must fit the coverage schema, or the inventory command exits without a report');
+    }
+
+    /** @param array<mixed> $node */
+    private function schemaMaxLength(array $node, string $property): ?int
+    {
+        foreach ($node as $key => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+            if ($key === $property) {
+                $alternatives = $value['oneOf'] ?? [];
+                foreach (is_array($alternatives) ? [$value, ...$alternatives] : [$value] as $candidate) {
+                    if (is_array($candidate) && is_int($candidate['maxLength'] ?? null)) {
+                        return $candidate['maxLength'];
+                    }
+                }
+            }
+            $found = $this->schemaMaxLength($value, $property);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
     public function test_apache_module_deleted_paths_are_recorded_individually(): void
     {
         $fixtureRoot = dirname(__DIR__) . '/fixtures/runtime/ubuntu-apache';

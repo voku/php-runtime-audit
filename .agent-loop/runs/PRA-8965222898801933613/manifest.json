@@ -1,0 +1,184 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T20:22:23+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965222898801933613/contract.json",
+                "sha256": "sha256:0d90dfe4dfbc33abdf4be54bcd283d209d0eccdef8a58166fba45a0fe8351820"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965222898801933613",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "928ff2529a1bdf03a162f043156f8b909cae7f8470e0b7279c30d8d6efe9da2a",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965222898801933613.md",
+                "sha256": "sha256:928ff2529a1bdf03a162f043156f8b909cae7f8470e0b7279c30d8d6efe9da2a"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A test joins every possible runtime.workers gap sentence and asserts the result is at most 1000 bytes.",
+                "Collector cases: readable different ns/mnt with root unreadable, and readable different root with ns/mnt unreadable, give no access sentence; denied cases still give it.",
+                "The warning is at most 256 bytes, names --network none --security-opt no-new-privileges --cap-add SYS_PTRACE and 'never the live one', and reaches REPORT.md whole.",
+                "Live php:8.2.35 FPM: warning without SYS_PTRACE, none with the README command."
+            ],
+            "goal": "Fix the four CodeRabbit findings on PR #66 before merge: (1) shorten FPM_WORKER_ACCESS_DENIED_GAP so every possible combination of runtime.workers gap sentences stays within the 1000-byte coverage schema limit, and pin that with a test; (2) set the access flag only when no readable worker identity (ns/mnt or root) is known to differ from the collector's; (3) include --security-opt no-new-privileges in the REPORT.md warning while keeping it at most 256 bytes and keeping the host/container split and 'never the live one'; (4) keep the CHANGELOG accurate to the result.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965222898801933613/contract.json",
+                "sha256": "sha256:0d90dfe4dfbc33abdf4be54bcd283d209d0eccdef8a58166fba45a0fe8351820"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965222898801933613/contract.json",
+                "sha256": "sha256:0d90dfe4dfbc33abdf4be54bcd283d209d0eccdef8a58166fba45a0fe8351820"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T20:30:31+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/b6e737a2fca2c62b3d274c2928bb960d4d1e9b89f142507ca54be88b0a567c98.json",
+                "sha256": "sha256:aa8078e9aea99454f092d43283f37a2461a7064ad3b44fcb774a01d511a1694f"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:ceb0ec326866426be41139d5f21e402ca723dbfa85cae0ca8238364193b3d7a5",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:1b463995600a7d1d213efa74bdc38bd2514945059e2fae4520ae3fa58d8bca6f"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 4,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "fa583da56fb0a7f62468bab29d235159251dcb42e63d8a09b0527dbf97d5fec0",
+            "compilation_id": "compilation.PRA-8965222898801933613.2026-12-18-202224.532b0670",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "ef5b0573cfa65ae652d1dce93337c4a4d40bf7871b7a179025255fbcb1d5193f",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965222898801933613/meta.json",
+                "sha256": "sha256:6125eb982f3c6aefec4b08b8b320d7ac6df40faae2fff0ae28d051514d31396d"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965222898801933613/reviews/PRA-8965222898801933613.blindspots.json",
+                "sha256": "sha256:a48a5b280a419bb2c739c99f0910aa93227bde88acbc6610afe5f7cade2ac9d5"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "9a27d5344a8bae971fd7228b2c2b5de318b206ed",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965222898801933613-r1-34f4711e",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965222898801933613-r1-34f4711e/session.json",
+                "sha256": "sha256:f449b58155d0389bd7a32d22dccd2a43f550a90b1e4bc85b73e77de1083e7ac8"
+            },
+            "state": "done",
+            "task_id": "PRA-8965222898801933613"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:a425627d06c99ba9f7d50d34a7e0b1d1c8441bc354913e2417848dd717268323",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965222898801933613/verification.json",
+                "sha256": "sha256:8c38d26ce789fd4e4c3539833069a499ea0b9cc90c81a16a263ef58a1051775b"
+            },
+            "source_session_id": "2026-12-18-pra-8965222898801933613-r1-34f4711e",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965222898801933613"
+}
