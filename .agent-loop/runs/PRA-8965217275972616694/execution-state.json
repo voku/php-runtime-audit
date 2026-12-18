@@ -1,17 +1,9 @@
 {
-    "attention": {
-        "created_at": "2026-12-18T17:07:46+00:00",
-        "id": "attention:9197a47422f89c44",
-        "kind": "review_changes_required",
-        "message": "Review requested changes in 3 rounds; a human decides how to continue. B1 (medium): 'Run as root on the host' does not help when FPM runs in a container (docker exec case): from the host the worker is in a different readable namespace, stays unknown, and the warning disappears. B2 (medium): 'add --cap-add SYS_PTRACE to the container' does not say which container; an operator may add it to the production container, giving the PHP app ptrace over its container. Fix: tie each remedy to where FPM runs and limit the capability to a disposable, network-less audit container; README needs a runnable example.",
-        "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
-        "stage_id": "blindspot-review",
-        "task_id": "PRA-8965217275972616694"
-    },
-    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+    "attention": null,
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 4,
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
         {
@@ -345,6 +337,52 @@
                 "stage_id": "blindspot-review",
                 "submission_id": "submission:blindspot-review:1:7c4c08f0",
                 "summary": "B1 (medium): 'Run as root on the host' does not help when FPM runs in a container (docker exec case): from the host the worker is in a different readable namespace, stays unknown, and the warning disappears. B2 (medium): 'add --cap-add SYS_PTRACE to the container' does not say which container; an operator may add it to the production container, giving the PHP app ptrace over its container. Fix: tie each remedy to where FPM runs and limit the capability to a disposable, network-less audit container; README needs a runnable example.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:48:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:48:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1e03c55f04b6db3eed6b15e5b062107b5ef6c3c8765fd263a7280a7fa39aefdc",
+                    "execution-evidence:sha256:da6b62cc0d294c71c58619c03b0ae172c154cd12febffcd299ad71c27758dd93",
+                    "execution-evidence:sha256:e7ced295e5f552c87aa77d5e49ecfc8b9b78ef6a3b359fa8c296a97fb2695e27",
+                    "execution-evidence:sha256:8b34bd648338eaa422ee4345294713e4d2ac8fe93733ffcb011ee2c4da6e43de",
+                    "execution-evidence:sha256:422823953e635516c2dbd09d4c7cdbea0d00a0d0fcda193cb4106d1c26f482e6",
+                    "execution-evidence:sha256:0abe5c2db830228edb15a5c46550b5388692be495e67ca4cfbb78a0d8e5327c3"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1e03c55f04b6db3eed6b15e5b062107b5ef6c3c8765fd263a7280a7fa39aefdc",
+                    "execution-evidence:sha256:da6b62cc0d294c71c58619c03b0ae172c154cd12febffcd299ad71c27758dd93",
+                    "execution-evidence:sha256:e7ced295e5f552c87aa77d5e49ecfc8b9b78ef6a3b359fa8c296a97fb2695e27",
+                    "execution-evidence:sha256:8b34bd648338eaa422ee4345294713e4d2ac8fe93733ffcb011ee2c4da6e43de",
+                    "execution-evidence:sha256:422823953e635516c2dbd09d4c7cdbea0d00a0d0fcda193cb4106d1c26f482e6",
+                    "execution-evidence:sha256:0abe5c2db830228edb15a5c46550b5388692be495e67ca4cfbb78a0d8e5327c3"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "build-4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:4:51345943",
+                "summary": "Commit 467ae51 fixes blind-spot B1/B2: the warning (251 bytes) and gap name the fix per location (host FPM: audit as root there; FPM in a container: audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one); README shows a runnable disposable-container FPM audit command and limits the capability to it; CHANGELOG updated. composer test 571 OK, analyse and format-check OK. Live php:8.2.35: README command gives no warning and 5 of 5 subjects; without the capability the reworded warning appears and 3 of 5.",
                 "task_id": "PRA-8965217275972616694",
                 "validation_references": []
             }
