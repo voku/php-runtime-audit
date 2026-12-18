@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
     "contract_revision": 2,
-    "current_attempt": 3,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
     "history": [
         {
@@ -495,6 +495,182 @@
                 "summary": "Build attempt 3 (d566e79): failed-self-test REPORT.md warning names busybox setpriv and 'with util-linux' (248 bytes); non-dpkg builds named only when the cited package's upstream release is below the rule's (as the evaluator compares them); README Alpine bullet qualified for merged /usr; CHANGELOG says 'package version cited in the report'; tests add the equal-version dpkg case and four RHEL cases (two fail without the guard). composer test 541 OK (1 skip), analyse OK, format-check OK, disposable checks exit 0.",
                 "task_id": "PRA-8965219841647548450",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T08:01:47+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T08:01:47+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:710089c78f79769b9abec79363305ee3aa2216f16f857672daba1976847db140",
+                    "execution-evidence:sha256:9031e6700817f166b0768a69e2657debee42a0a89591fa9ef726afc4ea71b000",
+                    "execution-evidence:sha256:c7f712fe6e79d1874ecacc5a1334728f9a7f55f10155eeba6b789a4672470b61",
+                    "execution-evidence:sha256:dafc8ea0cbe6c0162784df68184ee695fe148db6cc2fcae256899dfd98f94279",
+                    "execution-evidence:sha256:600a27f88b3764886198d5010a2b5531ef48a64244f4b1f1d594742ff2f6653e",
+                    "execution-evidence:sha256:53c05194313c29b8926b3b570f49169fd7297a09c7cd383aae97fbed99aecd70",
+                    "execution-evidence:sha256:34d584b4ee05e5f826ff39f1fed632e5240658be4126c000cb9bfce54cbb3d2c",
+                    "execution-evidence:sha256:1e049efeb5fe472e3f4973595638199f4cc256a93763609f6fb69b4513ec80ed",
+                    "execution-evidence:sha256:125601f3a60778d5df9fbd05f3a9dc18af8f93187e7750b902ece38a540435d0",
+                    "execution-evidence:sha256:706904bea851e73d2426a111b0588e0418c1402ca493c9fc8720d0c997d225e6",
+                    "execution-evidence:sha256:06d501b32b77e80421408bf99dae63f2b681bcb963f0d46d178aeca971033463",
+                    "execution-evidence:sha256:5d2ae617b8b7298a648f165c3a5e223cf768dcfb04a18b6da05b00f0fbbea6c3",
+                    "execution-evidence:sha256:238ec55e30135b7b7d03481883333ad06ce245065fcf9114f54c0e47591ca9f3"
+                ],
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219841647548450",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:710089c78f79769b9abec79363305ee3aa2216f16f857672daba1976847db140",
+                    "execution-evidence:sha256:9031e6700817f166b0768a69e2657debee42a0a89591fa9ef726afc4ea71b000",
+                    "execution-evidence:sha256:c7f712fe6e79d1874ecacc5a1334728f9a7f55f10155eeba6b789a4672470b61",
+                    "execution-evidence:sha256:dafc8ea0cbe6c0162784df68184ee695fe148db6cc2fcae256899dfd98f94279",
+                    "execution-evidence:sha256:600a27f88b3764886198d5010a2b5531ef48a64244f4b1f1d594742ff2f6653e",
+                    "execution-evidence:sha256:53c05194313c29b8926b3b570f49169fd7297a09c7cd383aae97fbed99aecd70",
+                    "execution-evidence:sha256:34d584b4ee05e5f826ff39f1fed632e5240658be4126c000cb9bfce54cbb3d2c",
+                    "execution-evidence:sha256:1e049efeb5fe472e3f4973595638199f4cc256a93763609f6fb69b4513ec80ed",
+                    "execution-evidence:sha256:125601f3a60778d5df9fbd05f3a9dc18af8f93187e7750b902ece38a540435d0",
+                    "execution-evidence:sha256:706904bea851e73d2426a111b0588e0418c1402ca493c9fc8720d0c997d225e6",
+                    "execution-evidence:sha256:06d501b32b77e80421408bf99dae63f2b681bcb963f0d46d178aeca971033463",
+                    "execution-evidence:sha256:5d2ae617b8b7298a648f165c3a5e223cf768dcfb04a18b6da05b00f0fbbea6c3",
+                    "execution-evidence:sha256:238ec55e30135b7b7d03481883333ad06ce245065fcf9114f54c0e47591ca9f3"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "context_id": "reviewer-correctness-r2c",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "observations": [
+                    "On Debian/Ubuntu an installed epoch can hide a build the evaluator rates potentially_affected; fails safe (generic wording); no catalog rule has an epoch.",
+                    "The unparseable RHEL test case stops at the branch check before the new guard; no Alpine -rN version case.",
+                    "The summary names the highest dpkg build across subjects; two branches on one host is unlikely with today's catalog."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:278e363b",
+                "summary": "Fresh correctness reviewer (revision 2, attempt 3): PASS. d566e79 matches the evaluator: RHEL/Alpine upstream extraction and epoch stripping are identical, and the guard needs upstream(installed) < upstream(fixed), exactly the evaluator's potentially_affected condition outside dpkg; failed-self-test warning is 248 bytes; README/CHANGELOG match the code; new tests can fail.",
+                "task_id": "PRA-8965219841647548450",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T08:03:51+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T08:03:51+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9779333346e9a71656fff781c963a22b1f3e8045a5a3492d2435aa13e08dea37",
+                    "execution-evidence:sha256:b2f542f6bed122a158595f19e9208530eb326406ff35bc5d5f966e996c75d424",
+                    "execution-evidence:sha256:7e931a8cb1923fb1693ccacd45a7c965dc94b09f7cacb98b0071cf12169e3c67",
+                    "execution-evidence:sha256:3146b0237ff82273f771502c505de9069334b6392eeefdd83bae3f85567219a6",
+                    "execution-evidence:sha256:a59f1988585483428fc441c51844615025cbadedac3f1742c05308aa0ad8d20f",
+                    "execution-evidence:sha256:7ae0994195d3d8597f8902a6b753094cac073e1f3556b2a69461a7020209495c",
+                    "execution-evidence:sha256:ac186c6c63a37b5f3dfe58b33ba6093fc59adc85f503d74757cd114547151b2b",
+                    "execution-evidence:sha256:e749142480734bac630a33b5a3382672b18a93d215e589512976c14fc4647e33",
+                    "execution-evidence:sha256:d0a2ac5a40309dc22fcc1c458ec1e6565a400392c2cba85350d41172a7da94f8",
+                    "execution-evidence:sha256:55dd480be549d13b786f1d24e30d8c4d740227a8aa9b11b52231629510eb3bb4",
+                    "execution-evidence:sha256:aa1ec554cf4cb279e85869709784196334558eaec0ee8c4d0255f53b1d6460cf",
+                    "execution-evidence:sha256:50db5c93dacd8a131f5afc131ad770e6e5dcbe19a9829c308f35df5d41a978a7",
+                    "execution-evidence:sha256:011327ce1c1d1925fa9778fc2a77cbd6fb8de2d3ed84e1f12c280d7c50792a4b"
+                ],
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219841647548450",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9779333346e9a71656fff781c963a22b1f3e8045a5a3492d2435aa13e08dea37",
+                    "execution-evidence:sha256:b2f542f6bed122a158595f19e9208530eb326406ff35bc5d5f966e996c75d424",
+                    "execution-evidence:sha256:7e931a8cb1923fb1693ccacd45a7c965dc94b09f7cacb98b0071cf12169e3c67",
+                    "execution-evidence:sha256:3146b0237ff82273f771502c505de9069334b6392eeefdd83bae3f85567219a6",
+                    "execution-evidence:sha256:a59f1988585483428fc441c51844615025cbadedac3f1742c05308aa0ad8d20f",
+                    "execution-evidence:sha256:7ae0994195d3d8597f8902a6b753094cac073e1f3556b2a69461a7020209495c",
+                    "execution-evidence:sha256:ac186c6c63a37b5f3dfe58b33ba6093fc59adc85f503d74757cd114547151b2b",
+                    "execution-evidence:sha256:e749142480734bac630a33b5a3382672b18a93d215e589512976c14fc4647e33",
+                    "execution-evidence:sha256:d0a2ac5a40309dc22fcc1c458ec1e6565a400392c2cba85350d41172a7da94f8",
+                    "execution-evidence:sha256:55dd480be549d13b786f1d24e30d8c4d740227a8aa9b11b52231629510eb3bb4",
+                    "execution-evidence:sha256:aa1ec554cf4cb279e85869709784196334558eaec0ee8c4d0255f53b1d6460cf",
+                    "execution-evidence:sha256:50db5c93dacd8a131f5afc131ad770e6e5dcbe19a9829c308f35df5d41a978a7",
+                    "execution-evidence:sha256:011327ce1c1d1925fa9778fc2a77cbd6fb8de2d3ed84e1f12c280d7c50792a4b"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "context_id": "reviewer-blindspot-r2c",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "observations": [
+                    "README does not say plainly that an existing Alpine host (VM or bare metal) cannot have its command facts collected: util-linux setpriv goes to /bin, and the container advice audits an image, not running workers.",
+                    "Older Debian/Ubuntu releases may ship setpriv as its own package, so 'install util-linux' may not help there (unverified).",
+                    "'or later' can be met by a third-party (e.g. PPA) build the evaluator does not accept; mitigated by the confirm-fixed-version prerequisite and the verified_fixed verification step.",
+                    "The summary takes the highest dpkg build across subjects, not per branch (latent).",
+                    "No test covers a section mixing named and unnamed builds."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:3:d677727e",
+                "summary": "Fresh blind-spot reviewer (revision 2, attempt 3): PASS. All four d566e79 fixes hold; README/CHANGELOG claims match NetworkIsolation, SystemProcessRunner, the collector and the plan builder; 541 tests OK, 1 skipped.",
+                "task_id": "PRA-8965219841647548450",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T08:05:09+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T08:05:09+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219841647548450",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:c0848a79acce153b4d77c16cfef22a91e25e02ad8585ca0b5965ad054c734096",
+                    "execution-evidence:sha256:b4b2b566c8c67c9f6215547b6ed97df0dae697c1f3d684a305b6ad613d618d04",
+                    "execution-evidence:sha256:35baaebfb915a44348dde0e6f7564264ea8e9740e988d30e561bd7d2243c709e",
+                    "execution-evidence:sha256:98c0089f9685fefcc873cf3f946760337417613ddfd01108c746e68c7646c06f"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:688a9f8410f1ad00b5b2d468ad622ebf561e1056",
+                "consistency_references": [
+                    "execution-evidence:sha256:8f56a901660508ab32eb0a2a00a63ca64ba7810040c45ad4ea51ab51b1e48e11"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:0ba678ca564c1c16e34b868dd52d23b8245ed9238e3c803b55f07839245cc1b0",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965219841647548450: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965219841647548450 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965219841647548450:8a0857d55d8f3f63 binds active Session 2026-12-18-pra-8965219841647548450-r2-db9e99fb to approved Contract revision 2\n[OK] sessions: 2 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965219841647548450 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965219841647548450",
+                "validation_references": [
+                    "execution-evidence:sha256:c0848a79acce153b4d77c16cfef22a91e25e02ad8585ca0b5965ad054c734096",
+                    "execution-evidence:sha256:b4b2b566c8c67c9f6215547b6ed97df0dae697c1f3d684a305b6ad613d618d04",
+                    "execution-evidence:sha256:35baaebfb915a44348dde0e6f7564264ea8e9740e988d30e561bd7d2243c709e",
+                    "execution-evidence:sha256:98c0089f9685fefcc873cf3f946760337417613ddfd01108c746e68c7646c06f"
+                ]
             }
         }
     ],
