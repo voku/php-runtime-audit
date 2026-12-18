@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
     "contract_revision": 2,
-    "current_attempt": 2,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 1,
+    "current_stage_id": "verify",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -401,6 +401,69 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:3:34635abd",
                 "summary": "Proven-CLI verified_fixed wording accurate: only cli reaches it, fpm-executable can never be verified, workers keep loaded-executable wording. phpunit 491 OK; live Ubuntu probe: CLI verified_fixed with dpkg provenance, no php-common subject.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:52:40+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:52:40+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ce3e44063e4144248045eb3ca4e89b32e8a20a8fd36c4238700b3085f4ea1cb7",
+                    "execution-evidence:sha256:a2a3107d250f479bddf9afda0a26706ae3ec2ee7c053d7edc3592bcec30b5858",
+                    "execution-evidence:sha256:50de3878f0586b57e41308b9ef3af22b26835143609d4933ca726ec0507787c0",
+                    "execution-evidence:sha256:d7c72d703bb65768e860d69a758ed63e6b0f2b339b8cc618eb75b66621e5f438",
+                    "execution-evidence:sha256:ca807102902351d182853e176553ee515b606313ea2b1dca01438cc76cd7ed90",
+                    "execution-evidence:sha256:063611cce21b9bf2ac7dfe24b70946a635f01765b37bdfc0ea7abe67063e9ca5",
+                    "execution-evidence:sha256:a65925ac23ab2041432edb5a5c582720535b4e155d5ac9489ca04c119a231d4e",
+                    "execution-evidence:sha256:b57862a9cd2d9f34c454dc0c111bfb86bfbb9c907f2889c159bbf79c8a4be2c8",
+                    "execution-evidence:sha256:c841a691a574bc92aede8feaf1d52f3fcdcb0a1406f6556b45801be5d68e1f14",
+                    "execution-evidence:sha256:330d61176585d878a7991d53505f519790d6dc7208257cc8b7a32aa9a404901b",
+                    "execution-evidence:sha256:6acee1eb9ecc55792f220e67ecb3d3645205b967b0e51abfe4c7366cae0b2a25"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ce3e44063e4144248045eb3ca4e89b32e8a20a8fd36c4238700b3085f4ea1cb7",
+                    "execution-evidence:sha256:a2a3107d250f479bddf9afda0a26706ae3ec2ee7c053d7edc3592bcec30b5858",
+                    "execution-evidence:sha256:50de3878f0586b57e41308b9ef3af22b26835143609d4933ca726ec0507787c0",
+                    "execution-evidence:sha256:d7c72d703bb65768e860d69a758ed63e6b0f2b339b8cc618eb75b66621e5f438",
+                    "execution-evidence:sha256:ca807102902351d182853e176553ee515b606313ea2b1dca01438cc76cd7ed90",
+                    "execution-evidence:sha256:063611cce21b9bf2ac7dfe24b70946a635f01765b37bdfc0ea7abe67063e9ca5",
+                    "execution-evidence:sha256:a65925ac23ab2041432edb5a5c582720535b4e155d5ac9489ca04c119a231d4e",
+                    "execution-evidence:sha256:b57862a9cd2d9f34c454dc0c111bfb86bfbb9c907f2889c159bbf79c8a4be2c8",
+                    "execution-evidence:sha256:c841a691a574bc92aede8feaf1d52f3fcdcb0a1406f6556b45801be5d68e1f14",
+                    "execution-evidence:sha256:330d61176585d878a7991d53505f519790d6dc7208257cc8b7a32aa9a404901b",
+                    "execution-evidence:sha256:6acee1eb9ecc55792f220e67ecb3d3645205b967b0e51abfe4c7366cae0b2a25"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "context_id": "blindspot-review-2-ac3f",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "observations": [
+                    "AdvisoryEvaluator.php:736 vendor scoping also drops RHEL-only names php, php8.4, php8.4-common on Debian/Ubuntu; CHANGELOG names only php-common",
+                    "AdvisoryEvaluator.php:204 a CLI's basis fills the legacy-named worker_package_provenance_fact_id",
+                    "RemediationPlanBuilder.php fixed caveat and no-verdict unknown still use worker wording for CLI subjects (outside scope)",
+                    "AdvisoryEvaluator.php:1430 a proven CLI below the fixed build has no test and is described by version match only",
+                    "RemediationReportMarkdownRenderer.php:92 the 640-char cap could truncate the N-more tail with three very long causes"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:28d31069",
+                "summary": "CLI verified_fixed wording fix verified in code and on the live Ubuntu 24.04 host; budget ordering, vendor scoping, multi-cause counts, SafeText escaping and test coupling checked; phpunit 491 OK.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }
