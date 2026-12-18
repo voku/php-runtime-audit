@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T02:45:26+00:00",
+    "reference": "execution-evidence:sha256:3f5219ab7aa2470a889a56e1a4458e702fc5b412f86136707f5b68f6c03e03e7",
+    "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+    "schema_version": "1.0",
+    "source_digest": "sha256:c44071de795ba31de3ea9d58d35087dd945c4a80c3b357fc4523e6deea1ff6ca",
+    "source_reference": "workspace-file:tests/RuntimeInventory/SystemProcessRunnerTest.php",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-8965215740384695462"
+}

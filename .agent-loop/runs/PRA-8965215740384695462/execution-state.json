@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
     "contract_revision": 1,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 1,
+    "current_stage_id": "verify",
     "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
     "history": [
         {
@@ -269,6 +269,127 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:1c080627",
                 "summary": "Addressed blindspot review 1: gap (449 bytes) and warning (255 bytes, fits the 256 cut) now name missing setpriv/unshare and host policies restricting unprivileged user namespaces as causes and running as root on the host as a fix; SystemProcessRunner::isCleanRefusal withholds commands only on a non-zero exit without timeout/truncation/runner error, otherwise each command runs in its own sandbox; README says /proc and config facts remain and mentions -d register_argc_argv=1 for php:8.5; CHANGELOG reworded; runner test uses the SANDBOX_PREFIX constant and a provider pins isCleanRefusal. composer test 516 OK, analyse OK, format OK, disposable checks exit 0; PHAR replay on bookworm with network access shows the whole new warning.",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:45:25+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:45:25+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1996eac9f1957338d576ed0d89dcfafdbe87c90f74e8df9a196ed9350f0e5eed",
+                    "execution-evidence:sha256:bd6f95651d70c0d61562a7cfc6a6d80e82c3644669b4216ec4e09d7d1d0a3c05",
+                    "execution-evidence:sha256:4fafc79b2de25a8865822953492196327a3e1439ce5db5980401f6f5cbaf8e65",
+                    "execution-evidence:sha256:d447f8d2f62dd0f6f52ea7efe734736b3f996a5f8e65cd34364633d3500f2388",
+                    "execution-evidence:sha256:7c118cb40c72d1a93bdd7d98e0d12089faf622c19bccdf33f375aaaf76f2d176",
+                    "execution-evidence:sha256:ec68710edc54ce31a9dbe7be4047393487895a36cb05a1677deac9aa4da39fd6",
+                    "execution-evidence:sha256:298a0d4bfb60b6f47979a7418d48636d420d02a224b7fbce7d4855f7dc5dee50",
+                    "execution-evidence:sha256:2fa050ceea290ecba3aa029c3804ad831e82ddb24443062add9a4f2518b65fc2",
+                    "execution-evidence:sha256:87d7c69fcab5561ec87a50d91443d404c16bbae3786194e4d0645ef232b2ef18",
+                    "execution-evidence:sha256:adbb3f7ac74e804584f6a8474693dc80593ae09452fc46f6eb0dda79f7a84167"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1996eac9f1957338d576ed0d89dcfafdbe87c90f74e8df9a196ed9350f0e5eed",
+                    "execution-evidence:sha256:bd6f95651d70c0d61562a7cfc6a6d80e82c3644669b4216ec4e09d7d1d0a3c05",
+                    "execution-evidence:sha256:4fafc79b2de25a8865822953492196327a3e1439ce5db5980401f6f5cbaf8e65",
+                    "execution-evidence:sha256:d447f8d2f62dd0f6f52ea7efe734736b3f996a5f8e65cd34364633d3500f2388",
+                    "execution-evidence:sha256:7c118cb40c72d1a93bdd7d98e0d12089faf622c19bccdf33f375aaaf76f2d176",
+                    "execution-evidence:sha256:ec68710edc54ce31a9dbe7be4047393487895a36cb05a1677deac9aa4da39fd6",
+                    "execution-evidence:sha256:298a0d4bfb60b6f47979a7418d48636d420d02a224b7fbce7d4855f7dc5dee50",
+                    "execution-evidence:sha256:2fa050ceea290ecba3aa029c3804ad831e82ddb24443062add9a4f2518b65fc2",
+                    "execution-evidence:sha256:87d7c69fcab5561ec87a50d91443d404c16bbae3786194e4d0645ef232b2ef18",
+                    "execution-evidence:sha256:adbb3f7ac74e804584f6a8474693dc80593ae09452fc46f6eb0dda79f7a84167"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "context_id": "correctness-sandbox-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "observations": [
+                    "test_a_working_sandbox_still_runs_the_command_inside_it does not prove SANDBOX_PREFIX was prepended.",
+                    "The warning has 1 byte to spare under the 256-byte cut; the length assertion guards it.",
+                    "README opens with 'Every command runs in a fresh namespace' though already-isolated processes run commands directly."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:b6b1787a",
+                "summary": "Fresh agent-loop-code-reviewer: PASS on 9991c47..c71591d. No path runs a command outside the sandbox; self-test cached per instance, isCleanRefusal treats only a non-zero exit without timeout/truncation/runner error (signal kill -> null exit) as refusal; coverage entry schema-valid (gap 449/1000, ids <=64); 255-byte warning survives SafeText cut-before-escape; metapackage exclusion Debian/Ubuntu only, CLI lookup unchanged; README/CHANGELOG accurate. phpunit on 4 test files, phpstan max, cs-fixer clean.",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:45:26+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:45:26+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:793016ed74ada801cd7d170be3c2bf1c024059666108177f09ef5eb8f3acf29c",
+                    "execution-evidence:sha256:1464a18fc553c5ebec7cbcaae6063629a1aa569088a67e5068f4a682f8ee6ce5",
+                    "execution-evidence:sha256:1b62d97ebb29fede0c499b17db305e6935fedc47743b85c14a8b5a35a8b7b67b",
+                    "execution-evidence:sha256:e8fde53fe5353a914b139289a06dbac41c0b8cb249526ffa7027a7b32e5293d8",
+                    "execution-evidence:sha256:3fcdbda545c828c65f4d52216f4c185230430ea42c9ecf19e72c6ddedee74f0b",
+                    "execution-evidence:sha256:f37143b0db78921cd3366b318db0a677337ae21fa23d85416c403eefa610c82e",
+                    "execution-evidence:sha256:5cf76dd633a9578444b9aee0d42b9476ce92470c03489584106247102c81afa3",
+                    "execution-evidence:sha256:cbf12d10cffa0995087bf0af588a11f37a2b6c95f16eb150e58acf11250a19cf",
+                    "execution-evidence:sha256:6be94d6c195efec968662a0702340f2568baf69339ac5bee4b2dacc536a60116",
+                    "execution-evidence:sha256:3f5219ab7aa2470a889a56e1a4458e702fc5b412f86136707f5b68f6c03e03e7"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:793016ed74ada801cd7d170be3c2bf1c024059666108177f09ef5eb8f3acf29c",
+                    "execution-evidence:sha256:1464a18fc553c5ebec7cbcaae6063629a1aa569088a67e5068f4a682f8ee6ce5",
+                    "execution-evidence:sha256:1b62d97ebb29fede0c499b17db305e6935fedc47743b85c14a8b5a35a8b7b67b",
+                    "execution-evidence:sha256:e8fde53fe5353a914b139289a06dbac41c0b8cb249526ffa7027a7b32e5293d8",
+                    "execution-evidence:sha256:3fcdbda545c828c65f4d52216f4c185230430ea42c9ecf19e72c6ddedee74f0b",
+                    "execution-evidence:sha256:f37143b0db78921cd3366b318db0a677337ae21fa23d85416c403eefa610c82e",
+                    "execution-evidence:sha256:5cf76dd633a9578444b9aee0d42b9476ce92470c03489584106247102c81afa3",
+                    "execution-evidence:sha256:cbf12d10cffa0995087bf0af588a11f37a2b6c95f16eb150e58acf11250a19cf",
+                    "execution-evidence:sha256:6be94d6c195efec968662a0702340f2568baf69339ac5bee4b2dacc536a60116",
+                    "execution-evidence:sha256:3f5219ab7aa2470a889a56e1a4458e702fc5b412f86136707f5b68f6c03e03e7"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "context_id": "blindspot-sandbox-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "observations": [
+                    "tools/host-dogfood/summarize.php omits runtime.command_isolation from blocked_check_ids (out of scope, follow-up).",
+                    "README says a sandbox that cannot be created always yields the warning; an inconclusive self-test yields none (CHANGELOG is correct).",
+                    "Any non-zero self-test exit (BusyBox unshare, max_user_namespaces exhaustion) is diagnosed as refused user namespaces; still fails closed.",
+                    "For missing setpriv/unshare the warning does not say to install util-linux (Alpine: util-linux-misc).",
+                    "README docker example audits a fresh container, not running workers of a networked production container.",
+                    "Debian derivatives with their own os-release ID keep the metapackage subjects."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:13d4e8c9",
+                "summary": "Fresh agent-loop-blindspot-reviewer: PASS on 9991c47..c71591d. Neither a false refusal nor a false success runs a command outside the sandbox; a withholding runner against 8 fixtures gives no verdicts and exactly one runtime.command_isolation entry; warning complete in REPORT.md; bounded-dpkg-real-host CI exits 1 with Operation not permitted, which isCleanRefusal treats as refusal, and its assertions still hold (inferred); bin/PHAR use the no-arg constructor; catalog Debian/Ubuntu rules list only versioned names.",
                 "task_id": "PRA-8965215740384695462",
                 "validation_references": []
             }
