@@ -1007,6 +1007,40 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertStringContainsString('runtime version is unknown', $assessment['CVE-2026-109618']['rationale']);
     }
 
+    public function test_noble_packages_are_ordered_against_the_sourced_ubuntu_november_builds(): void
+    {
+        $changelog = 'https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog';
+        $inventory = $this->collectInventory('ubuntu-apache');
+        $patched = $inventory;
+        foreach ($patched['packages'] as $index => $package) {
+            self::assertSame('8.3.6-0ubuntu0.24.04.13', $package['version']);
+            $patched['packages'][$index]['version'] = '8.3.6-0ubuntu0.24.04.14';
+        }
+
+        foreach (['8.3.6-0ubuntu0.24.04.13' => [$inventory, 'potentially_affected'], '8.3.6-0ubuntu0.24.04.14' => [$patched, 'verified_fixed']] as $build => [$candidate, $expected]) {
+            [, $evaluation] = $this->evaluateInventory($candidate);
+            $packageAssessments = static fn(string $cve): array => array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                    && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
+            ));
+
+            // php8.3-cli and libapache2-mod-php8.3 are both ordered against the first build whose changelog lists the CVE.
+            $november = $packageAssessments('CVE-2026-126714');
+            self::assertCount(2, $november, $build);
+            foreach ($november as $assessment) {
+                self::assertSame($expected, $assessment['patch_status'], $build);
+                self::assertStringContainsString('Source: ' . $changelog . ' (revision 2026-11-19;', $assessment['rationale'], $build);
+            }
+
+            // Ubuntu has published no fixed build for the 2026-12-17 advisories yet, so they stay unknown on either build.
+            foreach ($packageAssessments('CVE-2026-151113') as $assessment) {
+                self::assertSame('unknown', $assessment['patch_status'], $build);
+                self::assertStringStartsWith('No exact vendor fixed-version rule matches', $assessment['rationale'], $build);
+            }
+        }
+    }
+
     public function test_deleted_apache_module_state_is_bound_to_its_exact_module_subject(): void
     {
         $inventory = $this->collectInventoryWithMixedApacheModuleDeletion();
