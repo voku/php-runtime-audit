@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T09:45:04+00:00",
+    "reference": "execution-evidence:sha256:945d06a09dd0450eca319da3c4e471c764772ef1effac7b8c35859412a409ea2",
+    "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+    "schema_version": "1.0",
+    "source_digest": "sha256:9d34e5b6f534aee2bcc1a98855034d5387b788ac4d66af8e5da3f799b875e83b",
+    "source_reference": "workspace-file:tests/RuntimeInventory/ProcessRunnerTest.php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-8965220571827117087"
+}

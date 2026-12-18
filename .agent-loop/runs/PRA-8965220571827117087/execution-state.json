@@ -3,7 +3,7 @@
     "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
     "history": [
         {
@@ -82,6 +82,49 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:d3db9e08",
                 "summary": "Added --no-network to ApkPackages argv (57cc7bf), a test pinning the exact argv, and a CHANGELOG Fixed entry. composer test 542 OK (1 skipped), analyse OK, format-check OK, disposable checks exit 0. PHAR of 57cc7bf on php:8.3-cli-alpine --network none: 29 fixed, 1 review, 4 no verdict (was 34 no verdict).",
+                "task_id": "PRA-8965220571827117087",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T09:45:04+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T09:45:04+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3e182755bb13ece66ee3d25de3967580126723e41766ad5153f685525e1e0a5c",
+                    "execution-evidence:sha256:945d06a09dd0450eca319da3c4e471c764772ef1effac7b8c35859412a409ea2",
+                    "execution-evidence:sha256:cb4a354f4e7ebdb5de8b04db4fe3d69add3ba11a725dc0e48b7fd1c2a4d424c8"
+                ],
+                "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220571827117087",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3e182755bb13ece66ee3d25de3967580126723e41766ad5153f685525e1e0a5c",
+                    "execution-evidence:sha256:945d06a09dd0450eca319da3c4e471c764772ef1effac7b8c35859412a409ea2",
+                    "execution-evidence:sha256:cb4a354f4e7ebdb5de8b04db4fe3d69add3ba11a725dc0e48b7fd1c2a4d424c8"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+                "context_id": "correctness-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "observations": [
+                    "CHANGELOG 'reads only the local package database' is slightly imprecise: apk still opens cached repository indexes (stderr warnings), though nothing goes to the network."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:8143fd8f",
+                "summary": "Fresh code review of 737ebda..57cc7bf: pass. Argv verified on apk-tools 2.14.13 (3.21, 3.22) and 3.0.12 (3.25) under --network none: exit 0, ~0 s, identical stdout; no other consumer of the argv; non-goals untouched; test pins exact argv.",
                 "task_id": "PRA-8965220571827117087",
                 "validation_references": []
             }
