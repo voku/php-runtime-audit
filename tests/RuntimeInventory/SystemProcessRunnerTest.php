@@ -6,8 +6,10 @@ namespace voku\PhpRuntimeAudit\Tests\RuntimeInventory;
 
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
+use voku\PhpRuntimeAudit\RuntimeInventory\NetworkIsolation;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommandSpec;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessResult;
 use voku\PhpRuntimeAudit\RuntimeInventory\SystemProcessRunner;
 
 final class SystemProcessRunnerTest extends TestCase
@@ -55,6 +57,65 @@ final class SystemProcessRunnerTest extends TestCase
 
         self::assertNull($result->exitCode);
         self::assertSame('process request is outside the bounded execution policy', $result->error);
+    }
+
+    public function test_a_refused_sandbox_withholds_every_command_and_is_tested_once(): void
+    {
+        self::requireTheSandboxPath();
+        $selfTests = 0;
+        $runner = new SystemProcessRunner(static function () use (&$selfTests): bool {
+            ++$selfTests;
+
+            return false;
+        });
+
+        foreach ([ProcessCommand::DpkgPackages, ProcessCommand::DpkgPackages] as $command) {
+            $result = $runner->run($command);
+
+            self::assertNull($result->exitCode, 'the command was not executed');
+            self::assertSame('', $result->stdout);
+            self::assertSame('network isolation is unavailable; command was not executed', $result->error);
+        }
+        self::assertSame(1, $selfTests);
+    }
+
+    public function test_a_working_sandbox_still_runs_the_command_inside_it(): void
+    {
+        self::requireTheSandboxPath();
+        $runner = new SystemProcessRunner(static fn(): bool => true);
+
+        $result = $runner->run(ProcessCommand::DpkgPackages);
+
+        self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
+    }
+
+    public function test_the_real_self_test_agrees_with_running_a_command_in_the_sandbox(): void
+    {
+        self::requireTheSandboxPath();
+        $execute = new \ReflectionMethod(SystemProcessRunner::class, 'execute');
+        $boundary = $execute->invoke(new SystemProcessRunner(), ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', '/usr/bin/setpriv', '--version'], 3.0, 4096);
+        self::assertInstanceOf(ProcessResult::class, $boundary);
+
+        $result = (new SystemProcessRunner())->run(ProcessCommand::DpkgPackages);
+
+        if ($boundary->succeeded()) {
+            self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
+        } else {
+            self::assertSame('network isolation is unavailable; command was not executed', $result->error);
+            self::assertNull($result->exitCode);
+        }
+    }
+
+    private static function requireTheSandboxPath(): void
+    {
+        if (NetworkIsolation::currentNamespaceIsIsolated()) {
+            self::markTestSkipped('This process is already network-isolated, so the runner never creates a sandbox.');
+        }
+        foreach (['/usr/bin/dpkg-query', '/usr/bin/setpriv', '/usr/bin/unshare'] as $executable) {
+            if (!is_executable($executable) || is_link($executable)) {
+                self::markTestSkipped($executable . ' is unavailable on this platform.');
+            }
+        }
     }
 
     public function test_discovered_php_target_must_resolve_to_a_php_executable(): void

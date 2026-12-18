@@ -588,6 +588,49 @@ final class RuntimeInventoryCollectorTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, bool}> */
+    public static function commandIsolationOutcomes(): iterable
+    {
+        yield 'the sandbox could not be created' => ['network isolation is unavailable; command was not executed', true];
+        yield 'the query failed inside the sandbox' => ['network isolation or isolated command failed; facts are unavailable', false];
+    }
+
+    #[DataProvider('commandIsolationOutcomes')]
+    public function test_an_unavailable_command_sandbox_is_named_in_its_own_coverage_entry(string $error, bool $named): void
+    {
+        $root = sys_get_temp_dir() . '/pra-isolation-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        mkdir($root . '/var/lib/dpkg', 0777, true);
+        file_put_contents($root . '/usr/bin/dpkg-query', 'fixture package query');
+        file_put_contents($root . '/var/lib/dpkg/status', "Package: php8.2-cli\nStatus: install ok installed\nVersion: 8.2.37-1~deb12u1\nArchitecture: amd64\n");
+        file_put_contents($root . '/commands.json', json_encode(['commands' => ['dpkg-packages' => [
+            'exit_code' => null, 'stdout' => '', 'error' => $error,
+        ]]], JSON_THROW_ON_ERROR));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-12-17T00:00:00Z', ''))->collect();
+
+            self::assertSame('unknown', $inventory['package_inventory_state']);
+            $isolation = array_values(array_filter(
+                $inventory['coverage'],
+                static fn(array $entry): bool => $entry['check_id'] === 'runtime.command_isolation',
+            ));
+            if (!$named) {
+                self::assertSame([], $isolation, 'a query that failed inside the sandbox is not a missing sandbox');
+
+                return;
+            }
+            self::assertCount(1, $isolation);
+            self::assertSame('blocked', $isolation[0]['status']);
+            self::assertSame(['fact.command.dpkg-packages.result'], $isolation[0]['evidence_ids']);
+            self::assertSame(RuntimeInventoryCollector::COMMAND_ISOLATION_GAP, $isolation[0]['gap']);
+            self::assertStringContainsString('--network none', (string) $isolation[0]['gap']);
+            self::assertStringContainsString('--security-opt no-new-privileges', (string) $isolation[0]['gap']);
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
     public function test_an_absent_package_as_the_last_dpkg_record_keeps_the_inventory_complete(): void
     {
         $root = sys_get_temp_dir() . '/pra-dpkg-last-absent-' . bin2hex(random_bytes(6));

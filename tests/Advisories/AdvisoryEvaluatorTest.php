@@ -252,6 +252,52 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame($isSubject, in_array($subjectId, array_column($evaluation['assessments'], 'subject_id'), true));
     }
 
+    /** @return iterable<string, array{string, string|null, string, string, string, bool}> */
+    public static function dependencyMetapackages(): iterable
+    {
+        foreach (['php-cli', 'php-fpm', 'php-cgi', 'libapache2-mod-php'] as $name) {
+            yield 'Debian ' . $name . ' only pulls in the versioned runtime' => ['debian-fpm', null, $name, '2:8.2+93', 'all', false];
+        }
+        yield 'Ubuntu php-cli, packaged the Debian way' => ['debian-fpm', 'ubuntu', 'php-cli', '2:8.3+93ubuntu2', 'all', false];
+        yield 'the versioned Debian CLI package stays a subject' => ['debian-fpm', null, 'php8.2-cli', '8.2.37-1~deb12u1', 'amd64', true];
+        yield 'the versioned Debian Apache module stays a subject' => ['debian-fpm', null, 'libapache2-mod-php8.2', '8.2.37-1~deb12u1', 'amd64', true];
+        yield 'RHEL php-cli carries the runtime' => ['rhel10-fpm', null, 'php-cli', '8.3.36-1.el10_2', 'x86_64', true];
+        yield 'a distribution no rule covers keeps php-cli' => ['debian-fpm', 'gentoo', 'php-cli', '8.2.37', 'amd64', true];
+    }
+
+    #[DataProvider('dependencyMetapackages')]
+    public function test_debian_dependency_metapackages_are_not_runtime_subjects(string $fixture, ?string $distribution, string $name, string $version, string $architecture, bool $isSubject): void
+    {
+        $inventory = $this->collectInventory($fixture);
+        $packageSourceId = null;
+        foreach ($inventory['facts'] as $fact) {
+            if ($fact['key'] === 'package.0.version') {
+                $packageSourceId = $fact['source_id'];
+                break;
+            }
+        }
+        self::assertIsString($packageSourceId);
+        if ($distribution !== null) {
+            $inventory['distribution'] = $distribution;
+        }
+        $package = ['name' => $name, 'version' => $version, 'architecture' => $architecture];
+        $index = count($inventory['packages']);
+        $inventory['packages'][] = $package;
+        foreach (['version', 'architecture'] as $field) {
+            $inventory['facts'][] = [
+                'fact_id' => 'fact.package.' . $index . '.' . $field,
+                'key' => 'package.' . $index . '.' . $field,
+                'value' => $package[$field],
+                'source_id' => $packageSourceId,
+            ];
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory, self::syntheticCatalogWithAdvisoryCount(19));
+        $subjectId = 'package-' . substr(hash('sha256', $name . "\0" . $version . "\0" . $architecture), 0, 20);
+
+        self::assertSame($isSubject, in_array($subjectId, array_column($evaluation['assessments'], 'subject_id'), true));
+    }
+
     public function test_dpkg_multiarch_packages_keep_distinct_assessment_subjects(): void
     {
         $fixtureRoot = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';

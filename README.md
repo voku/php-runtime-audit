@@ -36,6 +36,14 @@ php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report 
 
 Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Nothing is written to disk, no packages are changed, and no service is restarted.
 
+Every command the collector runs (the PHP probes and the package query) runs in a fresh network namespace that it creates with `unshare`. Where that is refused, which is the case in a container started with Docker's default seccomp profile and network access, no command is run: the report then has no runtime or package facts, every verdict stays unknown, and `REPORT.md` says so under *Report warnings* (coverage entry `runtime.command_isolation`). Run the audit on the host, or start the container without network access and without privilege escalation, which the collector accepts as isolation of its own:
+
+```bash
+docker run --rm --network none --security-opt no-new-privileges \
+  -v "$PWD/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro" IMAGE \
+  php /opt/php-runtime-audit.phar inventory > runtime-report.json
+```
+
 Each report includes the OS identity, separate CLI and web-worker versions, package-manager evidence, Apache module mappings, SAPI-scoped PHP settings where their configuration paths are known, configured extension directives, worker start ticks, source digests and advisory citations. CLI-only settings are not used as FPM or Apache evidence. A setting with missing, conflicting, symlinked or truncated source data remains unknown. FPM config attribution uses an observed `-y`/`--fpm-config` path or rewritten master title; pool workers inherit only from a captured parent with the same executable and version. Custom paths and missing parent linkage remain unknown. A suspicious value in any inspected applicable web-SAPI configuration source may request investigation, but does not change patch status or prove that a worker loaded the setting. Worker version evidence is withheld if a versioned process name, executable and before/after `/proc` identity do not agree, or an explicit argv version conflicts. The CLI probe runs PHP with `-n`; it records compiled-in CLI extensions while configuration files record extension directives separately. It does not load the host's configured extensions during collection.
 
 ### Use a prebuilt PHAR
