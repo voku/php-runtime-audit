@@ -720,6 +720,90 @@ final class RemediationPlanBuilderTest extends TestCase
         $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         $records = $report['records'];
+        foreach ($records as $recordIndex => $record) {
+            if (($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && ($fact['key'] ?? null) === $key) {
+                    if ($value === self::DUPLICATE_FACT) {
+                        self::assertIsString($fact['fact_id']);
+                        $facts[] = $fact;
+                        $duplicateOf = $fact['fact_id'];
+                        $fact['fact_id'] = $duplicateOf . '.duplicate';
+                    } elseif ($value === self::RENAME_KEY) {
+                        $fact['key'] = 'worker.1.label';
+                    } else {
+                        $fact['value'] = $value;
+                    }
+                }
+                $facts[] = $fact;
+            }
+            $record['facts'] = $facts;
+            $records[$recordIndex] = $record;
+        }
+        if (isset($duplicateOf)) {
+            foreach ($records as $recordIndex => $record) {
+                if (($record['record_type'] ?? null) === 'assessment' && is_array($record['patch_evidence_ids'] ?? null)
+                    && in_array($duplicateOf, $record['patch_evidence_ids'], true)) {
+                    $record['patch_evidence_ids'][] = $duplicateOf . '.duplicate';
+                    $records[$recordIndex] = $record;
+                }
+            }
+        }
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+        $workerActions = array_values(array_filter($plan->actions, static fn($action): bool => str_starts_with($action->subjectId, 'worker-')));
+        self::assertNotSame([], $workerActions);
+        foreach ($workerActions as $action) {
+            self::assertNotSame(RemediationActionKind::UpgradePhpRelease, $action->kind);
+            self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind);
+        }
+    }
+
+    public function test_a_vendor_rule_upgrade_names_the_catalogued_fixed_build(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $plan = $this->buildPlanFor('debian-fpm-vulnerable');
+
+        $upgrades = array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->kind === RemediationActionKind::UpgradePackage));
+        self::assertNotSame([], $upgrades);
+        $highest = null;
+        foreach ($upgrades as $action) {
+            $expected = [];
+            foreach ($catalog->advisories as $advisory) {
+                foreach ($advisory['cve'] === $action->cve ? $advisory['vendor_rules'] : [] as $rule) {
+                    if ($rule['vendor'] === 'debian' && $rule['release'] === 'bookworm') {
+                        $expected[] = $rule['fixed_version'];
+                    }
+                }
+            }
+            self::assertCount(1, $expected, $action->cve . ' has one bookworm rule');
+            self::assertSame($expected[0], $action->fixedBuild, 'the build comes from the loaded catalog');
+            self::assertSame('debian', $action->fixedBuildVendor);
+            self::assertStringContainsString(' to ' . $expected[0] . ' or later ', $action->action);
+            self::assertSame($expected[0], $action->toArray()['fixed_build']);
+            if ($highest === null || DpkgVersion::compare($expected[0], $highest) > 0) {
+                $highest = $expected[0];
+            }
+        }
+        self::assertIsString($highest);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        $escaped = str_replace('~', '\~', $highest);
+        self::assertStringContainsString('Upgrade the vendor PHP package to ' . $escaped . ' or later (', $markdown, 'the summary names the build that covers every advisory');
+        self::assertStringContainsString('**ACTION**  Upgrade the vendor-maintained PHP package identified for this subject to ' . $escaped . ' or later', $markdown);
+        self::assertStringContainsString(' (fixed in ' . str_replace('~', '\~', (string) $upgrades[0]->fixedBuild) . ')', $markdown);
+        self::assertStringNotContainsString('\\\~', $markdown, 'the build is escaped once');
+    }
+
+    public function test_a_basis_that_matches_no_single_catalogued_rule_names_no_build(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm-vulnerable');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $records = $report['records'];
         $tampered = 0;
         foreach ($records as $recordIndex => $record) {
             if (!is_array($record['facts'] ?? null)) {
