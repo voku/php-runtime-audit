@@ -420,6 +420,8 @@ final class RemediationSecurityTest extends TestCase
         yield 'a heading marker' => ['# h', '\\# h'];
         yield 'a quote marker' => ['> q', '\\> q'];
         yield 'a bullet marker' => ['- b', '\\- b'];
+        yield 'a dash run that would close the list with a rule' => ['--', '\\--'];
+        yield 'a thematic break' => ['---', '\\---'];
         yield 'an ordered-list marker' => ['1. z', '1\\. z'];
         yield 'a link' => ['x](javascript:a)', 'x\\]\\(javascript:a)'];
         yield 'a version with a tilde' => ['8.2.35-1~deb12u1', '8.2.35-1\\~deb12u1'];

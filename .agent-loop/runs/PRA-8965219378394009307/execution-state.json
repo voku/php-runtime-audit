@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -90,6 +90,44 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:79407ce4",
                 "summary": "CLI dpkg provenance (checkCliBinary + recordCliProvenance + evaluator CLI target check), vendor-scoped rule package names (php-common), multi-cause no-verdict summary, narrower SafeText::markdown escaping; 32 new tests each failing when its fix is reverted; composer test 488 OK, analyse OK, format-check OK, disposable runtime checks exit 0; live Ubuntu host: CLI 0/0/32/2 like php8.3-cli, php-common not a subject.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:40:48+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:40:48+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f5e9d30c480bd729c6803918e586d0199213d765dc9611b7d7451516db812d00",
+                    "execution-evidence:sha256:4814d5a9d9962cbf11b8f647b706d47ae7c4f3ce79c434e3a65a038d8fe1aa0b"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f5e9d30c480bd729c6803918e586d0199213d765dc9611b7d7451516db812d00",
+                    "execution-evidence:sha256:4814d5a9d9962cbf11b8f647b706d47ae7c4f3ce79c434e3a65a038d8fe1aa0b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
+                "context_id": "correctness-review-1-a7d0",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:ee54298d",
+                "summary": "SafeText::markdown no longer escapes a leading dash-only run: untrusted text '--' or '---' after a '- ' list prefix (RemediationReportMarkdownRenderer.php:297/339/358/401) becomes a GFM thematic break (verified with pandoc). Fix: always escape a leading '-', add '--'/'---' test cases.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }

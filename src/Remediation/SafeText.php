@@ -41,7 +41,8 @@ final class SafeText
         // A link destination can only follow a closing bracket; escape that parenthesis as well.
         $escaped = str_replace('\\](', '\\]\\(', $escaped);
 
-        $escaped = (string) preg_replace('/\A(#|>|[-+](?=\s|\z))/', '\\\\$1', $escaped);
+        // A leading dash is always escaped: after a list prefix, a run such as "--" would form a thematic break.
+        $escaped = (string) preg_replace('/\A(#|>|-|\+(?=\s|\z))/', '\\\\$1', $escaped);
 
         // An ordered-list marker is neutralised by escaping its delimiter: a backslash before a digit is not an escape.
         return (string) preg_replace('/\A([0-9]{1,9})([.)])(?=\s|\z)/', '$1\\\\$2', $escaped);
