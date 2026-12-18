@@ -83,6 +83,11 @@ final class RemediationPlanBuilder
                         default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                     };
                 }
+                if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.workers'
+                    && is_string($entry['gap'] ?? null)
+                    && str_contains($entry['gap'], RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP)) {
+                    $warnings[] = 'PHP-FPM worker version unknown: the kernel denied access to the worker\'s /proc links after FPM dropped privileges. Run as root on the host, or add --cap-add SYS_PTRACE to the container (runtime.workers).';
+                }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';
                 }

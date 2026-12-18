@@ -844,6 +844,66 @@ final class RuntimeInventoryCollectorTest extends TestCase
         );
     }
 
+    /** @return iterable<string, array{list<string>, array<string, string>, bool}> */
+    public static function fpmWorkerLinkAccess(): iterable
+    {
+        yield 'every link readable' => [[], [], false];
+        yield 'exe, ns/mnt and root denied' => [['exe', 'ns/mnt', 'root'], [], true];
+        yield 'exe and ns/mnt denied' => [['exe', 'ns/mnt'], [], true];
+        yield 'exe and root denied' => [['exe', 'root'], [], true];
+        yield 'only exe denied, namespace and root readable' => [['exe'], [], false];
+        yield 'readable but different mount namespace' => [[], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different namespace, exe denied' => [['exe'], ['ns/mnt' => 'mnt:[4026532999]'], false];
+    }
+
+    /**
+     * @param list<string> $deniedLinks
+     * @param array<string, string> $replacedLinks
+     */
+    #[DataProvider('fpmWorkerLinkAccess')]
+    public function test_denied_fpm_worker_proc_links_name_the_access_cause_only_when_they_are_unreadable(
+        array $deniedLinks,
+        array $replacedLinks,
+        bool $expectAccessGap,
+    ): void {
+        $fixtureRoot = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';
+        $root = sys_get_temp_dir() . '/pra-fpm-links-' . bin2hex(random_bytes(6));
+        $this->copyDirectory($fixtureRoot, $root);
+        foreach ($deniedLinks as $link) {
+            unlink($root . '/proc/123/' . $link);
+        }
+        foreach ($replacedLinks as $link => $content) {
+            file_put_contents($root . '/proc/123/' . $link, $content);
+        }
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(
+                new FixtureProcessRunner($root),
+                $root,
+                '2026-10-25T00:00:00Z',
+            ))->collect();
+            $workerCoverage = array_values(array_filter(
+                $inventory['coverage'],
+                static fn(array $entry): bool => $entry['check_id'] === 'runtime.workers',
+            ));
+            self::assertCount(1, $workerCoverage);
+            $gap = $workerCoverage[0]['gap'] ?? '';
+
+            if ($deniedLinks === [] && $replacedLinks === []) {
+                self::assertSame('8.2.35', $inventory['workers'][0]['version']);
+            } else {
+                self::assertNull($inventory['workers'][0]['version']);
+                self::assertStringContainsString('its active runtime version could not be resolved', $gap);
+            }
+            self::assertSame(
+                $expectAccessGap,
+                str_contains($gap, RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP),
+            );
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
     public function test_apache_module_deleted_paths_are_recorded_individually(): void
     {
         $fixtureRoot = dirname(__DIR__) . '/fixtures/runtime/ubuntu-apache';

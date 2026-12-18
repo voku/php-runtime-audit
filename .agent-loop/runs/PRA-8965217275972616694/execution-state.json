@@ -1,0 +1,56 @@
+{
+    "attention": null,
+    "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T16:53:33+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:53:33+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:06a45f3a39575ebe97300abfa003efa3779094cbd3eb35127cf918bc86437a60",
+                    "execution-evidence:sha256:db63cf3075560dee5dc08433baeccec9e189da6760d203020ee2294b182853d7",
+                    "execution-evidence:sha256:d48035561e6755712f5f6ba4981210bead9b25819074c1e9cff59ca24a5f71a7"
+                ],
+                "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:06a45f3a39575ebe97300abfa003efa3779094cbd3eb35127cf918bc86437a60",
+                    "execution-evidence:sha256:db63cf3075560dee5dc08433baeccec9e189da6760d203020ee2294b182853d7",
+                    "execution-evidence:sha256:d48035561e6755712f5f6ba4981210bead9b25819074c1e9cff59ca24a5f71a7"
+                ],
+                "attempt": 1,
+                "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:51475f3b",
+                "summary": "workerNamespaceEvidence (RuntimeInventoryCollector.php:1966) returns only verified; a denied worker yields null worker ns/mnt identity and failed root stat, plus unreadable exe, while the collector's own links read. Worker gaps are built in buildCoverage (~1164) from the workers list; RemediationPlanBuilder matches coverage gaps by exact public constants (~78). No test or tool asserts runtime.workers gap text (only summarize.php lists the check id). Plan: expose worker_links_unreadable from workerNamespaceEvidence, track it in a reset-per-collect property, append a public FPM_WORKER_ACCESS_DENIED_GAP sentence, and add a str_contains-matched <=256-byte warning in the plan builder.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965217275972616694"
+}

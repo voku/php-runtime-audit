@@ -666,6 +666,60 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertLessThanOrEqual(256, strlen($warnings[0]));
     }
 
+    /** @return iterable<string, array{string, bool}> */
+    public static function workerCoverageGaps(): iterable
+    {
+        yield 'denied links among other worker gaps' => [
+            'Some process or worker details were inaccessible or incomplete; unobserved runtimes remain unknown. A PHP-FPM worker was found, but its active runtime version could not be resolved. '
+                . RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP,
+            true,
+        ];
+        yield 'denied links alone' => [RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP, true];
+        yield 'unresolved worker without an access cause' => [
+            'A PHP-FPM worker was found, but its active runtime version could not be resolved.',
+            false,
+        ];
+        yield 'a mention of SYS_PTRACE is not the collector sentence' => ['Run with --cap-add SYS_PTRACE.', false];
+    }
+
+    #[DataProvider('workerCoverageGaps')]
+    public function test_denied_fpm_worker_links_are_named_in_the_report_with_their_fix(string $gap, bool $expectWarning): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $report['records'][] = ['record_type' => 'coverage', 'entries' => [[
+            'check_id' => 'runtime.workers', 'status' => 'attempted', 'evidence_ids' => [], 'gap' => $gap,
+        ]]];
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+        $warnings = array_values(array_filter(
+            $plan->warnings,
+            static fn(string $warning): bool => str_contains($warning, '(runtime.workers)'),
+        ));
+
+        if (!$expectWarning) {
+            self::assertSame([], $warnings);
+
+            return;
+        }
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('Run as root on the host, or add --cap-add SYS_PTRACE to the container', $warnings[0]);
+        self::assertLessThanOrEqual(256, strlen($warnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        $warningsAt = strpos($markdown, '## Report warnings');
+        self::assertIsInt($warningsAt);
+        self::assertLessThan(strpos($markdown, '## Details'), $warningsAt, 'the cause is shown before the details');
+        self::assertStringContainsString('SYS\\_PTRACE to the container (runtime.workers).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
+    }
+
+    public function test_a_resolved_fpm_worker_gets_no_access_warning(): void
+    {
+        self::assertSame([], array_values(array_filter(
+            $this->buildPlanFor('debian-fpm')->warnings,
+            static fn(string $warning): bool => str_contains($warning, '(runtime.workers)'),
+        )));
+    }
+
     public function test_upstream_build_below_the_fix_gets_one_php_release_upgrade_and_keeps_its_fixed_verdicts(): void
     {
         $plan = $this->buildPlanFor('container-fpm-upstream');
