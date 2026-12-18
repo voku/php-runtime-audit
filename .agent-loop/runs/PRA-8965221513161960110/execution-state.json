@@ -1,11 +1,96 @@
 {
     "attention": null,
-    "candidate_revision": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+    "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-18T12:08:50+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:08:50+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:afb2921f059bb15ea327d51cd32d7172bd792897f9e857fca8733df86a1c0c43",
+                    "execution-evidence:sha256:6140a18608fd4d8d17005b5e1445456b286149aeb588955e0b599cfd8248d30b",
+                    "execution-evidence:sha256:8930890fae468748bbda112c56a87ffa3d40a17bf50f947284caca0987982373",
+                    "execution-evidence:sha256:2b23b3b03ada4b9886c0d07e1a0d54e7c46bcd25ea2f0461903da2ccbe2d3c4f"
+                ],
+                "candidate_revision": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:afb2921f059bb15ea327d51cd32d7172bd792897f9e857fca8733df86a1c0c43",
+                    "execution-evidence:sha256:6140a18608fd4d8d17005b5e1445456b286149aeb588955e0b599cfd8248d30b",
+                    "execution-evidence:sha256:8930890fae468748bbda112c56a87ffa3d40a17bf50f947284caca0987982373",
+                    "execution-evidence:sha256:2b23b3b03ada4b9886c0d07e1a0d54e7c46bcd25ea2f0461903da2ccbe2d3c4f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:ce3f8891",
+                "summary": "RemediationPlanBuilder set configurationReview only for exposure state needs_investigation (configurationExposureNeedsInvestigation). AdvisoryEvaluator turns every verified_fixed CVE-2026-115560 assessment into needs_investigation, so the review appears only after the upgrade. The catalog marks the after-update step as mitigation effect required-for-explicit-enable (only CVE-2026-115560's session.serialize_handler).",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:08:50+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:08:50+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:685f941d7b3e3bf2c78352d6b362a5b0f800f5f781fa7d1219c414060b2e0699",
+                    "execution-evidence:sha256:7240800304b9c3847aee9aabfdb89853351c1e1561930de0a87fc94e6efd7407",
+                    "execution-evidence:sha256:53dd16fba1b8a788d7407d670ce2bae05de8c71081404bd6ff989bd2ba3c2896",
+                    "execution-evidence:sha256:be60feb4fbb7b41c34f427b726dddf6f6e695835fceb5ff236c94b1e79d06b8b"
+                ],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:685f941d7b3e3bf2c78352d6b362a5b0f800f5f781fa7d1219c414060b2e0699",
+                    "execution-evidence:sha256:7240800304b9c3847aee9aabfdb89853351c1e1561930de0a87fc94e6efd7407",
+                    "execution-evidence:sha256:53dd16fba1b8a788d7407d670ce2bae05de8c71081404bd6ff989bd2ba3c2896",
+                    "execution-evidence:sha256:be60feb4fbb7b41c34f427b726dddf6f6e695835fceb5ff236c94b1e79d06b8b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:06cfe5f4",
+                "summary": "configurationExposureState + afterUpdateMitigation: potentially_affected upgrades of advisories with a required-for-explicit-enable mitigation carry configurationReview for any cited exposure state, with a prerequisite quoting the catalog mitigation and the state (non-token states echoed as 'unrecognized'). 6 new tests fail on the old code. composer test 549 OK, analyse OK, format OK, disposable checks exit 0. PHAR dogfood: php 8.2.35 image 'Upgrade PHP 8.2.35 → 8.2.37; then Review the flagged configuration (1 advisories)'; bookworm-old vendor upgrade gains the same step; fixed rows unchanged.",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
