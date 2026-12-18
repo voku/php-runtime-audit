@@ -1068,6 +1068,40 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function bookwormDecemberBuilds(): iterable
+    {
+        yield 'the November build, below DLA-4993-1' => ['8.2.36-1~deb12u1', 'potentially_affected'];
+        yield 'the build DLA-4993-1 published' => ['8.2.37-1~deb12u1', 'verified_fixed'];
+        yield 'a later revision of that build line' => ['8.2.37-1~deb12u2', 'verified_fixed'];
+    }
+
+    #[DataProvider('bookwormDecemberBuilds')]
+    public function test_bookworm_packages_are_ordered_against_the_sourced_debian_december_build(string $build, string $expected): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        foreach ($inventory['packages'] as $index => $package) {
+            self::assertSame('8.2.35-1~deb12u1', $package['version']);
+            $inventory['packages'][$index]['version'] = $build;
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        foreach (['CVE-2026-151113', 'CVE-2024-8928', 'CVE-2026-150185'] as $cve) {
+            $december = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                    && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
+            ));
+
+            // php8.2-cli and php8.2-fpm are both ordered against the build DLA-4993-1 published.
+            self::assertCount(2, $december, $cve);
+            foreach ($december as $assessment) {
+                self::assertSame($expected, $assessment['patch_status'], $cve);
+                self::assertStringContainsString('Source: https://security-tracker.debian.org/tracker/' . $cve . ' (revision 2026-12-17;', $assessment['rationale'], $cve);
+            }
+        }
+    }
+
     public function test_deleted_apache_module_state_is_bound_to_its_exact_module_subject(): void
     {
         $inventory = $this->collectInventoryWithMixedApacheModuleDeletion();

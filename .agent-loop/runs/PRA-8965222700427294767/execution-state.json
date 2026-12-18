@@ -3,9 +3,50 @@
     "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-18T01:24:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:24:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a452f0578c64772d5d35afd0e4815d2b609bfdd765a7666558a4ae74e46d67c4",
+                    "execution-evidence:sha256:e65c16e13b46604ea1049e7d4359231149b6f420b4af175753386830a7e1db8d",
+                    "execution-evidence:sha256:810e7438470dbb7279bc1901460dd6af35d0e85cdacb09423c2f9086b7f5414a"
+                ],
+                "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a452f0578c64772d5d35afd0e4815d2b609bfdd765a7666558a4ae74e46d67c4",
+                    "execution-evidence:sha256:e65c16e13b46604ea1049e7d4359231149b6f420b4af175753386830a7e1db8d",
+                    "execution-evidence:sha256:810e7438470dbb7279bc1901460dd6af35d0e85cdacb09423c2f9086b7f5414a"
+                ],
+                "attempt": 1,
+                "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+                "context_id": "investigate-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:ac33c5d0",
+                "summary": "Sources verified: security-tracker.debian.org CVE pages for all 15 2026-12-17 advisories list php8.2 bookworm 8.2.37-1~deb12u1 (DLA-4993-1) and php8.4 trixie 8.4.29-1~deb13u1 (DSA-6720-1). Catalog has 60 distinct source URLs; 15 tracker URLs make 75 of the 96 allowed (AdvisoryCatalog::MAX_DISTINCT_SOURCE_URLS). Rule shape follows #58 (tracker per CVE, package_names cli/fpm/cgi/libapache2-mod). Tests to revisit: AdvisoryEvaluatorTest bookworm/noble ordering tests and any budget/fact-count tests on Debian fixtures; add a December bookworm ordering test.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
