@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+    "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
     "history": [
         {
@@ -128,6 +128,48 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:e5c54724",
                 "summary": "Fresh code review: changes_required. F1: configuration-review count covers upstream and vendor upgrades but is appended to the last step only; a mixed row renders '(1 advisory) and review the configuration for 2 of these advisories' on the vendor step (regression; reachable from partly valid reports). Nit: '1 of these advisories' when the step covers one advisory.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:07:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:07:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:54912ee548b535bc3d8791a2ea02d9e3f0d793fc4a8c8fef0c6e4e317f7632f9",
+                    "execution-evidence:sha256:2114cebe5e4fcf17527c2961580c73b2fe7348e31b0fd7d9e92fcd8df10200da",
+                    "execution-evidence:sha256:3beb62eac4656cf11d88bf7493f41a82f9f4a37d95d61dc3d29635b9b5d1c42f",
+                    "execution-evidence:sha256:97fa07b54d741d21f7801960826b99c1f6504f9fb28ef8e1ec254b2973b132c8"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:54912ee548b535bc3d8791a2ea02d9e3f0d793fc4a8c8fef0c6e4e317f7632f9",
+                    "execution-evidence:sha256:2114cebe5e4fcf17527c2961580c73b2fe7348e31b0fd7d9e92fcd8df10200da",
+                    "execution-evidence:sha256:3beb62eac4656cf11d88bf7493f41a82f9f4a37d95d61dc3d29635b9b5d1c42f",
+                    "execution-evidence:sha256:97fa07b54d741d21f7801960826b99c1f6504f9fb28ef8e1ec254b2973b132c8"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:1e8d392c",
+                "summary": "5c4ddec fixes F1: reviews counted per upgrade step (release, package, other) and appended to their own step via configurationReviewClause ('for this advisory' / 'for all N advisories' / 'for K of the N advisories'); non-upgrade review flags still add a Review step. Bottom line limit 256 -> 640 (row's limit). CHANGELOG: older #55 entry marked as since reworded. New cases: mixed upstream+vendor row, single upstream advisory. composer test 555 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood shows '1 of the 27 advisories'.",
                 "task_id": "PRA-8965216831343030882",
                 "validation_references": []
             }
