@@ -1,5 +1,13 @@
 {
-    "attention": null,
+    "attention": {
+        "created_at": "2026-12-18T01:39:22+00:00",
+        "id": "attention:3b2b514fecd946b6",
+        "kind": "runner_failed",
+        "message": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222700427294767: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222700427294767 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222700427294767:b8febdd53575464e binds active Session 2026-12-18-pra-8965222700427294767-r2-c4349b40 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222700427294767 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nhp-code-coverage/src': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tests': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tools': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/phpunit': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/theseer': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/nikic': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phar-io': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/myclabs': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/voku': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpdocumentor': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/webmozart': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/helgesverre': No space left on device\ncp: error copying '/home/user/php-runtime-audit/vendor/autoload.php' to '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/autoload.php': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/bin': No space left on device",
+        "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+        "stage_id": "verify",
+        "task_id": "PRA-8965222700427294767"
+    },
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
     "contract_revision": 2,
     "current_attempt": 1,
@@ -455,6 +463,32 @@
                 "summary": "Both fixes hold (test premise, CHANGELOG wording); catalog shape and acceptance tests verified; sweep of docs/, resources/skills, resources/schemas found no stale per-advisory status; phpunit 499 OK.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:39:22+00:00",
+            "handoff": null,
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "consistency_references": [
+                    "execution-evidence:sha256:776ced86ee9b7b0667a9f8b615d129bf5e676c648710029453a1ca92ea64c7e4"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "failed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:bb54a55161fe3623f8ec3d3cbe1fc0eda4dc9597e12af1610b7074d71242653c",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222700427294767: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222700427294767 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222700427294767:b8febdd53575464e binds active Session 2026-12-18-pra-8965222700427294767-r2-c4349b40 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222700427294767 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nhp-code-coverage/src': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tests': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tools': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/phpunit': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/theseer': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/nikic': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phar-io': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/myclabs': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/voku': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpdocumentor': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/webmozart': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/helgesverre': No space left on device\ncp: error copying '/home/user/php-runtime-audit/vendor/autoload.php' to '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/autoload.php': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/bin': No space left on device",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": [
+                    "execution-evidence:sha256:832119d7d3663e27e221fd0122c73bb2bcdc9d69293846ceca2e923197ff82d0",
+                    "execution-evidence:sha256:095c3bb81601b8491495a52b5346cc77e92c0e34ca2fafbde09a77a8832f4cf7",
+                    "execution-evidence:sha256:cdb1750c4a6cb68f73d17de82bae28854862ae73d372c78dea86b6bdb43a15a7",
+                    "execution-evidence:sha256:70594aea8796525280230626e074c2e07c634cc98f4fb24fc3ad61e21a50096e"
+                ]
             }
         }
     ],
