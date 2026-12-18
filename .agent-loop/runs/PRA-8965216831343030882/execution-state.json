@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
     "contract_revision": 1,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 1,
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
     "history": [
         {
@@ -170,6 +170,53 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:1e8d392c",
                 "summary": "5c4ddec fixes F1: reviews counted per upgrade step (release, package, other) and appended to their own step via configurationReviewClause ('for this advisory' / 'for all N advisories' / 'for K of the N advisories'); non-upgrade review flags still add a Review step. Bottom line limit 256 -> 640 (row's limit). CHANGELOG: older #55 entry marked as since reworded. New cases: mixed upstream+vendor row, single upstream advisory. composer test 555 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood shows '1 of the 27 advisories'.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:09:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:09:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1a913c70967f493835f3815d6ce62967e9eaf5985d4cbb6de21656f97b76e4ff",
+                    "execution-evidence:sha256:6d82155348628e266d70584ec4f60a655200141fc7e42bd59395884f56d29a4e",
+                    "execution-evidence:sha256:9c2a2a32d657268b578f00c253119eef2ce5bc346e98f5f6f5b82fb83c2557e1",
+                    "execution-evidence:sha256:65a446a9a59f786a83cb80790eaf6dc6d447b7a4b6054222573a88e9865fc01f"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1a913c70967f493835f3815d6ce62967e9eaf5985d4cbb6de21656f97b76e4ff",
+                    "execution-evidence:sha256:6d82155348628e266d70584ec4f60a655200141fc7e42bd59395884f56d29a4e",
+                    "execution-evidence:sha256:9c2a2a32d657268b578f00c253119eef2ce5bc346e98f5f6f5b82fb83c2557e1",
+                    "execution-evidence:sha256:65a446a9a59f786a83cb80790eaf6dc6d447b7a4b6054222573a88e9865fc01f"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "correctness-reviewer-fresh-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "observations": [
+                    "An UpgradePhpRelease without versions (not producible by the builder) falls into the else branch; its review goes to the Review step.",
+                    "'all 2 advisories' could read 'both advisories'.",
+                    "Provider lacks a fixed-only case and a named vendor fixedBuild case; SafeText byte truncation can split multibyte characters (pre-existing)."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:9ba47924",
+                "summary": "Fresh code re-review of 5cbba48..5c4ddec: pass. Reviews counted and named per upgrade step; Review step equals the Review column for builder plans; clause branches cannot produce '1 of the 1'; grammar checked in every combination; bottom-line limit 640 bytes; no other consumer of the old strings; phpunit 555 OK.",
                 "task_id": "PRA-8965216831343030882",
                 "validation_references": []
             }
