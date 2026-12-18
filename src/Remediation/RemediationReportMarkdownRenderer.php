@@ -111,7 +111,8 @@ final class RemediationReportMarkdownRenderer
                 self::counted($subjectCount, 'runtime subject', 'runtime subjects'),
                 $upgradeSubjects === 1 ? 'needs' : 'need',
                 count($recommendations) === 1
-                    ? SafeText::markdown((string) array_key_first($recommendations), 256) . '.'
+                    // The bottom line repeats a row's recommendation, so it gets the row's length limit.
+                    ? SafeText::markdown((string) array_key_first($recommendations), 640) . '.'
                     : 'See the recommended action per subject below.',
             );
         } else {
@@ -141,40 +142,42 @@ final class RemediationReportMarkdownRenderer
         $packageUpgrades = 0;
         $packageBuilds = [];
         $unknownSubject = false;
-        $configurationReviews = 0;
+        $releaseUpgrades = 0;
+        // Configuration reviews per step: each is named in the step whose advisories it belongs to.
+        $releaseReviews = 0;
+        $packageReviews = 0;
+        $otherReviews = 0;
         foreach ($actions as $action) {
             if ($action->kind === RemediationActionKind::UpgradePhpRelease && $action->upgradeFrom !== null && $action->upgradeTo !== null) {
+                ++$releaseUpgrades;
+                $releaseReviews += (int) $action->configurationReview;
                 $upgradeFrom = $action->upgradeFrom;
                 if ($upgradeTo === null || version_compare($action->upgradeTo, $upgradeTo, '>')) {
                     $upgradeTo = $action->upgradeTo;
                 }
             } elseif ($action->kind === RemediationActionKind::UpgradePackage) {
                 ++$packageUpgrades;
+                $packageReviews += (int) $action->configurationReview;
                 $packageBuilds[] = $action;
-            } elseif ($action->kind === RemediationActionKind::InvestigateUnknownSubject) {
-                $unknownSubject = true;
-            }
-            if ($action->configurationReview) {
-                ++$configurationReviews;
+            } else {
+                $unknownSubject = $unknownSubject || $action->kind === RemediationActionKind::InvestigateUnknownSubject;
+                $otherReviews += (int) $action->configurationReview;
             }
         }
+        // A configuration review that comes with an upgrade belongs to advisories the Upgrade column
+        // already counts, so it is named in that upgrade step; the Review step counts only the Review column.
         if ($upgradeFrom !== null && $upgradeTo !== null) {
-            $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo);
+            $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo) . self::configurationReviewClause($releaseReviews, $releaseUpgrades);
         }
         if ($packageUpgrades > 0) {
             $target = $packageBuilds !== [] ? self::packageUpgradeTarget($packageBuilds) : null;
-            $steps[] = $target !== null
+            $steps[] = ($target !== null
                 ? sprintf('Upgrade the vendor PHP package to %s or later (%s)', $target, self::counted($packageUpgrades, 'advisory', 'advisories'))
-                : sprintf('Upgrade the vendor PHP package to its fixed build (%s)', self::counted($packageUpgrades, 'advisory', 'advisories'));
+                : sprintf('Upgrade the vendor PHP package to its fixed build (%s)', self::counted($packageUpgrades, 'advisory', 'advisories')))
+                . self::configurationReviewClause($packageReviews, $packageUpgrades);
         }
-        // A configuration review that comes with an upgrade belongs to advisories the Upgrade column
-        // already counts, so it is named in the upgrade step; the Review step counts only the Review column.
-        $reviews = $counts['review'] ?? 0;
-        if ($configurationReviews > 0 && $steps !== []) {
-            $steps[count($steps) - 1] .= sprintf(' and review the configuration for %d of these advisories', $configurationReviews);
-        } else {
-            $reviews += $configurationReviews;
-        }
+        // The plan builder flags reviews only on upgrades; a flag elsewhere still gets a Review step.
+        $reviews = ($counts['review'] ?? 0) + $otherReviews;
         if ($reviews > 0) {
             $steps[] = sprintf('Review the flagged configuration for %s', self::counted($reviews, 'advisory', 'advisories'));
         }
@@ -233,6 +236,17 @@ final class RemediationReportMarkdownRenderer
         }
 
         return 'None: every assessed advisory is fixed';
+    }
+
+    private static function configurationReviewClause(int $reviews, int $advisories): string
+    {
+        return match (true) {
+            $reviews <= 0 => '',
+            $reviews >= $advisories => $advisories === 1
+                ? ' and review the configuration for this advisory'
+                : sprintf(' and review the configuration for all %d advisories', $advisories),
+            default => sprintf(' and review the configuration for %d of the %d advisories', $reviews, $advisories),
+        };
     }
 
     private static function counted(int $count, string $one, string $many): string

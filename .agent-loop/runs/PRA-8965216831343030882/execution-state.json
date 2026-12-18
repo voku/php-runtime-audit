@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
     "history": [
         {
@@ -86,6 +86,48 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:4bb2f055",
                 "summary": "a63ea7f: configuration reviews riding on an upgrade are appended to the upgrade step ('and review the configuration for N of these advisories'), the Review step counts only the Review column (fallback adds them when there is no upgrade step), counted() pluralises every summary count and the bottom line, undecided follows as '; N more advisories have no verdict (see Details)'. New data-provider test (4 cases); 7 assertions fail on the old renderer. composer test 553 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood on 7 targets shows the new wording.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:04:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:04:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e53c7d0d89562e151311eb2ce9bec31b0ceac628f393f6909378584ee26009e0",
+                    "execution-evidence:sha256:c7a4bf3b7eb1d1cba4c02f6def30608cf271b8478165c3439248a1e903640101",
+                    "execution-evidence:sha256:a842f7121b826de052694e38bcf6a7e875268ab81ec9725fee73dea63c3102f7",
+                    "execution-evidence:sha256:39d803fd56cc01236cee114ec267edf2ef8479575e5a891e4b12239a9cbfa4b6"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e53c7d0d89562e151311eb2ce9bec31b0ceac628f393f6909378584ee26009e0",
+                    "execution-evidence:sha256:c7a4bf3b7eb1d1cba4c02f6def30608cf271b8478165c3439248a1e903640101",
+                    "execution-evidence:sha256:a842f7121b826de052694e38bcf6a7e875268ab81ec9725fee73dea63c3102f7",
+                    "execution-evidence:sha256:39d803fd56cc01236cee114ec267edf2ef8479575e5a891e4b12239a9cbfa4b6"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "context_id": "correctness-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:e5c54724",
+                "summary": "Fresh code review: changes_required. F1: configuration-review count covers upstream and vendor upgrades but is appended to the last step only; a mixed row renders '(1 advisory) and review the configuration for 2 of these advisories' on the vendor step (regression; reachable from partly valid reports). Nit: '1 of these advisories' when the step covers one advisory.",
                 "task_id": "PRA-8965216831343030882",
                 "validation_references": []
             }
