@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
     "contract_revision": 2,
     "current_attempt": 3,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -308,6 +308,52 @@
                 "stage_id": "blindspot-review",
                 "submission_id": "submission:blindspot-review:2:120d094f",
                 "summary": "CHANGELOG.md:16 (existing December entry, same Unreleased section) still says no vendor backports are encoded so patch status stays unknown; false now that the new entry adds Debian bookworm/trixie rules. Follow the November pattern from 5b83888 ('at first (see the next entry)').",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:37:07+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:37:07+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c2544ba06bdd1238a5588305436cae8a0dd4313329bf97a0299219c96821a0d7",
+                    "execution-evidence:sha256:c2e7510be4cd625b2abcd637ac6a00ef70591c1831f08fbdc66b28f8429b79d6",
+                    "execution-evidence:sha256:2c4dad140fc091c603a72494fab56ceba22103e66fdaa35752a733e407209215",
+                    "execution-evidence:sha256:ec90cdaefdd16ce38225803d4a2bb9ab69044ae1a42f6fd71c79d6939a1aeec0",
+                    "execution-evidence:sha256:b19215941c4e6a8dbac13b93447d441b02502e78d28bc9d3efc80455bc4b8b4b",
+                    "execution-evidence:sha256:625cd35307d846134e441f821530ccd0a874fde8bb4ea3df701f7699eed80a66"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c2544ba06bdd1238a5588305436cae8a0dd4313329bf97a0299219c96821a0d7",
+                    "execution-evidence:sha256:c2e7510be4cd625b2abcd637ac6a00ef70591c1831f08fbdc66b28f8429b79d6",
+                    "execution-evidence:sha256:2c4dad140fc091c603a72494fab56ceba22103e66fdaa35752a733e407209215",
+                    "execution-evidence:sha256:ec90cdaefdd16ce38225803d4a2bb9ab69044ae1a42f6fd71c79d6939a1aeec0",
+                    "execution-evidence:sha256:b19215941c4e6a8dbac13b93447d441b02502e78d28bc9d3efc80455bc4b8b4b",
+                    "execution-evidence:sha256:625cd35307d846134e441f821530ccd0a874fde8bb4ea3df701f7699eed80a66"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "build-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:297fa75b",
+                "summary": "Fixed blindspot finding: the existing December CHANGELOG entry now reads 'no mitigations are encoded, and no vendor backports at first (see the Debian entry below), so their patch status stayed unknown', following the November pattern. Docs-only change; tests unchanged (499 OK).",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
