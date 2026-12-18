@@ -1062,7 +1062,9 @@ final class RuntimeInventoryCollector
             $workerDetailsIncomplete = !$identityStable || !is_string($exeLink) || $executable === null;
             if ($kind === 'fpm' && $version === null) {
                 $workerDetailsIncomplete = true;
-                if (!is_string($exeLink) && $namespaceEvidence['worker_links_unreadable']) {
+                // stat stays readable after FPM drops privileges; without it the worker may simply have exited.
+                if (!is_string($exeLink) && $namespaceEvidence['worker_links_unreadable']
+                    && $statBefore !== null && $statAfter !== null) {
                     $this->fpmWorkerLinksDenied = true;
                 }
             }

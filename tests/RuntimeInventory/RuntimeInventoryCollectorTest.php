@@ -852,6 +852,7 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'exe and ns/mnt denied' => [['exe', 'ns/mnt'], [], true];
         yield 'exe and root denied' => [['exe', 'root'], [], true];
         yield 'only exe denied, namespace and root readable' => [['exe'], [], false];
+        yield 'worker exited: links and stat gone' => [['exe', 'ns/mnt', 'root', 'stat'], [], false];
         yield 'readable but different mount namespace' => [[], ['ns/mnt' => 'mnt:[4026532999]'], false];
         yield 'readable but different namespace, exe denied' => [['exe'], ['ns/mnt' => 'mnt:[4026532999]'], false];
     }

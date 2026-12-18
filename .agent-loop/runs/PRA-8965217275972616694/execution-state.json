@@ -1,8 +1,8 @@
 {
     "attention": null,
-    "candidate_revision": "641444c19338adebe92b6956d069749aa2d604e0",
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
     "contract_revision": 1,
-    "current_attempt": 1,
+    "current_attempt": 2,
     "current_stage_id": "build",
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
@@ -42,6 +42,88 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:51475f3b",
                 "summary": "workerNamespaceEvidence (RuntimeInventoryCollector.php:1966) returns only verified; a denied worker yields null worker ns/mnt identity and failed root stat, plus unreadable exe, while the collector's own links read. Worker gaps are built in buildCoverage (~1164) from the workers list; RemediationPlanBuilder matches coverage gaps by exact public constants (~78). No test or tool asserts runtime.workers gap text (only summarize.php lists the check id). Plan: expose worker_links_unreadable from workerNamespaceEvidence, track it in a reset-per-collect property, append a public FPM_WORKER_ACCESS_DENIED_GAP sentence, and add a str_contains-matched <=256-byte warning in the plan builder.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:56:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:56:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:6adaab5fcc7b2ae5a0885040b0936354fc49b2177f3a971ae3561d9db007568a",
+                    "execution-evidence:sha256:2c18762a0700ad112a323b801bcc754d0a60ad1be6640784f93a258a9640b298",
+                    "execution-evidence:sha256:d1618a059ebca249ea4bc2e5f300ed4cd20451ee4eae1aeeb817bc51f30e5057",
+                    "execution-evidence:sha256:9b8e19113b957e52753bda65eb656f97b90957886430880968f1f2f2f92cd872",
+                    "execution-evidence:sha256:96123de3dd399fc51d3681209656fd7c3405b0b610418e348f174c6a5b9b9aad",
+                    "execution-evidence:sha256:de50c865f00bceab941f10feaad0ec9ceba4e7053855ed0846f8c5faeb502675"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:6adaab5fcc7b2ae5a0885040b0936354fc49b2177f3a971ae3561d9db007568a",
+                    "execution-evidence:sha256:2c18762a0700ad112a323b801bcc754d0a60ad1be6640784f93a258a9640b298",
+                    "execution-evidence:sha256:d1618a059ebca249ea4bc2e5f300ed4cd20451ee4eae1aeeb817bc51f30e5057",
+                    "execution-evidence:sha256:9b8e19113b957e52753bda65eb656f97b90957886430880968f1f2f2f92cd872",
+                    "execution-evidence:sha256:96123de3dd399fc51d3681209656fd7c3405b0b610418e348f174c6a5b9b9aad",
+                    "execution-evidence:sha256:de50c865f00bceab941f10feaad0ec9ceba4e7053855ed0846f8c5faeb502675"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:b77e2c9f",
+                "summary": "Commit 5795000: FPM_WORKER_ACCESS_DENIED_GAP const and worker_links_unreadable namespace evidence in the collector; str_contains-matched 203-byte runtime.workers warning in RemediationPlanBuilder; 7-case collector data provider and 4-case plan-builder provider plus a no-warning baseline; README SYS_PTRACE paragraph and CHANGELOG Fixed entry. composer test 567 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM: warning without SYS_PTRACE, none with it (5 of 5 subjects resolve).",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:58:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:58:22+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c22c20878e045f4abbd36fd77396ecb9ff237f232a516ad7dd268d5dac7a0aa3"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c22c20878e045f4abbd36fd77396ecb9ff237f232a516ad7dd268d5dac7a0aa3"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:f111a82c",
+                "summary": "F1 (low/medium, verified): a worker that exits between the comm read and the link reads (ENOENT on exe, ns/mnt, root) sets the access-denied flag, so REPORT.md blames the kernel and recommends SYS_PTRACE for a race. Fix: also require /proc/<pid>/stat readable before and after. Observation: README 'only to read those links' too narrow; the audit also hashes the executable via /proc/<pid>/exe.",
                 "task_id": "PRA-8965217275972616694",
                 "validation_references": []
             }
