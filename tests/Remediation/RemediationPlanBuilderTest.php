@@ -729,9 +729,9 @@ final class RemediationPlanBuilderTest extends TestCase
             ++$flagged;
             self::assertTrue($action->configurationReview);
             self::assertTrue($action->toArray()['configuration_review_required'] ?? null);
-            $prerequisite = array_values(array_filter($action->prerequisites, static fn(string $line): bool => str_contains($line, 'even after the update')));
+            $prerequisite = array_values(array_filter($action->prerequisites, static fn(string $line): bool => str_contains($line, 'it also requires:')));
             self::assertCount(1, $prerequisite);
-            self::assertStringContainsString('requires a configuration step even after the update: session.serialize_handler identical for every reader and writer of a shared session store', $prerequisite[0]);
+            self::assertStringContainsString('Upgrading alone does not resolve this advisory; it also requires: session.serialize_handler identical for every reader and writer of a shared session store while upload progress is enabled, even after the update', $prerequisite[0]);
             self::assertStringContainsString('(configuration_exposure: ' . $states[$action->subjectId] . ')', $prerequisite[0]);
             self::assertStringNotContainsString('configuration_exposure: needs_investigation', $prerequisite[0]);
             foreach ($action->evidenceIds as $evidenceId) {
@@ -764,7 +764,7 @@ final class RemediationPlanBuilderTest extends TestCase
         $echoed = $state === '<b>forged</b>' ? 'unrecognized' : $state;
         foreach ($actions as $action) {
             self::assertTrue($action->configurationReview);
-            self::assertStringContainsString('even after the update', implode("\n", $action->prerequisites));
+            self::assertStringContainsString('it also requires: session.serialize_handler', implode("\n", $action->prerequisites));
             self::assertStringContainsString('(configuration_exposure: ' . $echoed . ')', implode("\n", $action->prerequisites));
             self::assertStringNotContainsString('forged', implode("\n", $action->prerequisites));
         }
@@ -777,7 +777,7 @@ final class RemediationPlanBuilderTest extends TestCase
         foreach (self::actionsFor((new RemediationPlanBuilder())->build($report), 'CVE-2026-115560', RemediationActionKind::UpgradePhpRelease) as $action) {
             self::assertTrue($action->configurationReview);
             self::assertContains('This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.', $action->prerequisites);
-            self::assertStringNotContainsString('even after the update', implode("\n", $action->prerequisites));
+            self::assertStringNotContainsString('it also requires:', implode("\n", $action->prerequisites));
         }
     }
 

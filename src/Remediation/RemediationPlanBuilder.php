@@ -280,7 +280,7 @@ final class RemediationPlanBuilder
         $configurationPrerequisite = $afterUpdateMitigation === null
             ? 'This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.'
             : sprintf(
-                'This advisory requires a configuration step even after the update: %s (configuration_exposure: %s). Review it, and any cited configuration evidence, as part of the same change: upgrading alone does not resolve it.',
+                'Upgrading alone does not resolve this advisory; it also requires: %s (configuration_exposure: %s). Review this, and any cited configuration evidence, as part of the same change.',
                 $afterUpdateMitigation,
                 $exposureState,
             );
