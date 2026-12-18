@@ -53,6 +53,14 @@ final class AdvisoryCatalogTest extends TestCase
         'trixie' => ['8.4.28-1~deb13u1', '2026-11-19'],
     ];
 
+    /**
+     * As for November: bookworm's php8.2 through DLA-4993-1, trixie's php8.4 through DSA-6720-1, both on 2026-12-17.
+     */
+    private const DEBIAN_DECEMBER = [
+        'bookworm' => ['8.2.37-1~deb12u1', '2026-12-17'],
+        'trixie' => ['8.4.29-1~deb13u1', '2026-12-17'],
+    ];
+
     /** @return iterable<string, array{string, string, array<string, string>, array<string, string>, array<string, array{string, string}>, array<string, array{string, string}>}> */
     public static function novemberAdvisories(): iterable
     {
@@ -160,15 +168,9 @@ final class AdvisoryCatalogTest extends TestCase
         self::assertSame('2026-12-17', $advisory['revision']);
         // Every supported branch, 8.6 included: the ChangeLog lists the fix in each release.
         self::assertSame(['8.2' => '8.2.37', '8.3' => '8.3.38', '8.4' => '8.4.29', '8.5' => '8.5.14', '8.6' => '8.6.1'], $advisory['fixed_upstream']);
-        // No mitigation is sourced for the December advisories yet.
+        // No mitigation is sourced for the December advisories yet, and of the vendor backports only Debian's.
         self::assertSame([], $advisory['mitigations']);
-        // Debian's only backports: DLA-4993-1 (bookworm) and DSA-6720-1 (trixie), both 2026-12-17, as the
-        // security tracker lists them per CVE. No other vendor has published a fixed build yet.
-        $tracker = 'https://security-tracker.debian.org/tracker/' . $cve;
-        self::assertSame([
-            ['vendor' => 'debian', 'release' => 'bookworm', 'package_names' => ['php8.2-cli', 'php8.2-fpm', 'php8.2-cgi', 'libapache2-mod-php8.2'], 'fixed_version' => '8.2.37-1~deb12u1', 'source_url' => $tracker, 'revision' => '2026-12-17'],
-            ['vendor' => 'debian', 'release' => 'trixie', 'package_names' => ['php8.4-cli', 'php8.4-fpm', 'php8.4-cgi', 'libapache2-mod-php8.4'], 'fixed_version' => '8.4.29-1~deb13u1', 'source_url' => $tracker, 'revision' => '2026-12-17'],
-        ], $advisory['vendor_rules']);
+        self::assertVendorRules([], self::DEBIAN_DECEMBER, $advisory);
     }
 
     public function test_bundled_catalog_appends_every_2026_12_17_advisory_once_in_changelog_order(): void
