@@ -31,7 +31,11 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
  */
 final class RuntimeInventoryCollector
 {
-    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: setpriv or unshare is missing, or user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces. Run the audit as root on the host with util-linux installed, or in a container started with --network none and --security-opt no-new-privileges.';
+    /** The sandbox tools exist, but establishing the sandbox failed (a clean non-zero self-test exit). */
+    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: its self-test exited non-zero, most often because user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces, or because /usr/bin/setpriv is busybox (Alpine with a merged /usr), which cannot run it. Run the audit as root on the host with util-linux, or in a container started with --network none and --security-opt no-new-privileges.';
+
+    /** /usr/bin/setpriv or /usr/bin/unshare is not installed (or not executable), so no sandbox was attempted. */
+    public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv in /bin (busybox or its setpriv package), not at /usr/bin/setpriv unless /usr is merged, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
 
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;
@@ -77,6 +81,7 @@ final class RuntimeInventoryCollector
     private bool $runtimeDiscoveryIncomplete = false;
     /** @var list<string> fact keys of commands the runner withheld because the sandbox was unavailable */
     private array $isolationUnavailableFactKeys = [];
+    private bool $isolationToolsMissing = false;
     private bool $cliProbeIncomplete = false;
     private bool $fpmProbeIncomplete = false;
     private int $pathDirectoriesInspected = 0;
@@ -118,6 +123,7 @@ final class RuntimeInventoryCollector
         $this->runtimeDiscoveryTruncated = false;
         $this->runtimeDiscoveryIncomplete = false;
         $this->isolationUnavailableFactKeys = [];
+        $this->isolationToolsMissing = false;
         $this->cliProbeIncomplete = false;
         $this->fpmProbeIncomplete = false;
         $this->pathDirectoriesInspected = 0;
@@ -308,6 +314,9 @@ final class RuntimeInventoryCollector
             ], $source);
             if ($errorCategory === 'network_isolation_unavailable') {
                 $this->isolationUnavailableFactKeys[] = 'command.' . $command->id() . '.result';
+                if ($result->error === SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING) {
+                    $this->isolationToolsMissing = true;
+                }
             }
         }
     }
@@ -620,7 +629,8 @@ final class RuntimeInventoryCollector
         // Match only fixed runner messages; arbitrary error and stderr text stays private.
         return match (true) {
             $result->succeeded() => null,
-            $result->error === 'network isolation is unavailable; command was not executed' => 'network_isolation_unavailable',
+            $result->error === SystemProcessRunner::ERROR_SANDBOX_REFUSED,
+            $result->error === SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING => 'network_isolation_unavailable',
             $result->error === 'network isolation or isolated command failed; facts are unavailable' => 'network_isolation_or_query_failed',
             $result->timedOut => 'timed_out',
             $result->truncated => 'output_truncated',
@@ -1247,7 +1257,7 @@ final class RuntimeInventoryCollector
                 'check_id' => 'runtime.command_isolation',
                 'status' => 'blocked',
                 'evidence_ids' => array_slice($this->factIdsForKeys($this->isolationUnavailableFactKeys), 0, 64),
-                'gap' => self::COMMAND_ISOLATION_GAP,
+                'gap' => $this->isolationToolsMissing ? self::COMMAND_ISOLATION_TOOLS_MISSING_GAP : self::COMMAND_ISOLATION_GAP,
             ];
         }
 

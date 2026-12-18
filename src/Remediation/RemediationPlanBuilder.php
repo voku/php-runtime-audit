@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Remediation;
 
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
+use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
+use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
 /**
  * Builds reviewable remediation proposals from an already-generated runtime audit report.
@@ -21,6 +23,9 @@ use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
  */
 final class RemediationPlanBuilder
 {
+    /** The upgrade_package action when no single catalogued fixed build can be named. */
+    public const UPGRADE_PACKAGE_ACTION = 'Upgrade the vendor-maintained PHP package identified for this subject to the fixed version published in the advisory, using your distribution\'s normal package manager.';
+
     private const MAX_RECORDS = RuntimeAuditReportBuilder::MAX_REPORT_RECORDS;
     private const MAX_FACTS = RuntimeAuditReportBuilder::MAX_REPORT_FACTS;
 
@@ -70,7 +75,13 @@ final class RemediationPlanBuilder
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment budget, so some subjects have no proposals here. See the advisory.assessment-budget coverage entry; absence of a proposal is not evidence of safety.';
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.command_isolation' && ($entry['status'] ?? null) !== 'attempted') {
-                    $warnings[] = 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).';
+                    // Pick the cause by the collector's exact gap text; any other text (an older or
+                    // edited report) keeps the wording that names both causes.
+                    $warnings[] = match ($entry['gap'] ?? null) {
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so patch status is unknown. Install util-linux; on Alpine, use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed (user namespaces refused, or busybox setpriv), so patch status is unknown. Run as root with util-linux, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                    };
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';
@@ -244,6 +255,10 @@ final class RemediationPlanBuilder
             $basisReason = SafeText::plain($basisFactValue['reason'], 512);
         }
 
+        $vendorFixedBuild = isset($duplicateAssessmentBasisKeys[$assessmentBasisKey]) || !$hasMatchingPatchBasis || $patchStatus !== 'potentially_affected'
+            ? null
+            : self::vendorFixedBuild($advisory, $basisFactValue, $factsById, $factsByKey, $validPatchEvidenceIds);
+
         $identity = SubjectIdentity::resolveIndexed($factsByKey, $subjectId);
         // Identity facts identify the subject; they do not establish the patch verdict.
         $validEvidenceIds = array_values(array_unique([...$validPatchEvidenceIds, ...$identity->evidenceIds]));
@@ -349,7 +364,9 @@ final class RemediationPlanBuilder
                     'Confirm the vendor-published fixed version against the advisory source before proceeding.',
                     ...($configurationReview ? [$configurationPrerequisite] : []),
                 ],
-                'Upgrade the vendor-maintained PHP package identified for this subject to the fixed version published in the advisory, using your distribution\'s normal package manager.' . $sourceNote,
+                ($vendorFixedBuild !== null
+                    ? sprintf('Upgrade the vendor-maintained PHP package identified for this subject to %s or later (the fixed build in the catalogued vendor rule), using your distribution\'s normal package manager.', $vendorFixedBuild['version'])
+                    : self::UPGRADE_PACKAGE_ACTION) . $sourceNote,
                 'Upgrading a PHP package can restart PHP-FPM or Apache workers and interrupt in-flight requests; a version change may also alter other runtime behavior.',
                 'Keep the previously installed package version recorded before upgrading so it can be reinstalled if the change causes a regression; validate any downgrade procedure outside production first.',
                 'After upgrading and restarting the affected worker, re-run this tool and confirm this subject\'s patch_status becomes verified_fixed against fresh evidence; separately confirm application behavior.',
@@ -361,6 +378,8 @@ final class RemediationPlanBuilder
                 $basisReason,
                 sourceUrl: $advisory['source_url'] ?? null,
                 configurationReview: $configurationReview,
+                fixedBuild: $vendorFixedBuild['version'] ?? null,
+                fixedBuildVendor: $vendorFixedBuild['vendor'] ?? null,
             ),
             'needs_investigation' => new RemediationAction(
                 $actionId,
@@ -483,6 +502,93 @@ final class RemediationPlanBuilder
         $fixed = $advisory['fixed_upstream'][$matches[1]] ?? null;
 
         return $fixed === null ? null : ['runtime' => $runtime, 'fixed' => $fixed];
+    }
+
+    /**
+     * The fixed build of the catalogued vendor rule this assessment rests on. The version always
+     * comes from the loaded catalog, never from the report. The cited basis selects the rule
+     * (vendor, release, source and revision), and the rule must also name the subject's cited
+     * package on the same PHP branch, so an edited basis cannot point at another branch's or
+     * package's build; the build must also be above the cited package version (by dpkg order on
+     * Debian and Ubuntu, by upstream release elsewhere).
+     * Anything ambiguous names no build.
+     *
+     * @param AdvisoryDefinition|null $advisory
+     * @param array<string, ReportFact> $factsById
+     * @param array<string, ReportFact> $factsByKey
+     * @param list<string> $citedFactIds
+     * @return array{version: string, vendor: string}|null
+     */
+    private static function vendorFixedBuild(?array $advisory, mixed $basis, array $factsById, array $factsByKey, array $citedFactIds): ?array
+    {
+        if ($advisory === null || !is_array($basis) || ($basis['patch_basis'] ?? null) !== 'vendor_rule') {
+            return null;
+        }
+        $packageFactId = $basis['package_fact_id'] ?? null;
+        if (!is_string($packageFactId) || !in_array($packageFactId, $citedFactIds, true)
+            || preg_match('/\Apackage\.([0-9]+)\.version\z/', $factsById[$packageFactId]['key'], $matches) !== 1) {
+            return null;
+        }
+        $packageVersion = $factsById[$packageFactId]['value'];
+        $packageName = $factsByKey['package.' . $matches[1] . '.name']['value'] ?? null;
+        $packageBranch = self::versionBranch($packageVersion);
+        if (!is_string($packageName) || $packageBranch === null) {
+            return null;
+        }
+        $found = null;
+        foreach ($advisory['vendor_rules'] as $rule) {
+            if ($rule['vendor'] !== ($basis['vendor'] ?? null)
+                || $rule['release'] !== ($basis['release'] ?? null)
+                || $rule['source_url'] !== ($basis['source_url'] ?? null)
+                || $rule['revision'] !== ($basis['revision'] ?? null)
+                || !in_array($packageName, $rule['package_names'], true)
+                || self::versionBranch($rule['fixed_version']) !== $packageBranch) {
+                continue;
+            }
+            if ($found !== null && $found['version'] !== $rule['fixed_version']) {
+                return null;
+            }
+            $found = ['version' => $rule['fixed_version'], 'vendor' => $rule['vendor']];
+        }
+
+        // Package versions only (Debian's "~", RPM's "_"), so the text cannot carry markup or a command.
+        if ($found === null || preg_match('/\A[0-9][A-Za-z0-9.+~:_-]{0,127}\z/', $found['version']) !== 1) {
+            return null;
+        }
+        // An upgrade target must be above the package version cited in the report: a rule selected
+        // by an edited basis for another release of the same branch could otherwise name a lower build.
+        if (in_array($found['vendor'], ['debian', 'ubuntu'], true)) {
+            if (!is_string($packageVersion) || DpkgVersion::compare($packageVersion, $found['version']) !== -1) {
+                return null;
+            }
+        } elseif (self::upstreamVersion($packageVersion) === null || self::upstreamVersion($found['version']) === null
+            || version_compare((string) self::upstreamVersion($packageVersion), (string) self::upstreamVersion($found['version']), '<') !== true) {
+            // Other vendors' builds are ordered here only by their upstream release, which is
+            // also all the evaluator compares for them: name the build only above the installed one.
+            return null;
+        }
+
+        return $found;
+    }
+
+    /** The upstream PHP release ("8.2.35") of a package version, without epoch or vendor suffix. */
+    private static function upstreamVersion(mixed $version): ?string
+    {
+        if (!is_string($version) || preg_match('/\A(?:[0-9]+:)?([0-9]+\.[0-9]+\.[0-9]+)/', trim($version), $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
+    }
+
+    /** The PHP branch ("8.2") of a package version, as the evaluator matches rules to packages. */
+    private static function versionBranch(mixed $version): ?string
+    {
+        if (!is_string($version) || preg_match('/\A(?:[0-9]+:)?([0-9]+\.[0-9]+)\./', trim($version), $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
     }
 
     /**

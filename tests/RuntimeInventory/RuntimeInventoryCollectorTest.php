@@ -10,6 +10,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
+use voku\PhpRuntimeAudit\RuntimeInventory\SystemProcessRunner;
 
 /** @phpstan-import-type RuntimeInventory from RuntimeInventoryCollector */
 final class RuntimeInventoryCollectorTest extends TestCase
@@ -588,15 +589,25 @@ final class RuntimeInventoryCollectorTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{string, bool}> */
+    /** @return iterable<string, array{string, string|null, list<string>}> */
     public static function commandIsolationOutcomes(): iterable
     {
-        yield 'the sandbox could not be created' => ['network isolation is unavailable; command was not executed', true];
-        yield 'the query failed inside the sandbox' => ['network isolation or isolated command failed; facts are unavailable', false];
+        yield 'the sandbox self-test was refused' => [
+            SystemProcessRunner::ERROR_SANDBOX_REFUSED,
+            RuntimeInventoryCollector::COMMAND_ISOLATION_GAP,
+            ['self-test exited non-zero', 'host policy that restricts unprivileged user namespaces', '/usr/bin/setpriv is busybox (Alpine with a merged /usr)', 'as root on the host'],
+        ];
+        yield 'setpriv or unshare is not installed' => [
+            SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING,
+            RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP,
+            ['/usr/bin/setpriv or /usr/bin/unshare is missing or not executable', 'On Debian, Ubuntu and RHEL, install util-linux', 'not at /usr/bin/setpriv unless /usr is merged', 'as root on the host'],
+        ];
+        yield 'the query failed inside the sandbox' => ['network isolation or isolated command failed; facts are unavailable', null, []];
     }
 
+    /** @param list<string> $mentions */
     #[DataProvider('commandIsolationOutcomes')]
-    public function test_an_unavailable_command_sandbox_is_named_in_its_own_coverage_entry(string $error, bool $named): void
+    public function test_an_unavailable_command_sandbox_is_named_in_its_own_coverage_entry(string $error, ?string $gap, array $mentions): void
     {
         $root = sys_get_temp_dir() . '/pra-isolation-' . bin2hex(random_bytes(6));
         mkdir($root . '/usr/bin', 0777, true);
@@ -615,7 +626,7 @@ final class RuntimeInventoryCollectorTest extends TestCase
                 $inventory['coverage'],
                 static fn(array $entry): bool => $entry['check_id'] === 'runtime.command_isolation',
             ));
-            if (!$named) {
+            if ($gap === null) {
                 self::assertSame([], $isolation, 'a query that failed inside the sandbox is not a missing sandbox');
 
                 return;
@@ -623,12 +634,15 @@ final class RuntimeInventoryCollectorTest extends TestCase
             self::assertCount(1, $isolation);
             self::assertSame('blocked', $isolation[0]['status']);
             self::assertSame(['fact.command.dpkg-packages.result'], $isolation[0]['evidence_ids']);
-            self::assertSame(RuntimeInventoryCollector::COMMAND_ISOLATION_GAP, $isolation[0]['gap']);
-            self::assertStringContainsString('--network none', (string) $isolation[0]['gap']);
-            self::assertStringContainsString('--security-opt no-new-privileges', (string) $isolation[0]['gap']);
-            self::assertStringContainsString('setpriv or unshare is missing', (string) $isolation[0]['gap']);
-            self::assertStringContainsString('host policy that restricts unprivileged user namespaces', (string) $isolation[0]['gap']);
-            self::assertStringContainsString('as root on the host', (string) $isolation[0]['gap']);
+            self::assertSame($gap, $isolation[0]['gap']);
+            self::assertStringContainsString('--network none', $gap);
+            self::assertStringContainsString('--security-opt no-new-privileges', $gap);
+            foreach ($mentions as $mention) {
+                self::assertStringContainsString($mention, $gap);
+            }
+            $result = array_values(array_filter($inventory['facts'], static fn(array $fact): bool => $fact['key'] === 'command.dpkg-packages.result'));
+            self::assertIsArray($result[0]['value']);
+            self::assertSame('network_isolation_unavailable', $result[0]['value']['error_category'], 'both causes keep one stable category');
         } finally {
             $this->removeTemporaryTree($root);
         }

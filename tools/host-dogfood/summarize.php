@@ -38,7 +38,7 @@ foreach ($inventory['records'] as $record) {
             // Emit only pre-reviewed, stable identifiers, not free-text gaps.
             if (is_string($checkId) && in_array($checkId, [
                 'runtime.cli', 'runtime.packages', 'runtime.workers',
-                'runtime.configuration', 'runtime.discovery',
+                'runtime.configuration', 'runtime.discovery', 'runtime.command_isolation',
                 'advisory.assessment_targets',
             ], true)) {
                 $blockedChecks[] = $checkId;

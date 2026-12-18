@@ -263,12 +263,24 @@ final class AdvisoryEvaluatorTest extends TestCase
         yield 'the versioned Debian Apache module stays a subject' => ['debian-fpm', null, 'libapache2-mod-php8.2', '8.2.37-1~deb12u1', 'amd64', true];
         yield 'RHEL php-cli carries the runtime' => ['rhel10-fpm', null, 'php-cli', '8.3.36-1.el10_2', 'x86_64', true];
         yield 'a distribution no rule covers keeps php-cli' => ['debian-fpm', 'gentoo', 'php-cli', '8.2.37', 'amd64', true];
+        yield 'a Debian derivative (ID_LIKE=debian) packages php-cli the Debian way' => ['debian-fpm', 'raspbian', 'php-cli', '2:8.2+93', 'all', false, 'debian'];
+        yield 'an Ubuntu derivative (ID_LIKE="ubuntu debian") packages php-fpm the Debian way' => ['debian-fpm', 'linuxmint', 'php-fpm', '2:8.3+93ubuntu2', 'all', false, 'ubuntu debian'];
+        yield 'a Debian derivative keeps its versioned CLI package as a subject' => ['debian-fpm', 'raspbian', 'php8.2-cli', '8.2.37-1~deb12u1', 'armhf', true, 'debian'];
+        yield 'a RHEL derivative (ID_LIKE="rhel centos fedora") keeps php-cli' => ['debian-fpm', 'almalinux', 'php-cli', '8.3.36-1.el10_2', 'x86_64', true, 'rhel centos fedora'];
+        yield 'an ID_LIKE that only contains "debian" as part of a word is not Debian' => ['debian-fpm', 'gentoo', 'php-cli', '8.2.37', 'amd64', true, 'notdebian'];
     }
 
     #[DataProvider('dependencyMetapackages')]
-    public function test_debian_dependency_metapackages_are_not_runtime_subjects(string $fixture, ?string $distribution, string $name, string $version, string $architecture, bool $isSubject): void
+    public function test_debian_dependency_metapackages_are_not_runtime_subjects(string $fixture, ?string $distribution, string $name, string $version, string $architecture, bool $isSubject, ?string $idLike = null): void
     {
         $inventory = $this->collectInventory($fixture);
+        if ($idLike !== null) {
+            self::assertContains('os.id_like', array_column($inventory['facts'], 'key'), 'the collector always records os.id_like');
+            $inventory['facts'] = array_map(
+                static fn(array $fact): array => $fact['key'] === 'os.id_like' ? ['value' => $idLike] + $fact : $fact,
+                $inventory['facts'],
+            );
+        }
         $packageSourceId = null;
         foreach ($inventory['facts'] as $fact) {
             if ($fact['key'] === 'package.0.version') {

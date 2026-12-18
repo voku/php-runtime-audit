@@ -1,0 +1,186 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T07:41:35+00:00",
+            "approved_by": "voku",
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965219841647548450/contract.json",
+                "sha256": "sha256:29dfd46d53d3fd1d4f825c4857c4f9dc1f417f3bad8cbe2f79929e4898c4076e"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965219841647548450",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "70af795e784b85990a8e0a8a87fa8a08455ac1b259f93e8a5cf7f24fa3bb5101",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965219841647548450.md",
+                "sha256": "sha256:70af795e784b85990a8e0a8a87fa8a08455ac1b259f93e8a5cf7f24fa3bb5101"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "When /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, SystemProcessRunner returns a distinct fixed error ('network isolation tools are unavailable; command was not executed'); the collector still categorises it network_isolation_unavailable and adds the runtime.command_isolation entry, whose gap says the tools are missing or not executable, names util-linux for Debian, Ubuntu and RHEL, and says that on Alpine no package installs /usr/bin/setpriv (busybox and util-linux put setpriv in /bin), so the fix there is a container started with --network none --security-opt no-new-privileges. A refused or failed sandbox self-test gets its own gap naming that cause. RemediationPlanBuilder picks the matching warning by the exact gap text and keeps a two-cause warning for any other text; each warning is at most 256 bytes.",
+                "For upgrade_package actions on a potentially_affected verdict whose cited assessment basis is a vendor_rule, RemediationPlanBuilder looks up the rule in its own loaded catalog by CVE, vendor, release, source_url and revision, and the rule must list the subject's cited package on the same PHP branch; when exactly one fixed_version matches and it is a plain package version, the action text, a new fixed_build JSON field and the per-advisory line name it, and the REPORT.md summary and section ACTION name the build covering every advisory (the highest by dpkg ordering for debian/ubuntu rules, otherwise only when all are equal). Otherwise the wording stays as today.",
+                "REPORT.md WHY lists each distinct reason once: a configuration-exposure note in either form the evaluator writes (' Configuration exposure (assessed separately): ...' or ' Configuration exposure (assessed separately, also needs investigation): ...') is split off and listed once as its own bullet.",
+                "AdvisoryEvaluator excludes php-cli, php-fpm, php-cgi and libapache2-mod-php also when the inventory's os.id_like fact names debian or ubuntu (e.g. raspbian, linuxmint); RHEL-like and unknown distributions are unchanged.",
+                "tools/host-dogfood/summarize.php lists runtime.command_isolation in blocked_check_ids. SystemProcessRunner builds its sandboxed argv in one helper used by both the self-test and run(), and a test asserts the prefix precedes the target command.",
+                "README: the sandbox paragraph says an already-isolated process runs commands directly, that an inconclusive self-test gives no warning, the per-distribution install hint above, and that the docker run example audits a new container (for an existing deployment, run as root on its host); CHANGELOG Unreleased entries cover every change."
+            ],
+            "goal": "Close the follow-ups of PRA-8965215740384695462 (card PRA-8965219841647548450): name missing setpriv/unshare as its own cause with an install hint that works on each distribution; name the vendor fixed build in package-upgrade proposals; stop printing a reason twice when one copy carries a configuration-exposure note; treat Debian derivatives (os-release ID_LIKE debian/ubuntu) like Debian for the metapackage exclusion; carry runtime.command_isolation into the dogfood summary; make the README precise; and pin that commands get the sandbox prefix.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965219841647548450/contract.json",
+                "sha256": "sha256:29dfd46d53d3fd1d4f825c4857c4f9dc1f417f3bad8cbe2f79929e4898c4076e"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965219841647548450/contract.json",
+                "sha256": "sha256:29dfd46d53d3fd1d4f825c4857c4f9dc1f417f3bad8cbe2f79929e4898c4076e"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T08:07:00+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/98c4852853c17f384c6282212a7010346492fd8e54444acff564648e67f1ad29.json",
+                "sha256": "sha256:33888ee652c4da91a7211a70b7406b857d5fe7394a3ef95cfac30757e5c0e3af"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:a7b16f76dee8be2048c11393a414a54b73f082341f5948648156db39276022aa",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:7ef72bb891d055ab6b6ea90aff33f65205db0616d9eb6062521ebd79d4797867"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 4,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "bc84285d46a810f70b9baf4d740807b0faf34e1b5e6259471cb364a0e4e9e6bf",
+            "compilation_id": "compilation.PRA-8965219841647548450.2026-12-18-074136.41ecd39f",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "2c310ad412bb63a921c5aa4f5c25852f9deb028c27713df246746a53225fd954",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965219841647548450/meta.json",
+                "sha256": "sha256:9287bfa60edcb11b2e61b395f5a861382ddbcccbb7d624c2e1b7b32b513b6f07"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965219841647548450/reviews/PRA-8965219841647548450.blindspots.json",
+                "sha256": "sha256:a0ec52d9c3b78a9c4abd6fad8db9e2c9316f24dd0ea2905acd7393b430878667"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "94dd7137d1f95b0763be238f35b7d9887754e2d0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965219841647548450-r2-db9e99fb",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965219841647548450-r2-db9e99fb/session.json",
+                "sha256": "sha256:aaefdb3ec7bd81b7b796d438bde7135e021c4f3199f1d256024b125e840936e9"
+            },
+            "state": "done",
+            "task_id": "PRA-8965219841647548450"
+        },
+        "verification": {
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:a6ba40a4b2177919ab77ae46e1a04d3a924d13e14c162e625a32c5b1dc427d8f",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965219841647548450/verification.json",
+                "sha256": "sha256:1ef35202ba77a590906c7e4ea1b6109296c572dba2d5c540f25456aecd5e95fc"
+            },
+            "source_session_id": "2026-12-18-pra-8965219841647548450-r2-db9e99fb",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965219841647548450"
+}

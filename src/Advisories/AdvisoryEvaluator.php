@@ -646,8 +646,9 @@ final class AdvisoryEvaluator
             ];
         }
 
+        $debianFamily = $this->isDebianFamily($inventory);
         foreach ($packages as $index => $package) {
-            if (!$this->isRuntimePackageName($package['name'], $advisories, is_string($inventory['distribution'] ?? null) ? $inventory['distribution'] : null)) {
+            if (!$this->isRuntimePackageName($package['name'], $advisories, is_string($inventory['distribution'] ?? null) ? $inventory['distribution'] : null, $debianFamily)) {
                 continue;
             }
             $architecture = $package['architecture'] ?? null;
@@ -722,12 +723,31 @@ final class AdvisoryEvaluator
         return basename($path) === 'php' ? 'php-cli' : null;
     }
 
+    /**
+     * Debian, Ubuntu, or a derivative whose os-release ID_LIKE names either (Raspbian, Linux Mint, ...).
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     */
+    private function isDebianFamily(array $inventory): bool
+    {
+        if (in_array($inventory['distribution'] ?? null, ['debian', 'ubuntu'], true)) {
+            return true;
+        }
+        $idLike = $this->factValue($inventory['facts'], 'os.id_like');
+        if (!is_string($idLike)) {
+            return false;
+        }
+
+        return array_intersect(preg_split('/\s+/', strtolower(trim($idLike))) ?: [], ['debian', 'ubuntu']) !== [];
+    }
+
     /** @phpstan-param list<AdvisoryDefinition> $advisories */
-    private function isRuntimePackageName(string $name, array $advisories, ?string $distribution): bool
+    private function isRuntimePackageName(string $name, array $advisories, ?string $distribution, bool $debianFamily): bool
     {
         // Debian/Ubuntu's unversioned php-cli, php-fpm, php-cgi and libapache2-mod-php are dependency
         // metapackages that only pull in the versioned runtime (phpX.Y-cli, ...), which is its own subject.
-        if (in_array($distribution, ['debian', 'ubuntu'], true)
+        // Derivatives ship the same packaging, so ID_LIKE counts here; it never selects vendor rules.
+        if ($debianFamily
             && in_array($name, ['php-cli', 'php-fpm', 'php-cgi', 'libapache2-mod-php'], true)) {
             return false;
         }

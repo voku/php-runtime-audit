@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:924023d17f2b86fb0e035703684c511c3a0cee53",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:99d9b9abe45499a9779b7fb7aa1a9ab5b0e30dec98bd7b904d1740ff143913ed",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T06:46:45+00:00",
+    "reference": "execution-evidence:sha256:6469507ff2d2f8238ec0402f9f7be302800192c2746e829d3f2a28f6c21861a1",
+    "run_id": "run:PRA-8965219841647548450:893f8d7f98fa37c8",
+    "schema_version": "1.0",
+    "source_digest": "sha256:ffb8f8c1a5548185144872a7808fef25d2f1b54e96bdf70f59859bda5926f13b",
+    "source_reference": "workspace-file:tools/host-dogfood/summarize.php",
+    "stage_id": "build",
+    "task_id": "PRA-8965219841647548450"
+}
