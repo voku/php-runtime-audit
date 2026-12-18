@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
+    "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
     "history": [
         {
@@ -118,6 +118,46 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:e54c97d3",
                 "summary": "Logic passes (local-host never beside real subjects or upgrades; subject-id keying consistent; warnings render below the summary; tests adequate). One wording overclaim fixed before merge: 'See the report warnings below for the cause.' fires for any plan warning, including unrelated builder warnings (dropped evidence id, missing observation record), so it can point at a warning that is not the cause. Observations: 'local-host' literal repeated in four places with no evaluator-to-renderer test; no mixed-subject test (unreachable).",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:21:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:21:22+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a6a24d69caaae6d244ab865429205206a7d711c8bf25b4dedb9a15ee5bee6e57",
+                    "execution-evidence:sha256:4ff5a04a9368f5dfecf90d972ddaf481b7190186cf134b2709690a4cd7cfdd44",
+                    "execution-evidence:sha256:041144ae300720946715e8aa630e7d10673c4cdd7721a88266d33a731bd12ee3"
+                ],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a6a24d69caaae6d244ab865429205206a7d711c8bf25b4dedb9a15ee5bee6e57",
+                    "execution-evidence:sha256:4ff5a04a9368f5dfecf90d972ddaf481b7190186cf134b2709690a4cd7cfdd44",
+                    "execution-evidence:sha256:041144ae300720946715e8aa630e7d10673c4cdd7721a88266d33a731bd12ee3"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:9171b3ec",
+                "summary": "Commit after f2c649d: with plan warnings the bottom line now ends 'Check the report warnings below, then re-run the audit.' instead of claiming the warnings name the cause; test and CHANGELOG updated. composer test 576 OK, analyse and format-check OK.",
                 "task_id": "PRA-8965219520975259719",
                 "validation_references": []
             }
