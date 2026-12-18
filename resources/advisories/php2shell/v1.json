@@ -322,7 +322,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151113", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151113", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150630",
@@ -331,7 +334,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2024-8928",
@@ -340,7 +346,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-8928", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-8928", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150739",
@@ -349,7 +358,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150387",
@@ -358,7 +370,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150387", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150387", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-151070",
@@ -367,7 +382,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151070", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151070", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-151083",
@@ -376,7 +394,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151083", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151083", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150691",
@@ -385,7 +406,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150690",
@@ -394,7 +418,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150690", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150690", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-151112",
@@ -403,7 +430,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151112", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151112", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150728",
@@ -412,7 +442,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150728", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150728", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-151055",
@@ -421,7 +454,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151055", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151055", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-151056",
@@ -430,7 +466,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151056", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151056", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-128988",
@@ -439,7 +478,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128988", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128988", "revision": "2026-12-17"}
+      ]
     },
     {
       "cve": "CVE-2026-150185",
@@ -448,7 +490,10 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [],
-      "vendor_rules": []
+      "vendor_rules": [
+        {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150185", "revision": "2026-12-17"},
+        {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150185", "revision": "2026-12-17"}
+      ]
     }
   ]
 }
