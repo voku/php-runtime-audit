@@ -1,22 +1,22 @@
 {
     "acceptance_criteria": [
-        "When /usr/bin/setpriv or /usr/bin/unshare is missing, SystemProcessRunner returns a distinct fixed error ('network isolation tools are unavailable; command was not executed'); the collector still categorises it network_isolation_unavailable and adds the runtime.command_isolation entry, whose gap names missing util-linux tools (Alpine: util-linux-misc) and the fixes (install them, or a container with --network none --security-opt no-new-privileges); a refused namespace keeps the existing gap. RemediationPlanBuilder picks the matching warning by the exact gap text; each warning is at most 256 bytes.",
-        "For upgrade_package actions whose assessment basis is a vendor_rule, RemediationPlanBuilder looks up the rule in its own loaded catalog by CVE, vendor, release and source_url; when exactly one fixed_version matches and it is a safe identifier, the action text, a new fixed_build JSON field and the per-advisory line name it, and the REPORT.md summary names the target build (the highest by dpkg ordering on dpkg hosts, otherwise only when all are equal). Otherwise the wording stays as today.",
-        "REPORT.md WHY lists each distinct reason once: a ' Configuration exposure (assessed separately): ...' suffix is split off and listed once as its own bullet, so a reason and the same reason plus that note no longer both appear.",
+        "When /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, SystemProcessRunner returns a distinct fixed error ('network isolation tools are unavailable; command was not executed'); the collector still categorises it network_isolation_unavailable and adds the runtime.command_isolation entry, whose gap says the tools are missing or not executable, names util-linux for Debian, Ubuntu and RHEL, and says that on Alpine no package installs /usr/bin/setpriv (busybox and util-linux put setpriv in /bin), so the fix there is a container started with --network none --security-opt no-new-privileges. A refused or failed sandbox self-test gets its own gap naming that cause. RemediationPlanBuilder picks the matching warning by the exact gap text and keeps a two-cause warning for any other text; each warning is at most 256 bytes.",
+        "For upgrade_package actions on a potentially_affected verdict whose cited assessment basis is a vendor_rule, RemediationPlanBuilder looks up the rule in its own loaded catalog by CVE, vendor, release, source_url and revision, and the rule must list the subject's cited package on the same PHP branch; when exactly one fixed_version matches and it is a plain package version, the action text, a new fixed_build JSON field and the per-advisory line name it, and the REPORT.md summary and section ACTION name the build covering every advisory (the highest by dpkg ordering for debian/ubuntu rules, otherwise only when all are equal). Otherwise the wording stays as today.",
+        "REPORT.md WHY lists each distinct reason once: a configuration-exposure note in either form the evaluator writes (' Configuration exposure (assessed separately): ...' or ' Configuration exposure (assessed separately, also needs investigation): ...') is split off and listed once as its own bullet.",
         "AdvisoryEvaluator excludes php-cli, php-fpm, php-cgi and libapache2-mod-php also when the inventory's os.id_like fact names debian or ubuntu (e.g. raspbian, linuxmint); RHEL-like and unknown distributions are unchanged.",
         "tools/host-dogfood/summarize.php lists runtime.command_isolation in blocked_check_ids. SystemProcessRunner builds its sandboxed argv in one helper used by both the self-test and run(), and a test asserts the prefix precedes the target command.",
-        "README: the sandbox paragraph says an already-isolated process runs commands directly, that an inconclusive self-test gives no warning, and that the docker run example audits a new container (for an existing deployment, run as root on its host); CHANGELOG Unreleased entries cover every change."
+        "README: the sandbox paragraph says an already-isolated process runs commands directly, that an inconclusive self-test gives no warning, the per-distribution install hint above, and that the docker run example audits a new container (for an existing deployment, run as root on its host); CHANGELOG Unreleased entries cover every change."
     ],
     "acceptance_observations": [],
-    "approved_at": "2026-12-18T06:27:41+00:00",
+    "approved_at": "2026-12-18T07:41:35+00:00",
     "approved_by": "voku",
     "base_commit": "94dd7137d1f95b0763be238f35b7d9887754e2d0",
     "behavior_anchors": [],
-    "created_at": "2026-12-18T03:12:25+00:00",
-    "goal": "Close the follow-ups of PRA-8965215740384695462 (card PRA-8965219841647548450): name missing setpriv/unshare as its own cause with an install hint; name the vendor fixed build in package-upgrade proposals; stop printing a reason twice when one copy carries a configuration-exposure note; treat Debian derivatives (os-release ID_LIKE debian/ubuntu) like Debian for the metapackage exclusion; carry runtime.command_isolation into the dogfood summary; make the README precise; and pin that commands get the sandbox prefix.",
+    "created_at": "2026-12-18T06:55:06+00:00",
+    "goal": "Close the follow-ups of PRA-8965215740384695462 (card PRA-8965219841647548450): name missing setpriv/unshare as its own cause with an install hint that works on each distribution; name the vendor fixed build in package-upgrade proposals; stop printing a reason twice when one copy carries a configuration-exposure note; treat Debian derivatives (os-release ID_LIKE debian/ubuntu) like Debian for the metapackage exclusion; carry runtime.command_isolation into the dogfood summary; make the README precise; and pin that commands get the sandbox prefix.",
     "kind": "task_contract",
     "non_goals": [
-        "Running any command outside the sandbox, or changing when commands are withheld.",
+        "Running any command outside the sandbox, or changing when commands are withheld (including accepting setpriv or unshare at another path such as Alpine's /bin/setpriv).",
         "Changing any verdict, patch status, advisory data or vendor rule matching.",
         "Taking a fixed build from the report's own text: it must come from the loaded catalog."
     ],
@@ -26,7 +26,7 @@
     "rejected_at": null,
     "rejected_by": null,
     "rejection_reason": null,
-    "revision": 1,
+    "revision": 2,
     "schema_version": "1.0",
     "scope": [
         "src/RuntimeInventory/SystemProcessRunner.php",
@@ -46,7 +46,7 @@
     "status": "approved",
     "tags": [],
     "task_id": "PRA-8965219841647548450",
-    "updated_at": "2026-12-18T06:27:41+00:00",
+    "updated_at": "2026-12-18T07:41:35+00:00",
     "validation": [
         "composer test",
         "composer analyse",

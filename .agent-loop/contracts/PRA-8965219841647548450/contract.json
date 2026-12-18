@@ -8,8 +8,8 @@
         "README: the sandbox paragraph says an already-isolated process runs commands directly, that an inconclusive self-test gives no warning, the per-distribution install hint above, and that the docker run example audits a new container (for an existing deployment, run as root on its host); CHANGELOG Unreleased entries cover every change."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-18T07:41:35+00:00",
+    "approved_by": "voku",
     "base_commit": "94dd7137d1f95b0763be238f35b7d9887754e2d0",
     "behavior_anchors": [],
     "created_at": "2026-12-18T06:55:06+00:00",
@@ -43,10 +43,10 @@
         "README.md",
         "CHANGELOG.md"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-8965219841647548450",
-    "updated_at": "2026-12-18T06:55:06+00:00",
+    "updated_at": "2026-12-18T07:41:35+00:00",
     "validation": [
         "composer test",
         "composer analyse",
