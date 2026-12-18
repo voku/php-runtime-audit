@@ -1,0 +1,52 @@
+{
+    "attention": null,
+    "candidate_revision": "5f6f64c65d2aaa349260b85cc8ddb90351230352",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T22:17:35+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:17:35+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f5161757c6d263ef5863e8263c1e75e4d1b048c88309372c7ebbbbc07631248e"
+                ],
+                "candidate_revision": "5f6f64c65d2aaa349260b85cc8ddb90351230352",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f5161757c6d263ef5863e8263c1e75e4d1b048c88309372c7ebbbbc07631248e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "5f6f64c65d2aaa349260b85cc8ddb90351230352",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:15820376",
+                "summary": "appendSummary (RemediationReportMarkdownRenderer.php:78-121) renders 'no upgrade is proposed for the N runtime subjects assessed' whenever no subject needs an upgrade. The placeholder subject local-host (SubjectIdentity.php:28) is added by AdvisoryEvaluator.php:56 only when no runtime target exists, so it is never beside a real subject. Warnings render right after the summary (line 59). Existing bottom-line tests: summaryWordings provider in RemediationPlanBuilderTest.",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965219520975259719"
+}

@@ -15,6 +15,9 @@ use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
  */
 final class RemediationReportMarkdownRenderer
 {
+    /** SubjectIdentity labels this subject id 'No runtime subject was identified on this host.' */
+    private const UNIDENTIFIED_SUBJECT_ID = 'local-host';
+
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
 
@@ -55,7 +58,7 @@ final class RemediationReportMarkdownRenderer
         }
 
         $subjects = $this->groupBySubject($plan->actions);
-        $this->appendSummary($lines, $subjects);
+        $this->appendSummary($lines, $subjects, $plan->warnings !== []);
         $this->appendWarnings($lines, $plan);
 
         $lines[] = '## Details';
@@ -75,7 +78,7 @@ final class RemediationReportMarkdownRenderer
      * @param list<string> $lines
      * @param array<string, non-empty-list<RemediationAction>> $subjects
      */
-    private function appendSummary(array &$lines, array $subjects): void
+    private function appendSummary(array &$lines, array $subjects, bool $hasWarnings): void
     {
         $rows = [];
         $upgradeSubjects = 0;
@@ -115,6 +118,12 @@ final class RemediationReportMarkdownRenderer
                     ? SafeText::markdown((string) array_key_first($recommendations), 640) . '.'
                     : 'See the recommended action per subject below.',
             );
+        } elseif (array_keys($subjects) === [self::UNIDENTIFIED_SUBJECT_ID]) {
+            // The evaluator adds this placeholder only when it found no runtime subject at all.
+            $lines[] = '**Bottom line:** no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe). '
+                . ($hasWarnings
+                    ? 'See the report warnings below for the cause.'
+                    : 'Identify which PHP runtime serves this host, then re-run the audit.');
         } else {
             $lines[] = sprintf(
                 '**Bottom line:** no upgrade is proposed for the %s assessed. Any "no verdict" count below is unknown, not safe.',
