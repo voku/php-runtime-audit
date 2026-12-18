@@ -1,0 +1,47 @@
+{
+    "acceptance_criteria": [
+        "A collector test with an FPM worker whose /proc links are unreadable emits the new gap sentence; a test with a readable but different namespace does not.",
+        "A plan-builder test shows the warning when the runtime.workers gap contains the sentence and none otherwise; the warning is at most 256 bytes and names --cap-add SYS_PTRACE.",
+        "Live FPM dogfood in the php:8.2.35 image: without SYS_PTRACE REPORT.md shows the warning; with --cap-add SYS_PTRACE it does not and all workers resolve.",
+        "README and CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "641444c19338adebe92b6956d069749aa2d604e0",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T14:25:42+00:00",
+    "goal": "When a PHP-FPM worker's version cannot be resolved because the kernel denied the collector access to that worker's /proc links (exe, ns/mnt or root unreadable while the collector's own are readable), the runtime.workers coverage gap carries a distinct, exact-matchable sentence, and REPORT.md shows a warning (at most 256 bytes) that names the cause and the fix: run as root on the host, or add --cap-add SYS_PTRACE to the container. The README container example documents SYS_PTRACE for live PHP-FPM.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to verdicts, versions or provenance: namespace and identity verification stay exactly as strict; an unreadable worker is still version unknown.",
+        "No warning when a worker is in a different but readable mount namespace or root (that is a real mismatch, not an access problem).",
+        "No change to Apache worker handling."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "src/Remediation/RemediationPlanBuilder.php",
+        "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965217275972616694",
+    "updated_at": "2026-12-18T14:25:42+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
