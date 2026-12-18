@@ -1,0 +1,116 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "correctness-review",
+    "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T02:28:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:28:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9eab341544a6fd2c991f882258b66650ab43824db6647edcdba7f4981ad7adcc",
+                    "execution-evidence:sha256:c95afc142f85b3ec9bdba6fd7d30c21f3cac324ba95cce56f51b974a56a9e689",
+                    "execution-evidence:sha256:5797fba04bb1fd5170f8d77690dc0eb77540c08efed9aba802bcaceb11fc7843",
+                    "execution-evidence:sha256:870bc60d500005f493dfe490244641dc5288f4f892e840ed90d5c3204d113407",
+                    "execution-evidence:sha256:b1510f3800d4b6deec55b26974987c1fc54be2af8f60b1a1341531e41eee0fd7",
+                    "execution-evidence:sha256:1cd38c2ed0f9e1a1690c6f9852089926f80baf8fbedb3a300260201f0adf4a92"
+                ],
+                "candidate_revision": "9991c47ef11633a3d4d4246f583c221912380813",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9eab341544a6fd2c991f882258b66650ab43824db6647edcdba7f4981ad7adcc",
+                    "execution-evidence:sha256:c95afc142f85b3ec9bdba6fd7d30c21f3cac324ba95cce56f51b974a56a9e689",
+                    "execution-evidence:sha256:5797fba04bb1fd5170f8d77690dc0eb77540c08efed9aba802bcaceb11fc7843",
+                    "execution-evidence:sha256:870bc60d500005f493dfe490244641dc5288f4f892e840ed90d5c3204d113407",
+                    "execution-evidence:sha256:b1510f3800d4b6deec55b26974987c1fc54be2af8f60b1a1341531e41eee0fd7",
+                    "execution-evidence:sha256:1cd38c2ed0f9e1a1690c6f9852089926f80baf8fbedb3a300260201f0adf4a92"
+                ],
+                "attempt": 1,
+                "candidate_revision": "9991c47ef11633a3d4d4246f583c221912380813",
+                "context_id": "investigate-sandbox-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:1e49ae8b",
+                "summary": "Located: SystemProcessRunner::run maps any failed unshare-wrapped command to 'network isolation or isolated command failed' (L54-66), so a refused unshare (Docker seccomp, reproduced: 'unshare failed: Operation not permitted') is indistinguishable from a failed query; RuntimeInventoryCollector::commandErrorCategory (L609-621) already has network_isolation_unavailable; coverage entries built at L1195-1235; RemediationPlanBuilder L64-76 turns coverage entries into warnings rendered under 'Report warnings'; AdvisoryEvaluator::isRuntimePackageName L728-731 regex accepts unversioned php-cli/php-fpm/php-cgi/libapache2-mod-php, which on Debian/Ubuntu are metapackages (php-cli 2:8.2+93 arch all observed on bookworm).",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:34:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:34:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:338b4e7be783f3d2f2b31b037e72a9c8d771e6ccaec19799b7513f59b59a1841",
+                    "execution-evidence:sha256:cb738d88c649ccc27f15d14b5efed66d0bc7c47b66cba6882b244154ca9bd780",
+                    "execution-evidence:sha256:ef9d40070768eeba336a0c07d3acf89d2b2f3af1de7026bdc3283e17efe11fb5",
+                    "execution-evidence:sha256:a0a93338b964865a0cae40c70ad2f89e1a171b574f031ab6d1b4d8b900013a82",
+                    "execution-evidence:sha256:76aab1e503d54568b484f28860a2ebcdd6da659b15a1182fb45c1f7a5470bb79",
+                    "execution-evidence:sha256:b1c8442108bc9e578807b8b4bd6fce6b31411e18f7be10fb779690db7fa566af",
+                    "execution-evidence:sha256:0bfb42257329d628c52bd16479d797b186f129868e529a1156e80eb044efa1d0",
+                    "execution-evidence:sha256:ac678cbe4b03ae6220f0c5365ea6f9e6d635d0b428778e7d93507772b9385fba",
+                    "execution-evidence:sha256:94ef427acfba4f93ca5227937fcfbc22239cc46f5bca944e8c5cca215b01151f",
+                    "execution-evidence:sha256:853d4cc723506106991bca03c30ba357226cd4bbc70c04dff554981bf06e213b"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:338b4e7be783f3d2f2b31b037e72a9c8d771e6ccaec19799b7513f59b59a1841",
+                    "execution-evidence:sha256:cb738d88c649ccc27f15d14b5efed66d0bc7c47b66cba6882b244154ca9bd780",
+                    "execution-evidence:sha256:ef9d40070768eeba336a0c07d3acf89d2b2f3af1de7026bdc3283e17efe11fb5",
+                    "execution-evidence:sha256:a0a93338b964865a0cae40c70ad2f89e1a171b574f031ab6d1b4d8b900013a82",
+                    "execution-evidence:sha256:76aab1e503d54568b484f28860a2ebcdd6da659b15a1182fb45c1f7a5470bb79",
+                    "execution-evidence:sha256:b1c8442108bc9e578807b8b4bd6fce6b31411e18f7be10fb779690db7fa566af",
+                    "execution-evidence:sha256:0bfb42257329d628c52bd16479d797b186f129868e529a1156e80eb044efa1d0",
+                    "execution-evidence:sha256:ac678cbe4b03ae6220f0c5365ea6f9e6d635d0b428778e7d93507772b9385fba",
+                    "execution-evidence:sha256:94ef427acfba4f93ca5227937fcfbc22239cc46f5bca944e8c5cca215b01151f",
+                    "execution-evidence:sha256:853d4cc723506106991bca03c30ba357226cd4bbc70c04dff554981bf06e213b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "context_id": "build-sandbox-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:26d35c3f",
+                "summary": "SystemProcessRunner self-tests the unshare boundary once (setpriv --version inside it; injectable closure for tests) and withholds every command with 'network isolation is unavailable' when refused; collector records network_isolation_unavailable fact keys and adds a blocked runtime.command_isolation coverage entry (gap names cause and --network none --security-opt no-new-privileges); RemediationPlanBuilder warns (<=256 bytes so REPORT.md shows it whole); AdvisoryEvaluator skips php-cli/php-fpm/php-cgi/libapache2-mod-php on debian/ubuntu. Tests: runner (refused/working/real self-test), collector (refused vs failed-inside), plan builder end-to-end, evaluator metapackages (5 fail without fix). composer test 511 OK, analyse OK, format OK, disposable checks exit 0; PHAR replay on Debian bookworm: --network host now shows the warning, --network none shows CLI+php8.2-cli only (28 fixed).",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965215740384695462"
+}
