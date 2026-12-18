@@ -1,0 +1,46 @@
+{
+    "acceptance_criteria": [
+        "Each of the 15 December advisories carries exactly one bookworm rule (php8.2-cli, php8.2-fpm, php8.2-cgi, libapache2-mod-php8.2; fixed_version 8.2.37-1~deb12u1) and one trixie rule (php8.4-cli, php8.4-fpm, php8.4-cgi, libapache2-mod-php8.4; fixed_version 8.4.29-1~deb13u1), each with source_url https://security-tracker.debian.org/tracker/<CVE> and revision 2026-12-17; no other rule changes.",
+        "A provenance-verified Debian worker or CLI at the fixed build gets verified_fixed for a December advisory, one below it potentially_affected, and an unverified one stays unknown; covered by tests.",
+        "The catalog still loads within its source and fact limits, and existing tests that assumed no December Debian rule are updated without weakening their intent."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T01:21:49+00:00",
+    "goal": "Add sourced Debian fixed builds (bookworm php8.2 8.2.37-1~deb12u1 via DLA-4993-1, trixie php8.4 8.4.29-1~deb13u1 via DSA-6720-1) for the 15 php-src advisories published 2026-12-17 to the bundled catalog, so Debian hosts with those builds get verdicts instead of unknown.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No evaluator, collector or renderer code change.",
+        "No rules for other vendors or for unstable/sid."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 2,
+    "schema_version": "1.0",
+    "scope": [
+        "tests/Advisories",
+        "tests/Remediation",
+        "tests/RuntimeInventory",
+        "tests/fixtures",
+        "README.md",
+        "resources/advisories/php2shell/v1.json",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965222700427294767",
+    "updated_at": "2026-12-18T01:21:49+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
