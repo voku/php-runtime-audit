@@ -1535,6 +1535,49 @@ final class RemediationPlanBuilderTest extends TestCase
         ];
     }
 
+    /** @return iterable<string, array{list<string>, string}> */
+    public static function unidentifiedSubjectWarnings(): iterable
+    {
+        yield 'with a warning that names the cause' => [['No command ran: the sandbox could not be created (runtime.command_isolation).'], 'Check the report warnings below, then re-run the audit.'];
+        yield 'without warnings' => [[], 'Identify which PHP runtime serves this host, then re-run the audit.'];
+    }
+
+    /** @param list<string> $warnings */
+    #[DataProvider('unidentifiedSubjectWarnings')]
+    public function test_the_bottom_line_says_nothing_was_assessed_when_no_runtime_subject_was_identified(array $warnings, string $next): void
+    {
+        $actions = [];
+        foreach ([RemediationActionKind::InvestigateUnknownSubject, RemediationActionKind::InvestigateUnknownSubject] as $index => $kind) {
+            $actions[] = new RemediationAction(
+                'action-' . $index,
+                'local-host',
+                'No runtime subject was identified on this host.',
+                sprintf('CVE-2024-%04d', $index + 1),
+                'Title',
+                $kind,
+                'The evidence cannot decide this advisory.',
+                [],
+                [],
+                'Act.',
+                'risk',
+                'rollback',
+                'verify',
+                [],
+                false,
+            );
+        }
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, $actions, $warnings));
+
+        self::assertStringContainsString(
+            '**Bottom line:** no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe). ' . $next,
+            $markdown,
+        );
+        self::assertStringNotContainsString('runtime subject assessed', $markdown);
+        self::assertStringNotContainsString('runtime subjects assessed', $markdown);
+        self::assertStringContainsString('| No runtime subject was identified on this host. | 0 | 0 | 2 | 0 |', $markdown, 'the summary row is unchanged');
+    }
+
     /** @param list<array{RemediationActionKind, bool}> $kinds */
     #[DataProvider('summaryWordings')]
     public function test_the_summary_agrees_with_its_columns_and_counts_in_singular_and_plural(array $kinds, string $row, string $bottomLine): void
