@@ -79,7 +79,7 @@ final class RemediationPlanBuilder
                     // edited report) keeps the wording that names both causes.
                     $warnings[] = match ($entry['gap'] ?? null) {
                         RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so patch status is unknown. Install util-linux; on Alpine, use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
-                        RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed (most often user namespaces were refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed (user namespaces refused, or busybox setpriv), so patch status is unknown. Run as root with util-linux, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                         default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                     };
                 }
@@ -509,7 +509,8 @@ final class RemediationPlanBuilder
      * comes from the loaded catalog, never from the report. The cited basis selects the rule
      * (vendor, release, source and revision), and the rule must also name the subject's cited
      * package on the same PHP branch, so an edited basis cannot point at another branch's or
-     * package's build; on Debian and Ubuntu the build must also be above the installed one.
+     * package's build; the build must also be above the cited package version (by dpkg order on
+     * Debian and Ubuntu, by upstream release elsewhere).
      * Anything ambiguous names no build.
      *
      * @param AdvisoryDefinition|null $advisory
@@ -554,15 +555,30 @@ final class RemediationPlanBuilder
         if ($found === null || preg_match('/\A[0-9][A-Za-z0-9.+~:_-]{0,127}\z/', $found['version']) !== 1) {
             return null;
         }
-        // An upgrade target must be above what is installed. Where builds can be ordered (dpkg), a
-        // rule selected by an edited basis for another release of the same branch could otherwise
-        // name a lower build; elsewhere the release and package checks above are all there is.
-        if (in_array($found['vendor'], ['debian', 'ubuntu'], true)
-            && (!is_string($packageVersion) || DpkgVersion::compare($packageVersion, $found['version']) !== -1)) {
+        // An upgrade target must be above the package version cited in the report: a rule selected
+        // by an edited basis for another release of the same branch could otherwise name a lower build.
+        if (in_array($found['vendor'], ['debian', 'ubuntu'], true)) {
+            if (!is_string($packageVersion) || DpkgVersion::compare($packageVersion, $found['version']) !== -1) {
+                return null;
+            }
+        } elseif (self::upstreamVersion($packageVersion) === null || self::upstreamVersion($found['version']) === null
+            || version_compare((string) self::upstreamVersion($packageVersion), (string) self::upstreamVersion($found['version']), '<') !== true) {
+            // Other vendors' builds are ordered here only by their upstream release, which is
+            // also all the evaluator compares for them: name the build only above the installed one.
             return null;
         }
 
         return $found;
+    }
+
+    /** The upstream PHP release ("8.2.35") of a package version, without epoch or vendor suffix. */
+    private static function upstreamVersion(mixed $version): ?string
+    {
+        if (!is_string($version) || preg_match('/\A(?:[0-9]+:)?([0-9]+\.[0-9]+\.[0-9]+)/', trim($version), $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
     }
 
     /** The PHP branch ("8.2") of a package version, as the evaluator matches rules to packages. */

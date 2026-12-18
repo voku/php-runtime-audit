@@ -605,7 +605,7 @@ final class RemediationPlanBuilderTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function sandboxCauses(): iterable
     {
-        yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed (most often user namespaces were refused)'];
+        yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed (user namespaces refused, or busybox setpriv)'];
         yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Install util-linux; on Alpine, use a container with --network none'];
     }
 
@@ -979,7 +979,15 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertStringNotContainsString('deb13u1 or later', (new RemediationReportMarkdownRenderer())->render($plan));
     }
 
-    public function test_a_build_at_or_below_the_installed_dpkg_build_is_never_named(): void
+    /** @return iterable<string, array{string}> */
+    public static function installedAtOrAboveTheFix(): iterable
+    {
+        yield 'installed above every rule' => ['8.2.99-1~deb12u1'];
+        yield 'installed equal to the newest rule' => ['8.2.37-1~deb12u1'];
+    }
+
+    #[DataProvider('installedAtOrAboveTheFix')]
+    public function test_a_build_at_or_below_the_installed_dpkg_build_is_never_named(string $installed): void
     {
         // Two releases can ship one branch (Ubuntu resolute and stonking both ship PHP 8.5), so an
         // edited basis can select a rule whose build is lower than what is installed. An
@@ -995,7 +1003,7 @@ final class RemediationPlanBuilderTest extends TestCase
             $facts = [];
             foreach ($record['facts'] as $fact) {
                 if (is_array($fact) && is_string($fact['key'] ?? null) && preg_match('/\Apackage\.[0-9]+\.version\z/', $fact['key']) === 1) {
-                    $fact['value'] = '8.2.99-1~deb12u1';
+                    $fact['value'] = $installed;
                     ++$raised;
                 }
                 $facts[] = $fact;
@@ -1010,9 +1018,50 @@ final class RemediationPlanBuilderTest extends TestCase
         $upgrades = array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->kind === RemediationActionKind::UpgradePackage));
         self::assertNotSame([], $upgrades, 'the edited report keeps its potentially_affected verdicts');
         foreach ($upgrades as $action) {
-            self::assertNull($action->fixedBuild, $action->cve . ' names no build below the installed one');
+            self::assertNull($action->fixedBuild, $action->cve . ' names no build at or below the installed one');
         }
         self::assertStringNotContainsString('or later', (new RemediationReportMarkdownRenderer())->render($plan));
+        self::assertStringNotContainsString(' (fixed in ', (new RemediationReportMarkdownRenderer())->render($plan));
+    }
+
+    /** @return iterable<string, array{string, string|null}> */
+    public static function rhelInstalledVersions(): iterable
+    {
+        yield 'an older upstream release gets the catalogued build' => ['8.3.30-1.el10', '8.3.36-1.el10_2'];
+        yield 'the same upstream release names none' => ['8.3.36-1.el10_2', null];
+        yield 'a newer upstream release names none' => ['8.3.40-1.el10', null];
+        yield 'an unparseable version names none' => ['custom', null];
+    }
+
+    /** Outside dpkg, builds are ordered by their upstream release, as the evaluator orders them. */
+    #[DataProvider('rhelInstalledVersions')]
+    public function test_a_non_dpkg_build_is_named_only_above_the_cited_upstream_release(string $installed, ?string $named): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $advisory = null;
+        foreach ($catalog->advisories as $candidate) {
+            if ($candidate['cve'] === 'CVE-2026-109618') {
+                $advisory = $candidate;
+            }
+        }
+        self::assertIsArray($advisory);
+        $rule = array_values(array_filter($advisory['vendor_rules'], static fn(array $rule): bool => $rule['fixed_version'] === '8.3.36-1.el10_2'))[0];
+        $facts = [
+            'fact.package.0.version' => ['fact_id' => 'fact.package.0.version', 'key' => 'package.0.version', 'value' => $installed, 'source_id' => 's'],
+            'fact.package.0.name' => ['fact_id' => 'fact.package.0.name', 'key' => 'package.0.name', 'value' => 'php-cli', 'source_id' => 's'],
+        ];
+        $basis = ['patch_basis' => 'vendor_rule', 'package_fact_id' => 'fact.package.0.version', 'vendor' => 'rhel', 'release' => '10', 'source_url' => $rule['source_url'], 'revision' => $rule['revision']];
+
+        $build = (new \ReflectionMethod(RemediationPlanBuilder::class, 'vendorFixedBuild'))->invoke(
+            null,
+            $advisory,
+            $basis,
+            $facts,
+            ['package.0.version' => $facts['fact.package.0.version'], 'package.0.name' => $facts['fact.package.0.name']],
+            ['fact.package.0.version'],
+        );
+
+        self::assertSame($named === null ? null : ['version' => $named, 'vendor' => 'rhel'], $build);
     }
 
     public function test_both_forms_of_the_configuration_note_are_split_from_the_reason(): void
