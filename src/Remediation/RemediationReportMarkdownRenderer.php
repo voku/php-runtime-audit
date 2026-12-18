@@ -4,9 +4,28 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
-/** Renders a RemediationPlan as a human-readable REPORT.md. Pure text formatting; no I/O. */
+/**
+ * Renders a RemediationPlan as a human-readable REPORT.md. Pure text formatting; no I/O.
+ *
+ * The report opens with one summary row per runtime subject (verdict counts and one recommended
+ * action), then one section per subject and action kind that lists every advisory sharing it.
+ * The JSON plan keeps one action per assessment; this rendering only groups them.
+ */
 final class RemediationReportMarkdownRenderer
 {
+    private const MAX_REASONS = 6;
+
+    /** Kinds in the order a reader should act on them. */
+    private const KIND_ORDER = [
+        'upgrade_php_release',
+        'upgrade_package',
+        'investigate_configuration',
+        'investigate_unknown_subject',
+        'await_vendor_evidence',
+        'verify_worker_identity',
+        'no_action_required',
+    ];
+
     public function render(RemediationPlan $plan): string
     {
         $lines = [
@@ -19,71 +38,351 @@ final class RemediationReportMarkdownRenderer
             '',
         ];
 
-        if ($plan->warnings !== []) {
-            $lines[] = '## Report warnings';
-            $lines[] = '';
-            foreach ($plan->warnings as $warning) {
-                $lines[] = sprintf('- %s', SafeText::markdown($warning, 256));
-            }
-            $lines[] = '';
-        }
-
         if ($plan->actions === []) {
+            $this->appendWarnings($lines, $plan);
             $lines[] = 'No remediation proposals were generated from this report.';
 
             return implode("\n", $lines) . "\n";
         }
 
-        foreach ($plan->actions as $action) {
-            $lines[] = sprintf('## %s — %s', SafeText::markdown($action->cve), SafeText::markdown($action->subjectLabel));
-            $lines[] = '';
-            $lines[] = sprintf('- **Subject:** `%s`', SafeText::plain($action->subjectId, 128));
-            $lines[] = sprintf('- **Advisory:** %s', SafeText::markdown($action->advisoryTitle));
-            $lines[] = sprintf('- **Kind:** `%s`', $action->kind->value);
-            $lines[] = '- **Requires human approval:** yes';
-            $lines[] = sprintf('- **Maintenance window likely needed:** %s', $action->maintenanceWindowRequired ? 'yes' : 'no');
-            $lines[] = '';
-            $lines[] = sprintf('**WHY**  %s', SafeText::markdown($action->why, 1024));
-            $lines[] = '';
-            $lines[] = '**EVIDENCE**';
-            if ($action->evidenceIds === []) {
-                $lines[] = '- _No specific evidence facts were cited for this subject._';
-            } else {
-                foreach ($action->evidenceIds as $evidenceId) {
-                    $lines[] = sprintf('- `%s`', SafeText::plain($evidenceId, 128));
-                }
+        $subjects = $this->groupBySubject($plan->actions);
+        $this->appendSummary($lines, $subjects);
+        $this->appendWarnings($lines, $plan);
+
+        $lines[] = '## Details';
+        $lines[] = '';
+        $lines[] = 'One section per runtime subject and action, listing every advisory it covers. The JSON plan has one action per advisory and subject.';
+        $lines[] = '';
+        foreach ($subjects as $actions) {
+            foreach ($this->groupByKind($actions) as $group) {
+                $this->appendSection($lines, $group);
             }
-            $lines[] = '';
-            $lines[] = '**PREREQUISITES**';
-            if ($action->prerequisites === []) {
-                $lines[] = '- _None._';
-            } else {
-                foreach ($action->prerequisites as $prerequisite) {
-                    $lines[] = sprintf('- %s', SafeText::markdown($prerequisite, 512));
-                }
-            }
-            $lines[] = '';
-            $lines[] = sprintf('**ACTION**  %s', SafeText::markdown($action->action, 1024));
-            $lines[] = '';
-            $lines[] = sprintf('**RISK**  %s', SafeText::markdown($action->risk, 512));
-            $lines[] = '';
-            $lines[] = sprintf('**ROLLBACK**  %s', SafeText::markdown($action->rollback, 512));
-            $lines[] = '';
-            $lines[] = sprintf('**VERIFICATION**  %s', SafeText::markdown($action->verification, 512));
-            $lines[] = '';
-            $lines[] = '**UNKNOWN**';
-            if ($action->unknowns === []) {
-                $lines[] = '- _Nothing outstanding._';
-            } else {
-                foreach ($action->unknowns as $unknown) {
-                    $lines[] = sprintf('- %s', SafeText::markdown($unknown, 512));
-                }
-            }
-            $lines[] = '';
-            $lines[] = '---';
-            $lines[] = '';
         }
 
         return implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * @param list<string> $lines
+     * @param array<string, non-empty-list<RemediationAction>> $subjects
+     */
+    private function appendSummary(array &$lines, array $subjects): void
+    {
+        $rows = [];
+        $upgradeSubjects = 0;
+        $recommendations = [];
+        foreach ($subjects as $actions) {
+            $counts = ['upgrade' => 0, 'review' => 0, 'no_verdict' => 0, 'fixed' => 0];
+            foreach ($actions as $action) {
+                $counts[self::bucket($action->kind)]++;
+            }
+            $recommendation = self::recommendation($actions, $counts);
+            if ($counts['upgrade'] > 0) {
+                ++$upgradeSubjects;
+                $recommendations[$recommendation] = true;
+            }
+            $rows[] = sprintf(
+                '| %s | %d | %d | %d | %d | %s |',
+                SafeText::markdown($actions[0]->subjectLabel, 160),
+                $counts['upgrade'],
+                $counts['review'],
+                $counts['no_verdict'],
+                $counts['fixed'],
+                SafeText::markdown($recommendation, 256),
+            );
+        }
+
+        $lines[] = '## Summary';
+        $lines[] = '';
+        $subjectCount = count($subjects);
+        if ($upgradeSubjects > 0) {
+            $lines[] = sprintf(
+                '**Bottom line:** %d of %d runtime subject(s) need an upgrade. %s',
+                $upgradeSubjects,
+                $subjectCount,
+                count($recommendations) === 1
+                    ? SafeText::markdown((string) array_key_first($recommendations), 256) . '.'
+                    : 'See the recommended action per subject below.',
+            );
+        } else {
+            $lines[] = sprintf(
+                '**Bottom line:** no upgrade is proposed for the %d runtime subject(s) assessed. Any "no verdict" count below is unknown, not safe.',
+                $subjectCount,
+            );
+        }
+        $lines[] = '';
+        $lines[] = '| Runtime subject | Upgrade | Review | No verdict | Fixed | Recommended action |';
+        $lines[] = '|---|---:|---:|---:|---:|---|';
+        array_push($lines, ...$rows);
+        $lines[] = '';
+        $lines[] = '_Upgrade_: evidence places the subject below a fix. _Review_: configuration needs a human look. _No verdict_: the evidence cannot decide either way (unknown is not safe). _Fixed_: evidence shows the fix is present.';
+        $lines[] = '';
+    }
+
+    /**
+     * @param non-empty-list<RemediationAction> $actions
+     * @param array<string, int> $counts
+     */
+    private static function recommendation(array $actions, array $counts): string
+    {
+        $steps = [];
+        $upgradeFrom = null;
+        $upgradeTo = null;
+        $packageUpgrades = 0;
+        $unknownSubject = false;
+        $configurationReviews = 0;
+        foreach ($actions as $action) {
+            if ($action->kind === RemediationActionKind::UpgradePhpRelease && $action->upgradeFrom !== null && $action->upgradeTo !== null) {
+                $upgradeFrom = $action->upgradeFrom;
+                if ($upgradeTo === null || version_compare($action->upgradeTo, $upgradeTo, '>')) {
+                    $upgradeTo = $action->upgradeTo;
+                }
+            } elseif ($action->kind === RemediationActionKind::UpgradePackage) {
+                ++$packageUpgrades;
+            } elseif ($action->kind === RemediationActionKind::InvestigateUnknownSubject) {
+                $unknownSubject = true;
+            }
+            if ($action->configurationReview) {
+                ++$configurationReviews;
+            }
+        }
+        if ($upgradeFrom !== null && $upgradeTo !== null) {
+            $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo);
+        }
+        if ($packageUpgrades > 0) {
+            $steps[] = sprintf('Upgrade the vendor PHP package to its fixed build (%d advisories)', $packageUpgrades);
+        }
+        $reviews = ($counts['review'] ?? 0) + $configurationReviews;
+        if ($reviews > 0) {
+            $steps[] = sprintf('Review the flagged configuration (%d advisories)', $reviews);
+        }
+        if ($steps !== []) {
+            // An upgrade does not settle advisories the evidence could not decide; say so next to it.
+            $undecided = ($counts['no_verdict'] ?? 0) > 0
+                ? sprintf(' (%d more advisories have no verdict; see Details)', $counts['no_verdict'])
+                : '';
+
+            return implode('; then ', $steps) . $undecided;
+        }
+        if ($unknownSubject) {
+            return 'Identify which PHP runtime serves this host, then re-run the audit';
+        }
+        if (($counts['no_verdict'] ?? 0) > 0) {
+            $reasons = [];
+            foreach ($actions as $action) {
+                if (self::bucket($action->kind) === 'no_verdict') {
+                    // The first clause carries the cause; later sentences add per-advisory detail.
+                    $reason = $action->reason ?? $action->why;
+                    // Advisories list different branches, so a branch gap is summarised by the branch alone.
+                    if (preg_match('/\AThis advisory revision lists upstream fixes only for PHP [0-9., ]+, not for the ([0-9]+\.[0-9]+) branch\b/', $reason, $branch) === 1) {
+                        // Only a branch that no assessed advisory covers at all hints at end of life; a newer
+                        // branch is also missing from advisories published before it existed.
+                        $reasons[($counts['fixed'] ?? 0) === 0 && ($counts['upgrade'] ?? 0) === 0
+                            ? 'no advisory in this pack lists a fix for the PHP ' . $branch[1] . ' branch, which may be end of life; consider moving to a supported PHP branch'
+                            : 'these advisories list no fix for the PHP ' . $branch[1] . ' branch, so whether it is affected is not encoded'] = true;
+                        continue;
+                    }
+                    $clauses = preg_split('/(?<=[.;])\s/', $reason, 2);
+                    $reasons[rtrim(is_array($clauses) ? $clauses[0] : '', '.;')] = true;
+                }
+            }
+
+            return sprintf(
+                'No change proposed: the evidence cannot decide %d advisories%s',
+                $counts['no_verdict'],
+                count($reasons) === 1 ? ': ' . lcfirst((string) array_key_first($reasons)) : '; see the reasons in its sections',
+            );
+        }
+
+        return 'None: every assessed advisory is fixed';
+    }
+
+    private static function bucket(RemediationActionKind $kind): string
+    {
+        return match ($kind) {
+            RemediationActionKind::UpgradePhpRelease, RemediationActionKind::UpgradePackage => 'upgrade',
+            RemediationActionKind::InvestigateConfiguration => 'review',
+            RemediationActionKind::NoActionRequired => 'fixed',
+            default => 'no_verdict',
+        };
+    }
+
+    /**
+     * @param list<RemediationAction> $actions
+     * @return array<string, non-empty-list<RemediationAction>>
+     */
+    private function groupBySubject(array $actions): array
+    {
+        $subjects = [];
+        foreach ($actions as $action) {
+            $subjects[$action->subjectId][] = $action;
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * @param non-empty-list<RemediationAction> $actions
+     * @return list<non-empty-list<RemediationAction>>
+     */
+    private function groupByKind(array $actions): array
+    {
+        $groups = [];
+        foreach ($actions as $action) {
+            $groups[$action->kind->value][] = $action;
+        }
+        uksort($groups, static fn(string $left, string $right): int => array_search($left, self::KIND_ORDER, true) <=> array_search($right, self::KIND_ORDER, true));
+
+        return array_values($groups);
+    }
+
+    /**
+     * @param list<string> $lines
+     * @param non-empty-list<RemediationAction> $group
+     */
+    private function appendSection(array &$lines, array $group): void
+    {
+        $first = $group[0];
+        // For an upgrade, the highest fixed version covers every lower one in the group.
+        $lead = $first;
+        foreach ($group as $action) {
+            if ($action->upgradeTo !== null && ($lead->upgradeTo === null || version_compare($action->upgradeTo, $lead->upgradeTo, '>'))) {
+                $lead = $action;
+            }
+        }
+
+        $lines[] = sprintf('### %s — %s (%d)', SafeText::markdown($first->subjectLabel), self::kindTitle($first->kind), count($group));
+        $lines[] = '';
+        $lines[] = sprintf('- **Subject:** `%s`', SafeText::plain($first->subjectId, 128));
+        $lines[] = sprintf('- **Kind:** `%s`', $first->kind->value);
+        $lines[] = '- **Requires human approval:** yes';
+        $lines[] = sprintf('- **Maintenance window likely needed:** %s', $first->maintenanceWindowRequired ? 'yes' : 'no');
+        $lines[] = '';
+        $lines[] = '**ADVISORIES**';
+        foreach ($group as $action) {
+            $lines[] = sprintf(
+                '- %s — %s%s%s%s',
+                SafeText::markdown($action->cve),
+                SafeText::markdown($action->advisoryTitle),
+                $action->upgradeTo !== null ? ' (fixed upstream in ' . SafeText::markdown($action->upgradeTo, 32) . ')' : '',
+                $action->configurationReview ? ' — **configuration review required**' : '',
+                $action->sourceUrl !== null ? ' — ' . SafeText::markdown($action->sourceUrl, 256) : '',
+            );
+        }
+        $lines[] = '';
+
+        $reasons = [];
+        foreach ($group as $action) {
+            $reasons[$action->reason ?? $action->why] = true;
+        }
+        $lines[] = '**WHY**';
+        foreach (array_slice(array_keys($reasons), 0, self::MAX_REASONS) as $reason) {
+            $lines[] = sprintf('- %s', SafeText::markdown((string) $reason, 1024));
+        }
+        if (count($reasons) > self::MAX_REASONS) {
+            $lines[] = sprintf('- _%d more distinct reasons are in the JSON plan._', count($reasons) - self::MAX_REASONS);
+        }
+        $lines[] = '';
+
+        $lines[] = '**EVIDENCE**';
+        $shared = [];
+        $advisoryFacts = 0;
+        foreach ($group as $action) {
+            foreach ($action->evidenceIds as $evidenceId) {
+                if (str_starts_with($evidenceId, 'fact.advisory.')) {
+                    ++$advisoryFacts;
+                    continue;
+                }
+                $shared[$evidenceId] = true;
+            }
+        }
+        if ($shared === [] && $advisoryFacts === 0) {
+            $lines[] = '- _No specific evidence facts were cited for this subject._';
+        }
+        foreach (array_keys($shared) as $evidenceId) {
+            $lines[] = sprintf('- `%s`', SafeText::plain((string) $evidenceId, 128));
+        }
+        if ($advisoryFacts > 0) {
+            $lines[] = sprintf('- _plus %d per-advisory catalog and assessment facts (`fact.advisory.<CVE>.*`), listed per action in the JSON plan._', $advisoryFacts);
+        }
+        $lines[] = '';
+
+        // Every advisory's prerequisites apply to the merged section, not only the lead's.
+        $prerequisites = [];
+        foreach ([$lead, ...$group] as $action) {
+            foreach ($action->prerequisites as $prerequisite) {
+                $prerequisites[$prerequisite] = true;
+            }
+        }
+        $lines[] = '**PREREQUISITES**';
+        if ($prerequisites === []) {
+            $lines[] = '- _None._';
+        }
+        foreach (array_slice(array_keys($prerequisites), 0, self::MAX_REASONS) as $prerequisite) {
+            $lines[] = sprintf('- %s', SafeText::markdown((string) $prerequisite, 512));
+        }
+        if (count($prerequisites) > self::MAX_REASONS) {
+            $lines[] = sprintf('- _%d more distinct prerequisites are in the JSON plan._', count($prerequisites) - self::MAX_REASONS);
+        }
+        $lines[] = '';
+        $lines[] = sprintf('**ACTION**  %s', SafeText::markdown(self::withoutSourceNote($lead), 1024));
+        $lines[] = '';
+        $lines[] = sprintf('**RISK**  %s', SafeText::markdown($lead->risk, 512));
+        $lines[] = '';
+        $lines[] = sprintf('**ROLLBACK**  %s', SafeText::markdown($lead->rollback, 512));
+        $lines[] = '';
+        $lines[] = sprintf('**VERIFICATION**  %s', SafeText::markdown($lead->verification, 512));
+        $lines[] = '';
+        $lines[] = '**UNKNOWN**';
+        if ($lead->unknowns === []) {
+            $lines[] = '- _Nothing outstanding._';
+        } else {
+            foreach ($lead->unknowns as $unknown) {
+                $lines[] = sprintf('- %s', SafeText::markdown($unknown, 512));
+            }
+        }
+        $lines[] = '';
+        $lines[] = '---';
+        $lines[] = '';
+    }
+
+    /** The per-advisory source is listed under ADVISORIES; keep the shared action text generic. */
+    private static function withoutSourceNote(RemediationAction $action): string
+    {
+        if ($action->sourceUrl === null) {
+            return $action->action;
+        }
+        $note = ' See the advisory source for the authoritative fixed version: ' . $action->sourceUrl;
+
+        return str_ends_with($action->action, $note)
+            ? substr($action->action, 0, -strlen($note)) . ' The authoritative fixed version is in each advisory source listed above.'
+            : $action->action;
+    }
+
+    private static function kindTitle(RemediationActionKind $kind): string
+    {
+        return match ($kind) {
+            RemediationActionKind::UpgradePhpRelease => 'upgrade the PHP release',
+            RemediationActionKind::UpgradePackage => 'upgrade the vendor package',
+            RemediationActionKind::InvestigateConfiguration => 'review configuration',
+            RemediationActionKind::InvestigateUnknownSubject => 'identify the runtime',
+            RemediationActionKind::AwaitVendorEvidence => 'no verdict: evidence missing',
+            RemediationActionKind::VerifyWorkerIdentity => 'verify worker identity',
+            RemediationActionKind::NoActionRequired => 'fixed, no action',
+        };
+    }
+
+    /** @param list<string> $lines */
+    private function appendWarnings(array &$lines, RemediationPlan $plan): void
+    {
+        if ($plan->warnings === []) {
+            return;
+        }
+        $lines[] = '## Report warnings';
+        $lines[] = '';
+        foreach (array_values(array_unique($plan->warnings)) as $warning) {
+            $lines[] = sprintf('- %s', SafeText::markdown($warning, 256));
+        }
+        $lines[] = '';
     }
 }

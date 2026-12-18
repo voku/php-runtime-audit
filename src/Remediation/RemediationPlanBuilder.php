@@ -229,13 +229,29 @@ final class RemediationPlanBuilder
             $hasMatchingPatchBasis = false;
         }
 
+        $upstreamRelease = isset($duplicateAssessmentBasisKeys[$assessmentBasisKey])
+            ? null
+            : $this->upstreamReleaseBasis($assessmentBasisKey, $advisory, $validPatchEvidenceIds, $factsById, $duplicateFactIds);
+        $basisReason = null;
+        $basisFactValue = $factsByKey[$assessmentBasisKey]['value'] ?? null;
+        if ($basisFactValue instanceof \stdClass) {
+            $basisFactValue = get_object_vars($basisFactValue);
+        }
+        if (is_array($basisFactValue) && self::hasVisibleText($basisFactValue['reason'] ?? null) && is_string($basisFactValue['reason'])) {
+            $basisReason = SafeText::plain($basisFactValue['reason'], 512);
+        }
+
         $identity = SubjectIdentity::resolveIndexed($factsByKey, $subjectId);
         // Identity facts identify the subject; they do not establish the patch verdict.
         $validEvidenceIds = array_values(array_unique([...$validPatchEvidenceIds, ...$identity->evidenceIds]));
-        if ($verdict === 'needs_investigation') {
-            $configurationEvidenceIds = $this->configurationEvidenceIds($cve, $subjectId, $factsById, $factsByKey);
+        // A configuration finding is its own axis: an unpatched verdict outranks it, but an
+        // upgrade alone does not resolve it, so the upgrade proposal carries it along.
+        $configurationReview = $verdict === 'potentially_affected' && $this->configurationExposureNeedsInvestigation($cve, $subjectId, $factsByKey);
+        if ($verdict === 'needs_investigation' || $configurationReview) {
+            $configurationEvidenceIds = $this->configurationEvidenceIds($cve, $subjectId, $factsById, $factsByKey, $configurationReview);
             $validEvidenceIds = array_values(array_unique([...$validEvidenceIds, ...$configurationEvidenceIds]));
         }
+        $configurationPrerequisite = 'This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.';
 
         $advisoryTitle = $advisory !== null ? SafeText::plain($advisory['title']) : 'Advisory not found in the loaded catalog';
         $sourceNote = $advisory !== null ? sprintf(' See the advisory source for the authoritative fixed version: %s', $advisory['source_url']) : '';
@@ -247,7 +263,8 @@ final class RemediationPlanBuilder
             'A matched package version is not proof the running worker process was restarted since patching.',
             'Host compromise status is tracked independently of patch status and remains unknown regardless of this verdict.',
         ];
-        if ($verdict === 'verified_fixed' && (!$hasMatchingPatchBasis || $patchStatus !== 'verified_fixed')) {
+        $upstreamFixed = $upstreamRelease !== null && version_compare($upstreamRelease['runtime'], $upstreamRelease['fixed'], '>=');
+        if ($verdict === 'verified_fixed' && (!($hasMatchingPatchBasis || $upstreamFixed) || $patchStatus !== 'verified_fixed')) {
             $warnings[] = sprintf(
                 '%s claims verified_fixed for %s with no resolvable patch evidence or inconsistent fixed patch status; the remediation recommendation was downgraded to unknown.',
                 $cve,
@@ -258,6 +275,38 @@ final class RemediationPlanBuilder
             // Subject identity alone is not patch proof.
             $verdict = 'unknown';
             $safeRationale = 'The source assessment claims a fixed build without consistent verified patch status and citable patch evidence in this report.';
+            $basisReason = $safeRationale;
+        }
+        if ($verdict === 'potentially_affected' && $upstreamRelease !== null && !$upstreamFixed) {
+            return new RemediationAction(
+                $actionId,
+                $subjectId,
+                $identity->label,
+                $cve,
+                $advisoryTitle,
+                RemediationActionKind::UpgradePhpRelease,
+                sprintf('%s (%s): this upstream PHP %s build is below the upstream fix %s. %s', $advisoryTitle, $cve, $upstreamRelease['runtime'], $upstreamRelease['fixed'], $safeRationale),
+                $validEvidenceIds,
+                [
+                    'Confirm a maintenance window with stakeholders before replacing a production PHP runtime.',
+                    'Record the current PHP version, build options and loaded extensions (or the current container image digest) so the change can be reversed.',
+                    ...($configurationReview ? [$configurationPrerequisite] : []),
+                ],
+                sprintf('Rebuild or redeploy this runtime on PHP %s or later of the same branch (for a container, move to a base image tag that ships PHP %s or later). No package manager can apply a vendor fix to this build.', $upstreamRelease['fixed'], $upstreamRelease['fixed']),
+                'Replacing the PHP build restarts PHP-FPM, Apache or CLI workloads and can change extension or build behaviour; test the new build before production.',
+                'Keep the previous build or image digest so it can be redeployed if the new version causes a regression.',
+                'After redeploying, re-run this tool and confirm the runtime reports the new version and this subject\'s patch_status becomes verified_fixed.',
+                [
+                    'Whether this build carries local patches that the version label does not show.',
+                    'Host compromise status is tracked independently of patch status and remains unknown regardless of this verdict.',
+                ],
+                true,
+                $basisReason,
+                $upstreamRelease['runtime'],
+                $upstreamRelease['fixed'],
+                $advisory['source_url'] ?? null,
+                $configurationReview,
+            );
         }
 
         return match ($verdict) {
@@ -268,7 +317,9 @@ final class RemediationPlanBuilder
                 $cve,
                 $advisoryTitle,
                 RemediationActionKind::NoActionRequired,
-                sprintf('%s (%s): current evidence matches a vendor-fixed build for this subject. %s', $advisoryTitle, $cve, $safeRationale),
+                $hasMatchingPatchBasis
+                    ? sprintf('%s (%s): current evidence matches a vendor-fixed build for this subject. %s', $advisoryTitle, $cve, $safeRationale)
+                    : sprintf('%s (%s): this upstream PHP build is at or above the upstream fix release. %s', $advisoryTitle, $cve, $safeRationale),
                 $validEvidenceIds,
                 [],
                 'No remediation action is required for this subject based on current evidence.',
@@ -277,6 +328,8 @@ final class RemediationPlanBuilder
                 'Re-run the audit after any future change and confirm patch_status remains verified_fixed.',
                 $verifiedFixedUnknowns,
                 false,
+                $basisReason,
+                sourceUrl: $advisory['source_url'] ?? null,
             ),
             'potentially_affected' => new RemediationAction(
                 $actionId,
@@ -291,6 +344,7 @@ final class RemediationPlanBuilder
                     'Confirm a maintenance window with stakeholders before changing production PHP packages.',
                     'Record the currently installed package version so the change can be reversed.',
                     'Confirm the vendor-published fixed version against the advisory source before proceeding.',
+                    ...($configurationReview ? [$configurationPrerequisite] : []),
                 ],
                 'Upgrade the vendor-maintained PHP package identified for this subject to the fixed version published in the advisory, using your distribution\'s normal package manager.' . $sourceNote,
                 'Upgrading a PHP package can restart PHP-FPM or Apache workers and interrupt in-flight requests; a version change may also alter other runtime behavior.',
@@ -301,6 +355,9 @@ final class RemediationPlanBuilder
                     'Whether other configuration in this environment needs to change as part of the same maintenance window.',
                 ],
                 true,
+                $basisReason,
+                sourceUrl: $advisory['source_url'] ?? null,
+                configurationReview: $configurationReview,
             ),
             'needs_investigation' => new RemediationAction(
                 $actionId,
@@ -321,6 +378,8 @@ final class RemediationPlanBuilder
                     'Patch status for this subject is tracked independently of this configuration finding.',
                 ],
                 true,
+                $basisReason,
+                sourceUrl: $advisory['source_url'] ?? null,
             ),
             'unknown' => $identity->kind === 'unknown'
                 ? new RemediationAction(
@@ -339,6 +398,8 @@ final class RemediationPlanBuilder
                     'Re-run the inventory collector and confirm at least one runtime or worker subject is discovered for this host.',
                     ['Which PHP runtime, if any, actually serves this host.', sprintf('Whether this host is affected by %s at all.', $cve)],
                     false,
+                    $basisReason,
+                    sourceUrl: $advisory['source_url'] ?? null,
                 )
                 : new RemediationAction(
                     $actionId,
@@ -362,9 +423,63 @@ final class RemediationPlanBuilder
                         'Whether the running worker binary matches any package evidence that does exist.',
                     ],
                     false,
+                    $basisReason,
+                    sourceUrl: $advisory['source_url'] ?? null,
                 ),
             default => $this->recordUnsupportedVerdict($warnings, $cve),
         };
+    }
+
+    /**
+     * The upstream-release basis of a package-free runtime, re-derived from cited report facts and
+     * the trusted catalog: the cited basis must name it, cite the advisory's own upstream source,
+     * and cite a complete package inventory holding no PHP-named package plus a plain release
+     * version for this runtime. Anything else is no upstream basis.
+     *
+     * @phpstan-param AdvisoryDefinition|null $advisory
+     * @param list<string> $citedFactIds
+     * @param array<string, ReportFact> $factsById
+     * @param array<string, true> $duplicateFactIds
+     * @return array{runtime: string, fixed: string}|null
+     */
+    private function upstreamReleaseBasis(string $assessmentBasisKey, ?array $advisory, array $citedFactIds, array $factsById, array $duplicateFactIds): ?array
+    {
+        if ($advisory === null) {
+            return null;
+        }
+        $cited = [];
+        foreach ($citedFactIds as $factId) {
+            // Two cited facts with one key cannot both be trusted, so a repeated key proves nothing.
+            if (isset($duplicateFactIds[$factId]) || isset($cited[$factsById[$factId]['key']])) {
+                return null;
+            }
+            $cited[$factsById[$factId]['key']] = $factsById[$factId];
+        }
+        $basis = $cited[$assessmentBasisKey]['value'] ?? null;
+        if ($basis instanceof \stdClass) {
+            $basis = get_object_vars($basis);
+        }
+        if (!is_array($basis) || ($basis['patch_basis'] ?? null) !== 'upstream_release'
+            || ($basis['source_url'] ?? null) !== $advisory['source_url'] || !self::hasVisibleText($basis['reason'] ?? null)
+            || ($cited['packages.state']['value'] ?? null) !== 'attempted'
+            || !in_array($cited['packages.manager']['value'] ?? null, ['dpkg', 'apk'], true)
+            || ($basis['package_manager'] ?? null) !== $cited['packages.manager']['value']
+            || ($cited['packages.inventory_count']['value'] ?? null) !== 0
+            || ($cited['packages.php_named_record_count']['value'] ?? null) !== 0
+            || ($cited['packages.truncated']['value'] ?? null) !== false) {
+            return null;
+        }
+        $runtimeFactId = $basis['runtime_fact_id'] ?? null;
+        $runtime = is_string($runtimeFactId) && in_array($runtimeFactId, $citedFactIds, true)
+            && str_ends_with($factsById[$runtimeFactId]['key'], '.version')
+            ? $factsById[$runtimeFactId]['value']
+            : null;
+        if (!is_string($runtime) || preg_match('/\A([0-9]{1,3}\.[0-9]{1,3})\.[0-9]{1,4}\z/', $runtime, $matches) !== 1) {
+            return null;
+        }
+        $fixed = $advisory['fixed_upstream'][$matches[1]] ?? null;
+
+        return $fixed === null ? null : ['runtime' => $runtime, 'fixed' => $fixed];
     }
 
     /**
@@ -429,7 +544,7 @@ final class RemediationPlanBuilder
      * @param array<string, ReportFact> $factsByKey
      * @return list<string>
      */
-    private function configurationEvidenceIds(string $cve, string $subjectId, array $factsById, array $factsByKey): array
+    private function configurationEvidenceIds(string $cve, string $subjectId, array $factsById, array $factsByKey, bool $includeExposureDerivation = false): array
     {
         $basis = $factsByKey['advisory.' . $cve . '.' . $subjectId . '.assessment_basis'] ?? null;
         $basisValue = $basis['value'] ?? null;
@@ -438,7 +553,18 @@ final class RemediationPlanBuilder
         }
         $configurationFactIds = is_array($basisValue) ? ($basisValue['configuration_fact_ids'] ?? null) : null;
         if (!is_array($configurationFactIds) || !array_is_list($configurationFactIds)) {
-            return [];
+            $configurationFactIds = [];
+        }
+        if ($includeExposureDerivation) {
+            // An unpatched verdict's basis cites no configuration; the exposure fact it outranks does.
+            $exposure = $factsByKey['advisory.' . $cve . '.' . $subjectId . '.configuration_exposure']['value'] ?? null;
+            if ($exposure instanceof \stdClass) {
+                $exposure = get_object_vars($exposure);
+            }
+            $derived = is_array($exposure) ? ($exposure['derived_from_fact_ids'] ?? null) : null;
+            if (is_array($derived) && array_is_list($derived)) {
+                $configurationFactIds = [...$configurationFactIds, ...$derived];
+            }
         }
 
         $evidenceIds = [];
@@ -453,6 +579,17 @@ final class RemediationPlanBuilder
         }
 
         return array_values(array_unique($evidenceIds));
+    }
+
+    /** @param array<string, ReportFact> $factsByKey */
+    private function configurationExposureNeedsInvestigation(string $cve, string $subjectId, array $factsByKey): bool
+    {
+        $exposure = $factsByKey['advisory.' . $cve . '.' . $subjectId . '.configuration_exposure']['value'] ?? null;
+        if ($exposure instanceof \stdClass) {
+            $exposure = get_object_vars($exposure);
+        }
+
+        return is_array($exposure) && ($exposure['state'] ?? null) === 'needs_investigation';
     }
 
     /** @param list<string> $warnings */

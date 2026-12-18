@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-17T23:06:36+00:00",
+            "approved_by": "voku",
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-18/contract.json",
+                "sha256": "sha256:59a6fa95efe9afef8462846e48368c03c314b7ea88bc7c4c04f586d4f7b7d6f6"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-18",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Official php:8.2-fpm (PHP 8.2.35) container: no PHP package installed is recorded as a complete package inventory; Nov and Dec advisories (fixed 8.2.36/8.2.37 on 8.2) are potentially_affected for the worker, FPM executable and CLI with an upgrade-to reason; advisories whose 8.2 fix is <= 8.2.35 are verified_fixed with an upstream-release basis; advisories without an 8.2 entry stay unknown.",
+                "A vendor package newer than the sourced fixed build of the same release (e.g. php8.3-cli 8.3.6-0ubuntu0.24.04.14 vs rule .13) is treated like an exact match, keeping every existing provenance requirement; unrelated or uncomparable versions stay unknown.",
+                "When the package database cannot be read or the runtime version is not verified, verdicts stay unknown exactly as before; existing unknown/needs_investigation tests keep passing unchanged except where they encode the two bugs above.",
+                "REPORT.md starts with a summary section listing each runtime subject with version, verdict counts and one recommended action; identical per-advisory sections for the same subject and action are merged; the dogfood reports for php:8.2-fpm and this Ubuntu host are at least 5x smaller and the answer is readable in the first screen.",
+                "Disposable runtime checks assert the new upstream-build verdicts for the pinned official images instead of all-unknown."
+            ],
+            "goal": "Dogfooding the CI PHAR showed it cannot give an actionable answer: on the official php:8.2-fpm image running PHP 8.2.35 (below the 8.2.36/8.2.37 fixes) it reports 170 x unknown, and on Ubuntu 24.04 (php8.3-cli 8.3.6-0ubuntu0.24.04.14, newer than the sourced noble fix .13) it reports 102 x unknown, in a 220-290 KB REPORT.md of identical sections with no summary. Fix the three causes, fail-closed everywhere else: (1) Collector: dpkg-query exiting 1 with 'no packages found matching' is a complete, empty package inventory, not query_failed. (2) Evaluator, upstream builds: when the package inventory is complete, no installed package can own the runtime (no PHP package installed or the binary is not owned by one), and the runtime version is verified, compare it with fixed_upstream for its branch: below the fix -> potentially_affected with an 'upgrade to >= X' reason; at or above -> verified_fixed with an explicit upstream-release basis; branch not listed or any doubt -> unknown as today. (3) Evaluator, vendor builds: an installed vendor build newer than a sourced fixed build for the same release, compared with the existing vendor version comparison, counts as fixed exactly like an equal build (same provenance requirements). (4) Report DX: REPORT.md opens with a per-runtime summary (runtime, version, counts per verdict, one recommended action, e.g. 'Upgrade PHP 8.2.35 -> 8.2.37') and collapses advisories that share subject, kind and action into one section listing the CVEs, instead of one section per CVE; the JSON plan keeps one action per assessment. Unknown stays unknown when evidence is missing; no new automatic remediation.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-18/contract.json",
+                "sha256": "sha256:59a6fa95efe9afef8462846e48368c03c314b7ea88bc7c4c04f586d4f7b7d6f6"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-18/contract.json",
+                "sha256": "sha256:59a6fa95efe9afef8462846e48368c03c314b7ea88bc7c4c04f586d4f7b7d6f6"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-17T23:57:00+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-18:502fde82c1731980",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/11f1e303538152f23fd8378f90701b0c12160288723297eac9071f092e9be2c5.json",
+                "sha256": "sha256:267d177bd67cb1b6bee47ed5e197aa45001b8ea4eca1401b3f627ac45ef67478"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:99083c0883a0a385293090b25c9df10c51757e85df996f7a7f5712ed4380eb24",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:a86b4a0282a8edd001b5d26309d1e745b1b1eec8b5caa8a44c049df2638ccd64"
+            },
+            "stale_entries": [
+                {
+                    "path": "tests/Advisories/AdvisoryEvaluatorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 1,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-18:502fde82c1731980",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "6d88699d724f738c4822b99fb93060aa4dafcab73cc255a7c3cd5e27ede6eb5a",
+            "compilation_id": "compilation.PRA-18.2026-12-17-230638.cad26ec9",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "130553dfda07a7f0b67788f20db2b6f71db526c558968c54c182307bf4f3cd9f",
+            "source": {
+                "path": ".agent-loop/recall/PRA-18/meta.json",
+                "sha256": "sha256:76ca44819111d511bab0570d76b1e3670b636e5c206842f6be0210baec56ea80"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-18/reviews/PRA-18.blindspots.json",
+                "sha256": "sha256:c1ea3642850e9711320ea415429c2cee1caddfb6b4b3204494366a2b76905494"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "44e433bc32bd624963265224f94e7d4892f56f31",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-17-pra-18-r2-f8ae7400",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-17-pra-18-r2-f8ae7400/session.json",
+                "sha256": "sha256:07c09d791df498a488c5c7b5b014e4560e83919ddd3c2ac5b18cf2b425668bea"
+            },
+            "state": "done",
+            "task_id": "PRA-18"
+        },
+        "verification": {
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:2207f84312c791cddb9405fa37d5f09e45747669b66a3b9a479855d27990173e",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-18:502fde82c1731980",
+            "source": {
+                "path": ".agent-loop/runs/PRA-18/verification.json",
+                "sha256": "sha256:ccac34cd1b2afe668736b8a53ff9eac6acb9dc607efef40f229b594a38d8c3c9"
+            },
+            "source_session_id": "2026-12-17-pra-18-r2-f8ae7400",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-18"
+}

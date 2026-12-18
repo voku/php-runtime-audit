@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\Remediation;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
@@ -11,6 +12,7 @@ use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlan;
+use voku\PhpRuntimeAudit\Remediation\RemediationAction;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
@@ -595,6 +597,103 @@ final class RemediationPlanBuilderTest extends TestCase
         ));
     }
 
+    public function test_upstream_build_below_the_fix_gets_one_php_release_upgrade_and_keeps_its_fixed_verdicts(): void
+    {
+        $plan = $this->buildPlanFor('container-fpm-upstream');
+
+        $upgrades = array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::UpgradePhpRelease));
+        $fixed = array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::NoActionRequired));
+        self::assertCount(3 * 28, $upgrades);
+        self::assertCount(3 * 2, $fixed, 'Upstream-release fixed verdicts are not downgraded to unknown.');
+        self::assertSame([], array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::UpgradePackage)));
+        foreach ($upgrades as $action) {
+            self::assertSame('8.3.36', $action->upgradeFrom);
+            self::assertContains($action->upgradeTo, ['8.3.37', '8.3.38']);
+            self::assertTrue($action->maintenanceWindowRequired);
+            self::assertStringContainsString('PHP ' . $action->upgradeTo . ' or later', $action->action);
+            self::assertStringNotContainsString(';', $action->action, 'The action text must never read like a shell command.');
+            self::assertSame(['from' => '8.3.36', 'to' => $action->upgradeTo], $action->toArray()['upgrade']);
+        }
+        self::assertSame([], $plan->warnings);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\).', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\) |', $firstScreen);
+        // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
+        self::assertSame(9, substr_count($markdown, "\n### "));
+        self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
+        foreach ($upgrades as $action) {
+            self::assertStringContainsString(str_replace('-', '\\-', $action->cve), $markdown);
+        }
+    }
+
+    private const RENAME_KEY = '__rename_key__';
+    private const DUPLICATE_FACT = '__duplicate_fact__';
+
+    /** @return iterable<string, array{string, mixed}> */
+    public static function forgedUpstreamReleaseEvidence(): iterable
+    {
+        yield 'a PHP-named package record' => ['packages.php_named_record_count', 1];
+        yield 'a truncated package inventory' => ['packages.truncated', true];
+        yield 'an incomplete package inventory' => ['packages.state', 'incomplete'];
+        yield 'a non-release runtime version' => ['worker.1.version', '8.3.99-custom'];
+        yield 'an rpm package database' => ['packages.manager', 'rpm'];
+        yield 'a package inventory with records' => ['packages.inventory_count', 1];
+        yield 'a runtime version cited from a non-version fact' => ['worker.1.version', self::RENAME_KEY];
+        yield 'a second cited fact with the same key' => ['packages.state', self::DUPLICATE_FACT];
+    }
+
+    #[DataProvider('forgedUpstreamReleaseEvidence')]
+    public function test_an_upstream_release_basis_needs_its_cited_package_free_evidence(string $key, mixed $value): void
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+        $records = $report['records'];
+        foreach ($records as $recordIndex => $record) {
+            if (($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && ($fact['key'] ?? null) === $key) {
+                    if ($value === self::DUPLICATE_FACT) {
+                        self::assertIsString($fact['fact_id']);
+                        $facts[] = $fact;
+                        $duplicateOf = $fact['fact_id'];
+                        $fact['fact_id'] = $duplicateOf . '.duplicate';
+                    } elseif ($value === self::RENAME_KEY) {
+                        $fact['key'] = 'worker.1.label';
+                    } else {
+                        $fact['value'] = $value;
+                    }
+                }
+                $facts[] = $fact;
+            }
+            $record['facts'] = $facts;
+            $records[$recordIndex] = $record;
+        }
+        if (isset($duplicateOf)) {
+            foreach ($records as $recordIndex => $record) {
+                if (($record['record_type'] ?? null) === 'assessment' && is_array($record['patch_evidence_ids'] ?? null)
+                    && in_array($duplicateOf, $record['patch_evidence_ids'], true)) {
+                    $record['patch_evidence_ids'][] = $duplicateOf . '.duplicate';
+                    $records[$recordIndex] = $record;
+                }
+            }
+        }
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+        $workerActions = array_values(array_filter($plan->actions, static fn($action): bool => str_starts_with($action->subjectId, 'worker-')));
+        self::assertNotSame([], $workerActions);
+        foreach ($workerActions as $action) {
+            self::assertNotSame(RemediationActionKind::UpgradePhpRelease, $action->kind);
+            self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind);
+        }
+    }
+
     private function buildPlanFor(string $fixture): RemediationPlan
     {
         $inventory = $this->collectInventory($fixture);
@@ -614,5 +713,70 @@ final class RemediationPlanBuilderTest extends TestCase
             $root,
             '2026-10-25T00:00:00Z',
         ))->collect();
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function upstreamBranchGaps(): iterable
+    {
+        yield 'a branch no advisory covers' => ['7.4.33', '| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |'];
+        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |'];
+    }
+
+    #[DataProvider('upstreamBranchGaps')]
+    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(string $version, string $row): void
+    {
+        $root = dirname(__DIR__) . '/fixtures/runtime/container-fpm-upstream';
+        $commands = file_get_contents($root . '/commands.json');
+        self::assertIsString($commands);
+        // The fixture runner reads only commands.json, so the filesystem evidence stays the fixture's own.
+        $runnerRoot = sys_get_temp_dir() . '/pra-eol-' . bin2hex(random_bytes(8));
+        mkdir($runnerRoot);
+        file_put_contents($runnerRoot . '/commands.json', str_replace('8.3.36', $version, $commands));
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($runnerRoot), $root, '2026-10-25T00:00:00Z'))->collect();
+        } finally {
+            unlink($runnerRoot . '/commands.json');
+            rmdir($runnerRoot);
+        }
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
+        $plan = (new RemediationPlanBuilder())->build((new RuntimeAuditReportBuilder())->build($inventory, $evaluation));
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+
+        self::assertStringContainsString($row, $markdown);
+        self::assertStringNotContainsString('no vendor backport applies', $markdown);
+    }
+
+    public function test_a_merged_report_section_keeps_every_advisorys_configuration_review(): void
+    {
+        $action = static fn(string $cve, bool $review): RemediationAction => new RemediationAction(
+            'action-' . $cve,
+            'cli-aaaa',
+            'PHP CLI',
+            $cve,
+            'Title ' . $cve,
+            RemediationActionKind::UpgradePackage,
+            'why',
+            [],
+            $review ? ['Take a backup.', 'Review the flagged configuration; upgrading alone does not resolve it.'] : ['Take a backup.'],
+            'Upgrade the package.',
+            'risk',
+            'rollback',
+            'verify',
+            [],
+            false,
+            configurationReview: $review,
+        );
+        $plan = new RemediationPlan('2026-12-17T00:00:00+00:00', null, [
+            $action('CVE-2024-0001', false),
+            $action('CVE-2024-0002', true),
+        ], []);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+
+        self::assertMatchesRegularExpression('/^- CVE\\\\?-2024\\\\?-0002 .* — \\*\\*configuration review required\\*\\*$/m', $markdown);
+        self::assertDoesNotMatchRegularExpression('/^- CVE\\\\?-2024\\\\?-0001 .*configuration review required/m', $markdown);
+        self::assertStringContainsString('upgrading alone does not resolve it.', $markdown);
+        self::assertSame(1, substr_count($markdown, '- Take a backup.'));
     }
 }

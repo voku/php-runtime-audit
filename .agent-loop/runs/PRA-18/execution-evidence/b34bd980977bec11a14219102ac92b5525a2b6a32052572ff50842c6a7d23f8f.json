@@ -1,0 +1,16 @@
+{
+    "attempt": 4,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:32:03+00:00",
+    "reference": "execution-evidence:sha256:b34bd980977bec11a14219102ac92b5525a2b6a32052572ff50842c6a7d23f8f",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:a0a3f0e74fa1a325ae0308e5eb4ddb6fd03723502ca7cdcc478c260b0a32eecd",
+    "source_reference": "workspace-file:src/Remediation/RemediationActionKind.php",
+    "stage_id": "build",
+    "task_id": "PRA-18"
+}

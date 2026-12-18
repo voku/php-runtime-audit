@@ -1,0 +1,49 @@
+{
+    "acceptance_criteria": [
+        "Official php:8.2-fpm (PHP 8.2.35) container: no PHP package installed is recorded as a complete package inventory; Nov and Dec advisories (fixed 8.2.36/8.2.37 on 8.2) are potentially_affected for the worker, FPM executable and CLI with an upgrade-to reason; advisories whose 8.2 fix is <= 8.2.35 are verified_fixed with an upstream-release basis; advisories without an 8.2 entry stay unknown.",
+        "A vendor package newer than the sourced fixed build of the same release (e.g. php8.3-cli 8.3.6-0ubuntu0.24.04.14 vs rule .13) is treated like an exact match, keeping every existing provenance requirement; unrelated or uncomparable versions stay unknown.",
+        "When the package database cannot be read or the runtime version is not verified, verdicts stay unknown exactly as before; existing unknown/needs_investigation tests keep passing unchanged except where they encode the two bugs above.",
+        "REPORT.md starts with a summary section listing each runtime subject with version, verdict counts and one recommended action; identical per-advisory sections for the same subject and action are merged; the dogfood reports for php:8.2-fpm and this Ubuntu host are at least 5x smaller and the answer is readable in the first screen.",
+        "Disposable runtime checks assert the new upstream-build verdicts for the pinned official images instead of all-unknown."
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-17T22:38:48+00:00",
+    "approved_by": "voku",
+    "base_commit": "44e433bc32bd624963265224f94e7d4892f56f31",
+    "behavior_anchors": [],
+    "created_at": "2026-12-17T22:32:13+00:00",
+    "goal": "Dogfooding the CI PHAR showed it cannot give an actionable answer: on the official php:8.2-fpm image running PHP 8.2.35 (below the 8.2.36/8.2.37 fixes) it reports 170 x unknown, and on Ubuntu 24.04 (php8.3-cli 8.3.6-0ubuntu0.24.04.14, newer than the sourced noble fix .13) it reports 102 x unknown, in a 220-290 KB REPORT.md of identical sections with no summary. Fix the three causes, fail-closed everywhere else: (1) Collector: dpkg-query exiting 1 with 'no packages found matching' is a complete, empty package inventory, not query_failed. (2) Evaluator, upstream builds: when the package inventory is complete, no installed package can own the runtime (no PHP package installed or the binary is not owned by one), and the runtime version is verified, compare it with fixed_upstream for its branch: below the fix -> potentially_affected with an 'upgrade to >= X' reason; at or above -> verified_fixed with an explicit upstream-release basis; branch not listed or any doubt -> unknown as today. (3) Evaluator, vendor builds: an installed vendor build newer than a sourced fixed build for the same release, compared with the existing vendor version comparison, counts as fixed exactly like an equal build (same provenance requirements). (4) Report DX: REPORT.md opens with a per-runtime summary (runtime, version, counts per verdict, one recommended action, e.g. 'Upgrade PHP 8.2.35 -> 8.2.37') and collapses advisories that share subject, kind and action into one section listing the CVEs, instead of one section per CVE; the JSON plan keeps one action per assessment. Unknown stays unknown when evidence is missing; no new automatic remediation.",
+    "kind": "task_contract",
+    "non_goals": [
+        "SAPI-level applicability (e.g. Apache-module CVEs vs CLI) - needs catalog data, separate task",
+        "Excluding meta packages such as php-common",
+        "Probe failures in containers without no-new-privileges",
+        "Raising the report budget"
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "tests/RuntimeInventory",
+        "tests/Advisories",
+        "tests/Remediation",
+        "tests/fixtures",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "approved",
+    "tags": [],
+    "task_id": "PRA-18",
+    "updated_at": "2026-12-17T22:38:48+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}

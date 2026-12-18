@@ -1,0 +1,16 @@
+{
+    "attempt": 5,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:2ee8ddb7d54be362f678c9c8ec59dc5d26c4efe3",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:43:40+00:00",
+    "reference": "execution-evidence:sha256:f11e18bdc9b6b5003548ef101ebfbdd6e1c9ea339be052c7af6ce13404d6af89",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:e5f5d32a6d082bc2e8f2b80a33380f3255f8e04b1355b319abbf67356f6e1d31",
+    "source_reference": "workspace-file:tests/fixtures/runtime/container-fpm-upstream/etc/os-release",
+    "stage_id": "build",
+    "task_id": "PRA-18"
+}

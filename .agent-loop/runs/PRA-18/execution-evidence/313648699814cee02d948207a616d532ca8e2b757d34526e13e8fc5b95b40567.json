@@ -1,0 +1,16 @@
+{
+    "attempt": 6,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:531cf9053e6108782424df7038f9ef686ce06500",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:49:15+00:00",
+    "reference": "execution-evidence:sha256:313648699814cee02d948207a616d532ca8e2b757d34526e13e8fc5b95b40567",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:b84e82a9ed496e7469c9a2492823d6d0984bd9047cef970b160d13464ca1277e",
+    "source_reference": "workspace-file:tests/fixtures/runtime/container-fpm-upstream/usr/local/bin/php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-18"
+}

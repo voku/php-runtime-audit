@@ -179,6 +179,16 @@ final class AdvisoryEvaluator
                     $this->factId($inventory['facts'], 'packages.manager'),
                     $this->factId($inventory['facts'], 'packages.state'),
                 ], static fn(?string $id): bool => $id !== null));
+                $upstreamBuild = $rule === null && $this->isUpstreamBuild($inventory, $target);
+                if ($upstreamBuild) {
+                    // The upstream-build verdict rests on the package database being complete and empty.
+                    foreach (['packages.inventory_count', 'packages.php_named_record_count', 'packages.truncated'] as $key) {
+                        $id = $this->factId($inventory['facts'], $key);
+                        if ($id !== null) {
+                            $vendorEvidenceIds[] = $id;
+                        }
+                    }
+                }
                 $basis = $this->assess($advisory, $inventory, $target, $rule);
                 $configurationFactIds = $this->configurationFactIdsForTarget($advisory['cve'], $inventory, $target, $facts);
                 $basisFact = $this->addFact(
@@ -198,6 +208,9 @@ final class AdvisoryEvaluator
                         'release' => $rule['release'] ?? $this->releaseName($inventory),
                         'package_manager' => $inventory['package_manager'],
                         'upstream_fixed_fact_id' => $fixedUpstreamFact,
+                        // Which kind of evidence a patch verdict rests on: a sourced vendor
+                        // fixed-build rule, or the upstream release of a package-free build.
+                        'patch_basis' => $rule !== null ? 'vendor_rule' : ($upstreamBuild ? 'upstream_release' : null),
                         'reason' => $basis['reason'],
                     ],
                     $sourceId,
@@ -1144,7 +1157,7 @@ final class AdvisoryEvaluator
         // axis always comes from the same conservative vendor/provenance path and is never changed
         // by configuration. Configuration exposure is its own fact (not patch evidence); it can only
         // turn an unknown or verified_fixed verdict into needs_investigation.
-        $patch = $this->patchAssessment($inventory, $target, $rule);
+        $patch = $this->patchAssessment($inventory, $target, $rule, $advisory);
 
         $configurationSapi = match ($target['kind']) {
             'fpm' => 'fpm',
@@ -1301,9 +1314,10 @@ final class AdvisoryEvaluator
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param RuntimeTarget $target
      * @phpstan-param VendorRule|null $rule
+     * @phpstan-param AdvisoryDefinition $advisory
      * @phpstan-return array{verdict: string, patch_status: string, reason: string}
      */
-    private function patchAssessment(array $inventory, array $target, ?array $rule): array
+    private function patchAssessment(array $inventory, array $target, ?array $rule, array $advisory): array
     {
         $version = $target['version'];
         if ($version === null || $target['deleted']) {
@@ -1334,7 +1348,7 @@ final class AdvisoryEvaluator
             ];
         }
         if ($rule !== null && $target['package_version'] !== null) {
-            $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version']);
+            $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager']);
             if ($comparison === null) {
                 return [
                     'verdict' => 'unknown',
@@ -1342,7 +1356,14 @@ final class AdvisoryEvaluator
                     'reason' => 'The installed vendor package version does not exactly identify the sourced fixed build and cannot be compared safely.',
                 ];
             }
-            if ($comparison === 0 && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
+            if ($comparison > 0 && !$this->newerBuildCoversFix($target['package_version'], $rule['fixed_version'], $advisory)) {
+                return [
+                    'verdict' => 'unknown',
+                    'patch_status' => 'unknown',
+                    'reason' => 'The installed vendor package is newer than the sourced fixed build ' . $rule['fixed_version'] . ', but it is neither a later revision of that same vendor build line nor a release at or above the upstream fix, so it may be another vendor\'s build without the backport.',
+                ];
+            }
+            if ($comparison >= 0 && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
                 $identityGap = match ($target['kind']) {
                     'package' => 'the package subject does not prove a running runtime maps to that package',
                     'cli' => 'the CLI executable has not been proven to come from that package',
@@ -1352,7 +1373,7 @@ final class AdvisoryEvaluator
                 return [
                     'verdict' => 'unknown',
                     'patch_status' => 'unknown',
-                    'reason' => 'The installed package matches the sourced fixed build, but ' . $identityGap . '. Package inventory and matching upstream versions alone cannot prove a running fix.',
+                    'reason' => 'The installed package ' . ($comparison === 0 ? 'matches' : 'is newer than') . ' the sourced fixed build, but ' . $identityGap . '. Package inventory and matching upstream versions alone cannot prove a running fix.',
                 ];
             }
             if ($comparison === 0) {
@@ -1366,9 +1387,11 @@ final class AdvisoryEvaluator
             }
             if ($comparison > 0) {
                 return [
-                    'verdict' => 'unknown',
-                    'patch_status' => 'unknown',
-                    'reason' => 'The installed vendor build is newer than the sourced fixed package but has no exact vendor rule in this advisory revision.',
+                    'verdict' => 'verified_fixed',
+                    'patch_status' => 'verified_fixed',
+                    'reason' => $target['kind'] === 'package'
+                        ? 'The installed package inventory is newer than the sourced fixed vendor package build ' . $rule['fixed_version'] . ' for this package subject; this does not prove a running worker maps to that package.'
+                        : 'The running web worker maps to a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release.',
                 ];
             }
 
@@ -1395,10 +1418,81 @@ final class AdvisoryEvaluator
             ];
         }
 
+        if ($rule === null && $this->isUpstreamBuild($inventory, $target)) {
+            return $this->upstreamBuildAssessment($advisory, $version);
+        }
+
         return [
             'verdict' => 'unknown',
             'patch_status' => 'unknown',
             'reason' => 'No exact vendor fixed-version rule matches the identified distribution release and package; an upstream version label alone does not establish package provenance or patch status.',
+        ];
+    }
+
+    /**
+     * An upstream build is one no installed package can provide: the package database was read
+     * completely and holds no PHP package, and the runtime itself carries no package identity.
+     * No vendor backports fixes into such a build, so its PHP version is its released code version.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-param RuntimeTarget $target
+     */
+    private function isUpstreamBuild(array $inventory, array $target): bool
+    {
+        return $target['kind'] !== 'package'
+            && $target['kind'] !== 'unknown'
+            && ($target['kind'] !== 'fpm' || ($target['worker_namespace_verified'] ?? false) === true)
+            && $target['deleted'] !== true
+            && $target['package'] === null
+            && $target['package_version'] === null
+            // dpkg's *php* pattern and apk's full listing would show any PHP-named package; the rpm
+            // query only lists php*/mod_php* names, so its silence cannot rule out other vendors.
+            && in_array($inventory['package_manager'], ['dpkg', 'apk'], true)
+            && $inventory['package_inventory_state'] === 'attempted'
+            && $inventory['packages'] === []
+            && $this->factValue($inventory['facts'], 'packages.manager') === $inventory['package_manager']
+            && $this->factValue($inventory['facts'], 'packages.inventory_count') === 0
+            && $this->factValue($inventory['facts'], 'packages.php_named_record_count') === 0
+            && $this->factValue($inventory['facts'], 'packages.truncated') === false;
+    }
+
+    /**
+     * @phpstan-param AdvisoryDefinition $advisory
+     * @phpstan-return array{verdict: string, patch_status: string, reason: string}
+     */
+    private function upstreamBuildAssessment(array $advisory, ?string $version): array
+    {
+        // The cause leads each reason: REPORT.md summarises a reason by its first sentence.
+        $basis = 'Basis: upstream PHP build (the package database was read completely and no installed PHP package can provide this runtime, so only the upstream release version is evidence).';
+        $runtimeUpstream = $this->upstreamVersion($version);
+        $branch = $this->versionBranch($version);
+        if ($version === null || $runtimeUpstream === null || $branch === null || $runtimeUpstream !== trim($version)) {
+            return [
+                'verdict' => 'unknown',
+                'patch_status' => 'unknown',
+                'reason' => 'The runtime version label is not a plain upstream release version, so it is not compared with the upstream fix. ' . $basis,
+            ];
+        }
+        $fixed = $advisory['fixed_upstream'][$branch] ?? null;
+        if ($fixed === null || $this->upstreamVersion($fixed) !== $fixed) {
+            return [
+                'verdict' => 'unknown',
+                'patch_status' => 'unknown',
+                'reason' => 'This advisory revision lists upstream fixes only for PHP ' . implode(', ', array_keys($advisory['fixed_upstream'])) . ', not for the ' . $branch . ' branch, so whether that branch is affected is not encoded (the branch may be end of life, or newer than this advisory). ' . $basis,
+            ];
+        }
+        if (version_compare($runtimeUpstream, $fixed, '<')) {
+            return [
+                'verdict' => 'potentially_affected',
+                'patch_status' => 'potentially_affected',
+                'reason' => 'PHP ' . $runtimeUpstream . ' is below the upstream fix ' . $fixed . '; upgrade to PHP ' . $fixed . ' or later. ' . $basis,
+            ];
+        }
+
+        return [
+            'verdict' => 'verified_fixed',
+            'patch_status' => 'verified_fixed',
+            'reason' => 'PHP ' . $runtimeUpstream . ' is at or above the upstream fix ' . $fixed . '; locally patched or modified source is not detected. ' . $basis,
         ];
     }
 
@@ -1420,20 +1514,65 @@ final class AdvisoryEvaluator
             return 'unknown';
         }
 
+        if ($rule === null && $this->isUpstreamBuild($inventory, $target)) {
+            return match ($this->upstreamBuildAssessment($advisory, $target['version'])['patch_status']) {
+                'potentially_affected' => 'true',
+                'verified_fixed' => 'false',
+                default => 'unknown',
+            };
+        }
+
         if ($rule === null || !$target['provenance_verified'] || $target['provenance_fact_id'] === null
             || $target['package_version'] === null || $target['package'] === null) {
             return 'unknown';
         }
 
-        $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version']);
+        $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager']);
         if ($comparison === null) {
             return 'unknown';
         }
 
-        return $comparison < 0 ? 'true' : ($comparison === 0 ? 'false' : 'unknown');
+        if ($comparison > 0 && !$this->newerBuildCoversFix($target['package_version'], $rule['fixed_version'], $advisory)) {
+            return 'unknown';
+        }
+
+        return $comparison < 0 ? 'true' : 'false';
     }
 
-    private function compareVendorVersions(string $installed, string $fixed): ?int
+    /**
+     * A build that sorts after the sourced fixed build carries the fix only when it continues that
+     * vendor's own build line (same upstream release and revision, only the final number raised,
+     * e.g. 0ubuntu0.24.04.13 -> .14 or deb12u1 -> deb12u2), or when its upstream release is at or
+     * above the upstream fix. Another vendor's build of the same package name (a PPA, for example)
+     * can sort later without the backport, so anything else is not proof.
+     *
+     * @phpstan-param AdvisoryDefinition $advisory
+     */
+    private function newerBuildCoversFix(string $installed, string $fixed, array $advisory): bool
+    {
+        $installed = trim($installed);
+        $fixed = trim($fixed);
+        $installedUpstream = $this->upstreamVersion($installed);
+        $branch = $this->versionBranch($installed);
+        $upstreamFix = $branch !== null ? ($advisory['fixed_upstream'][$branch] ?? null) : null;
+        // Only a plain final release can vouch for the upstream fix: a pre-release label (8.2.20~rc1,
+        // 8.2.20RC1) is not the release, and a rollback label (8.2.37+really8.2.35) ships older code.
+        // A letters-only repack suffix such as +dfsg is allowed.
+        $finalRelease = preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:\+(?!really)[a-z]+)?(?:-[0-9A-Za-z.+~]+)?\z/', $installed) === 1;
+        if ($finalRelease && $installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
+            return true;
+        }
+        if (preg_match('/\A(.*[^0-9])([0-9]+)\z/', $installed, $installedParts) !== 1
+            || preg_match('/\A(.*[^0-9])([0-9]+)\z/', $fixed, $fixedParts) !== 1) {
+            return false;
+        }
+
+        return $installedParts[1] === $fixedParts[1]
+            && str_contains($installedParts[1], '-')
+            && (int) $installedParts[2] > (int) $fixedParts[2];
+    }
+
+    private function compareVendorVersions(string $installed, string $fixed, ?string $packageManager): ?int
     {
         $installed = trim($installed);
         $fixed = trim($fixed);
@@ -1454,7 +1593,13 @@ final class AdvisoryEvaluator
             return null;
         }
         if ($installedUpstream === $fixedUpstream) {
-            return $installed === $fixed ? 0 : null;
+            if ($installed === $fixed) {
+                return 0;
+            }
+
+            // Same upstream release, different vendor build: only dpkg's documented ordering is
+            // implemented; any other package manager's builds stay uncomparable.
+            return $packageManager === 'dpkg' ? DpkgVersion::compare($installed, $fixed) : null;
         }
 
         return version_compare($installedUpstream, $fixedUpstream);
@@ -1716,6 +1861,18 @@ final class AdvisoryEvaluator
         foreach ($facts as $fact) {
             if ($fact['key'] === $key) {
                 return $fact['fact_id'];
+            }
+        }
+
+        return null;
+    }
+
+    /** @phpstan-param list<RuntimeFact> $facts */
+    private function factValue(array $facts, string $key): mixed
+    {
+        foreach ($facts as $fact) {
+            if ($fact['key'] === $key) {
+                return $fact['value'];
             }
         }
 

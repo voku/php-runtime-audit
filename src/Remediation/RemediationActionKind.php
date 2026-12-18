@@ -12,6 +12,7 @@ enum RemediationActionKind: string
 {
     case NoActionRequired = 'no_action_required';
     case UpgradePackage = 'upgrade_package';
+    case UpgradePhpRelease = 'upgrade_php_release';
     case VerifyWorkerIdentity = 'verify_worker_identity';
     case AwaitVendorEvidence = 'await_vendor_evidence';
     case InvestigateConfiguration = 'investigate_configuration';

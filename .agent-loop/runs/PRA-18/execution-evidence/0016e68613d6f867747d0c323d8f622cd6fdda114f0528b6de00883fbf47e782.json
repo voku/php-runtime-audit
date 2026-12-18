@@ -1,0 +1,16 @@
+{
+    "attempt": 4,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:44cdd0dbd6fd5630eb5e73a4af63568388d54c2b",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:32:03+00:00",
+    "reference": "execution-evidence:sha256:0016e68613d6f867747d0c323d8f622cd6fdda114f0528b6de00883fbf47e782",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:6701e0a6ebb29a9a8b42e1b66b87a2c81f3ace6080a0a9194a8c0f325d86483a",
+    "source_reference": "workspace-file:tests/Advisories/DpkgVersionTest.php",
+    "stage_id": "build",
+    "task_id": "PRA-18"
+}

@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:f83f339bc3a5b33e14c2b24f178cb691631e46b7",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:07:58+00:00",
+    "reference": "execution-evidence:sha256:2863d70c3a4b707e6a2e23e13b6d6cd4c6cd47497b5e9558ea437c9e363c10c3",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:0f36c8490defe268487963d038683af7003457f3f7316691c94cc6c2723ef71b",
+    "source_reference": "workspace-file:tests/fixtures/runtime/assert-disposable-session-report.php",
+    "stage_id": "build",
+    "task_id": "PRA-18"
+}

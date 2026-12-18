@@ -1,0 +1,16 @@
+{
+    "attempt": 5,
+    "candidate_revision": "git-tree-v1:44e433bc32bd624963265224f94e7d4892f56f31:2ee8ddb7d54be362f678c9c8ec59dc5d26c4efe3",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0aafd090b094285b41da8c56acb31f5916b58cf5432ed13a5b689aec9732d93d",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-17T23:43:40+00:00",
+    "reference": "execution-evidence:sha256:c4570e367bcc8a638c4bc054e81234757e6cfb9a73c1991ce08f731a70b003ba",
+    "run_id": "run:PRA-18:502fde82c1731980",
+    "schema_version": "1.0",
+    "source_digest": "sha256:41ace62e2a73e3db1e3873aa06e8fd9a2b5cb421aed73050167dd018fe74bbc9",
+    "source_reference": "workspace-file:tests/fixtures/runtime/upstream-verdicts.php",
+    "stage_id": "build",
+    "task_id": "PRA-18"
+}

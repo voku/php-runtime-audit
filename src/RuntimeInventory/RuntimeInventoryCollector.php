@@ -269,6 +269,12 @@ final class RuntimeInventoryCollector
                 continue;
             }
             $result = $this->processRunner->run($command);
+            $rawExitCode = $result->exitCode;
+            if ($command === ProcessCommand::DpkgPackages && self::isEmptyDpkgPhpMatch($result)) {
+                // dpkg-query exits 1 when the pattern matches nothing: the database was read and
+                // holds no PHP package, which is a complete (empty) inventory, not a failed query.
+                $result = new ProcessResult(0, '');
+            }
             if ($isRuntimeProbe) {
                 $probedRuntimePaths[$realPath] = true;
                 if (!$result->succeeded()) {
@@ -288,7 +294,7 @@ final class RuntimeInventoryCollector
             }
             $this->addFact('command.' . $command->id() . '.result', [
                 'succeeded' => $result->succeeded(),
-                'exit_code' => $result->exitCode,
+                'exit_code' => $rawExitCode,
                 'timed_out' => $result->timedOut,
                 'truncated' => $result->truncated,
                 'error_category' => $this->commandErrorCategory($result),
@@ -585,6 +591,20 @@ final class RuntimeInventoryCollector
         ], $source);
     }
 
+    /**
+     * Only dpkg-query's own fixed "no packages found" message on an otherwise clean exit 1
+     * counts; any other output, a timeout, truncation or a runner error stays a failed query.
+     */
+    private static function isEmptyDpkgPhpMatch(ProcessResult $result): bool
+    {
+        return $result->exitCode === 1
+            && !$result->timedOut
+            && !$result->truncated
+            && $result->error === null
+            && $result->stdout === ''
+            && trim($result->stderr) === 'dpkg-query: no packages found matching *php*';
+    }
+
     private function commandErrorCategory(ProcessResult $result): ?string
     {
         // Match only fixed runner messages; arbitrary error and stderr text stays private.
@@ -738,8 +758,21 @@ final class RuntimeInventoryCollector
         $packages = [];
         $packageIdentityCounts = [];
         $ambiguousIdentities = [];
-        $packageOutput = trim($result->stdout);
+        // Only line breaks are trimmed: a record's last field can be empty (dpkg prints an absent
+        // package as "name\t\tunknown ok not-installed\t"), and its tab must survive.
+        $packageOutput = rtrim($result->stdout, "\r\n");
+        if (trim($packageOutput) === '') {
+            $packageOutput = '';
+        }
         $packageLines = $packageOutput === '' ? [] : preg_split('/\r?\n/', $packageOutput);
+        // Every record whose name mentions PHP, before any parsing or name filter: zero means no
+        // package of any naming scheme (ea-php82, php74-php-fpm, ...) can provide a PHP runtime.
+        $phpNamedRecordCount = 0;
+        foreach ($packageLines ?: [] as $line) {
+            if (stripos((string) strtok($line, "\t"), 'php') !== false) {
+                ++$phpNamedRecordCount;
+            }
+        }
         foreach ($packageLines ?: [] as $line) {
             if ($manager === 'apk') {
                 $parts = preg_split('/-(?=[0-9]+\.[0-9]+)/', trim($line), 2);
@@ -816,6 +849,7 @@ final class RuntimeInventoryCollector
         $this->addFact('packages.identity_ambiguous_count', count($ambiguousIdentities), $source);
         $this->addFact('packages.manager', $manager, $source);
         $this->addFact('packages.inventory_count', count($packages), $source);
+        $this->addFact('packages.php_named_record_count', $phpNamedRecordCount, $source);
         $this->packageInventoryTruncated = count($packages) > 256;
         $this->addFact('packages.truncated', $this->packageInventoryTruncated, $source);
         foreach (array_slice($packages, 0, 256) as $index => $package) {
