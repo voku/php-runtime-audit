@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "94dd7137d1f95b0763be238f35b7d9887754e2d0",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:99d9b9abe45499a9779b7fb7aa1a9ab5b0e30dec98bd7b904d1740ff143913ed",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T06:46:39+00:00",
+    "reference": "execution-evidence:sha256:ace4aa8e4d0a96318207bd3071eb10406382266ed7c8e0eb80519ad990365a8e",
+    "run_id": "run:PRA-8965219841647548450:893f8d7f98fa37c8",
+    "schema_version": "1.0",
+    "source_digest": "sha256:484c6b42a61daaca81a70691e36d942a60b0b2ee2101a59ef3597bbde951b3fe",
+    "source_reference": "workspace-file:tools/host-dogfood/summarize.php",
+    "stage_id": "investigate",
+    "task_id": "PRA-8965219841647548450"
+}
