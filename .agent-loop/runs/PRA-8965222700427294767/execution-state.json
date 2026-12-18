@@ -1,17 +1,9 @@
 {
-    "attention": {
-        "created_at": "2026-12-18T01:48:50+00:00",
-        "id": "attention:0845a465ec8e0f0a",
-        "kind": "runner_failed",
-        "message": "CANDIDATE_MISMATCH: after review, origin/main gained #59 (identical 30 Debian rules) and was merged into the branch (1e6b83b), so the workspace no longer holds the reviewed candidate. The merged candidate needs a fresh build/review/verify round.",
-        "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
-        "stage_id": "verify",
-        "task_id": "PRA-8965222700427294767"
-    },
+    "attention": null,
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
     "contract_revision": 2,
-    "current_attempt": 2,
-    "current_stage_id": "verify",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -507,6 +499,50 @@
                 "summary": "CANDIDATE_MISMATCH: after review, origin/main gained #59 (identical 30 Debian rules) and was merged into the branch (1e6b83b), so the workspace no longer holds the reviewed candidate. The merged candidate needs a fresh build/review/verify round.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:52:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:52:11+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:6a90e5a88834a151911aec86b21b0e36e900ddde446b1bb020c5dce88b48f890",
+                    "execution-evidence:sha256:357442ebc106431ed5b0ae72cc617b328e084a1d685c401bfd1cf5feacf36483",
+                    "execution-evidence:sha256:47febef5da85360ba323d99d4baf6b58591075b2c64e30370f5655223bffad66",
+                    "execution-evidence:sha256:0404fd859a989146f8499584287cc8587af93be776eb3e13411af53653bfa853"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "consistency_references": [
+                    "execution-evidence:sha256:920fc1aba659cf42320c7918dbfe0a9485cb0432e6a33adc76f13dfdf06eb6ca"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:d2cee7ed6069023e8e293e4c09d3c864de8badf8a005bb15fd065459239e085d",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222700427294767: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222700427294767 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222700427294767:b8febdd53575464e binds active Session 2026-12-18-pra-8965222700427294767-r2-c4349b40 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222700427294767 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": [
+                    "execution-evidence:sha256:6a90e5a88834a151911aec86b21b0e36e900ddde446b1bb020c5dce88b48f890",
+                    "execution-evidence:sha256:357442ebc106431ed5b0ae72cc617b328e084a1d685c401bfd1cf5feacf36483",
+                    "execution-evidence:sha256:47febef5da85360ba323d99d4baf6b58591075b2c64e30370f5655223bffad66",
+                    "execution-evidence:sha256:0404fd859a989146f8499584287cc8587af93be776eb3e13411af53653bfa853"
+                ]
             }
         }
     ],

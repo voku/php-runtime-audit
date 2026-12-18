@@ -1052,44 +1052,63 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
     }
 
-    public function test_bookworm_packages_are_ordered_against_the_sourced_debian_builds(): void
+    public function test_bookworm_packages_are_ordered_against_the_sourced_debian_november_build(): void
+    {
+        $tracker = 'https://security-tracker.debian.org/tracker/CVE-2026-126714';
+        $inventory = $this->collectInventory('debian-fpm');
+        $patched = $inventory;
+        foreach ($patched['packages'] as $index => $package) {
+            self::assertSame('8.2.35-1~deb12u1', $package['version']);
+            $patched['packages'][$index]['version'] = '8.2.36-1~deb12u1';
+        }
+
+        foreach (['8.2.35-1~deb12u1' => [$inventory, 'potentially_affected'], '8.2.36-1~deb12u1' => [$patched, 'verified_fixed']] as $build => [$candidate, $expected]) {
+            [, $evaluation] = $this->evaluateInventory($candidate);
+            $november = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                    && str_starts_with($assessment['record_id'], 'assessment:CVE-2026-126714:'),
+            ));
+
+            // php8.2-cli and php8.2-fpm are both ordered against the build DLA-4916-1 published, as the tracker records it.
+            self::assertCount(2, $november, $build);
+            foreach ($november as $assessment) {
+                self::assertSame($expected, $assessment['patch_status'], $build);
+                self::assertStringContainsString('Source: ' . $tracker . ' (revision 2026-11-19;', $assessment['rationale'], $build);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function bookwormDecemberBuilds(): iterable
+    {
+        yield 'the November build, below DLA-4993-1' => ['8.2.36-1~deb12u1', 'potentially_affected'];
+        yield 'the build DLA-4993-1 published' => ['8.2.37-1~deb12u1', 'verified_fixed'];
+        yield 'a later revision of that build line' => ['8.2.37-1~deb12u2', 'verified_fixed'];
+    }
+
+    #[DataProvider('bookwormDecemberBuilds')]
+    public function test_bookworm_packages_are_ordered_against_the_sourced_debian_december_build(string $build, string $expected): void
     {
         $inventory = $this->collectInventory('debian-fpm');
-        foreach ($inventory['packages'] as $package) {
+        foreach ($inventory['packages'] as $index => $package) {
             self::assertSame('8.2.35-1~deb12u1', $package['version']);
+            $inventory['packages'][$index]['version'] = $build;
         }
-        // The builds the tracker records: DLA-4916-1 fixed the November advisories, DLA-4993-1 the December ones.
-        $revisions = ['CVE-2026-126714' => '2026-11-19', 'CVE-2026-151113' => '2026-12-17'];
-        $expectations = [
-            '8.2.35-1~deb12u1' => ['CVE-2026-126714' => 'potentially_affected', 'CVE-2026-151113' => 'potentially_affected'],
-            '8.2.36-1~deb12u1' => ['CVE-2026-126714' => 'verified_fixed', 'CVE-2026-151113' => 'potentially_affected'],
-            '8.2.37-1~deb12u1' => ['CVE-2026-126714' => 'verified_fixed', 'CVE-2026-151113' => 'verified_fixed'],
-        ];
 
-        foreach ($expectations as $build => $expected) {
-            $candidate = $inventory;
-            foreach ($candidate['packages'] as $index => $package) {
-                $candidate['packages'][$index]['version'] = $build;
-            }
-            [, $evaluation] = $this->evaluateInventory($candidate);
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        foreach (['CVE-2026-151113', 'CVE-2024-8928', 'CVE-2026-150185'] as $cve) {
+            $december = array_values(array_filter(
+                $evaluation['assessments'],
+                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                    && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
+            ));
 
-            foreach ($expected as $cve => $patchStatus) {
-                $assessments = array_values(array_filter(
-                    $evaluation['assessments'],
-                    static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
-                        && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
-                ));
-
-                // php8.2-cli and php8.2-fpm are both ordered against the build, citing the tracker page of the CVE.
-                self::assertCount(2, $assessments, $build . ' ' . $cve);
-                foreach ($assessments as $assessment) {
-                    self::assertSame($patchStatus, $assessment['patch_status'], $build . ' ' . $cve);
-                    self::assertStringContainsString(
-                        'Source: https://security-tracker.debian.org/tracker/' . $cve . ' (revision ' . $revisions[$cve] . ';',
-                        $assessment['rationale'],
-                        $build . ' ' . $cve,
-                    );
-                }
+            // php8.2-cli and php8.2-fpm are both ordered against the build DLA-4993-1 published.
+            self::assertCount(2, $december, $cve);
+            foreach ($december as $assessment) {
+                self::assertSame($expected, $assessment['patch_status'], $cve);
+                self::assertStringContainsString('Source: https://security-tracker.debian.org/tracker/' . $cve . ' (revision 2026-12-17;', $assessment['rationale'], $cve);
             }
         }
     }
