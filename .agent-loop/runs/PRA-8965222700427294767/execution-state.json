@@ -3,7 +3,7 @@
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
     "contract_revision": 2,
     "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -222,6 +222,56 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:53183474",
                 "summary": "Fixed blindspot finding: the debian-fpm worker test now states that a December bookworm rule exists but the unproven worker stays unknown, and asserts both 8.2.35 package subjects read potentially_affected for every December advisory (fails on the old catalog). composer test 499 OK, analyse OK, format-check OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:35:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:35:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e7adc242d35c6a30a06a5ada219245280370c58bd854da615ff8edb958014cdd",
+                    "execution-evidence:sha256:96b15120593e63932f9304fb3af2e8f8f75e147f40abfafaecd23f8f577c3ef3",
+                    "execution-evidence:sha256:f8050a9420605dc7dc2552d39d4f051049b9d6540f07f8f01e3d15821875f42d",
+                    "execution-evidence:sha256:ea1cf6e607f9ec6ba75d802d3e70cb9324ec1c8a7a645411cfd928d9fc6b9333",
+                    "execution-evidence:sha256:a3c06cc41ae3a89f217d458a3b82ec5c7468e1ca9adf369e99dee2f1e81fd9b1",
+                    "execution-evidence:sha256:dc6a1adf6ca28fe1a999412a8bf61dcddbd3acad0c4d982dbc9fb306beae3d5b"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e7adc242d35c6a30a06a5ada219245280370c58bd854da615ff8edb958014cdd",
+                    "execution-evidence:sha256:96b15120593e63932f9304fb3af2e8f8f75e147f40abfafaecd23f8f577c3ef3",
+                    "execution-evidence:sha256:f8050a9420605dc7dc2552d39d4f051049b9d6540f07f8f01e3d15821875f42d",
+                    "execution-evidence:sha256:ea1cf6e607f9ec6ba75d802d3e70cb9324ec1c8a7a645411cfd928d9fc6b9333",
+                    "execution-evidence:sha256:a3c06cc41ae3a89f217d458a3b82ec5c7468e1ca9adf369e99dee2f1e81fd9b1",
+                    "execution-evidence:sha256:dc6a1adf6ca28fe1a999412a8bf61dcddbd3acad0c4d982dbc9fb306beae3d5b"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "correctness-review-2-a99f",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "No test shows a provenance-verified FPM/Apache worker reaching verified_fixed under a December rule; the CLI path covers the worker-or-CLI criterion",
+                    "The trixie rule is checked only as catalog data; no evaluation test orders a trixie subject against it"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:e5ef3e03",
+                "summary": "Stale-comment fix verified: comment true, new package assertions correct and fail against the old catalog, worker-unknown intent intact. Catalog diff adds exactly the 30 specified Debian rules to the 15 December advisories; phpunit 499 OK.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
