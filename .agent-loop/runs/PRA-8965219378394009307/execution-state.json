@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
     "contract_revision": 2,
-    "current_attempt": 3,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -340,6 +340,67 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:3:af5dfb22",
                 "summary": "Fixed blindspot finding: verified CLI fixed verdicts (exact and newer build) now say the CLI executable on disk matches the dpkg manifest and that running CLI processes are not covered, instead of 'running web worker'; two tests fail without the fix. composer test 491 OK, analyse OK, format-check OK, disposable checks exit 0.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:50:28+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:50:28+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:dbdf255e01e5d066fc4ad05f0b84564f73e1eb369b54bb46c56bbbff26bf14bc",
+                    "execution-evidence:sha256:2aaefd97e3071e4ecec46a20dc2bb12bd80e12c430ed2798ef769a13ebcc7623",
+                    "execution-evidence:sha256:d3abb08a8a3d1e33815e41c0b59a7e2f69d7cba937f28201312ebb1b8f4f5465",
+                    "execution-evidence:sha256:726b5f54081487f190391a4e585bff462cb0e2d98ee8955119cec28024984be8",
+                    "execution-evidence:sha256:521489ab7ee73a2f9e3a0ba629958dfa5a95639ee63aa7f866f10769ae0e9878",
+                    "execution-evidence:sha256:447fb2da61f7775afe274d403beab26fe5d5abd78ab6b5bcd4336d268111092e",
+                    "execution-evidence:sha256:a48bb415db589bfbb335a0efdb454507f6b4ee1b22fc040bb7f020b866d61d8c",
+                    "execution-evidence:sha256:ec06dbc8ef6168d43b4608a8465dd8cb1b1e5d2457d13b48929db9515b1e75a6",
+                    "execution-evidence:sha256:cc16b2471dcd04723c6a3896e1882a44af3c2d8bb9977e2c760c4a0f08dd6872",
+                    "execution-evidence:sha256:321beeb61bfde2ebdc03e49ecad4b16ba61bb42e35b3b526db690dedc61be8f2",
+                    "execution-evidence:sha256:a6e490b79a3779e72a7c4b64ad71f25f66053c160fe7ac2478d65a6e3e4ba13b"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:dbdf255e01e5d066fc4ad05f0b84564f73e1eb369b54bb46c56bbbff26bf14bc",
+                    "execution-evidence:sha256:2aaefd97e3071e4ecec46a20dc2bb12bd80e12c430ed2798ef769a13ebcc7623",
+                    "execution-evidence:sha256:d3abb08a8a3d1e33815e41c0b59a7e2f69d7cba937f28201312ebb1b8f4f5465",
+                    "execution-evidence:sha256:726b5f54081487f190391a4e585bff462cb0e2d98ee8955119cec28024984be8",
+                    "execution-evidence:sha256:521489ab7ee73a2f9e3a0ba629958dfa5a95639ee63aa7f866f10769ae0e9878",
+                    "execution-evidence:sha256:447fb2da61f7775afe274d403beab26fe5d5abd78ab6b5bcd4336d268111092e",
+                    "execution-evidence:sha256:a48bb415db589bfbb335a0efdb454507f6b4ee1b22fc040bb7f020b866d61d8c",
+                    "execution-evidence:sha256:ec06dbc8ef6168d43b4608a8465dd8cb1b1e5d2457d13b48929db9515b1e75a6",
+                    "execution-evidence:sha256:cc16b2471dcd04723c6a3896e1882a44af3c2d8bb9977e2c760c4a0f08dd6872",
+                    "execution-evidence:sha256:321beeb61bfde2ebdc03e49ecad4b16ba61bb42e35b3b526db690dedc61be8f2",
+                    "execution-evidence:sha256:a6e490b79a3779e72a7c4b64ad71f25f66053c160fe7ac2478d65a6e3e4ba13b"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "context_id": "correctness-review-3-ada0",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "observations": [
+                    "RemediationPlanBuilder.php:263 the fixed caveat about the running worker being restarted is applied to proven CLI subjects too (outside scope, follow-up)",
+                    "AdvisoryEvaluator.php:1434 a verified CLI below the fixed build is described by its version match only, weaker than the evidence",
+                    "No-verdict CLI sections still list worker-binary wording from shared remediation text (predates change, outside scope)"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:34635abd",
+                "summary": "Proven-CLI verified_fixed wording accurate: only cli reaches it, fpm-executable can never be verified, workers keep loaded-executable wording. phpunit 491 OK; live Ubuntu probe: CLI verified_fixed with dpkg provenance, no php-common subject.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }
