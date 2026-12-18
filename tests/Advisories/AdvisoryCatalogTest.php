@@ -26,42 +26,58 @@ final class AdvisoryCatalogTest extends TestCase
             self::assertSame($expected, $advisories[$cve]['fixed_upstream']);
             self::assertSame('2026-11-19', $advisories[$cve]['revision']);
             self::assertStringStartsWith('https://github.com/php/php-src/security/advisories/GHSA-', $advisories[$cve]['source_url']);
-            // Vendor backports must be sourced individually; none are encoded for November yet.
-            self::assertSame([], $advisories[$cve]['vendor_rules']);
+            // Vendor backports are sourced individually: for November only Ubuntu's are encoded so far.
+            self::assertUbuntuRules(self::UBUNTU_NOVEMBER, $advisories[$cve]);
         }
         // October advisories keep their own revisions and thresholds.
         self::assertSame('2026-10-21', $advisories['CVE-2026-109618']['revision']);
         self::assertSame('8.2.35', $advisories['CVE-2026-109618']['fixed_upstream']['8.2']);
     }
 
-    /** @return iterable<string, array{string, string, array<string, string>, array<string, string>}> */
+    /**
+     * The first Ubuntu security build that lists the CVE in its changelog, per release.
+     * noble ships php8.3; resolute and stonking ship php8.5.
+     */
+    private const UBUNTU_NOVEMBER = [
+        'noble' => ['8.3.6-0ubuntu0.24.04.14', '2026-11-19'],
+        'resolute' => ['8.5.4-0ubuntu1.6', '2026-11-19'],
+        'stonking' => ['8.5.9-0ubuntu2.2', '2026-11-19'],
+    ];
+
+    /** @return iterable<string, array{string, string, array<string, string>, array<string, string>, array<string, array{string, string}>}> */
     public static function novemberAdvisories(): iterable
     {
         $all = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'];
-        yield 'CVE-2026-129289' => ['CVE-2026-129289', 'qc49-hpvq-g2w6', $all, ['nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse' => 'blocks-described-vector']];
-        yield 'CVE-2026-129496' => ['CVE-2026-129496', 'gr4f-wgx5-jpfv', $all, ['error_log' => 'partial']];
-        yield 'CVE-2026-129474' => ['CVE-2026-129474', '8mjj-2r7p-4hg2', ['8.5' => '8.5.13'], ['zend.exception_ignore_args' => 'blocks-described-vector', 'fatal_error_backtraces' => 'blocks-described-vector']];
+        $ubuntu = self::UBUNTU_NOVEMBER;
+        // Advisories without an 8.3 fix do not affect noble's php8.3, and its changelog does not list them.
+        $ubuntuPhp85 = array_diff_key($ubuntu, ['noble' => true]);
+        // The 2026-11-19 php8.5 builds left the patch out; the 2026-12-07 "SECURITY REGRESSION" builds carry it.
+        $ubuntu129291 = ['noble' => $ubuntu['noble'], 'resolute' => ['8.5.4-0ubuntu1.8', '2026-12-07'], 'stonking' => ['8.5.9-0ubuntu2.4', '2026-12-07']];
+        yield 'CVE-2026-129289' => ['CVE-2026-129289', 'qc49-hpvq-g2w6', $all, ['nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse' => 'blocks-described-vector'], $ubuntu];
+        yield 'CVE-2026-129496' => ['CVE-2026-129496', 'gr4f-wgx5-jpfv', $all, ['error_log' => 'partial'], $ubuntu];
+        yield 'CVE-2026-129474' => ['CVE-2026-129474', '8mjj-2r7p-4hg2', ['8.5' => '8.5.13'], ['zend.exception_ignore_args' => 'blocks-described-vector', 'fatal_error_backtraces' => 'blocks-described-vector'], $ubuntuPhp85];
         // GHSA-2fjv offers fatal_error_backtraces=0 only as a temporary workaround, so it stays partial.
-        yield 'CVE-2026-129182' => ['CVE-2026-129182', '2fjv-p558-g82m', ['8.5' => '8.5.13'], ['fatal_error_backtraces' => 'partial']];
-        yield 'CVE-2026-129481' => ['CVE-2026-129481', 'g3vh-838c-65v7', ['8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'], ['pm.max_requests' => 'partial']];
-        yield 'CVE-2026-129291' => ['CVE-2026-129291', 'jm4m-qfqx-967m', $all, ['catch_workers_output' => 'blocks-described-vector']];
-        yield 'CVE-2026-127960' => ['CVE-2026-127960', 'mmf9-xm3v-hg2x', $all, ['request_terminate_timeout' => 'partial']];
-        yield 'CVE-2026-128064' => ['CVE-2026-128064', 'f6gg-rchx-xw8j', $all, []];
-        yield 'CVE-2026-128090' => ['CVE-2026-128090', '68fq-fh7h-f8gr', $all, []];
-        yield 'CVE-2026-15353' => ['CVE-2026-15353', 'q23r-hr55-xmpg', $all, []];
-        yield 'CVE-2026-129506' => ['CVE-2026-129506', '4646-p932-gw34', $all, []];
-        yield 'CVE-2026-129501' => ['CVE-2026-129501', 'x8r7-mg3g-74hg', ['8.4' => '8.4.28', '8.5' => '8.5.13'], []];
-        yield 'CVE-2026-129438' => ['CVE-2026-129438', 'mg3p-mxj9-g2mm', ['8.5' => '8.5.13'], []];
-        yield 'CVE-2026-129292' => ['CVE-2026-129292', '3mg3-cr28-46gc', $all, ['pm.status_path' => 'blocks-described-vector']];
-        yield 'CVE-2026-129538' => ['CVE-2026-129538', '5j3f-64r7-f564', $all, ['cgi.fix_pathinfo' => 'blocks-described-vector']];
+        yield 'CVE-2026-129182' => ['CVE-2026-129182', '2fjv-p558-g82m', ['8.5' => '8.5.13'], ['fatal_error_backtraces' => 'partial'], $ubuntuPhp85];
+        yield 'CVE-2026-129481' => ['CVE-2026-129481', 'g3vh-838c-65v7', ['8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'], ['pm.max_requests' => 'partial'], $ubuntu];
+        yield 'CVE-2026-129291' => ['CVE-2026-129291', 'jm4m-qfqx-967m', $all, ['catch_workers_output' => 'blocks-described-vector'], $ubuntu129291];
+        yield 'CVE-2026-127960' => ['CVE-2026-127960', 'mmf9-xm3v-hg2x', $all, ['request_terminate_timeout' => 'partial'], $ubuntu];
+        yield 'CVE-2026-128064' => ['CVE-2026-128064', 'f6gg-rchx-xw8j', $all, [], $ubuntu];
+        yield 'CVE-2026-128090' => ['CVE-2026-128090', '68fq-fh7h-f8gr', $all, [], $ubuntu];
+        yield 'CVE-2026-15353' => ['CVE-2026-15353', 'q23r-hr55-xmpg', $all, [], $ubuntu];
+        yield 'CVE-2026-129506' => ['CVE-2026-129506', '4646-p932-gw34', $all, [], $ubuntu];
+        yield 'CVE-2026-129501' => ['CVE-2026-129501', 'x8r7-mg3g-74hg', ['8.4' => '8.4.28', '8.5' => '8.5.13'], [], $ubuntuPhp85];
+        yield 'CVE-2026-129438' => ['CVE-2026-129438', 'mg3p-mxj9-g2mm', ['8.5' => '8.5.13'], [], $ubuntuPhp85];
+        yield 'CVE-2026-129292' => ['CVE-2026-129292', '3mg3-cr28-46gc', $all, ['pm.status_path' => 'blocks-described-vector'], $ubuntu];
+        yield 'CVE-2026-129538' => ['CVE-2026-129538', '5j3f-64r7-f564', $all, ['cgi.fix_pathinfo' => 'blocks-described-vector'], $ubuntu];
     }
 
     /**
      * @param array<string, string> $expectedFixed
      * @param array<string, string> $expectedMitigations setting => effect, exactly as the GHSA supports it
+     * @param array<string, array{string, string}> $expectedUbuntu release => [fixed build, changelog date]
      */
     #[DataProvider('novemberAdvisories')]
-    public function test_bundled_catalog_carries_the_verified_november_advisory(string $cve, string $ghsa, array $expectedFixed, array $expectedMitigations): void
+    public function test_bundled_catalog_carries_the_verified_november_advisory(string $cve, string $ghsa, array $expectedFixed, array $expectedMitigations, array $expectedUbuntu): void
     {
         $advisories = $this->byCve(AdvisoryCatalog::load());
 
@@ -71,8 +87,8 @@ final class AdvisoryCatalogTest extends TestCase
         self::assertSame('2026-11-19', $advisory['revision']);
         // Exactly the branches the GHSA lists: no 8.6, no unfixed 8.1, branch-limited where stated.
         self::assertSame($expectedFixed, $advisory['fixed_upstream']);
-        // Vendor backports must be sourced individually; none are encoded yet.
-        self::assertSame([], $advisory['vendor_rules']);
+        // Vendor backports are sourced individually: only Ubuntu's are encoded so far, each from its changelog.
+        self::assertUbuntuRules($expectedUbuntu, $advisory);
         // Each mitigation is pinned: "blocks-described-vector" only where the GHSA says the setting removes the path.
         $mitigations = [];
         foreach ($advisory['mitigations'] as $mitigation) {
@@ -297,6 +313,29 @@ final class AdvisoryCatalogTest extends TestCase
         } finally {
             unlink($path);
         }
+    }
+
+    /**
+     * Each rule cites the Ubuntu changelog of exactly the build it names, for the php package that release ships.
+     *
+     * @param array<string, array{string, string}> $expected release => [fixed build, changelog date]
+     * @param AdvisoryDefinition $advisory
+     */
+    private static function assertUbuntuRules(array $expected, array $advisory): void
+    {
+        $actual = [];
+        foreach ($advisory['vendor_rules'] as $rule) {
+            self::assertSame('ubuntu', $rule['vendor']);
+            $package = $rule['release'] === 'noble' ? 'php8.3' : 'php8.5';
+            self::assertSame([$package . '-cli', $package . '-fpm', $package . '-cgi', 'libapache2-mod-' . $package], $rule['package_names']);
+            self::assertSame(
+                'https://changelogs.ubuntu.com/changelogs/pool/main/p/' . $package . '/' . $package . '_' . $rule['fixed_version'] . '/changelog',
+                $rule['source_url'],
+            );
+            $actual[$rule['release']] = [$rule['fixed_version'], $rule['revision']];
+        }
+
+        self::assertSame($expected, $actual);
     }
 
     /** @return array<string, AdvisoryDefinition> */
