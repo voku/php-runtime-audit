@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "5f6f64c65d2aaa349260b85cc8ddb90351230352",
+    "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
     "history": [
         {
@@ -38,6 +38,46 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:15820376",
                 "summary": "appendSummary (RemediationReportMarkdownRenderer.php:78-121) renders 'no upgrade is proposed for the N runtime subjects assessed' whenever no subject needs an upgrade. The placeholder subject local-host (SubjectIdentity.php:28) is added by AdvisoryEvaluator.php:56 only when no runtime target exists, so it is never beside a real subject. Warnings render right after the summary (line 59). Existing bottom-line tests: summaryWordings provider in RemediationPlanBuilderTest.",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:19:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:19:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:05fa2f3512485fe30fcf4f4e3e6059ecfc904be8d19c17899fdb9ee41544213d",
+                    "execution-evidence:sha256:f3efd6dac7e75ce7f410f89608581bd4a0bbcf92928b53b985e8d70de392ed42",
+                    "execution-evidence:sha256:e92333562a718857e5d885c552e7894920dec8695f7a92f9942a94cd0c134e1f"
+                ],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:05fa2f3512485fe30fcf4f4e3e6059ecfc904be8d19c17899fdb9ee41544213d",
+                    "execution-evidence:sha256:f3efd6dac7e75ce7f410f89608581bd4a0bbcf92928b53b985e8d70de392ed42",
+                    "execution-evidence:sha256:e92333562a718857e5d885c552e7894920dec8695f7a92f9942a94cd0c134e1f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:214bb852",
+                "summary": "Commit f2c649d: appendSummary renders 'no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe)' plus a pointer to the warnings or to identifying the runtime when the only subject is local-host; new 2-case renderer test fails without the change; summaryWordings unchanged; CHANGELOG Fixed entry. composer test 576 OK, analyse and format-check OK. Dogfood f2c649d vs 5f6f64c: only the two networked runs' bottom lines differ; 12 other targets identical.",
                 "task_id": "PRA-8965219520975259719",
                 "validation_references": []
             }
