@@ -1,0 +1,15 @@
+{
+    "attention": null,
+    "candidate_revision": "737ebda868811e7c81b866f747ac358c239da287",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "investigate",
+    "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+    "history": [],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965220571827117087"
+}

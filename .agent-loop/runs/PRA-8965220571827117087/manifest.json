@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965220571827117087 before calling agent-loop finish PRA-8965220571827117087",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T09:40:41+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965220571827117087/contract.json",
+                "sha256": "sha256:4ff99ba3112ec83cd51aa7d97e268066bf9ebe2d8a461cd635c2e2812fb9d868"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965220571827117087",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "b199a7d00b077129197af1db333227f240f4b4761ab0323cce6ed2a69bfb6d37",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965220571827117087.md",
+                "sha256": "sha256:b199a7d00b077129197af1db333227f240f4b4761ab0323cce6ed2a69bfb6d37"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "ProcessCommand::ApkPackages argv is exactly ['/sbin/apk', 'info', '-v', '--no-network'] and a unit test pins it.",
+                "On php:8.3-cli-alpine (Alpine 3.25, apk-tools 3) run with --network none, the PHAR's apk-packages command completes within the timeout and the report gives upstream-release verdicts instead of 34 no-verdict.",
+                "alpine:3.21 and alpine:3.22 (apk-tools 2) accept the argv, exit 0 and list the same packages as without the flag.",
+                "CHANGELOG records the fix."
+            ],
+            "goal": "Make the apk package inventory work without network: add --no-network to the fixed 'apk info -v' argv so apk-tools 3 (Alpine 3.25) does not try to refresh its index and exceed the 3 s timeout.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965220571827117087/contract.json",
+                "sha256": "sha256:4ff99ba3112ec83cd51aa7d97e268066bf9ebe2d8a461cd635c2e2812fb9d868"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965220571827117087/contract.json",
+                "sha256": "sha256:4ff99ba3112ec83cd51aa7d97e268066bf9ebe2d8a461cd635c2e2812fb9d868"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:a435df880bc956b11d2f78b151b0c8a0c7399f80c7ba8a3d9a3738f64d3bdd55",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:8d2951575a3a9c8e228b8d68d4a28e036f8004560317a1fb30bbac3f8b0d72e3"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "15ffbd5b2c62c5e5cc12ddfc2feff25a9cfc46f243b79e736362f52ad457da9c",
+            "compilation_id": "compilation.PRA-8965220571827117087.2026-12-18-094042.cf1d2017",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "99eb263b987a6e5219cfba3aca8c9d4fb07c5b93f11cf71e9c955dfbc11328e5",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965220571827117087/meta.json",
+                "sha256": "sha256:ca41ccb7e73a610e2e49379fd29224bb318a775b696c066eeac33cc9ff4a5cf0"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965220571827117087/reviews/PRA-8965220571827117087.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "737ebda868811e7c81b866f747ac358c239da287",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965220571827117087-r1-cc23cf60",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965220571827117087-r1-cc23cf60/session.json",
+                "sha256": "sha256:5b743c76dae13aaa9901df584cfccf665b5344d36efc947670f2d07d4bf86ec8"
+            },
+            "state": "active",
+            "task_id": "PRA-8965220571827117087"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965220571827117087 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965220571827117087",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:72950f169d63dcf2af5023911d5a3f4a69d2b15db67654eb016567e26f5cba91",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965220571827117087"
+}
