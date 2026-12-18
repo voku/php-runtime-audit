@@ -2202,7 +2202,6 @@ final class RuntimeInventoryCollector
         ];
     }
 
-    /** @param ProcessIdentity|null $identity */
     /** proc(5) field 3: a zombie (Z) or dead (X, x) task has released its exe, namespace and root links. */
     private function processIsLive(?string $stat): bool
     {
@@ -2215,6 +2214,7 @@ final class RuntimeInventoryCollector
         return $state !== '' && !in_array($state, ['Z', 'X', 'x'], true);
     }
 
+    /** @param ProcessIdentity|null $identity */
     private function identityMatches(?array $identity, int $pid, string $command): bool
     {
         return $identity !== null && $identity['pid'] === $pid && $identity['command'] === $command;
