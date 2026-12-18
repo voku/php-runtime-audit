@@ -1,0 +1,14 @@
+{
+    "actor": "voku",
+    "attempt": 1,
+    "attention_id": "attention:bd1864c86832c299",
+    "contract_revision": 1,
+    "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+    "kind": "execution_attention_resolution",
+    "resolved_at": "2026-12-18T19:54:06+00:00",
+    "response": "The verify failure was the stopped Docker daemon in this session, not the change; dockerd was restarted. Rerun the verify stage.",
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.0",
+    "stage_id": "verify",
+    "task_id": "PRA-8965217275972616694"
+}

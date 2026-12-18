@@ -1,0 +1,46 @@
+{
+    "contract_revision": 1,
+    "contract_sha256": "sha256:5c722c63202d2c09d819b139a3ddec011d7516d95fde3b0c31f15ae1f34b78f5",
+    "implementation_snapshot": "sha256:97c7a31af1bb46774fbf18112807821ef28dfba447f7d0744fca95a871e31383",
+    "kind": "run_verification_receipt",
+    "obligations": [
+        {
+            "command": "composer test",
+            "duration_ms": 27148,
+            "executed_at": "2026-12-18T19:59:39+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "composer analyse",
+            "duration_ms": 1673,
+            "executed_at": "2026-12-18T19:59:41+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "composer format-check",
+            "duration_ms": 7419,
+            "executed_at": "2026-12-18T19:59:49+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+            "duration_ms": 33126,
+            "executed_at": "2026-12-18T20:00:34+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        }
+    ],
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.1",
+    "source_session_id": "2026-12-18-pra-8965217275972616694-r1-fadc03ba",
+    "task_id": "PRA-8965217275972616694",
+    "verdict": "satisfied",
+    "verified_at": "2026-12-18T20:00:49+00:00"
+}

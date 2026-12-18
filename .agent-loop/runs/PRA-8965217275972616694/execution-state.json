@@ -1,17 +1,9 @@
 {
-    "attention": {
-        "created_at": "2026-12-18T19:52:04+00:00",
-        "id": "attention:bd1864c86832c299",
-        "kind": "runner_failed",
-        "message": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nCannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?",
-        "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
-        "stage_id": "verify",
-        "task_id": "PRA-8965217275972616694"
-    },
+    "attention": null,
     "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "verify",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
         {
@@ -517,6 +509,50 @@
                     "execution-evidence:sha256:ceb2303ac206ee849cfd327d8766e1751a46a43b18a29827f733b7442443f57d",
                     "execution-evidence:sha256:38302cd09b417af421f5979a584bbea009a003bc863dde8b3477c13a9351d673",
                     "execution-evidence:sha256:b8df95b55ba2a12a16f033dc9cc57ce1beebd374e6f95e01a8c36bb98e8b4738"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:59:10+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:59:10+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:1ffe2f1ba8a3ef6c9bf885aff260ae32796c5aa4f52fe70819f23a6c1f062d9e",
+                    "execution-evidence:sha256:c84608a591480c2a748c20abf54218f783753d197abe361fe2eff4d29dbb6c76",
+                    "execution-evidence:sha256:646bedc491c4434bf7c537e0a07c8a0488547d2e8c61cce4a89d576a283c8917",
+                    "execution-evidence:sha256:2fdf70ae8f6a113779b0badb940eb72298216bd67057ac8d3961e00fa6e54056"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "consistency_references": [
+                    "execution-evidence:sha256:cc5e3b4058470d08a452875514744b55c9294d8dfd310ad16ed66b92988ac3b9"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:048aa45dfbef9cbe07bbca0410af6f67095c7b33ecaa774a49e15477a2bae7ed",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": [
+                    "execution-evidence:sha256:1ffe2f1ba8a3ef6c9bf885aff260ae32796c5aa4f52fe70819f23a6c1f062d9e",
+                    "execution-evidence:sha256:c84608a591480c2a748c20abf54218f783753d197abe361fe2eff4d29dbb6c76",
+                    "execution-evidence:sha256:646bedc491c4434bf7c537e0a07c8a0488547d2e8c61cce4a89d576a283c8917",
+                    "execution-evidence:sha256:2fdf70ae8f6a113779b0badb940eb72298216bd67057ac8d3961e00fa6e54056"
                 ]
             }
         }
