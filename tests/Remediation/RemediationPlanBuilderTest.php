@@ -688,8 +688,8 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
         // CVE-2026-115560 needs its configuration step even after the update, so the summary names it now.
-        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38; then Review the flagged configuration (1 advisories) (4 more advisories have no verdict; see Details).', $firstScreen);
-        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38; then Review the flagged configuration (1 advisories) (4 more advisories have no verdict; see Details) |', $firstScreen);
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of these advisories; 4 more advisories have no verdict (see Details).', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of these advisories; 4 more advisories have no verdict (see Details) |', $firstScreen);
         // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
         self::assertSame(9, substr_count($markdown, "\n### "));
         self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
@@ -741,7 +741,8 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertGreaterThan(0, $flagged);
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
-        self::assertStringContainsString('; then Review the flagged configuration (1 advisories)', $markdown);
+        self::assertStringContainsString(' and review the configuration for 1 of these advisories; ', $markdown, 'the review rides on the upgrade step');
+        self::assertStringNotContainsString('Review the flagged configuration', $markdown, 'the Review column of an upgrade row is 0, so no separate Review step');
         self::assertStringContainsString('**configuration review required**', $markdown);
     }
 
@@ -1437,5 +1438,69 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/^- CVE\\\\?-2024\\\\?-0001 .*configuration review required/m', $markdown);
         self::assertStringContainsString('upgrading alone does not resolve it.', $markdown);
         self::assertSame(1, substr_count($markdown, '- Take a backup.'));
+    }
+
+    /** @return iterable<string, array{list<array{RemediationActionKind, bool}>, string, string}> */
+    public static function summaryWordings(): iterable
+    {
+        $upgrade = RemediationActionKind::UpgradePackage;
+        $review = RemediationActionKind::InvestigateConfiguration;
+        $unknown = RemediationActionKind::AwaitVendorEvidence;
+        $fixed = RemediationActionKind::NoActionRequired;
+        yield 'one upgrade with its configuration review, one no verdict' => [
+            [[$upgrade, true], [$unknown, false], [$fixed, false]],
+            '| 1 | 0 | 1 | 1 | Upgrade the vendor PHP package to its fixed build (1 advisory) and review the configuration for 1 of these advisories; 1 more advisory has no verdict (see Details) |',
+            '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade the vendor PHP package to its fixed build (1 advisory) and review the configuration for 1 of these advisories; 1 more advisory has no verdict (see Details).',
+        ];
+        yield 'two upgrades, one configuration finding, no undecided advisories' => [
+            [[$upgrade, false], [$upgrade, true], [$review, false]],
+            '| 2 | 1 | 0 | 0 | Upgrade the vendor PHP package to its fixed build (2 advisories) and review the configuration for 1 of these advisories; then Review the flagged configuration for 1 advisory |',
+            '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade the vendor PHP package to its fixed build (2 advisories) and review the configuration for 1 of these advisories; then Review the flagged configuration for 1 advisory.',
+        ];
+        yield 'review only, two undecided' => [
+            [[$review, false], [$unknown, false], [$unknown, false]],
+            '| 0 | 1 | 2 | 0 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |',
+            '**Bottom line:** no upgrade is proposed for the 1 runtime subject assessed.',
+        ];
+        yield 'one undecided advisory' => [
+            [[$unknown, false], [$fixed, false]],
+            '| 0 | 0 | 1 | 1 | No change proposed: the evidence cannot decide 1 advisory: ',
+            '**Bottom line:** no upgrade is proposed for the 1 runtime subject assessed.',
+        ];
+    }
+
+    /** @param list<array{RemediationActionKind, bool}> $kinds */
+    #[DataProvider('summaryWordings')]
+    public function test_the_summary_agrees_with_its_columns_and_counts_in_singular_and_plural(array $kinds, string $row, string $bottomLine): void
+    {
+        $actions = [];
+        foreach ($kinds as $index => [$kind, $review]) {
+            $actions[] = new RemediationAction(
+                'action-' . $index,
+                'cli-aaaa',
+                'PHP CLI',
+                sprintf('CVE-2024-%04d', $index + 1),
+                'Title',
+                $kind,
+                'The evidence cannot decide this advisory.',
+                [],
+                [],
+                'Act.',
+                'risk',
+                'rollback',
+                'verify',
+                [],
+                false,
+                configurationReview: $review,
+            );
+        }
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, $actions, []));
+
+        self::assertStringContainsString($row, $markdown);
+        self::assertStringContainsString($bottomLine, $markdown);
+        self::assertStringNotContainsString('(s)', $markdown);
+        self::assertDoesNotMatchRegularExpression('/\b1 (advisories|runtime subjects)\b/', $markdown);
+        self::assertStringNotContainsString(') (', $markdown, 'no stacked parentheticals');
     }
 }

@@ -106,17 +106,18 @@ final class RemediationReportMarkdownRenderer
         $subjectCount = count($subjects);
         if ($upgradeSubjects > 0) {
             $lines[] = sprintf(
-                '**Bottom line:** %d of %d runtime subject(s) need an upgrade. %s',
+                '**Bottom line:** %d of %s %s an upgrade. %s',
                 $upgradeSubjects,
-                $subjectCount,
+                self::counted($subjectCount, 'runtime subject', 'runtime subjects'),
+                $upgradeSubjects === 1 ? 'needs' : 'need',
                 count($recommendations) === 1
                     ? SafeText::markdown((string) array_key_first($recommendations), 256) . '.'
                     : 'See the recommended action per subject below.',
             );
         } else {
             $lines[] = sprintf(
-                '**Bottom line:** no upgrade is proposed for the %d runtime subject(s) assessed. Any "no verdict" count below is unknown, not safe.',
-                $subjectCount,
+                '**Bottom line:** no upgrade is proposed for the %s assessed. Any "no verdict" count below is unknown, not safe.',
+                self::counted($subjectCount, 'runtime subject', 'runtime subjects'),
             );
         }
         $lines[] = '';
@@ -163,17 +164,24 @@ final class RemediationReportMarkdownRenderer
         if ($packageUpgrades > 0) {
             $target = $packageBuilds !== [] ? self::packageUpgradeTarget($packageBuilds) : null;
             $steps[] = $target !== null
-                ? sprintf('Upgrade the vendor PHP package to %s or later (%d advisories)', $target, $packageUpgrades)
-                : sprintf('Upgrade the vendor PHP package to its fixed build (%d advisories)', $packageUpgrades);
+                ? sprintf('Upgrade the vendor PHP package to %s or later (%s)', $target, self::counted($packageUpgrades, 'advisory', 'advisories'))
+                : sprintf('Upgrade the vendor PHP package to its fixed build (%s)', self::counted($packageUpgrades, 'advisory', 'advisories'));
         }
-        $reviews = ($counts['review'] ?? 0) + $configurationReviews;
+        // A configuration review that comes with an upgrade belongs to advisories the Upgrade column
+        // already counts, so it is named in the upgrade step; the Review step counts only the Review column.
+        $reviews = $counts['review'] ?? 0;
+        if ($configurationReviews > 0 && $steps !== []) {
+            $steps[count($steps) - 1] .= sprintf(' and review the configuration for %d of these advisories', $configurationReviews);
+        } else {
+            $reviews += $configurationReviews;
+        }
         if ($reviews > 0) {
-            $steps[] = sprintf('Review the flagged configuration (%d advisories)', $reviews);
+            $steps[] = sprintf('Review the flagged configuration for %s', self::counted($reviews, 'advisory', 'advisories'));
         }
         if ($steps !== []) {
             // An upgrade does not settle advisories the evidence could not decide; say so next to it.
             $undecided = ($counts['no_verdict'] ?? 0) > 0
-                ? sprintf(' (%d more advisories have no verdict; see Details)', $counts['no_verdict'])
+                ? sprintf('; %s more %s no verdict (see Details)', $counts['no_verdict'], $counts['no_verdict'] === 1 ? 'advisory has' : 'advisories have')
                 : '';
 
             return implode('; then ', $steps) . $undecided;
@@ -203,7 +211,7 @@ final class RemediationReportMarkdownRenderer
             }
 
             if (count($reasons) === 1) {
-                return sprintf('No change proposed: the evidence cannot decide %d advisories: %s', $counts['no_verdict'], lcfirst((string) array_key_first($reasons)));
+                return sprintf('No change proposed: the evidence cannot decide %s: %s', self::counted($counts['no_verdict'], 'advisory', 'advisories'), lcfirst((string) array_key_first($reasons)));
             }
             // Several causes: name the most frequent ones with their counts, so the operator sees
             // which gap dominates without opening every section.
@@ -217,14 +225,19 @@ final class RemediationReportMarkdownRenderer
             $rest = $counts['no_verdict'] - $shown;
 
             return sprintf(
-                'No change proposed: the evidence cannot decide %d advisories (%s%s)',
-                $counts['no_verdict'],
+                'No change proposed: the evidence cannot decide %s (%s%s)',
+                self::counted($counts['no_verdict'], 'advisory', 'advisories'),
                 implode('; ', $named),
                 $rest > 0 ? sprintf('; %d more for other reasons, see Details', $rest) : '',
             );
         }
 
         return 'None: every assessed advisory is fixed';
+    }
+
+    private static function counted(int $count, string $one, string $many): string
+    {
+        return sprintf('%d %s', $count, $count === 1 ? $one : $many);
     }
 
     /**

@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965216831343030882 before calling agent-loop finish PRA-8965216831343030882",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T12:57:18+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965216831343030882",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "a7f3297954dad3baf375ceb2e8fd8c8f413c18723d6b5361542f21ab512c9a6e",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965216831343030882.md",
+                "sha256": "sha256:a7f3297954dad3baf375ceb2e8fd8c8f413c18723d6b5361542f21ab512c9a6e"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "On an upgrade row whose actions carry configuration_review_required, the recommendation names that review inside the upgrade step (e.g. 'Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for 1 of these advisories'); a separate 'Review the flagged configuration for N advisories' step counts only the Review column's advisories, so the text and the column agree.",
+                "Every count in the summary and the bottom line is singular for 1 and plural otherwise ('1 advisory', '2 advisories', '1 runtime subject', '2 runtime subjects').",
+                "The no-verdict note follows the steps as '; N more advisories have no verdict (see Details)' (singular for 1) instead of a second parenthetical.",
+                "Tests pin the new strings for upstream and vendor upgrades with a configuration review, a review-only row, singular and plural counts, and a row without no-verdict advisories; a PHAR dogfood shows the new summary on the official php 8.2.35 image and bookworm-old."
+            ],
+            "goal": "Make the REPORT.md summary agree with its own counts and read correctly: a configuration review that rides on an upgrade is named as part of the upgrade step (not as a separate Review count the Review column does not show), counts use singular/plural correctly, and the no-verdict note is no longer a second stacked parenthetical.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:68dbf892a28940b044434ff31a21a4e0c242632d7abcbfab53d5620e00cc05f8",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:03e26bac41ee6adb55b0544f8bebdaf38ad3089f13cda764fad32bd0e2487bf3"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "8126f34d2daf01fd035ae8a9777c8ca93649ae653211d70ff27e8c6486780b12",
+            "compilation_id": "compilation.PRA-8965216831343030882.2026-12-18-125718.d0e54008",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "d9ddcf55b91a7bf9b26d6b06f5b05f127f461c41a394b140d695816f16ecbd16",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965216831343030882/meta.json",
+                "sha256": "sha256:0ed3d9d3a93c359ec71689bfc419d0747d941f2883d672b74dd697e1982b94be"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965216831343030882/reviews/PRA-8965216831343030882.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965216831343030882-r1-65f9d1a3",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965216831343030882-r1-65f9d1a3/session.json",
+                "sha256": "sha256:41168a421fe700653862e8683a70d219591aef387691ee453633a378e6e11fb3"
+            },
+            "state": "active",
+            "task_id": "PRA-8965216831343030882"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965216831343030882 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965216831343030882",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:adf204721a94663e9a578b4ae5be576d00b6684cecd964e19f87e3610e4267c6",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965216831343030882"
+}
