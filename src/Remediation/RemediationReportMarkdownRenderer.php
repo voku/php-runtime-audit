@@ -18,8 +18,11 @@ final class RemediationReportMarkdownRenderer
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
 
-    /** How the evaluator appends a configuration-exposure note to an assessment's patch reason. */
-    private const CONFIGURATION_NOTE_MARKER = ' Configuration exposure (assessed separately): ';
+    /**
+     * How the evaluator appends a configuration-exposure note to an assessment's patch reason, in
+     * both of its forms ("assessed separately" and "assessed separately, also needs investigation").
+     */
+    private const CONFIGURATION_NOTE_PATTERN = '/ (Configuration exposure \(assessed separately(?:, also needs investigation)?\): )/';
 
     /** Kinds in the order a reader should act on them. */
     private const KIND_ORDER = [
@@ -358,11 +361,13 @@ final class RemediationReportMarkdownRenderer
         $reasons = [];
         $configurationNotes = [];
         foreach ($group as $action) {
-            $parts = explode(self::CONFIGURATION_NOTE_MARKER, $action->reason ?? $action->why, 2);
-            $reasons[$parts[0]] = true;
-            if (isset($parts[1]) && trim($parts[1]) !== '') {
-                $configurationNotes[ltrim(self::CONFIGURATION_NOTE_MARKER) . $parts[1]] = true;
+            $parts = preg_split(self::CONFIGURATION_NOTE_PATTERN, $action->reason ?? $action->why, 2, PREG_SPLIT_DELIM_CAPTURE);
+            if ($parts === false || count($parts) !== 3 || trim($parts[2]) === '') {
+                $reasons[$action->reason ?? $action->why] = true;
+                continue;
             }
+            $reasons[$parts[0]] = true;
+            $configurationNotes[$parts[1] . $parts[2]] = true;
         }
         $reasons += $configurationNotes;
         $lines[] = '**WHY**';

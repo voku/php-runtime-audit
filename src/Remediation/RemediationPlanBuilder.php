@@ -254,9 +254,9 @@ final class RemediationPlanBuilder
             $basisReason = SafeText::plain($basisFactValue['reason'], 512);
         }
 
-        $vendorFixedBuild = isset($duplicateAssessmentBasisKeys[$assessmentBasisKey])
+        $vendorFixedBuild = isset($duplicateAssessmentBasisKeys[$assessmentBasisKey]) || !$hasMatchingPatchBasis || $patchStatus !== 'potentially_affected'
             ? null
-            : self::vendorFixedBuild($advisory, $basisFactValue);
+            : self::vendorFixedBuild($advisory, $basisFactValue, $factsById, $factsByKey, $validPatchEvidenceIds);
 
         $identity = SubjectIdentity::resolveIndexed($factsByKey, $subjectId);
         // Identity facts identify the subject; they do not establish the patch verdict.
@@ -505,15 +505,31 @@ final class RemediationPlanBuilder
 
     /**
      * The fixed build of the catalogued vendor rule this assessment rests on. The version always
-     * comes from the loaded catalog, never from the report: the report's basis only selects the
-     * rule (vendor, release, source and revision), and anything ambiguous names no build.
+     * comes from the loaded catalog, never from the report. The cited basis selects the rule
+     * (vendor, release, source and revision), and the rule must also name the subject's cited
+     * package on the same PHP branch, so an edited basis cannot point at another release's or
+     * branch's build. Anything ambiguous names no build.
      *
      * @param AdvisoryDefinition|null $advisory
+     * @param array<string, ReportFact> $factsById
+     * @param array<string, ReportFact> $factsByKey
+     * @param list<string> $citedFactIds
      * @return array{version: string, vendor: string}|null
      */
-    private static function vendorFixedBuild(?array $advisory, mixed $basis): ?array
+    private static function vendorFixedBuild(?array $advisory, mixed $basis, array $factsById, array $factsByKey, array $citedFactIds): ?array
     {
         if ($advisory === null || !is_array($basis) || ($basis['patch_basis'] ?? null) !== 'vendor_rule') {
+            return null;
+        }
+        $packageFactId = $basis['package_fact_id'] ?? null;
+        if (!is_string($packageFactId) || !in_array($packageFactId, $citedFactIds, true)
+            || preg_match('/\Apackage\.([0-9]+)\.version\z/', $factsById[$packageFactId]['key'], $matches) !== 1) {
+            return null;
+        }
+        $packageVersion = $factsById[$packageFactId]['value'];
+        $packageName = $factsByKey['package.' . $matches[1] . '.name']['value'] ?? null;
+        $packageBranch = self::versionBranch($packageVersion);
+        if (!is_string($packageName) || $packageBranch === null) {
             return null;
         }
         $found = null;
@@ -521,7 +537,9 @@ final class RemediationPlanBuilder
             if ($rule['vendor'] !== ($basis['vendor'] ?? null)
                 || $rule['release'] !== ($basis['release'] ?? null)
                 || $rule['source_url'] !== ($basis['source_url'] ?? null)
-                || $rule['revision'] !== ($basis['revision'] ?? null)) {
+                || $rule['revision'] !== ($basis['revision'] ?? null)
+                || !in_array($packageName, $rule['package_names'], true)
+                || self::versionBranch($rule['fixed_version']) !== $packageBranch) {
                 continue;
             }
             if ($found !== null && $found['version'] !== $rule['fixed_version']) {
@@ -532,6 +550,16 @@ final class RemediationPlanBuilder
 
         // Package versions only (Debian's "~", RPM's "_"), so the text cannot carry markup or a command.
         return $found !== null && preg_match('/\A[0-9][A-Za-z0-9.+~:_-]{0,127}\z/', $found['version']) === 1 ? $found : null;
+    }
+
+    /** The PHP branch ("8.2") of a package version, as the evaluator matches rules to packages. */
+    private static function versionBranch(mixed $version): ?string
+    {
+        if (!is_string($version) || preg_match('/\A(?:[0-9]+:)?([0-9]+\.[0-9]+)\./', trim($version), $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
     }
 
     /**

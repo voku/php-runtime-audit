@@ -918,6 +918,104 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertGreaterThan(0, $sections, 'the fixture has upgrade sections whose reasons carried a configuration note');
     }
 
+    /** @return iterable<string, array{array<string, string>}> */
+    public static function basisRedirections(): iterable
+    {
+        yield 'another release of the same vendor' => [['release' => 'trixie']];
+        yield 'another release, source and revision (the trixie rule)' => [['release' => 'trixie', '__trixie_rule__' => '1']];
+    }
+
+    /** @param array<string, string> $changes */
+    #[DataProvider('basisRedirections')]
+    public function test_an_edited_basis_cannot_point_the_build_at_another_release_or_branch(array $changes): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $trixieRules = [];
+        foreach ($catalog->advisories as $advisory) {
+            foreach ($advisory['vendor_rules'] as $rule) {
+                if ($rule['vendor'] === 'debian' && $rule['release'] === 'trixie') {
+                    $trixieRules[$advisory['cve']] = $rule;
+                }
+            }
+        }
+        $inventory = $this->collectInventory('debian-fpm-vulnerable');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, $catalog));
+        $records = $report['records'];
+        $redirected = 0;
+        foreach ($records as $recordIndex => $record) {
+            if (!is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && is_string($fact['key'] ?? null)
+                    && preg_match('/\Aadvisory\.(CVE-[0-9]+-[0-9]+)\..+\.assessment_basis\z/', $fact['key'], $matches) === 1
+                    && isset($trixieRules[$matches[1]])) {
+                    $basis = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
+                    self::assertIsArray($basis);
+                    $basis['release'] = $changes['release'];
+                    if (isset($changes['__trixie_rule__'])) {
+                        $basis['source_url'] = $trixieRules[$matches[1]]['source_url'];
+                        $basis['revision'] = $trixieRules[$matches[1]]['revision'];
+                    }
+                    $fact['value'] = $basis;
+                    ++$redirected;
+                }
+                $facts[] = $fact;
+            }
+            $records[$recordIndex]['facts'] = $facts;
+        }
+        self::assertGreaterThan(0, $redirected);
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder($catalog))->build($report);
+
+        foreach ($plan->actions as $action) {
+            if (isset($trixieRules[$action->cve])) {
+                self::assertNotSame($trixieRules[$action->cve]['fixed_version'], $action->fixedBuild, 'a php8.2 package is never sent to the php8.4 build');
+                self::assertStringNotContainsString('deb13', $action->action);
+            }
+        }
+        self::assertStringNotContainsString('deb13u1 or later', (new RemediationReportMarkdownRenderer())->render($plan));
+    }
+
+    public function test_both_forms_of_the_configuration_note_are_split_from_the_reason(): void
+    {
+        $action = static fn(string $cve, string $reason): RemediationAction => new RemediationAction(
+            'action-' . $cve,
+            'package-aaaa',
+            'Installed package php8.2-fpm',
+            $cve,
+            'Title ' . $cve,
+            RemediationActionKind::UpgradePackage,
+            'why',
+            [],
+            [],
+            'Upgrade.',
+            'risk',
+            'rollback',
+            'verify',
+            [],
+            true,
+            reason: $reason,
+        );
+        $patch = 'The running web worker maps to a vendor package below the sourced fixed build for the identified release.';
+        $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, [
+            $action('CVE-2026-90001', $patch . ' Configuration exposure (assessed separately, also needs investigation): One or more inspected settings are risky.'),
+            $action('CVE-2026-90002', $patch),
+            $action('CVE-2026-90003', $patch . ' Configuration exposure (assessed separately): No PHP web runtime was identified.'),
+        ], []));
+
+        $why = substr($markdown, (int) strpos($markdown, "**WHY**\n"));
+        $why = substr($why, 0, (int) strpos($why, "\n\n"));
+        self::assertSame([
+            '**WHY**',
+            '- ' . $patch,
+            '- Configuration exposure (assessed separately, also needs investigation): One or more inspected settings are risky.',
+            '- Configuration exposure (assessed separately): No PHP web runtime was identified.',
+        ], explode("\n", $why));
+    }
+
     private function buildPlanFor(string $fixture): RemediationPlan
     {
         $inventory = $this->collectInventory($fixture);
