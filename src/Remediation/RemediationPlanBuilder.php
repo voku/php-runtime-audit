@@ -77,7 +77,7 @@ final class RemediationPlanBuilder
                     // Pick the cause by the collector's exact gap text; any other text (an older or
                     // edited report) keeps the wording that names both causes.
                     $warnings[] = match ($entry['gap'] ?? null) {
-                        RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: /usr/bin/setpriv or /usr/bin/unshare is missing, so patch status is unknown. Install util-linux (Alpine: util-linux-misc) and run as root, or use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so patch status is unknown. Install util-linux; on Alpine, use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                         RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed (most often user namespaces were refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                         default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                     };

@@ -606,7 +606,7 @@ final class RemediationPlanBuilderTest extends TestCase
     public static function sandboxCauses(): iterable
     {
         yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed (most often user namespaces were refused)'];
-        yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Install util-linux (Alpine: util-linux-misc)'];
+        yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Install util-linux; on Alpine, use a container with --network none'];
     }
 
     #[DataProvider('sandboxCauses')]

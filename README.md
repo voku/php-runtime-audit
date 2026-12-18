@@ -38,7 +38,7 @@ Run it as the account that can read the system's process and package information
 
 Every command the collector runs (the PHP probes and the package query) runs in a fresh user and network namespace that it creates with `/usr/bin/setpriv` and `/usr/bin/unshare` from util-linux (`--no-new-privs`, then `--user --map-root-user --net`). A process that is already isolated (only a loopback interface, no-new-privileges set, and neither `CAP_NET_ADMIN` nor `CAP_SYS_ADMIN`) runs the commands directly, without that sandbox. Otherwise, if the sandbox cannot be created, no command is run: the report has no runtime or package facts from commands, patch status stays unknown, and `REPORT.md` says why under *Report warnings* (coverage entry `runtime.command_isolation`). It names one of two causes:
 
-- `setpriv` or `unshare` is missing: install util-linux (on Alpine, `util-linux-misc`).
+- `/usr/bin/setpriv` or `/usr/bin/unshare` is missing or not executable: on Debian, Ubuntu and RHEL, install util-linux. Alpine puts `setpriv` only in `/bin` (busybox or its `setpriv` package), never at `/usr/bin/setpriv`, so on Alpine use the container below.
 - The sandbox self-test exited non-zero. Usually user namespaces were refused, for example by Docker's default seccomp profile in a container with network access, or by a host policy such as Ubuntu's restriction of unprivileged user namespaces. Any other clean non-zero exit is reported the same way.
 
 A self-test that times out, is cut off or cannot start is inconclusive and gives no warning: each command still runs in its own sandbox and fails closed. Facts read from `/proc` and from configuration files are collected either way.

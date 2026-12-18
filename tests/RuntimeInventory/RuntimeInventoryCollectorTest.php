@@ -600,7 +600,7 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'setpriv or unshare is not installed' => [
             SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING,
             RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP,
-            ['/usr/bin/setpriv or /usr/bin/unshare is missing', 'Install util-linux (on Alpine: util-linux-misc)', 'as root on the host'],
+            ['/usr/bin/setpriv or /usr/bin/unshare is missing or not executable', 'On Debian, Ubuntu and RHEL, install util-linux', 'never at /usr/bin/setpriv', 'as root on the host'],
         ];
         yield 'the query failed inside the sandbox' => ['network isolation or isolated command failed; facts are unavailable', null, []];
     }
