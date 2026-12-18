@@ -14,6 +14,7 @@ namespace voku\PhpRuntimeAudit\Remediation;
 final class RemediationReportMarkdownRenderer
 {
     private const MAX_REASONS = 6;
+    private const MAX_SUMMARY_CAUSES = 3;
 
     /** Kinds in the order a reader should act on them. */
     private const KIND_ORDER = [
@@ -88,7 +89,7 @@ final class RemediationReportMarkdownRenderer
                 $counts['review'],
                 $counts['no_verdict'],
                 $counts['fixed'],
-                SafeText::markdown($recommendation, 256),
+                SafeText::markdown($recommendation, 640),
             );
         }
 
@@ -168,6 +169,7 @@ final class RemediationReportMarkdownRenderer
             return 'Identify which PHP runtime serves this host, then re-run the audit';
         }
         if (($counts['no_verdict'] ?? 0) > 0) {
+            /** @var array<string, non-empty-list<RemediationAction>> $reasons */
             $reasons = [];
             foreach ($actions as $action) {
                 if (self::bucket($action->kind) === 'no_verdict') {
@@ -179,18 +181,33 @@ final class RemediationReportMarkdownRenderer
                         // branch is also missing from advisories published before it existed.
                         $reasons[($counts['fixed'] ?? 0) === 0 && ($counts['upgrade'] ?? 0) === 0
                             ? 'no advisory in this pack lists a fix for the PHP ' . $branch[1] . ' branch, which may be end of life; consider moving to a supported PHP branch'
-                            : 'these advisories list no fix for the PHP ' . $branch[1] . ' branch, so whether it is affected is not encoded'] = true;
+                            : 'these advisories list no fix for the PHP ' . $branch[1] . ' branch, so whether it is affected is not encoded'][] = $action;
                         continue;
                     }
                     $clauses = preg_split('/(?<=[.;])\s/', $reason, 2);
-                    $reasons[rtrim(is_array($clauses) ? $clauses[0] : '', '.;')] = true;
+                    $reasons[rtrim(is_array($clauses) ? $clauses[0] : '', '.;')][] = $action;
                 }
             }
 
+            if (count($reasons) === 1) {
+                return sprintf('No change proposed: the evidence cannot decide %d advisories: %s', $counts['no_verdict'], lcfirst((string) array_key_first($reasons)));
+            }
+            // Several causes: name the most frequent ones with their counts, so the operator sees
+            // which gap dominates without opening every section.
+            uasort($reasons, static fn(array $a, array $b): int => count($b) <=> count($a));
+            $named = [];
+            $shown = 0;
+            foreach (array_slice($reasons, 0, self::MAX_SUMMARY_CAUSES, true) as $cause => $causeActions) {
+                $named[] = sprintf('%d: %s', count($causeActions), lcfirst((string) $cause));
+                $shown += count($causeActions);
+            }
+            $rest = $counts['no_verdict'] - $shown;
+
             return sprintf(
-                'No change proposed: the evidence cannot decide %d advisories%s',
+                'No change proposed: the evidence cannot decide %d advisories (%s%s)',
                 $counts['no_verdict'],
-                count($reasons) === 1 ? ': ' . lcfirst((string) array_key_first($reasons)) : '; see the reasons in its sections',
+                implode('; ', $named),
+                $rest > 0 ? sprintf('; %d more for other reasons, see Details', $rest) : '',
             );
         }
 

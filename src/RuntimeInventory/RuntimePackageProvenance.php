@@ -53,7 +53,41 @@ final class RuntimePackageProvenance
         if ($path === null || preg_match('~\A/usr/sbin/php-fpm([0-9]+\.[0-9]{1,2})\z~', $path, $match) !== 1) {
             return $unknown('unsupported_executable_path');
         }
-        $name = 'php' . $match[1] . '-fpm';
+
+        return $this->verifyPackageFile($packages, 'php' . $match[1] . '-fpm', $path, $procBase);
+    }
+
+    /**
+     * A CLI binary is not a running process, so its proof binds the on-disk file that the next
+     * invocation executes: the package must be installed at the inventoried version and the
+     * file's checksum must match that package's own md5sums entry. A symlinked or unmapped path
+     * stays unverified rather than being attributed to a guessed package.
+     *
+     * @param list<array{name: string, version: string}> $packages
+     * @return array{provenance: PackageProvenance, sources: list<ProvenanceSource>}
+     */
+    public function checkCliBinary(?string $distribution, ?string $manager, array $packages, ?string $path): array
+    {
+        if (!in_array($distribution, ['debian', 'ubuntu'], true) || $manager !== 'dpkg') {
+            return ['provenance' => self::unknown('unsupported_package_integrity'), 'sources' => []];
+        }
+        if ($path === null || preg_match('~\A/usr/bin/php([0-9]+\.[0-9]{1,2})\z~', $path, $match) !== 1) {
+            return ['provenance' => self::unknown('unsupported_executable_path'), 'sources' => []];
+        }
+
+        return $this->verifyPackageFile($packages, 'php' . $match[1] . '-cli', $path, null);
+    }
+
+    /**
+     * Shared dpkg ownership proof for one file of one named package. With a process base the
+     * loaded executable must also be the same file; without one the on-disk file is the subject.
+     *
+     * @param list<array{name: string, version: string}> $packages
+     * @return array{provenance: PackageProvenance, sources: list<ProvenanceSource>}
+     */
+    private function verifyPackageFile(array $packages, string $name, string $path, ?string $procBase): array
+    {
+        $unknown = static fn(string $reason): array => ['provenance' => self::unknown($reason), 'sources' => []];
         $matching = array_values(array_filter($packages, static fn(array $package): bool => $package['name'] === $name));
         if (count($matching) !== 1) {
             return $unknown('package_identity_unavailable');
@@ -114,26 +148,30 @@ final class RuntimePackageProvenance
         if (count($expected) !== 1) {
             return $unknown('package_ownership_ambiguous');
         }
-        if (!$this->safeRegularPath($path) || !$this->safeRegularPath($procBase, true)
-            || !is_link($this->rootPath($procBase . '/exe'))) {
+        if (!$this->safeRegularPath($path) || ($procBase !== null
+            && (!$this->safeRegularPath($procBase, true) || !is_link($this->rootPath($procBase . '/exe'))))) {
             return $unknown('executable_identity_unavailable');
         }
         $installed = $this->fingerprint($this->rootPath($path));
-        $loaded = $this->fingerprint($this->rootPath($procBase . '/exe'));
         $sources = [
             ['locator' => '/var/lib/dpkg/status', 'content' => $status],
             ['locator' => (string) array_key_first($checksums), 'content' => $contents],
             ['locator' => $path . ':fingerprint', 'content' => $installed === null ? null : json_encode($installed, JSON_THROW_ON_ERROR)],
-            ['locator' => $procBase . '/exe:fingerprint', 'content' => $loaded === null ? null : json_encode($loaded, JSON_THROW_ON_ERROR)],
         ];
+        $loadedMatches = true;
+        if ($procBase !== null) {
+            $loaded = $this->fingerprint($this->rootPath($procBase . '/exe'));
+            $sources[] = ['locator' => $procBase . '/exe:fingerprint', 'content' => $loaded === null ? null : json_encode($loaded, JSON_THROW_ON_ERROR)];
+            $loadedMatches = $loaded !== null && $installed === $loaded;
+        }
         $proof = self::unknown('binary_integrity_unavailable');
-        if ($installed !== null && $loaded !== null && $installed === $loaded && $installed['md5'] === $expected[0]) {
+        if ($installed !== null && $loadedMatches && $installed['md5'] === $expected[0]) {
             $proof = [
                 'verified' => true,
                 'package_name' => $name,
                 'package_version' => $version,
                 'executable_path' => $path,
-                'method' => 'dpkg_md5sums_loaded_executable',
+                'method' => $procBase !== null ? 'dpkg_md5sums_loaded_executable' : 'dpkg_md5sums_installed_file',
                 'reason' => 'local_package_integrity_matched',
                 'trust_boundary' => 'local_package_database',
                 'evidence_source_ids' => [],

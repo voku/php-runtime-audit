@@ -3,9 +3,42 @@
     "candidate_revision": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-18T00:22:58+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:22:58+00:00",
+                "artifact_references": [],
+                "candidate_revision": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
+                "context_id": "claude-main",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:822ec280",
+                "summary": "Located: CLI runtimes are collected in RuntimeInventoryCollector::collectCliRuntimes (binary_path = discovered executable, e.g. /usr/bin/php8.3) without any provenance; FPM worker provenance comes from RuntimePackageProvenance::check (dpkg status + /var/lib/dpkg/info/<pkg>.md5sums + loaded /proc/<pid>/exe fingerprint, FPM paths only). AdvisoryEvaluator builds CLI targets with provenance_verified=false and package php<X.Y>-cli via cliPackageName. Package subjects come from isRuntimePackageName, which accepts any package named in any vendor rule (RHEL rule lists php-common, so Debian/Ubuntu php-common becomes a subject); matchingVendorRule compares rule vendor to inventory distribution. REPORT.md summary collapses multiple no-verdict causes to 'see the reasons in its sections' (RemediationReportMarkdownRenderer::recommendation). SafeText::markdown escapes -()#+!{}~ in all plain text; structure-relevant characters are \\ ` * _ [ ] < > | ~.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],

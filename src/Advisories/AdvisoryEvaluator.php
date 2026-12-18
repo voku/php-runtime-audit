@@ -634,12 +634,20 @@ final class AdvisoryEvaluator
                 'package_version' => $package['version'] ?? null,
                 'source_fact_id' => $this->factId($facts, 'runtime.cli.' . $runtimeIndex . '.version'),
                 'package_fact_id' => $package['fact_id'] ?? null, 'deleted' => false,
-                'provenance_verified' => false, 'provenance_fact_id' => null,
+                // The collector's dpkg proof must name this package, at the inventoried version,
+                // for this exact binary; anything else leaves the CLI's patch status unknown.
+                'provenance_verified' => $package !== null
+                    && is_array($cliProvenance = $runtime['package_provenance'] ?? null)
+                    && ($cliProvenance['verified'] ?? false) === true
+                    && ($cliProvenance['package_name'] ?? null) === $packageName
+                    && ($cliProvenance['package_version'] ?? null) === $package['version']
+                    && ($cliProvenance['executable_path'] ?? null) === $runtime['binary_path'],
+                'provenance_fact_id' => $this->factId($facts, 'runtime.cli.' . $runtimeIndex . '.package_provenance'),
             ];
         }
 
         foreach ($packages as $index => $package) {
-            if (!$this->isRuntimePackageName($package['name'], $advisories)) {
+            if (!$this->isRuntimePackageName($package['name'], $advisories, is_string($inventory['distribution'] ?? null) ? $inventory['distribution'] : null)) {
                 continue;
             }
             $architecture = $package['architecture'] ?? null;
@@ -715,7 +723,7 @@ final class AdvisoryEvaluator
     }
 
     /** @phpstan-param list<AdvisoryDefinition> $advisories */
-    private function isRuntimePackageName(string $name, array $advisories): bool
+    private function isRuntimePackageName(string $name, array $advisories, ?string $distribution): bool
     {
         if (preg_match('/\Aphp[0-9]{2,3}-php-(?:cli|fpm|cgi)\z/', $name) === 1
             || preg_match('/\Aphp(?:[0-9]+(?:\.[0-9]+)?|[0-9]{2,3})?-(?:cli|fpm|cgi)\z/', $name) === 1
@@ -724,9 +732,23 @@ final class AdvisoryEvaluator
             return true;
         }
 
+        // A rule's package names describe its own vendor's packaging: RHEL's php-common carries the
+        // runtime, Debian/Ubuntu's php-common is a shared-files package. On a distribution the
+        // catalog has rules for, only that vendor's rules name runtime packages; elsewhere every
+        // rule still counts, so an unrecognised distribution keeps its package subjects visible.
+        $ruleVendors = [];
         foreach ($advisories as $advisory) {
             foreach ($advisory['vendor_rules'] as $rule) {
-                if (in_array($name, $rule['package_names'], true)) {
+                $ruleVendors[$rule['vendor']] = true;
+            }
+        }
+        if ($distribution !== null && !isset($ruleVendors[$distribution])) {
+            $distribution = null;
+        }
+        foreach ($advisories as $advisory) {
+            foreach ($advisory['vendor_rules'] as $rule) {
+                if (($distribution === null || $rule['vendor'] === $distribution)
+                    && in_array($name, $rule['package_names'], true)) {
                     return true;
                 }
             }
