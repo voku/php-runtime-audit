@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "verify",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -466,6 +466,50 @@
                 "summary": "CLI verified_fixed wording fix verified in code and on the live Ubuntu 24.04 host; budget ordering, vendor scoping, multi-cause counts, SafeText escaping and test coupling checked; phpunit 491 OK.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:53:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:53:30+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:647be4e634d1bd7d54018a085c25be3e4bcaaec473e896983b2ea626062b6e85",
+                    "execution-evidence:sha256:d7a48ad216b367736407809e16f7607a0ca2fb6f54a9d92390e09da5c10ca951",
+                    "execution-evidence:sha256:753deaeec56c65ebdc6c53602d2860ee3861f276a5309fdbb321badbc2ae8dea",
+                    "execution-evidence:sha256:6c75ef3d9e0914409d03cf8ec1d22c41852c6a6a9f56aeb71118d004f122d5e3"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:74280f5d77e52809dd0dbd3f00d570c0d222349e",
+                "consistency_references": [
+                    "execution-evidence:sha256:1f5748caa193be1fb9b4483ddf9a3808b8cacb35840e8e836936ef0fa656541b"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:2f5905039b0442b5e596477ec41525f0ba11a1a08f522a43e99637799d15a064",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965219378394009307: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965219378394009307 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965219378394009307:04a4f90ce5331662 binds active Session 2026-12-18-pra-8965219378394009307-r2-80b209af to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965219378394009307 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": [
+                    "execution-evidence:sha256:647be4e634d1bd7d54018a085c25be3e4bcaaec473e896983b2ea626062b6e85",
+                    "execution-evidence:sha256:d7a48ad216b367736407809e16f7607a0ca2fb6f54a9d92390e09da5c10ca951",
+                    "execution-evidence:sha256:753deaeec56c65ebdc6c53602d2860ee3861f276a5309fdbb321badbc2ae8dea",
+                    "execution-evidence:sha256:6c75ef3d9e0914409d03cf8ec1d22c41852c6a6a9f56aeb71118d004f122d5e3"
+                ]
             }
         }
     ],
