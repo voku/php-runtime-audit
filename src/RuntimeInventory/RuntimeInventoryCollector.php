@@ -32,10 +32,10 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 final class RuntimeInventoryCollector
 {
     /** The sandbox tools exist, but establishing the sandbox failed (a clean non-zero self-test exit). */
-    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: its self-test exited non-zero, most often because user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces. Run the audit as root on the host, or in a container started with --network none and --security-opt no-new-privileges.';
+    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: its self-test exited non-zero, most often because user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces, or because /usr/bin/setpriv is busybox (Alpine with a merged /usr), which cannot run it. Run the audit as root on the host with util-linux, or in a container started with --network none and --security-opt no-new-privileges.';
 
     /** /usr/bin/setpriv or /usr/bin/unshare is not installed (or not executable), so no sandbox was attempted. */
-    public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv only in /bin (busybox or its setpriv package), never at /usr/bin/setpriv, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
+    public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv in /bin (busybox or its setpriv package), not at /usr/bin/setpriv unless /usr is merged, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
 
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;

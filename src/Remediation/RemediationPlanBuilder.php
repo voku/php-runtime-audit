@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Remediation;
 
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
+use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
@@ -507,8 +508,9 @@ final class RemediationPlanBuilder
      * The fixed build of the catalogued vendor rule this assessment rests on. The version always
      * comes from the loaded catalog, never from the report. The cited basis selects the rule
      * (vendor, release, source and revision), and the rule must also name the subject's cited
-     * package on the same PHP branch, so an edited basis cannot point at another release's or
-     * branch's build. Anything ambiguous names no build.
+     * package on the same PHP branch, so an edited basis cannot point at another branch's or
+     * package's build; on Debian and Ubuntu the build must also be above the installed one.
+     * Anything ambiguous names no build.
      *
      * @param AdvisoryDefinition|null $advisory
      * @param array<string, ReportFact> $factsById
@@ -549,7 +551,18 @@ final class RemediationPlanBuilder
         }
 
         // Package versions only (Debian's "~", RPM's "_"), so the text cannot carry markup or a command.
-        return $found !== null && preg_match('/\A[0-9][A-Za-z0-9.+~:_-]{0,127}\z/', $found['version']) === 1 ? $found : null;
+        if ($found === null || preg_match('/\A[0-9][A-Za-z0-9.+~:_-]{0,127}\z/', $found['version']) !== 1) {
+            return null;
+        }
+        // An upgrade target must be above what is installed. Where builds can be ordered (dpkg), a
+        // rule selected by an edited basis for another release of the same branch could otherwise
+        // name a lower build; elsewhere the release and package checks above are all there is.
+        if (in_array($found['vendor'], ['debian', 'ubuntu'], true)
+            && (!is_string($packageVersion) || DpkgVersion::compare($packageVersion, $found['version']) !== -1)) {
+            return null;
+        }
+
+        return $found;
     }
 
     /** The PHP branch ("8.2") of a package version, as the evaluator matches rules to packages. */

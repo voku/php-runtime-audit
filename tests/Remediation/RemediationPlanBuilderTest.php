@@ -979,6 +979,42 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertStringNotContainsString('deb13u1 or later', (new RemediationReportMarkdownRenderer())->render($plan));
     }
 
+    public function test_a_build_at_or_below_the_installed_dpkg_build_is_never_named(): void
+    {
+        // Two releases can ship one branch (Ubuntu resolute and stonking both ship PHP 8.5), so an
+        // edited basis can select a rule whose build is lower than what is installed. An
+        // installed build above every rule stands in for that: no build may be named.
+        $inventory = $this->collectInventory('debian-fpm-vulnerable');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $records = $report['records'];
+        $raised = 0;
+        foreach ($records as $recordIndex => $record) {
+            if (!is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && is_string($fact['key'] ?? null) && preg_match('/\Apackage\.[0-9]+\.version\z/', $fact['key']) === 1) {
+                    $fact['value'] = '8.2.99-1~deb12u1';
+                    ++$raised;
+                }
+                $facts[] = $fact;
+            }
+            $records[$recordIndex]['facts'] = $facts;
+        }
+        self::assertGreaterThan(0, $raised);
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+
+        $upgrades = array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->kind === RemediationActionKind::UpgradePackage));
+        self::assertNotSame([], $upgrades, 'the edited report keeps its potentially_affected verdicts');
+        foreach ($upgrades as $action) {
+            self::assertNull($action->fixedBuild, $action->cve . ' names no build below the installed one');
+        }
+        self::assertStringNotContainsString('or later', (new RemediationReportMarkdownRenderer())->render($plan));
+    }
+
     public function test_both_forms_of_the_configuration_note_are_split_from_the_reason(): void
     {
         $action = static fn(string $cve, string $reason): RemediationAction => new RemediationAction(
