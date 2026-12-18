@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:924023d17f2b86fb0e035703684c511c3a0cee53",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:99d9b9abe45499a9779b7fb7aa1a9ab5b0e30dec98bd7b904d1740ff143913ed",
     "history": [
         {
@@ -122,6 +122,66 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:cb41f6ef",
                 "summary": "Implemented all six card items in commits 9daa79e and 445ae0c: distinct ERROR_SANDBOX_TOOLS_MISSING error with its own gap and warning (util-linux / util-linux-misc), refused-namespace gap reworded to the self-test cause; SystemProcessRunner::sandboxedArgv used by the self-test and run(); catalogued vendor fixed build named in upgrade_package action, fixed_build JSON, summary, ACTION and per-advisory lines (dpkg-ordered on debian/ubuntu, otherwise only when equal); WHY splits the configuration-exposure note; ID_LIKE debian/ubuntu derivatives get the metapackage exclusion; summarize.php allowlists runtime.command_isolation; README/CHANGELOG. composer test 532 OK (1 skip: tools present), analyse OK, format-check OK, disposable checks exit 0 (first run hit a readiness race on apache-8.4, rerun passed); Alpine container with network confirmed the new gap and REPORT.md warning.",
+                "task_id": "PRA-8965219841647548450",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T06:50:09+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T06:50:09+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:5abef93ee361e6f4a021beb21cea0ba8869f690cf6cd9fe5758e0ba1e5c545d9",
+                    "execution-evidence:sha256:fe44cbaa458adcaf56eb34e932c7e1fabf11fd90f74c28e596a4a3fcd0fbe8a9",
+                    "execution-evidence:sha256:c3e0a083af29733f07bf5561ad1fb18fd9e977ddb030af436efa9377b4fa2e99",
+                    "execution-evidence:sha256:7e563fcf0a48e3ee977ef5efa47c645d14cc9e3c3eebd97a4c735c4913f1dc29",
+                    "execution-evidence:sha256:30d88e2ac7e02ce65a3ff61db1c9e997c718d038d311470cf980dc7c9c32e828",
+                    "execution-evidence:sha256:2c79e10b84483f5daec990f0ee93df4c95a49148ba84a647e624e70a15d83f9d",
+                    "execution-evidence:sha256:5768e2e5d800b81b2782cf4c181c257c46deee4dfe03d70c90455f7e4120891e",
+                    "execution-evidence:sha256:d87ebd7fadd2bf909be059a5fdf3cad7934b2b9d0a4a12843814ce56b385e466",
+                    "execution-evidence:sha256:fe482fba60eb6f5bc4e051e35288e9e5a83b00dbe33e27299615073ccfc262c2",
+                    "execution-evidence:sha256:ac141b034013f2ca8fd619495b102be0cfb26fe07fbc8615a4e708e2d93530a6",
+                    "execution-evidence:sha256:ea4dd57e89144c34565def685c51e420b0c101f187d4f60b802f4706711b07d9",
+                    "execution-evidence:sha256:9bf9bfd065c180cfe211574ef10ac3cb21d04516721f43d656161650d3e6b37f",
+                    "execution-evidence:sha256:c691012cddf7969bdf11c60d1745aad5b3ba36dc7a160e08316fd91d1e7a6ab5"
+                ],
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:924023d17f2b86fb0e035703684c511c3a0cee53",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:99d9b9abe45499a9779b7fb7aa1a9ab5b0e30dec98bd7b904d1740ff143913ed",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219841647548450:893f8d7f98fa37c8",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219841647548450",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:5abef93ee361e6f4a021beb21cea0ba8869f690cf6cd9fe5758e0ba1e5c545d9",
+                    "execution-evidence:sha256:fe44cbaa458adcaf56eb34e932c7e1fabf11fd90f74c28e596a4a3fcd0fbe8a9",
+                    "execution-evidence:sha256:c3e0a083af29733f07bf5561ad1fb18fd9e977ddb030af436efa9377b4fa2e99",
+                    "execution-evidence:sha256:7e563fcf0a48e3ee977ef5efa47c645d14cc9e3c3eebd97a4c735c4913f1dc29",
+                    "execution-evidence:sha256:30d88e2ac7e02ce65a3ff61db1c9e997c718d038d311470cf980dc7c9c32e828",
+                    "execution-evidence:sha256:2c79e10b84483f5daec990f0ee93df4c95a49148ba84a647e624e70a15d83f9d",
+                    "execution-evidence:sha256:5768e2e5d800b81b2782cf4c181c257c46deee4dfe03d70c90455f7e4120891e",
+                    "execution-evidence:sha256:d87ebd7fadd2bf909be059a5fdf3cad7934b2b9d0a4a12843814ce56b385e466",
+                    "execution-evidence:sha256:fe482fba60eb6f5bc4e051e35288e9e5a83b00dbe33e27299615073ccfc262c2",
+                    "execution-evidence:sha256:ac141b034013f2ca8fd619495b102be0cfb26fe07fbc8615a4e708e2d93530a6",
+                    "execution-evidence:sha256:ea4dd57e89144c34565def685c51e420b0c101f187d4f60b802f4706711b07d9",
+                    "execution-evidence:sha256:9bf9bfd065c180cfe211574ef10ac3cb21d04516721f43d656161650d3e6b37f",
+                    "execution-evidence:sha256:c691012cddf7969bdf11c60d1745aad5b3ba36dc7a160e08316fd91d1e7a6ab5"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:924023d17f2b86fb0e035703684c511c3a0cee53",
+                "context_id": "reviewer-correctness-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:99d9b9abe45499a9779b7fb7aa1a9ab5b0e30dec98bd7b904d1740ff143913ed",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965219841647548450:893f8d7f98fa37c8",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:46959201",
+                "summary": "Fresh correctness reviewer: one medium finding. The renderer splits WHY reasons only on ' Configuration exposure (assessed separately): ', but AdvisoryEvaluator.php:1319 appends ' Configuration exposure (assessed separately, also needs investigation): ' for potentially_affected runtimes with risky configuration, so the upgrade_package WHY still lists the reason twice (reproduced with synthetic-debian-integrity plus risky FPM session settings). Everything else checked out.",
                 "task_id": "PRA-8965219841647548450",
                 "validation_references": []
             }
