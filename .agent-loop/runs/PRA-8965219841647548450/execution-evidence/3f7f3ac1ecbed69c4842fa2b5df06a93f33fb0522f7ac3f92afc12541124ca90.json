@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:94dd7137d1f95b0763be238f35b7d9887754e2d0:6784c4ba56102820ebdf07da04021dc1afba3e5c",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:b10ae819c7dfea1b19f4c50960caa887d55e69c02d9fa9842237242ccb0e1f03",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T07:48:38+00:00",
+    "reference": "execution-evidence:sha256:3f7f3ac1ecbed69c4842fa2b5df06a93f33fb0522f7ac3f92afc12541124ca90",
+    "run_id": "run:PRA-8965219841647548450:8a0857d55d8f3f63",
+    "schema_version": "1.0",
+    "source_digest": "sha256:7fde29e61edf7084de2297160c22653a4e832f283778de1a52748b2318aed591",
+    "source_reference": "workspace-file:src/Advisories/AdvisoryEvaluator.php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-8965219841647548450"
+}
