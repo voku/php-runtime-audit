@@ -1,0 +1,51 @@
+{
+    "acceptance_criteria": [
+        "SystemProcessRunner self-tests the sandbox once per instance (setpriv --version inside the same unshare boundary); when that fails, every command returns the existing 'network isolation is unavailable; command was not executed' error without being executed, so the collector records error_category network_isolation_unavailable.",
+        "When any command result is network_isolation_unavailable, the inventory carries a blocked runtime.command_isolation coverage entry whose gap says commands were not run because kernel network isolation could not be established (for example a container seccomp profile blocking user namespaces) and to re-run on the host or in a container started with --network none and --security-opt no-new-privileges; otherwise no such entry is added.",
+        "RemediationPlanBuilder adds a report warning naming that cause and fix when the runtime.command_isolation coverage entry is not attempted, so REPORT.md shows it under Report warnings; the no-runtime-subject fallback remains unknown (fail closed).",
+        "On debian and ubuntu, packages named exactly php-cli, php-fpm, php-cgi or libapache2-mod-php are not package subjects; on RHEL php-cli and on unknown distributions behaviour is unchanged; versioned packages (php8.2-cli, libapache2-mod-php8.2) remain subjects.",
+        "README documents running the audit in a container with --network none and --security-opt no-new-privileges and what the report says when the sandbox is unavailable; CHANGELOG has an Unreleased entry for both fixes."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "9991c47ef11633a3d4d4246f583c221912380813",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T02:21:36+00:00",
+    "goal": "When the command sandbox (unshare user+net namespace) cannot be created, run no command, name that cause and the fix in the inventory coverage and in the remediation report; and stop treating Debian/Ubuntu dependency metapackages (unversioned php-cli, php-fpm, php-cgi, libapache2-mod-php) as runtime package subjects.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Running any command without network isolation, or weakening NetworkIsolation's proof (--network none still also needs NoNewPrivs).",
+        "Changing RHEL/Alpine package subject selection, advisory data, verdict logic, or the upgrade-target wording and duplicated WHY line (separate follow-ups)."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/SystemProcessRunner.php",
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "src/Remediation/RemediationPlanBuilder.php",
+        "src/Advisories/AdvisoryEvaluator.php",
+        "tests/RuntimeInventory/SystemProcessRunnerTest.php",
+        "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "tests/Advisories/AdvisoryEvaluatorTest.php",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965215740384695462",
+    "updated_at": "2026-12-18T02:21:36+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
