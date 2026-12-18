@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
     "contract_revision": 2,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 1,
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -184,6 +184,68 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:6f5a0212",
                 "summary": "Fixed review finding F1: SafeText::markdown now always escapes a leading '-', so '--'/'---' after a list prefix cannot form a thematic break; added both cases (fail with the old pattern). composer test 490 OK, analyse OK, format-check OK, disposable runtime checks exit 0.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:44:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:44:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:0d6558ebe3a71051f8ec798105324e3197b09fb3fc5f8a0ccfe91880ccce1ce8",
+                    "execution-evidence:sha256:05f9ad3e48e141b8d688f3bebcf36c888bf5daa5df5434056b89de4c1fbad8cd",
+                    "execution-evidence:sha256:ee53037e7877750f0fc8bfcf11ceaf122052fea2554d9f15893f19dd390b8f71",
+                    "execution-evidence:sha256:771fa9ec65665d16192439f2634b5d5af6534be053deb43b15ee334b7e3d0ac3",
+                    "execution-evidence:sha256:248ca82c679fef0ad13c9d7f8cf058d583759bcd695ee3ec34445935d1ef7178",
+                    "execution-evidence:sha256:4d7294d13d611fd102a6a9e20c83979754c07ecfdb6e2809e3e7d5ef130102a4",
+                    "execution-evidence:sha256:08e382d4f583433ce12ebc1e38b0b5435cbef48cb4b1ae12cbc1b133ffd3f82c",
+                    "execution-evidence:sha256:924bdd9ef290b10d1fa40ff1722c0bc8325c3ece5b6a72750f80787133bd577b",
+                    "execution-evidence:sha256:918cf1193289e769ffde591ea5d77a32c24f16e8c05fd5fb88a1788f9d42bf6c",
+                    "execution-evidence:sha256:c289578466078fb13e26bca79bb7440ab3a80c9c54d26f59848b664bdfed3699",
+                    "execution-evidence:sha256:cd08c9f015cf07a5c2e097fcefe9b485e9d2b98f9c2a7419dd53f3421e728e75"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:0d6558ebe3a71051f8ec798105324e3197b09fb3fc5f8a0ccfe91880ccce1ce8",
+                    "execution-evidence:sha256:05f9ad3e48e141b8d688f3bebcf36c888bf5daa5df5434056b89de4c1fbad8cd",
+                    "execution-evidence:sha256:ee53037e7877750f0fc8bfcf11ceaf122052fea2554d9f15893f19dd390b8f71",
+                    "execution-evidence:sha256:771fa9ec65665d16192439f2634b5d5af6534be053deb43b15ee334b7e3d0ac3",
+                    "execution-evidence:sha256:248ca82c679fef0ad13c9d7f8cf058d583759bcd695ee3ec34445935d1ef7178",
+                    "execution-evidence:sha256:4d7294d13d611fd102a6a9e20c83979754c07ecfdb6e2809e3e7d5ef130102a4",
+                    "execution-evidence:sha256:08e382d4f583433ce12ebc1e38b0b5435cbef48cb4b1ae12cbc1b133ffd3f82c",
+                    "execution-evidence:sha256:924bdd9ef290b10d1fa40ff1722c0bc8325c3ece5b6a72750f80787133bd577b",
+                    "execution-evidence:sha256:918cf1193289e769ffde591ea5d77a32c24f16e8c05fd5fb88a1788f9d42bf6c",
+                    "execution-evidence:sha256:c289578466078fb13e26bca79bb7440ab3a80c9c54d26f59848b664bdfed3699",
+                    "execution-evidence:sha256:cd08c9f015cf07a5c2e097fcefe9b485e9d2b98f9c2a7419dd53f3421e728e75"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "context_id": "correctness-review-2-a936",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "observations": [
+                    "RemediationReportMarkdownRenderer.php:92 the 640-byte summary cap can drop the N-more tail when three causes are long",
+                    "SafeText.php:40 bare URLs and emails autolink and dollar-delimited text renders as math in GFM; predates this change",
+                    "RuntimeInventoryCollector.php:149 the CLI version probe runs before the binary is hashed",
+                    "AdvisoryEvaluator.php:639 CLI provenance is trusted from the inventory JSON, same model as FPM"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:8aee4f8f",
+                "summary": "Leading-dash fix verified; no structure injection beyond pre-existing autolinks and math; CLI provenance bound to its own package, version and path; vendor filter hides only RHEL-named packages on Debian/Ubuntu; summary counts consistent; phpunit 490 OK.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }
