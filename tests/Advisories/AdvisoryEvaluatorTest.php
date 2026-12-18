@@ -33,10 +33,21 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('unknown', $assessment['CVE-2026-115560']['patch_status']);
         self::assertSame('unknown', $assessment['CVE-2026-115560']['verdict']);
         self::assertSame('unknown', $assessment['CVE-2026-109618']['compromise_evidence']['status']);
-        // No vendor rule is sourced for the 2026-12-17 advisories, so none can be reported fixed.
+        // The 2026-12-17 advisories have a bookworm rule (8.2.37-1~deb12u1), but this worker's executable
+        // is not proven to come from its package, so it stays unknown; the 8.2.35 package subjects, which
+        // need no worker proof, are ordered below that rule.
         foreach (AdvisoryCatalog::load()->advisories as $advisory) {
             if ($advisory['revision'] === '2026-12-17') {
                 self::assertSame('unknown', $assessment[$advisory['cve']]['patch_status'], $advisory['cve']);
+                $packageAssessments = array_values(array_filter(
+                    $evaluation['assessments'],
+                    static fn(array $record): bool => str_starts_with($record['subject_id'], 'package-')
+                        && str_starts_with($record['record_id'], 'assessment:' . $advisory['cve'] . ':'),
+                ));
+                self::assertCount(2, $packageAssessments, $advisory['cve']);
+                foreach ($packageAssessments as $packageAssessment) {
+                    self::assertSame('potentially_affected', $packageAssessment['patch_status'], $advisory['cve']);
+                }
             }
         }
 

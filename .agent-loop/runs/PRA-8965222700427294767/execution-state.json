@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -140,6 +140,42 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:3b7b330a",
                 "summary": "15 Dec advisories each gain exactly the bookworm 8.2.37-1~deb12u1 and trixie 8.4.29-1~deb13u1 Debian rules, verified against security-tracker.debian.org (DLA-4993-1/DSA-6720-1); no other catalog change; limits OK (75/96 URLs, 88/256 facts); 499 tests pass, new tests fail on the old catalog.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:34:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:34:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3772b43ab8cea32c9ce0b9659c92ccbba94bebf5df6a498c27dfd7d3fdce212e"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3772b43ab8cea32c9ce0b9659c92ccbba94bebf5df6a498c27dfd7d3fdce212e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "blindspot-review-1-a122",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:09bf581c",
+                "summary": "tests/Advisories/AdvisoryEvaluatorTest.php:36 keeps the comment that no December vendor rule is sourced; its unknown assertion now passes only because the debian-fpm worker lacks provenance, so the test was not updated as acceptance criterion 3 requires. DSA-6720-1 and DLA-4993-1 verified dated 2026-12-17 on lists.debian.org.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
