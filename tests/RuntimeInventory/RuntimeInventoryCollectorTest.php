@@ -858,6 +858,8 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'sleeping worker: links denied, stat state S' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) S 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], true];
         yield 'readable but different mount namespace' => [[], ['ns/mnt' => 'mnt:[4026532999]'], false];
         yield 'readable but different namespace, exe denied' => [['exe'], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different namespace, exe and root denied' => [['exe', 'root'], ['ns/mnt' => 'mnt:[4026532999]'], false];
+        yield 'readable but different root, exe and ns/mnt denied' => [['exe', 'ns/mnt'], ['root' => 'fixture-root:another-root'], false];
     }
 
     /**
@@ -906,6 +908,56 @@ final class RuntimeInventoryCollectorTest extends TestCase
         } finally {
             $this->removeTemporaryTree($root);
         }
+    }
+
+    public function test_the_longest_possible_runtime_workers_gap_fits_the_coverage_schema(): void
+    {
+        $source = file_get_contents(dirname(__DIR__, 2) . '/src/RuntimeInventory/RuntimeInventoryCollector.php');
+        self::assertIsString($source);
+        self::assertSame(9, preg_match_all('/\$workerGaps\[\] = \'([^\']+)\';/', $source, $matches));
+        $sentences = $matches[1];
+        $sentences[] = RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP;
+        // workers.state is either unknown or partial, never both; "No PHP-FPM process" excludes every FPM sentence.
+        $unknownState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'could not be read completely')));
+        $partialState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'inaccessible or incomplete')));
+        self::assertCount(1, $unknownState);
+        self::assertCount(1, $partialState);
+        $longest = array_values(array_filter(
+            $sentences,
+            static fn(string $s): bool => !str_starts_with($s, 'No PHP-FPM process')
+                && $s !== (strlen($unknownState[0]) >= strlen($partialState[0]) ? $partialState[0] : $unknownState[0]),
+        ));
+        self::assertCount(8, $longest);
+
+        $schema = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/resources/schemas/evidence/v1/coverage.schema.json'), true);
+        self::assertIsArray($schema);
+        $limit = $this->schemaMaxLength($schema, 'gap');
+        self::assertSame(1000, $limit);
+        self::assertLessThanOrEqual($limit, strlen(implode(' ', $longest)), 'every worker gap sentence that can occur together must fit the coverage schema, or the inventory command exits without a report');
+    }
+
+    /** @param array<mixed> $node */
+    private function schemaMaxLength(array $node, string $property): ?int
+    {
+        foreach ($node as $key => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+            if ($key === $property) {
+                $alternatives = $value['oneOf'] ?? [];
+                foreach (is_array($alternatives) ? [$value, ...$alternatives] : [$value] as $candidate) {
+                    if (is_array($candidate) && is_int($candidate['maxLength'] ?? null)) {
+                        return $candidate['maxLength'];
+                    }
+                }
+            }
+            $found = $this->schemaMaxLength($value, $property);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     public function test_apache_module_deleted_paths_are_recorded_individually(): void

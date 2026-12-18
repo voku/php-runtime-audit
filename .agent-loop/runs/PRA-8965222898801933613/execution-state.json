@@ -1,0 +1,54 @@
+{
+    "attention": null,
+    "candidate_revision": "9a27d5344a8bae971fd7228b2c2b5de318b206ed",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T20:22:48+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T20:22:48+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:6f8457d510809f54bcb9dcb12763a8e5a170afa2dde23581e4f12c9501363d09",
+                    "execution-evidence:sha256:96d55b6707305f485570d5251e72a2b89a23bdda5440727e1917d44a72e5cb7c"
+                ],
+                "candidate_revision": "9a27d5344a8bae971fd7228b2c2b5de318b206ed",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222898801933613",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:6f8457d510809f54bcb9dcb12763a8e5a170afa2dde23581e4f12c9501363d09",
+                    "execution-evidence:sha256:96d55b6707305f485570d5251e72a2b89a23bdda5440727e1917d44a72e5cb7c"
+                ],
+                "attempt": 1,
+                "candidate_revision": "9a27d5344a8bae971fd7228b2c2b5de318b206ed",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:2ee19bb5",
+                "summary": "Verified the four CodeRabbit findings: the eight worker gap sentences join to 1003 bytes (gap const 414); worker_links_unreadable (RuntimeInventoryCollector.php:2018) ignores a readable mismatching ns/mnt or root when the other link is unreadable; the warning (RemediationPlanBuilder.php:89) omits --security-opt no-new-privileges, which NetworkIsolation requires; CHANGELOG states the mismatch exclusion that finding 2 breaks. Plan: 308-byte gap (total 897), mismatch-aware predicate using mountNamespaceMatches/rootMatches, 238-byte warning, max-length test.",
+                "task_id": "PRA-8965222898801933613",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965222898801933613"
+}

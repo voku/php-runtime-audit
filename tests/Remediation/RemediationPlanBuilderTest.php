@@ -703,8 +703,8 @@ final class RemediationPlanBuilderTest extends TestCase
             return;
         }
         self::assertCount(1, $warnings);
-        self::assertStringContainsString('FPM on the host: audit as root there.', $warnings[0]);
-        self::assertStringContainsString('audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one', $warnings[0]);
+        self::assertStringContainsString('Host FPM: audit as root there.', $warnings[0]);
+        self::assertStringContainsString('audit a disposable copy run with --network none --security-opt no-new-privileges --cap-add SYS_PTRACE, never the live one', $warnings[0]);
         self::assertLessThanOrEqual(256, strlen($warnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $warningsAt = strpos($markdown, '## Report warnings');
