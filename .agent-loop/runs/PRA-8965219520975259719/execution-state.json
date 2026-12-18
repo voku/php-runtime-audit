@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
     "contract_revision": 1,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 1,
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
     "history": [
         {
@@ -158,6 +158,46 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:9171b3ec",
                 "summary": "Commit after f2c649d: with plan warnings the bottom line now ends 'Check the report warnings below, then re-run the audit.' instead of claiming the warnings name the cause; test and CHANGELOG updated. composer test 576 OK, analyse and format-check OK.",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:22:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:22:11+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4ef334dd76419b2d92d900cd393341c4bb4cb65e756b4cde3993fd52816c5187",
+                    "execution-evidence:sha256:0dc4e57b605cef489e1f8799ea6469bd20cfed54b5fe4deb8c1d790fbd31e9ad",
+                    "execution-evidence:sha256:bba6d2b8bf38d1f38928a5d4a278f8b8063d70f6be754c5f657ed12bf6f240fc"
+                ],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4ef334dd76419b2d92d900cd393341c4bb4cb65e756b4cde3993fd52816c5187",
+                    "execution-evidence:sha256:0dc4e57b605cef489e1f8799ea6469bd20cfed54b5fe4deb8c1d790fbd31e9ad",
+                    "execution-evidence:sha256:bba6d2b8bf38d1f38928a5d4a278f8b8063d70f6be754c5f657ed12bf6f240fc"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "context_id": "correctness-review-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:c86d0a58",
+                "summary": "Pass on 5f6f64c..e0d76dc: branch order safe (placeholder never carries an upgrade); subject-id keying consistent; 'Check the report warnings below' always points to an existing later section; Markdown safe; tests assert both cases exactly and the unchanged row; CHANGELOG matches. Nits: test lives in RemediationPlanBuilderTest like summaryWordings.",
                 "task_id": "PRA-8965219520975259719",
                 "validation_references": []
             }
