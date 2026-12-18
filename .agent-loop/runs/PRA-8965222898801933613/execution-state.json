@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
     "history": [
         {
@@ -86,6 +86,141 @@
                 "summary": "Commit 36bc81d: 308-byte gap const (longest worker gap combination 897 of 1000 bytes), mismatch-aware worker_links_unreadable, 238-byte warning naming --security-opt no-new-privileges, test that joins the longest possible gap from the source and reads maxLength from the schema, two collector mismatch cases; all five new or changed checks fail without the source change. CHANGELOG updated. composer test 574 OK, analyse and format-check OK. Live php:8.2.35: README command no warning, 5 of 5; without SYS_PTRACE the new warning, 3 of 5.",
                 "task_id": "PRA-8965222898801933613",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T20:27:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T20:27:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:85c6e376c1439c426e6dcfd0903632786d9337e07ca74998cbb6321b37b44dd8",
+                    "execution-evidence:sha256:7919944edace20897388c410529c953f0a33705f4a19e9d43d40bccf458041e5",
+                    "execution-evidence:sha256:62ebd83062eef77be141f85c167b92dc9b58ebeb188d97e4ca39e6ebe9af0475",
+                    "execution-evidence:sha256:a0f1cfb0d5fb990faac355d17fb97d65e33ecab1d9a0506207d179d44c4bc3ec",
+                    "execution-evidence:sha256:05de4336a128115d30516c88db5d0c04f76da48ac49612fc986855f9fa308080"
+                ],
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222898801933613",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:85c6e376c1439c426e6dcfd0903632786d9337e07ca74998cbb6321b37b44dd8",
+                    "execution-evidence:sha256:7919944edace20897388c410529c953f0a33705f4a19e9d43d40bccf458041e5",
+                    "execution-evidence:sha256:62ebd83062eef77be141f85c167b92dc9b58ebeb188d97e4ca39e6ebe9af0475",
+                    "execution-evidence:sha256:a0f1cfb0d5fb990faac355d17fb97d65e33ecab1d9a0506207d179d44c4bc3ec",
+                    "execution-evidence:sha256:05de4336a128115d30516c88db5d0c04f76da48ac49612fc986855f9fa308080"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:8206603a",
+                "summary": "Pass on 4aee518..36bc81d: worst-case runtime.workers gap 897 of 1000 bytes (all ten sentences 1049, so exclusions matter and are correct); predicate truth table correct in live and fixture modes, new mismatch cases fail under the old predicate; warning 238 bytes with all three flags; CHANGELOG accurate; 26 filtered tests OK. Observations: the 'No PHP-FPM' branch exclusion is not itself length-checked; 103-byte margin.",
+                "task_id": "PRA-8965222898801933613",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T20:27:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T20:27:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ebfb00e96731616d00f9085adbe36ebf160f1b2aec5effe2b285fa6fc4e0ab02",
+                    "execution-evidence:sha256:5bd2ae32dbc1e9df02d25ef5dcd2b3b14172ec8f8b293890dc07101c13a06766",
+                    "execution-evidence:sha256:80299546a218d5030031daff4d1fe18e568363fa8b8624246d3a5ec2076717d3",
+                    "execution-evidence:sha256:355a6fbfab0721448c698d8d1b167006450f6d08ff866df6833e8865cca0f96c",
+                    "execution-evidence:sha256:48a4e00b784f3a746fa6848a01e20d24a5aa04863f86a07395368403605ecc93"
+                ],
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222898801933613",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ebfb00e96731616d00f9085adbe36ebf160f1b2aec5effe2b285fa6fc4e0ab02",
+                    "execution-evidence:sha256:5bd2ae32dbc1e9df02d25ef5dcd2b3b14172ec8f8b293890dc07101c13a06766",
+                    "execution-evidence:sha256:80299546a218d5030031daff4d1fe18e568363fa8b8624246d3a5ec2076717d3",
+                    "execution-evidence:sha256:355a6fbfab0721448c698d8d1b167006450f6d08ff866df6833e8865cca0f96c",
+                    "execution-evidence:sha256:48a4e00b784f3a746fa6848a01e20d24a5aa04863f86a07395368403605ecc93"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "context_id": "blindspot-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "observations": [
+                    "Follow-up: make the gap-length test count every $workerGaps[] assignment, and length-check the no-FPM branch."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:a03ccf53",
+                "summary": "Clear on 36bc81d: no other check_id gap can exceed 1000 bytes; predicate covers both mismatch directions; warning names all three docker flags and matches README; only consumer matches by exact constant. Observations: source-parsing test sees only plain single-quoted literals (a constant or sprintf sentence would slip past); REPORT.md no longer states the cause, only the gap does; run-wide flag.",
+                "task_id": "PRA-8965222898801933613",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T20:29:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T20:29:03+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222898801933613",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:6d33c828b43974c907430fe9f1ec67d2f07feea4694de59616a92610538b58b5",
+                    "execution-evidence:sha256:d094e5b6d577ff5b7333eae24b61a737637f71d5e4ad7130f38bd542606ea026",
+                    "execution-evidence:sha256:29dfa1c4b1e3f6d888916bc1e55f164a172168c481e9375345be652a29f154d4",
+                    "execution-evidence:sha256:39e9dcecbbb1fe90e0e5953529c17da2e4a2a46cfcd3005b0edf79c60590e023"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+                "consistency_references": [
+                    "execution-evidence:sha256:d7e0342b5833928ba50c8daf946f10ea39a2346f5fecfffec8e4f12623f590cf"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:c90f07438334e6fb59eca73f2e868405f0b5f4868e807825f06fe664211206f8",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222898801933613: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222898801933613 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222898801933613:a9d6b58a7c981321 binds active Session 2026-12-18-pra-8965222898801933613-r1-34f4711e to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222898801933613 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965222898801933613",
+                "validation_references": [
+                    "execution-evidence:sha256:6d33c828b43974c907430fe9f1ec67d2f07feea4694de59616a92610538b58b5",
+                    "execution-evidence:sha256:d094e5b6d577ff5b7333eae24b61a737637f71d5e4ad7130f38bd542606ea026",
+                    "execution-evidence:sha256:29dfa1c4b1e3f6d888916bc1e55f164a172168c481e9375345be652a29f154d4",
+                    "execution-evidence:sha256:39e9dcecbbb1fe90e0e5953529c17da2e4a2a46cfcd3005b0edf79c60590e023"
+                ]
             }
         }
     ],

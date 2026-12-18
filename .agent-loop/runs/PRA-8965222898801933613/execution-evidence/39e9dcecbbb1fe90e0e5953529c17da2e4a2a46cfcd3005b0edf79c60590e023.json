@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:9a27d5344a8bae971fd7228b2c2b5de318b206ed:294ec1134a7e83ade266baaefed1b1f7b7ec4bf8",
+    "contract_revision": 1,
+    "evidence_kind": "validation",
+    "execution_plan_digest": "sha256:93941386f41d9162112cd59706d9d10889328ae2d49c7513e8ef203dec765111",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T20:29:03+00:00",
+    "reference": "execution-evidence:sha256:39e9dcecbbb1fe90e0e5953529c17da2e4a2a46cfcd3005b0edf79c60590e023",
+    "run_id": "run:PRA-8965222898801933613:a9d6b58a7c981321",
+    "schema_version": "1.0",
+    "source_digest": "sha256:b941e63e279dc13248b2e08f12293762ff0c548f4817c2a071625d9d19be412c",
+    "source_reference": "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+    "stage_id": "verify",
+    "task_id": "PRA-8965222898801933613"
+}
