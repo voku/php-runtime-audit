@@ -56,7 +56,7 @@ enum ProcessCommand: string implements ProcessCommandSpec
             self::RpmPackages => [
                 '/usr/bin/rpm', '-qa', '--qf', '%{NAME}\t%{VERSION}-%{RELEASE}\t%{ARCH}\n', 'php*', 'mod_php*',
             ],
-            self::ApkPackages => ['/sbin/apk', 'info', '-v'],
+            self::ApkPackages => ['/sbin/apk', 'info', '-v', '--no-network'],
         };
     }
 

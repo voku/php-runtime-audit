@@ -24,6 +24,13 @@ final class ProcessRunnerTest extends TestCase
         }
     }
 
+    public function test_apk_package_query_never_refreshes_its_index_from_the_network(): void
+    {
+        // apk-tools 3 refreshes its index on "apk info" and, with no network, waits on DNS retries
+        // beyond the command timeout; --no-network keeps the query on the local package database.
+        self::assertSame(['/sbin/apk', 'info', '-v', '--no-network'], ProcessCommand::ApkPackages->argv());
+    }
+
     public function test_system_runner_times_out_a_fixed_test_process(): void
     {
         $result = $this->execute([PHP_BINARY, '-r', 'usleep(500000); echo "done";'], 0.05, 128);
