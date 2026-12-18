@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
     "history": [
         {
@@ -200,6 +200,93 @@
                 "summary": "Pass on 5f6f64c..e0d76dc: branch order safe (placeholder never carries an upgrade); subject-id keying consistent; 'Check the report warnings below' always points to an existing later section; Markdown safe; tests assert both cases exactly and the unchanged row; CHANGELOG matches. Nits: test lives in RemediationPlanBuilderTest like summaryWordings.",
                 "task_id": "PRA-8965219520975259719",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:23:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:23:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7563972ef433af39646313c1870e12833b92966651c3af4380e8f0fca3ef52e0",
+                    "execution-evidence:sha256:e5df382e627c41ddf66cf5b45ec699492d0e3607aa1615347398cbce272d1334",
+                    "execution-evidence:sha256:5c22a2b165aa8c3ff10342d473fe22c2917804b8c763e4a8c527556292936766"
+                ],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7563972ef433af39646313c1870e12833b92966651c3af4380e8f0fca3ef52e0",
+                    "execution-evidence:sha256:e5df382e627c41ddf66cf5b45ec699492d0e3607aa1615347398cbce272d1334",
+                    "execution-evidence:sha256:5c22a2b165aa8c3ff10342d473fe22c2917804b8c763e4a8c527556292936766"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "context_id": "blindspot-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "observations": [
+                    "Follow-up: reword to 'no advisory could be decided' to match the JSON assessments; show the identify-the-runtime step even when unrelated warnings exist; share the local-host id as a constant with an evaluator-to-renderer test."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:e746e378",
+                "summary": "Clear on 5f6f64c..e0d76dc: the placeholder never co-occurs with real subjects or upgrades and its row only ever has No verdict counts; nothing parses the old wording (summarize.php, asserters and bin/ read JSON only); warnings always render below. Observations: 'nothing was assessed' is not literal (the JSON has one unknown assessment per advisory for local-host), so 'no advisory could be decided' would match the JSON; any warning suppresses the identify-the-runtime step; 'local-host' literal shared without a constant.",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:24:48+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:24:48+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:2ba3142dbff00a24e0f7b74019cfe32553b255f37b170d63a0881b076d46116f",
+                    "execution-evidence:sha256:d1133fca24ab9cf5d37e31634550cc4e9ac49cd3b89b1fdf6973366ccbb0638a",
+                    "execution-evidence:sha256:453789e8392c42b16462808d6315a553a22e37d7cfb64a7a30998633e932a0c3",
+                    "execution-evidence:sha256:214bf636a011f83ec8ba25279e7dbb7067bc2dd929f0f95d1e46d4f44d44752e"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:01926b1220698defab4c0f4e6a6de8861436e684",
+                "consistency_references": [
+                    "execution-evidence:sha256:d585babf82d2bbeefe51b6f4dca19f2c07b8fa1ca03910faceb158997f617d87"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:8c2bf651f8c9469b58b3af0aa9a4ac42592f58851c9b63fbbaafef9624d8d20f",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965219520975259719: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965219520975259719 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965219520975259719:bb3021cbd12b6d72 binds active Session 2026-12-18-pra-8965219520975259719-r1-84d6af8e to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965219520975259719 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": [
+                    "execution-evidence:sha256:2ba3142dbff00a24e0f7b74019cfe32553b255f37b170d63a0881b076d46116f",
+                    "execution-evidence:sha256:d1133fca24ab9cf5d37e31634550cc4e9ac49cd3b89b1fdf6973366ccbb0638a",
+                    "execution-evidence:sha256:453789e8392c42b16462808d6315a553a22e37d7cfb64a7a30998633e932a0c3",
+                    "execution-evidence:sha256:214bf636a011f83ec8ba25279e7dbb7067bc2dd929f0f95d1e46d4f44d44752e"
+                ]
             }
         }
     ],
