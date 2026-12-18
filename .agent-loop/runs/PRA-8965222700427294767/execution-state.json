@@ -3,7 +3,7 @@
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -88,6 +88,58 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:419df29b",
                 "summary": "30 Debian rules (bookworm php8.2 8.2.37-1~deb12u1 DLA-4993-1, trixie php8.4 8.4.29-1~deb13u1 DSA-6720-1, tracker URL per CVE, revision 2026-12-17) for the 15 December advisories; catalog test pins them; new evaluator test orders bookworm packages (8.2.36 potentially_affected, 8.2.37 and deb12u2 verified_fixed); new CLI test: proven below/at fixed build and unproven at fixed build (unknown). 20 new assertions fail on the old catalog. composer test 499 OK, analyse OK, format-check OK, disposable checks exit 0. Distinct sources 75 of 96.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:31:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:31:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:70416a5cde417852c04e87fcbb738737122671e1d5080274d973780cd34b7af1",
+                    "execution-evidence:sha256:812c0b3011f65c93731163e11927a2b88bc81576a130673beb2b7022d96285da",
+                    "execution-evidence:sha256:e5a92f1c84f802e8b7702d659eaeefe49eb1fceeb6a9cd4fdcffc71b20f5f0c5",
+                    "execution-evidence:sha256:acfbfe6cec4876dcff8d1e16a3776cbfb7c32458d1c83ed7e28186f12769f8be",
+                    "execution-evidence:sha256:3e65d12997090bc0324c651eaf3bd541cb85a9420e7fa928c8bce907757bcb69",
+                    "execution-evidence:sha256:67b378b980646c25d1c6a2c5fd608798527f65ac810d4a554f9f3749f5de85d2"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:70416a5cde417852c04e87fcbb738737122671e1d5080274d973780cd34b7af1",
+                    "execution-evidence:sha256:812c0b3011f65c93731163e11927a2b88bc81576a130673beb2b7022d96285da",
+                    "execution-evidence:sha256:e5a92f1c84f802e8b7702d659eaeefe49eb1fceeb6a9cd4fdcffc71b20f5f0c5",
+                    "execution-evidence:sha256:acfbfe6cec4876dcff8d1e16a3776cbfb7c32458d1c83ed7e28186f12769f8be",
+                    "execution-evidence:sha256:3e65d12997090bc0324c651eaf3bd541cb85a9420e7fa928c8bce907757bcb69",
+                    "execution-evidence:sha256:67b378b980646c25d1c6a2c5fd608798527f65ac810d4a554f9f3749f5de85d2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "correctness-review-1-acfa",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "CVE-2026-150185: Debian rates it unimportant (ZTS builds not enabled), so a proven build below the fix is reported potentially_affected, conservative but possibly a false positive",
+                    "Evaluator tests cover only the bookworm rule; trixie is pinned only by the catalog test",
+                    "The unproven-CLI case passes without the new data (a guard, not data proof)",
+                    "The 2026-12-17 date of DSA-6720-1/DLA-4993-1 and the Ubuntu no-fixed-build claim in CHANGELOG were not visible on the tracker pages"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:3b7b330a",
+                "summary": "15 Dec advisories each gain exactly the bookworm 8.2.37-1~deb12u1 and trixie 8.4.29-1~deb13u1 Debian rules, verified against security-tracker.debian.org (DLA-4993-1/DSA-6720-1); no other catalog change; limits OK (75/96 URLs, 88/256 facts); 499 tests pass, new tests fail on the old catalog.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
