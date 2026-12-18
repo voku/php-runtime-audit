@@ -1,0 +1,176 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T12:57:18+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965216831343030882",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "a7f3297954dad3baf375ceb2e8fd8c8f413c18723d6b5361542f21ab512c9a6e",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965216831343030882.md",
+                "sha256": "sha256:a7f3297954dad3baf375ceb2e8fd8c8f413c18723d6b5361542f21ab512c9a6e"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "On an upgrade row whose actions carry configuration_review_required, the recommendation names that review inside the upgrade step (e.g. 'Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for 1 of these advisories'); a separate 'Review the flagged configuration for N advisories' step counts only the Review column's advisories, so the text and the column agree.",
+                "Every count in the summary and the bottom line is singular for 1 and plural otherwise ('1 advisory', '2 advisories', '1 runtime subject', '2 runtime subjects').",
+                "The no-verdict note follows the steps as '; N more advisories have no verdict (see Details)' (singular for 1) instead of a second parenthetical.",
+                "Tests pin the new strings for upstream and vendor upgrades with a configuration review, a review-only row, singular and plural counts, and a row without no-verdict advisories; a PHAR dogfood shows the new summary on the official php 8.2.35 image and bookworm-old."
+            ],
+            "goal": "Make the REPORT.md summary agree with its own counts and read correctly: a configuration review that rides on an upgrade is named as part of the upgrade step (not as a separate Review count the Review column does not show), counts use singular/plural correctly, and the no-verdict note is no longer a second stacked parenthetical.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965216831343030882/contract.json",
+                "sha256": "sha256:cb4dfd90dcb1b4899ec3674474f807007de036c8d0514fb883c32607791e82bf"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T13:14:32+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/9031c580d9cfc8ec044ff30e3a364ba127d911fedcf2f2a08737bc5f428d51af.json",
+                "sha256": "sha256:f39bdb924a38fe07cb4591e5883ef40d5a2102a738a823d4daa12ecac66df52d"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:68dbf892a28940b044434ff31a21a4e0c242632d7abcbfab53d5620e00cc05f8",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:03e26bac41ee6adb55b0544f8bebdaf38ad3089f13cda764fad32bd0e2487bf3"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationReportMarkdownRenderer.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 2,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "8126f34d2daf01fd035ae8a9777c8ca93649ae653211d70ff27e8c6486780b12",
+            "compilation_id": "compilation.PRA-8965216831343030882.2026-12-18-125718.d0e54008",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "d9ddcf55b91a7bf9b26d6b06f5b05f127f461c41a394b140d695816f16ecbd16",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965216831343030882/meta.json",
+                "sha256": "sha256:0ed3d9d3a93c359ec71689bfc419d0747d941f2883d672b74dd697e1982b94be"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965216831343030882/reviews/PRA-8965216831343030882.blindspots.json",
+                "sha256": "sha256:433cc183109452a9dadec25d7a935997c132cfe38568af262a313be15c7005a6"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965216831343030882-r1-65f9d1a3",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965216831343030882-r1-65f9d1a3/session.json",
+                "sha256": "sha256:568b8cc8ef1cb152b18784fcb8d9fcbfaeb6edd9be2fe42bd9492bb70c289ec9"
+            },
+            "state": "done",
+            "task_id": "PRA-8965216831343030882"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:392d26fec9aff95a41e3dff07a08a16252877c23bf81579be5ac87dce1b1d5f9",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965216831343030882/verification.json",
+                "sha256": "sha256:177526b5b29762ab00dbe38a145a119e02bab32442fc6318083773efa0979d1a"
+            },
+            "source_session_id": "2026-12-18-pra-8965216831343030882-r1-65f9d1a3",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965216831343030882"
+}

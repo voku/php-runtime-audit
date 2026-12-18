@@ -106,17 +106,19 @@ final class RemediationReportMarkdownRenderer
         $subjectCount = count($subjects);
         if ($upgradeSubjects > 0) {
             $lines[] = sprintf(
-                '**Bottom line:** %d of %d runtime subject(s) need an upgrade. %s',
+                '**Bottom line:** %d of %s %s an upgrade. %s',
                 $upgradeSubjects,
-                $subjectCount,
+                self::counted($subjectCount, 'runtime subject', 'runtime subjects'),
+                $upgradeSubjects === 1 ? 'needs' : 'need',
                 count($recommendations) === 1
-                    ? SafeText::markdown((string) array_key_first($recommendations), 256) . '.'
+                    // The bottom line repeats a row's recommendation, so it gets the row's length limit.
+                    ? SafeText::markdown((string) array_key_first($recommendations), 640) . '.'
                     : 'See the recommended action per subject below.',
             );
         } else {
             $lines[] = sprintf(
-                '**Bottom line:** no upgrade is proposed for the %d runtime subject(s) assessed. Any "no verdict" count below is unknown, not safe.',
-                $subjectCount,
+                '**Bottom line:** no upgrade is proposed for the %s assessed. Any "no verdict" count below is unknown, not safe.',
+                self::counted($subjectCount, 'runtime subject', 'runtime subjects'),
             );
         }
         $lines[] = '';
@@ -140,40 +142,49 @@ final class RemediationReportMarkdownRenderer
         $packageUpgrades = 0;
         $packageBuilds = [];
         $unknownSubject = false;
-        $configurationReviews = 0;
+        $releaseUpgrades = 0;
+        // Configuration reviews per step: each is named in the step whose advisories it belongs to.
+        $releaseReviews = 0;
+        $packageReviews = 0;
+        $otherReviews = 0;
         foreach ($actions as $action) {
             if ($action->kind === RemediationActionKind::UpgradePhpRelease && $action->upgradeFrom !== null && $action->upgradeTo !== null) {
+                ++$releaseUpgrades;
+                $releaseReviews += (int) $action->configurationReview;
                 $upgradeFrom = $action->upgradeFrom;
                 if ($upgradeTo === null || version_compare($action->upgradeTo, $upgradeTo, '>')) {
                     $upgradeTo = $action->upgradeTo;
                 }
             } elseif ($action->kind === RemediationActionKind::UpgradePackage) {
                 ++$packageUpgrades;
+                $packageReviews += (int) $action->configurationReview;
                 $packageBuilds[] = $action;
-            } elseif ($action->kind === RemediationActionKind::InvestigateUnknownSubject) {
-                $unknownSubject = true;
-            }
-            if ($action->configurationReview) {
-                ++$configurationReviews;
+            } else {
+                $unknownSubject = $unknownSubject || $action->kind === RemediationActionKind::InvestigateUnknownSubject;
+                $otherReviews += (int) $action->configurationReview;
             }
         }
+        // A configuration review that comes with an upgrade belongs to advisories the Upgrade column
+        // already counts, so it is named in that upgrade step; the Review step counts only the Review column.
         if ($upgradeFrom !== null && $upgradeTo !== null) {
-            $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo);
+            $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo) . self::configurationReviewClause($releaseReviews, $releaseUpgrades);
         }
         if ($packageUpgrades > 0) {
             $target = $packageBuilds !== [] ? self::packageUpgradeTarget($packageBuilds) : null;
-            $steps[] = $target !== null
-                ? sprintf('Upgrade the vendor PHP package to %s or later (%d advisories)', $target, $packageUpgrades)
-                : sprintf('Upgrade the vendor PHP package to its fixed build (%d advisories)', $packageUpgrades);
+            $steps[] = ($target !== null
+                ? sprintf('Upgrade the vendor PHP package to %s or later (%s)', $target, self::counted($packageUpgrades, 'advisory', 'advisories'))
+                : sprintf('Upgrade the vendor PHP package to its fixed build (%s)', self::counted($packageUpgrades, 'advisory', 'advisories')))
+                . self::configurationReviewClause($packageReviews, $packageUpgrades);
         }
-        $reviews = ($counts['review'] ?? 0) + $configurationReviews;
+        // The plan builder flags reviews only on upgrades; a flag elsewhere still gets a Review step.
+        $reviews = ($counts['review'] ?? 0) + $otherReviews;
         if ($reviews > 0) {
-            $steps[] = sprintf('Review the flagged configuration (%d advisories)', $reviews);
+            $steps[] = sprintf('Review the flagged configuration for %s', self::counted($reviews, 'advisory', 'advisories'));
         }
         if ($steps !== []) {
             // An upgrade does not settle advisories the evidence could not decide; say so next to it.
             $undecided = ($counts['no_verdict'] ?? 0) > 0
-                ? sprintf(' (%d more advisories have no verdict; see Details)', $counts['no_verdict'])
+                ? sprintf('; %s more %s no verdict (see Details)', $counts['no_verdict'], $counts['no_verdict'] === 1 ? 'advisory has' : 'advisories have')
                 : '';
 
             return implode('; then ', $steps) . $undecided;
@@ -203,7 +214,7 @@ final class RemediationReportMarkdownRenderer
             }
 
             if (count($reasons) === 1) {
-                return sprintf('No change proposed: the evidence cannot decide %d advisories: %s', $counts['no_verdict'], lcfirst((string) array_key_first($reasons)));
+                return sprintf('No change proposed: the evidence cannot decide %s: %s', self::counted($counts['no_verdict'], 'advisory', 'advisories'), lcfirst((string) array_key_first($reasons)));
             }
             // Several causes: name the most frequent ones with their counts, so the operator sees
             // which gap dominates without opening every section.
@@ -217,14 +228,30 @@ final class RemediationReportMarkdownRenderer
             $rest = $counts['no_verdict'] - $shown;
 
             return sprintf(
-                'No change proposed: the evidence cannot decide %d advisories (%s%s)',
-                $counts['no_verdict'],
+                'No change proposed: the evidence cannot decide %s (%s%s)',
+                self::counted($counts['no_verdict'], 'advisory', 'advisories'),
                 implode('; ', $named),
                 $rest > 0 ? sprintf('; %d more for other reasons, see Details', $rest) : '',
             );
         }
 
         return 'None: every assessed advisory is fixed';
+    }
+
+    private static function configurationReviewClause(int $reviews, int $advisories): string
+    {
+        return match (true) {
+            $reviews <= 0 => '',
+            $reviews >= $advisories => $advisories === 1
+                ? ' and review the configuration for this advisory'
+                : sprintf(' and review the configuration for all %d advisories', $advisories),
+            default => sprintf(' and review the configuration for %d of the %d advisories', $reviews, $advisories),
+        };
+    }
+
+    private static function counted(int $count, string $one, string $many): string
+    {
+        return sprintf('%d %s', $count, $count === 1 ? $one : $many);
     }
 
     /**

@@ -1,0 +1,321 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T13:01:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:01:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:b486ace7756fcc9a6631d4ec2b3d4990c615a11d1a126a42bbb9615643a875ac",
+                    "execution-evidence:sha256:296e25eb9a9db321b3a50783b5820d5bee8e17cb063323a42b319a449a1d3082",
+                    "execution-evidence:sha256:71e62646d08ef42f9020291a6f98cd0869a6f37485b6b4afd911456251f59fec",
+                    "execution-evidence:sha256:4d0b027e80190e55e21362aefd9c09e93e322818e222eefd57d66ef28760c464"
+                ],
+                "candidate_revision": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:b486ace7756fcc9a6631d4ec2b3d4990c615a11d1a126a42bbb9615643a875ac",
+                    "execution-evidence:sha256:296e25eb9a9db321b3a50783b5820d5bee8e17cb063323a42b319a449a1d3082",
+                    "execution-evidence:sha256:71e62646d08ef42f9020291a6f98cd0869a6f37485b6b4afd911456251f59fec",
+                    "execution-evidence:sha256:4d0b027e80190e55e21362aefd9c09e93e322818e222eefd57d66ef28760c464"
+                ],
+                "attempt": 1,
+                "candidate_revision": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:29786a0a",
+                "summary": "RemediationReportMarkdownRenderer::recommendation added configuration reviews of upgrade actions to the Review step count while the row's Review column counts only investigate_configuration; counts were printed as '%d advisories' and 'runtime subject(s)'; the no-verdict note was a second parenthetical. Only RemediationPlanBuilderTest pins these strings (3 tests); coverage-gap 'subject(s)' texts are matched by the plan builder and stay.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:01:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:01:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:5eef5e9744f0e57646f5a17551f67138feeeb231feac05054ae11d87a43feee0",
+                    "execution-evidence:sha256:0acea9b24333c5219fc167d5df4064bc6b8bef292a11d9c8b86abc6ded4e4a82",
+                    "execution-evidence:sha256:be2276c41b307ccaddfb6cdbe41667de53156047a4f53eced0ce96a8b07ae674",
+                    "execution-evidence:sha256:391765259da4eb2618fa57218a2de7d67370398b6779fe3590226d438904c024"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:5eef5e9744f0e57646f5a17551f67138feeeb231feac05054ae11d87a43feee0",
+                    "execution-evidence:sha256:0acea9b24333c5219fc167d5df4064bc6b8bef292a11d9c8b86abc6ded4e4a82",
+                    "execution-evidence:sha256:be2276c41b307ccaddfb6cdbe41667de53156047a4f53eced0ce96a8b07ae674",
+                    "execution-evidence:sha256:391765259da4eb2618fa57218a2de7d67370398b6779fe3590226d438904c024"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:4bb2f055",
+                "summary": "a63ea7f: configuration reviews riding on an upgrade are appended to the upgrade step ('and review the configuration for N of these advisories'), the Review step counts only the Review column (fallback adds them when there is no upgrade step), counted() pluralises every summary count and the bottom line, undecided follows as '; N more advisories have no verdict (see Details)'. New data-provider test (4 cases); 7 assertions fail on the old renderer. composer test 553 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood on 7 targets shows the new wording.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:04:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:04:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e53c7d0d89562e151311eb2ce9bec31b0ceac628f393f6909378584ee26009e0",
+                    "execution-evidence:sha256:c7a4bf3b7eb1d1cba4c02f6def30608cf271b8478165c3439248a1e903640101",
+                    "execution-evidence:sha256:a842f7121b826de052694e38bcf6a7e875268ab81ec9725fee73dea63c3102f7",
+                    "execution-evidence:sha256:39d803fd56cc01236cee114ec267edf2ef8479575e5a891e4b12239a9cbfa4b6"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e53c7d0d89562e151311eb2ce9bec31b0ceac628f393f6909378584ee26009e0",
+                    "execution-evidence:sha256:c7a4bf3b7eb1d1cba4c02f6def30608cf271b8478165c3439248a1e903640101",
+                    "execution-evidence:sha256:a842f7121b826de052694e38bcf6a7e875268ab81ec9725fee73dea63c3102f7",
+                    "execution-evidence:sha256:39d803fd56cc01236cee114ec267edf2ef8479575e5a891e4b12239a9cbfa4b6"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "context_id": "correctness-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:e5c54724",
+                "summary": "Fresh code review: changes_required. F1: configuration-review count covers upstream and vendor upgrades but is appended to the last step only; a mixed row renders '(1 advisory) and review the configuration for 2 of these advisories' on the vendor step (regression; reachable from partly valid reports). Nit: '1 of these advisories' when the step covers one advisory.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:07:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:07:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:54912ee548b535bc3d8791a2ea02d9e3f0d793fc4a8c8fef0c6e4e317f7632f9",
+                    "execution-evidence:sha256:2114cebe5e4fcf17527c2961580c73b2fe7348e31b0fd7d9e92fcd8df10200da",
+                    "execution-evidence:sha256:3beb62eac4656cf11d88bf7493f41a82f9f4a37d95d61dc3d29635b9b5d1c42f",
+                    "execution-evidence:sha256:97fa07b54d741d21f7801960826b99c1f6504f9fb28ef8e1ec254b2973b132c8"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:54912ee548b535bc3d8791a2ea02d9e3f0d793fc4a8c8fef0c6e4e317f7632f9",
+                    "execution-evidence:sha256:2114cebe5e4fcf17527c2961580c73b2fe7348e31b0fd7d9e92fcd8df10200da",
+                    "execution-evidence:sha256:3beb62eac4656cf11d88bf7493f41a82f9f4a37d95d61dc3d29635b9b5d1c42f",
+                    "execution-evidence:sha256:97fa07b54d741d21f7801960826b99c1f6504f9fb28ef8e1ec254b2973b132c8"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:1e8d392c",
+                "summary": "5c4ddec fixes F1: reviews counted per upgrade step (release, package, other) and appended to their own step via configurationReviewClause ('for this advisory' / 'for all N advisories' / 'for K of the N advisories'); non-upgrade review flags still add a Review step. Bottom line limit 256 -> 640 (row's limit). CHANGELOG: older #55 entry marked as since reworded. New cases: mixed upstream+vendor row, single upstream advisory. composer test 555 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood shows '1 of the 27 advisories'.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:09:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:09:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1a913c70967f493835f3815d6ce62967e9eaf5985d4cbb6de21656f97b76e4ff",
+                    "execution-evidence:sha256:6d82155348628e266d70584ec4f60a655200141fc7e42bd59395884f56d29a4e",
+                    "execution-evidence:sha256:9c2a2a32d657268b578f00c253119eef2ce5bc346e98f5f6f5b82fb83c2557e1",
+                    "execution-evidence:sha256:65a446a9a59f786a83cb80790eaf6dc6d447b7a4b6054222573a88e9865fc01f"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1a913c70967f493835f3815d6ce62967e9eaf5985d4cbb6de21656f97b76e4ff",
+                    "execution-evidence:sha256:6d82155348628e266d70584ec4f60a655200141fc7e42bd59395884f56d29a4e",
+                    "execution-evidence:sha256:9c2a2a32d657268b578f00c253119eef2ce5bc346e98f5f6f5b82fb83c2557e1",
+                    "execution-evidence:sha256:65a446a9a59f786a83cb80790eaf6dc6d447b7a4b6054222573a88e9865fc01f"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "correctness-reviewer-fresh-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "observations": [
+                    "An UpgradePhpRelease without versions (not producible by the builder) falls into the else branch; its review goes to the Review step.",
+                    "'all 2 advisories' could read 'both advisories'.",
+                    "Provider lacks a fixed-only case and a named vendor fixedBuild case; SafeText byte truncation can split multibyte characters (pre-existing)."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:9ba47924",
+                "summary": "Fresh code re-review of 5cbba48..5c4ddec: pass. Reviews counted and named per upgrade step; Review step equals the Review column for builder plans; clause branches cannot produce '1 of the 1'; grammar checked in every combination; bottom-line limit 640 bytes; no other consumer of the old strings; phpunit 555 OK.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:11:19+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:11:19+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:13c27e632026b13717d5bbb958629b01a35ab944a9bac69b2e19d53b2e319293",
+                    "execution-evidence:sha256:4ae602e3291f4a308c6af16701c22861e4f3545a3ab5d6a508b5b4a580477a27",
+                    "execution-evidence:sha256:864911c7b8dc9329a46b1ab5fc18e67c7ef5862ce65f35ddd2f10f1c56687cd2",
+                    "execution-evidence:sha256:cc996b2124775af843a4d31dd82f8249e6a6ea787c0ce91a2d320a882b2267d2"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:13c27e632026b13717d5bbb958629b01a35ab944a9bac69b2e19d53b2e319293",
+                    "execution-evidence:sha256:4ae602e3291f4a308c6af16701c22861e4f3545a3ab5d6a508b5b4a580477a27",
+                    "execution-evidence:sha256:864911c7b8dc9329a46b1ab5fc18e67c7ef5862ce65f35ddd2f10f1c56687cd2",
+                    "execution-evidence:sha256:cc996b2124775af843a4d31dd82f8249e6a6ea787c0ce91a2d320a882b2267d2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "blindspot-reviewer-fresh-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "observations": [
+                    "Crafted plans only: review flags on non-upgrade kinds or versionless UpgradePhpRelease go to the Review step (count can exceed the column); a subject with only versionless UpgradePhpRelease reads 'None: every assessed advisory is fixed' (pre-existing).",
+                    "'for all 2 advisories' could read 'for both advisories'; on a crafted mixed row the upstream step's N is its own count, not the Upgrade column."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:67e84e91",
+                "summary": "Fresh blind-spot re-review: pass. For builder-produced plans the summary agrees with the columns; review still visible in row, bottom line, Details marker and JSON; crafted 260-byte vendor build keeps its no-verdict note under the 640-byte limit, escaping intact; no consumer parses the old wording.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:12:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:12:53+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:8ec5e57398b22636a15b4cd770e3dc0e4f4b247736208c1fea10db98f71da779",
+                    "execution-evidence:sha256:01e0c2f95c8fa63329b0294dfcbbf8daceef89986fe481521e8f35d15ce04642",
+                    "execution-evidence:sha256:4b7a9e408d440be9a14281a8a6fc34068edb605b7967bc73ecdb104a9499c2dd",
+                    "execution-evidence:sha256:89f06f9edb449321b74db882fbbcecdfb5b6a3ab00e413297b154401e1eaec23"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "consistency_references": [
+                    "execution-evidence:sha256:072d70187f3b7a5e6888d31a0d6a0ef20b376d984231fb9c3f5c09aadb488531"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:3df39aecc31581150a3275799d1ec8169a1d8b6ccade6bcfdac44f6ca9937f52",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965216831343030882: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965216831343030882 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965216831343030882:4d30781fb683f26e binds active Session 2026-12-18-pra-8965216831343030882-r1-65f9d1a3 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965216831343030882 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": [
+                    "execution-evidence:sha256:8ec5e57398b22636a15b4cd770e3dc0e4f4b247736208c1fea10db98f71da779",
+                    "execution-evidence:sha256:01e0c2f95c8fa63329b0294dfcbbf8daceef89986fe481521e8f35d15ce04642",
+                    "execution-evidence:sha256:4b7a9e408d440be9a14281a8a6fc34068edb605b7967bc73ecdb104a9499c2dd",
+                    "execution-evidence:sha256:89f06f9edb449321b74db882fbbcecdfb5b6a3ab00e413297b154401e1eaec23"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965216831343030882"
+}
