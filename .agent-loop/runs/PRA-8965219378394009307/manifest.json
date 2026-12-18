@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965219378394009307 before calling agent-loop finish PRA-8965219378394009307",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T00:22:38+00:00",
+            "approved_by": "voku",
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965219378394009307/contract.json",
+                "sha256": "sha256:8ec70038056e39bb8915ab12024d096952a7271e9a6d8a0f2e38e180047a440f"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965219378394009307",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "cc8cbb5973284e3277b930446cd6169f7573f71c84f2a0c205b55f1c112ef279",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965219378394009307.md",
+                "sha256": "sha256:cc8cbb5973284e3277b930446cd6169f7573f71c84f2a0c205b55f1c112ef279"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A CLI binary whose on-disk file matches its dpkg package's md5sums, with the package installed at the inventoried version, gets verified provenance; any mismatch, missing or ambiguous metadata, non-dpkg host, unmapped path or symlinked binary keeps it unverified and the verdict unknown.",
+                "On the Ubuntu dogfood host the php8.3-cli CLI binary reports the same 2 fixed verdicts as its package, and the summary names the remaining causes with counts.",
+                "php-common on a Debian/Ubuntu host is no longer listed as a runtime subject, while RHEL php-common stays a subject.",
+                "Untrusted text still cannot inject Markdown structure, links, HTML or control bytes into REPORT.md (existing hostile-text tests keep passing)."
+            ],
+            "goal": "Make the audit's answer on Debian/Ubuntu hosts with distro PHP packages clear, as found by dogfooding the merged PHAR on Ubuntu 24.04: (1) prove a CLI binary's package provenance the way FPM workers are proven, from the local dpkg status and the package's md5sums for the on-disk binary (e.g. /usr/bin/php8.3 in php8.3-cli), so a sourced vendor rule can decide its verdict; (2) when a subject's no-verdict advisories have different causes, the REPORT.md summary names each cause with its count instead of 'see the reasons in its sections'; (3) a package named only by another vendor's rule (php-common on Debian/Ubuntu, which a RHEL rule lists) is no longer a runtime subject; (4) REPORT.md escapes only the characters that can change Markdown structure, so plain text such as dates, versions and parentheses reads cleanly in a terminal.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965219378394009307/contract.json",
+                "sha256": "sha256:8ec70038056e39bb8915ab12024d096952a7271e9a6d8a0f2e38e180047a440f"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965219378394009307/contract.json",
+                "sha256": "sha256:8ec70038056e39bb8915ab12024d096952a7271e9a6d8a0f2e38e180047a440f"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:7ae48dd94629653dd14d79dd1215be0749af26026a60216f678b4fc6fe8bf1be",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:865ac4f8d38f71978be591aebe0f80139e816495583a92a8b5964b9e101b8910"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "123afc432b93d0ab46e1e0273cbfa70b4495d117bd97e69e96c26dc605640573",
+            "compilation_id": "compilation.PRA-8965219378394009307.2026-12-18-002240.180fe963",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "54ca66a685a0f26341f577809273af360c9206931edd4a41c7bd2cfa93c425a1",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965219378394009307/meta.json",
+                "sha256": "sha256:1accc19630d9facd1130a20a09464802ac48f98ca455f96704a44af07cd90aa9"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965219378394009307/reviews/PRA-8965219378394009307.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965219378394009307-r2-80b209af",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965219378394009307-r2-80b209af/session.json",
+                "sha256": "sha256:54a19b38ed28dd99d3014a69ab674b86f77d2db24856a26228313afd6c6b8ec1"
+            },
+            "state": "active",
+            "task_id": "PRA-8965219378394009307"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965219378394009307 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965219378394009307",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:b58ebedce9825b125df305ec59924e2263bc3abfd348c590dd8907af79831e26",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965219378394009307"
+}
