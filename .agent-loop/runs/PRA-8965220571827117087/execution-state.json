@@ -1,11 +1,92 @@
 {
     "attention": null,
-    "candidate_revision": "737ebda868811e7c81b866f747ac358c239da287",
+    "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-18T09:44:04+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T09:44:04+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1353cf776f2489b8a3380e6f27bb50975c99ab34548f40f52d57a6d083b2d7e7",
+                    "execution-evidence:sha256:fa78f47327d642a5a49972d07332fe478aae7be23465dbecca7616a2bf22141e",
+                    "execution-evidence:sha256:d4ef85b7f2d1da1ab7cbc314b665912908c0b85366bae1f663bd6bc52213f26b"
+                ],
+                "candidate_revision": "737ebda868811e7c81b866f747ac358c239da287",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220571827117087",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1353cf776f2489b8a3380e6f27bb50975c99ab34548f40f52d57a6d083b2d7e7",
+                    "execution-evidence:sha256:fa78f47327d642a5a49972d07332fe478aae7be23465dbecca7616a2bf22141e",
+                    "execution-evidence:sha256:d4ef85b7f2d1da1ab7cbc314b665912908c0b85366bae1f663bd6bc52213f26b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "737ebda868811e7c81b866f747ac358c239da287",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:1f136c36",
+                "summary": "Located the only apk argv at ProcessCommand.php:59 (ApkPackages => /sbin/apk info -v); it is unpinned by tests (ProcessRunnerTest only checks shape). Dogfood evidence: apk-tools 3.0.12 without network takes ~4 s on DNS retries > 3.0 s timeout; --no-network returns identical stdout in 0 ms on apk 2.14.13 (Alpine 3.21, 3.22) and 3.0.12 (3.25).",
+                "task_id": "PRA-8965220571827117087",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T09:44:04+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T09:44:04+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:62ee6ef6aeb488180038635b5b8dfce8ef2a67925c48fa3cf509cb7e5c837499",
+                    "execution-evidence:sha256:a7984e485d396d93997910abf7de730436ed6e6f93fb283f4d8f8e78dd9253cf",
+                    "execution-evidence:sha256:ebaba318c3605c53bf777b73272fd9ab24f8eef33d474cbd4305bdfd0cf422c3"
+                ],
+                "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220571827117087",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:62ee6ef6aeb488180038635b5b8dfce8ef2a67925c48fa3cf509cb7e5c837499",
+                    "execution-evidence:sha256:a7984e485d396d93997910abf7de730436ed6e6f93fb283f4d8f8e78dd9253cf",
+                    "execution-evidence:sha256:ebaba318c3605c53bf777b73272fd9ab24f8eef33d474cbd4305bdfd0cf422c3"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:d3db9e08",
+                "summary": "Added --no-network to ApkPackages argv (57cc7bf), a test pinning the exact argv, and a CHANGELOG Fixed entry. composer test 542 OK (1 skipped), analyse OK, format-check OK, disposable checks exit 0. PHAR of 57cc7bf on php:8.3-cli-alpine --network none: 29 fixed, 1 review, 4 no verdict (was 34 no verdict).",
+                "task_id": "PRA-8965220571827117087",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],

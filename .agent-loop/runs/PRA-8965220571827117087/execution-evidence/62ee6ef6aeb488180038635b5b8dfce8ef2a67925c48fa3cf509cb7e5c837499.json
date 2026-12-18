@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:737ebda868811e7c81b866f747ac358c239da287:ba69c5c5c2e010e3ac33cdb8530962352a4bada6",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:773aea616e29d233de977ab2459145b380f4ef72dc6de71bead68a6d180955f5",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T09:44:04+00:00",
+    "reference": "execution-evidence:sha256:62ee6ef6aeb488180038635b5b8dfce8ef2a67925c48fa3cf509cb7e5c837499",
+    "run_id": "run:PRA-8965220571827117087:25eb230cd390da4b",
+    "schema_version": "1.0",
+    "source_digest": "sha256:f8269748b34739f119fa11c3fa7dbc5a0ff781cfd6bf52900d6d3e8696ec3ba1",
+    "source_reference": "workspace-file:src/RuntimeInventory/ProcessCommand.php",
+    "stage_id": "build",
+    "task_id": "PRA-8965220571827117087"
+}
