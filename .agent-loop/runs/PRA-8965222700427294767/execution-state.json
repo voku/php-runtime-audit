@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
     "contract_revision": 2,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -176,6 +176,52 @@
                 "stage_id": "blindspot-review",
                 "submission_id": "submission:blindspot-review:1:09bf581c",
                 "summary": "tests/Advisories/AdvisoryEvaluatorTest.php:36 keeps the comment that no December vendor rule is sourced; its unknown assertion now passes only because the debian-fpm worker lacks provenance, so the test was not updated as acceptance criterion 3 requires. DSA-6720-1 and DLA-4993-1 verified dated 2026-12-17 on lists.debian.org.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:34:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:34:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a05a2cdb72fa7363c99520d290fb187c296300d15cb5f8a01541a9a1111a0eda",
+                    "execution-evidence:sha256:016f0f372b21a43f8233c990ff7211954cd1cf86180341dae70a43501bb468fa",
+                    "execution-evidence:sha256:880e1d62be1288ad6f95132527dbb35617c702668dddc04bc92932407901e54d",
+                    "execution-evidence:sha256:5a5889dbdd3855ca72db2d368f1e79ff726a14a14f0b068b000b4970ff0a4f41",
+                    "execution-evidence:sha256:6b7cd1dcdacf06408b700e4e7bf527bf5dc1ee65f5b2987c8cec14ff866ebe1e",
+                    "execution-evidence:sha256:4c716a8fcd8a7889ac0f54c4674c8ebf06b37c7619f4230aee0f583c273a513c"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a05a2cdb72fa7363c99520d290fb187c296300d15cb5f8a01541a9a1111a0eda",
+                    "execution-evidence:sha256:016f0f372b21a43f8233c990ff7211954cd1cf86180341dae70a43501bb468fa",
+                    "execution-evidence:sha256:880e1d62be1288ad6f95132527dbb35617c702668dddc04bc92932407901e54d",
+                    "execution-evidence:sha256:5a5889dbdd3855ca72db2d368f1e79ff726a14a14f0b068b000b4970ff0a4f41",
+                    "execution-evidence:sha256:6b7cd1dcdacf06408b700e4e7bf527bf5dc1ee65f5b2987c8cec14ff866ebe1e",
+                    "execution-evidence:sha256:4c716a8fcd8a7889ac0f54c4674c8ebf06b37c7619f4230aee0f583c273a513c"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:53183474",
+                "summary": "Fixed blindspot finding: the debian-fpm worker test now states that a December bookworm rule exists but the unproven worker stays unknown, and asserts both 8.2.35 package subjects read potentially_affected for every December advisory (fails on the old catalog). composer test 499 OK, analyse OK, format-check OK.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
