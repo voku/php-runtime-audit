@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
+    "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
     "contract_revision": 2,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -128,6 +128,62 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:ee54298d",
                 "summary": "SafeText::markdown no longer escapes a leading dash-only run: untrusted text '--' or '---' after a '- ' list prefix (RemediationReportMarkdownRenderer.php:297/339/358/401) becomes a GFM thematic break (verified with pandoc). Fix: always escape a leading '-', add '--'/'---' test cases.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:41:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:41:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3879c627b0bfb70fcbe6758d33f4a5a9c57960807b6f4e33e47a409996203986",
+                    "execution-evidence:sha256:43a606da54fd6693598d5801c54ac2cff29e6742d0de3a0d64db382fe881c944",
+                    "execution-evidence:sha256:a613d8e5247886ef2bacb19c5ad33d8544269729b28692a2e455c28b3a22c0b9",
+                    "execution-evidence:sha256:6005ef2b6a18b190965e14e99678b469339bd2c42f4539ddfe4e45969da746a4",
+                    "execution-evidence:sha256:03592ca389bf74ae151ed618cb3136fbbd910bd735fcc742fcbd2b24c06f229a",
+                    "execution-evidence:sha256:d3f5d58619bd917d62d73a93c5c8f23adcfa1cec709f3f87b0550ca860a5fc64",
+                    "execution-evidence:sha256:ebcbdb464f44fb554ece97db5dd7bd8530efd1ace4ebf7b8a82603e992e70659",
+                    "execution-evidence:sha256:6e3f387e323e6a55608e58b91729aba7a87f389f103ca8e6399ed62cb37ebf52",
+                    "execution-evidence:sha256:91b97befba367e3c72f056d48bbc0cb3b0678a0e9cc3243e51e283ff3942dcc7",
+                    "execution-evidence:sha256:c4368525046b6479f2bbb853f75c840c190603d5cbecb28b8cd2bb3123a38378",
+                    "execution-evidence:sha256:5fbf4ae891071ea09f72e1b2ca476e6851978d0d22f007fefda810d89cad7f5d"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3879c627b0bfb70fcbe6758d33f4a5a9c57960807b6f4e33e47a409996203986",
+                    "execution-evidence:sha256:43a606da54fd6693598d5801c54ac2cff29e6742d0de3a0d64db382fe881c944",
+                    "execution-evidence:sha256:a613d8e5247886ef2bacb19c5ad33d8544269729b28692a2e455c28b3a22c0b9",
+                    "execution-evidence:sha256:6005ef2b6a18b190965e14e99678b469339bd2c42f4539ddfe4e45969da746a4",
+                    "execution-evidence:sha256:03592ca389bf74ae151ed618cb3136fbbd910bd735fcc742fcbd2b24c06f229a",
+                    "execution-evidence:sha256:d3f5d58619bd917d62d73a93c5c8f23adcfa1cec709f3f87b0550ca860a5fc64",
+                    "execution-evidence:sha256:ebcbdb464f44fb554ece97db5dd7bd8530efd1ace4ebf7b8a82603e992e70659",
+                    "execution-evidence:sha256:6e3f387e323e6a55608e58b91729aba7a87f389f103ca8e6399ed62cb37ebf52",
+                    "execution-evidence:sha256:91b97befba367e3c72f056d48bbc0cb3b0678a0e9cc3243e51e283ff3942dcc7",
+                    "execution-evidence:sha256:c4368525046b6479f2bbb853f75c840c190603d5cbecb28b8cd2bb3123a38378",
+                    "execution-evidence:sha256:5fbf4ae891071ea09f72e1b2ca476e6851978d0d22f007fefda810d89cad7f5d"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "context_id": "build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:6f5a0212",
+                "summary": "Fixed review finding F1: SafeText::markdown now always escapes a leading '-', so '--'/'---' after a list prefix cannot form a thematic break; added both cases (fail with the old pattern). composer test 490 OK, analyse OK, format-check OK, disposable runtime checks exit 0.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }
