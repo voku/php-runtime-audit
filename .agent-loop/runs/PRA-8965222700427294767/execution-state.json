@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
     "contract_revision": 2,
-    "current_attempt": 2,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 3,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -272,6 +272,42 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:2:e5ef3e03",
                 "summary": "Stale-comment fix verified: comment true, new package assertions correct and fail against the old catalog, worker-unknown intent intact. Catalog diff adds exactly the 30 specified Debian rules to the 15 December advisories; phpunit 499 OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:36:56+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:36:56+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:03a0c6ba18c0147ba1e0184cc1247ed541cbc8c73af4929f63f9659deff13bf5"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:03a0c6ba18c0147ba1e0184cc1247ed541cbc8c73af4929f63f9659deff13bf5"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "blindspot-review-2-a806",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:120d094f",
+                "summary": "CHANGELOG.md:16 (existing December entry, same Unreleased section) still says no vendor backports are encoded so patch status stays unknown; false now that the new entry adds Debian bookworm/trixie rules. Follow the November pattern from 5b83888 ('at first (see the next entry)').",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
