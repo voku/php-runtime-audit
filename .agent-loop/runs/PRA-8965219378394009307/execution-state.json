@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
     "contract_revision": 2,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 3,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -246,6 +246,44 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:2:8aee4f8f",
                 "summary": "Leading-dash fix verified; no structure injection beyond pre-existing autolinks and math; CLI provenance bound to its own package, version and path; vendor filter hides only RHEL-named packages on Debian/Ubuntu; summary counts consistent; phpunit 490 OK.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:47:56+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:47:56+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:740bf9e509c4153ccff6a79f5c515e173f708180acc054e57875ec4c45ddee8a",
+                    "execution-evidence:sha256:4d98fb748821acff05048122c30131caed1fc0f0544373732b925cf060937022"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:740bf9e509c4153ccff6a79f5c515e173f708180acc054e57875ec4c45ddee8a",
+                    "execution-evidence:sha256:4d98fb748821acff05048122c30131caed1fc0f0544373732b925cf060937022"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:3a4790a5241265ca7a3d74343add6aab226e67dc",
+                "context_id": "blindspot-review-1-a3fd",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:60d4d8dd",
+                "summary": "A provenance-verified CLI's fixed verdicts falsely say 'The running web worker maps to ...' (AdvisoryEvaluator.php:1407/1416), seen on the live Ubuntu host report. Needs CLI-specific wording plus a test.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }

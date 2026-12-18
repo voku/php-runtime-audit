@@ -74,8 +74,25 @@ final class CliPackageProvenanceTest extends TestCase
 
         $assessment = $this->cliAssessment($inventory, 'CVE-2026-109618');
         self::assertSame('verified_fixed', $assessment['patch_status']);
+        $rationale = json_encode($assessment['rationale'], JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('The CLI executable on disk matches the dpkg manifest of the exact sourced fixed vendor package build', $rationale);
+        self::assertStringContainsString('CLI processes already running are not covered', $rationale);
+        self::assertStringNotContainsString('web worker', $rationale);
         self::assertIsArray($assessment['patch_evidence_ids']);
         self::assertContains($factId, $assessment['patch_evidence_ids']);
+    }
+
+    public function test_a_proven_cli_binary_newer_than_the_fixed_build_says_what_was_proven(): void
+    {
+        $this->replaceInFile('/var/lib/dpkg/status', 'Version: ' . self::PACKAGE_VERSION . "\n", "Version: 8.2.35-1~deb12u2\n");
+        $this->replaceInFile('/commands.json', 'php8.2-cli\\t' . self::PACKAGE_VERSION, 'php8.2-cli\\t8.2.35-1~deb12u2');
+
+        $assessment = $this->cliAssessment($this->collect(), 'CVE-2026-109618');
+
+        self::assertSame('verified_fixed', $assessment['patch_status']);
+        $rationale = json_encode($assessment['rationale'], JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('The CLI executable on disk matches the dpkg manifest of a vendor package build newer than the sourced fixed build', $rationale);
+        self::assertStringNotContainsString('web worker', $rationale);
     }
 
     /** @return iterable<string, array{string, string}> */

@@ -1402,18 +1402,22 @@ final class AdvisoryEvaluator
                 return [
                     'verdict' => 'verified_fixed',
                     'patch_status' => 'verified_fixed',
-                    'reason' => $target['kind'] === 'package'
-                        ? 'The installed package inventory matches the exact sourced fixed vendor package build for this package subject; this does not prove a running worker maps to that package.'
-                        : 'The running web worker maps to the exact sourced fixed vendor package build for the identified release.',
+                    'reason' => match ($target['kind']) {
+                        'package' => 'The installed package inventory matches the exact sourced fixed vendor package build for this package subject; this does not prove a running worker maps to that package.',
+                        'cli' => 'The CLI executable on disk matches the dpkg manifest of the exact sourced fixed vendor package build for the identified release; CLI processes already running are not covered.',
+                        default => 'The running web worker maps to the exact sourced fixed vendor package build for the identified release.',
+                    },
                 ];
             }
             if ($comparison > 0) {
                 return [
                     'verdict' => 'verified_fixed',
                     'patch_status' => 'verified_fixed',
-                    'reason' => $target['kind'] === 'package'
-                        ? 'The installed package inventory is newer than the sourced fixed vendor package build ' . $rule['fixed_version'] . ' for this package subject; this does not prove a running worker maps to that package.'
-                        : 'The running web worker maps to a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release.',
+                    'reason' => match ($target['kind']) {
+                        'package' => 'The installed package inventory is newer than the sourced fixed vendor package build ' . $rule['fixed_version'] . ' for this package subject; this does not prove a running worker maps to that package.',
+                        'cli' => 'The CLI executable on disk matches the dpkg manifest of a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release; CLI processes already running are not covered.',
+                        default => 'The running web worker maps to a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release.',
+                    },
                 ];
             }
 
