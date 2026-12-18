@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
+    "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
     "history": [
         {
@@ -34,6 +34,62 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:822ec280",
                 "summary": "Located: CLI runtimes are collected in RuntimeInventoryCollector::collectCliRuntimes (binary_path = discovered executable, e.g. /usr/bin/php8.3) without any provenance; FPM worker provenance comes from RuntimePackageProvenance::check (dpkg status + /var/lib/dpkg/info/<pkg>.md5sums + loaded /proc/<pid>/exe fingerprint, FPM paths only). AdvisoryEvaluator builds CLI targets with provenance_verified=false and package php<X.Y>-cli via cliPackageName. Package subjects come from isRuntimePackageName, which accepts any package named in any vendor rule (RHEL rule lists php-common, so Debian/Ubuntu php-common becomes a subject); matchingVendorRule compares rule vendor to inventory distribution. REPORT.md summary collapses multiple no-verdict causes to 'see the reasons in its sections' (RemediationReportMarkdownRenderer::recommendation). SafeText::markdown escapes -()#+!{}~ in all plain text; structure-relevant characters are \\ ` * _ [ ] < > | ~.",
+                "task_id": "PRA-8965219378394009307",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T00:38:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T00:38:16+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:10ff55395ae692a20d3178f6f7cf28e7fc0804f14c96f4f058d6eec6a45829ef",
+                    "execution-evidence:sha256:36a101e49d48e1dba3d8036573fcad4faf86da0ebca9cd779a2fe8d1a8847a28",
+                    "execution-evidence:sha256:4222c0dbead5f3750c2a2c1940de57e9ee8a2a4af3dc42eb59d45eff63ed30bf",
+                    "execution-evidence:sha256:692e4ef1224550dafb9622865773364bfdb05fa71f4c21a96c5ff53a594c83b8",
+                    "execution-evidence:sha256:66b9379138837a9d7d503fb70905c36996cdc829c21c9276edea5119a99c35a6",
+                    "execution-evidence:sha256:ea2a2d2a705c89f767ee4afa68dd6cf3ec243bdfca8c9b7245c930daaf7d930d",
+                    "execution-evidence:sha256:ab77f9bcbcb1a482069a65bafc9b104f674aeefd1e9d88870f1a02a3cf0a1259",
+                    "execution-evidence:sha256:1f4dad1747c9c07c50d8266dd5e01b237d53d641412759244014b9d3b995321a",
+                    "execution-evidence:sha256:c96eecfca9b5b34f8c699eae8fb339d30121838b6fd64a426f80604ddb84953c",
+                    "execution-evidence:sha256:25385a3caf95011fab5ebe3efb7ac8476a7eb361a893ae688758bab45d3c5728",
+                    "execution-evidence:sha256:f48394739b355e4dad1a844d789e239883b99e0a07d95fe285892b30c296b2f8"
+                ],
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219378394009307",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:10ff55395ae692a20d3178f6f7cf28e7fc0804f14c96f4f058d6eec6a45829ef",
+                    "execution-evidence:sha256:36a101e49d48e1dba3d8036573fcad4faf86da0ebca9cd779a2fe8d1a8847a28",
+                    "execution-evidence:sha256:4222c0dbead5f3750c2a2c1940de57e9ee8a2a4af3dc42eb59d45eff63ed30bf",
+                    "execution-evidence:sha256:692e4ef1224550dafb9622865773364bfdb05fa71f4c21a96c5ff53a594c83b8",
+                    "execution-evidence:sha256:66b9379138837a9d7d503fb70905c36996cdc829c21c9276edea5119a99c35a6",
+                    "execution-evidence:sha256:ea2a2d2a705c89f767ee4afa68dd6cf3ec243bdfca8c9b7245c930daaf7d930d",
+                    "execution-evidence:sha256:ab77f9bcbcb1a482069a65bafc9b104f674aeefd1e9d88870f1a02a3cf0a1259",
+                    "execution-evidence:sha256:1f4dad1747c9c07c50d8266dd5e01b237d53d641412759244014b9d3b995321a",
+                    "execution-evidence:sha256:c96eecfca9b5b34f8c699eae8fb339d30121838b6fd64a426f80604ddb84953c",
+                    "execution-evidence:sha256:25385a3caf95011fab5ebe3efb7ac8476a7eb361a893ae688758bab45d3c5728",
+                    "execution-evidence:sha256:f48394739b355e4dad1a844d789e239883b99e0a07d95fe285892b30c296b2f8"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c7a1f37baad5a9be211f11f9523a0d406db4cd0e:436a5b0c1ee59e684bf6fd01068191763862c4cf",
+                "context_id": "build-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:5bd56a8e18fe36d4c95303efe368334811bee4c0cb8559f9e2f8acd6bc274473",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965219378394009307:04a4f90ce5331662",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:79407ce4",
+                "summary": "CLI dpkg provenance (checkCliBinary + recordCliProvenance + evaluator CLI target check), vendor-scoped rule package names (php-common), multi-cause no-verdict summary, narrower SafeText::markdown escaping; 32 new tests each failing when its fix is reverted; composer test 488 OK, analyse OK, format-check OK, disposable runtime checks exit 0; live Ubuntu host: CLI 0/0/32/2 like php8.3-cli, php-common not a subject.",
                 "task_id": "PRA-8965219378394009307",
                 "validation_references": []
             }
