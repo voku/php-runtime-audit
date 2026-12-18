@@ -687,14 +687,234 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
-        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 (4 more advisories have no verdict; see Details).', $firstScreen);
-        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 (4 more advisories have no verdict; see Details) |', $firstScreen);
+        // CVE-2026-115560 needs its configuration step even after the update, so the summary names it now.
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38; then Review the flagged configuration (1 advisories) (4 more advisories have no verdict; see Details).', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38; then Review the flagged configuration (1 advisories) (4 more advisories have no verdict; see Details) |', $firstScreen);
         // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
         self::assertSame(9, substr_count($markdown, "\n### "));
         self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
         foreach ($upgrades as $action) {
             self::assertStringContainsString($action->cve, $markdown);
         }
+    }
+
+    /** @return iterable<string, array{string, RemediationActionKind}> */
+    public static function afterUpdateConfigurationUpgrades(): iterable
+    {
+        yield 'upstream PHP release' => ['container-fpm-upstream', RemediationActionKind::UpgradePhpRelease];
+        yield 'vendor package' => ['debian-fpm-vulnerable', RemediationActionKind::UpgradePackage];
+    }
+
+    #[DataProvider('afterUpdateConfigurationUpgrades')]
+    public function test_an_upgrade_names_the_configuration_step_the_advisory_requires_even_after_the_update(string $fixture, RemediationActionKind $kind): void
+    {
+        $inventory = $this->collectInventory($fixture);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $states = self::exposureStates($report, 'CVE-2026-115560');
+        self::assertNotSame([], $states);
+        self::assertNotContains('needs_investigation', $states, 'the fixture has no configuration finding of its own');
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+
+        $flagged = 0;
+        foreach ($plan->actions as $action) {
+            if ($action->kind !== $kind) {
+                continue;
+            }
+            if ($action->cve !== 'CVE-2026-115560') {
+                self::assertFalse($action->configurationReview, $action->cve . ' has no after-update configuration step');
+                self::assertArrayNotHasKey('configuration_review_required', $action->toArray());
+                continue;
+            }
+            ++$flagged;
+            self::assertTrue($action->configurationReview);
+            self::assertTrue($action->toArray()['configuration_review_required'] ?? null);
+            $prerequisite = array_values(array_filter($action->prerequisites, static fn(string $line): bool => str_contains($line, 'even after the update')));
+            self::assertCount(1, $prerequisite);
+            self::assertStringContainsString('requires a configuration step even after the update: session.serialize_handler identical for every reader and writer of a shared session store', $prerequisite[0]);
+            self::assertStringContainsString('(configuration_exposure: ' . $states[$action->subjectId] . ')', $prerequisite[0]);
+            self::assertStringNotContainsString('configuration_exposure: needs_investigation', $prerequisite[0]);
+            foreach ($action->evidenceIds as $evidenceId) {
+                self::assertContains($evidenceId, self::factIds($report), 'every cited id exists in the report');
+            }
+        }
+        self::assertGreaterThan(0, $flagged);
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        self::assertStringContainsString('; then Review the flagged configuration (1 advisories)', $markdown);
+        self::assertStringContainsString('**configuration review required**', $markdown);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function exposureStatesBesideTheFinding(): iterable
+    {
+        yield 'unknown' => ['unknown'];
+        yield 'not observed' => ['not_observed'];
+        yield 'unrecognised value' => ['<b>forged</b>'];
+    }
+
+    #[DataProvider('exposureStatesBesideTheFinding')]
+    public function test_the_after_update_step_is_named_for_any_exposure_state_and_echoes_only_a_plain_token(string $state): void
+    {
+        $report = self::withExposureState($this->upstreamReport(), 'CVE-2026-115560', $state);
+
+        $actions = self::actionsFor((new RemediationPlanBuilder())->build($report), 'CVE-2026-115560', RemediationActionKind::UpgradePhpRelease);
+
+        self::assertNotSame([], $actions);
+        $echoed = $state === '<b>forged</b>' ? 'unrecognized' : $state;
+        foreach ($actions as $action) {
+            self::assertTrue($action->configurationReview);
+            self::assertStringContainsString('even after the update', implode("\n", $action->prerequisites));
+            self::assertStringContainsString('(configuration_exposure: ' . $echoed . ')', implode("\n", $action->prerequisites));
+            self::assertStringNotContainsString('forged', implode("\n", $action->prerequisites));
+        }
+    }
+
+    public function test_a_configuration_finding_keeps_its_own_prerequisite(): void
+    {
+        $report = self::withExposureState($this->upstreamReport(), 'CVE-2026-115560', 'needs_investigation');
+
+        foreach (self::actionsFor((new RemediationPlanBuilder())->build($report), 'CVE-2026-115560', RemediationActionKind::UpgradePhpRelease) as $action) {
+            self::assertTrue($action->configurationReview);
+            self::assertContains('This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.', $action->prerequisites);
+            self::assertStringNotContainsString('even after the update', implode("\n", $action->prerequisites));
+        }
+    }
+
+    public function test_no_after_update_step_without_an_exposure_fact_or_without_the_catalog_effect(): void
+    {
+        $report = $this->upstreamReport();
+        $withoutExposure = self::mapExposureFacts($report, 'CVE-2026-115560', static fn(array $fact): ?array => null);
+        $actions = self::actionsFor((new RemediationPlanBuilder())->build($withoutExposure), 'CVE-2026-115560', RemediationActionKind::UpgradePhpRelease);
+        self::assertNotSame([], $actions);
+        foreach ($actions as $action) {
+            self::assertFalse($action->configurationReview, 'no cited exposure, no flag');
+        }
+
+        // CVE-2026-126714 has an exposure fact but no mitigation the catalog marks as required after the update.
+        $actions = self::actionsFor((new RemediationPlanBuilder())->build($report), 'CVE-2026-126714', RemediationActionKind::UpgradePhpRelease);
+        self::assertNotSame([], self::exposureStates($report, 'CVE-2026-126714'));
+        self::assertNotSame([], $actions);
+        foreach ($actions as $action) {
+            self::assertFalse($action->configurationReview);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function upstreamReport(): array
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+
+        return (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     * @return array<string, string> subject id => exposure state
+     */
+    private static function exposureStates(array $report, string $cve): array
+    {
+        $states = [];
+        foreach (self::facts($report) as $fact) {
+            if (preg_match('/\Aadvisory\.' . preg_quote($cve, '/') . '\.(.+)\.configuration_exposure\z/', $fact['key'], $match) === 1) {
+                $value = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
+                self::assertIsArray($value);
+                self::assertIsString($value['state'] ?? null);
+                $states[$match[1]] = $value['state'];
+            }
+        }
+
+        return $states;
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     * @return array<string, mixed>
+     */
+    private static function withExposureState(array $report, string $cve, string $state): array
+    {
+        $changed = 0;
+        $report = self::mapExposureFacts($report, $cve, static function (array $fact) use ($state, &$changed): array {
+            $value = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
+            self::assertIsArray($value);
+            $value['state'] = $state;
+            $fact['value'] = $value;
+            ++$changed;
+
+            return $fact;
+        });
+        self::assertGreaterThan(0, $changed);
+
+        return $report;
+    }
+
+    /**
+     * Replaces (or, when the callback returns null, removes) every configuration_exposure fact of one advisory.
+     *
+     * @param array<string, mixed> $report
+     * @param callable(array<mixed>): (array<mixed>|null) $change
+     * @return array<string, mixed>
+     */
+    private static function mapExposureFacts(array $report, string $cve, callable $change): array
+    {
+        $records = $report['records'] ?? null;
+        self::assertIsArray($records);
+        foreach ($records as $recordIndex => $record) {
+            if (!is_array($record) || ($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                $key = is_array($fact) ? ($fact['key'] ?? null) : null;
+                if (is_array($fact) && is_string($key) && str_starts_with($key, 'advisory.' . $cve . '.') && str_ends_with($key, '.configuration_exposure')) {
+                    $fact = $change($fact);
+                }
+                if ($fact !== null) {
+                    $facts[] = $fact;
+                }
+            }
+            $record['facts'] = $facts;
+            $records[$recordIndex] = $record;
+        }
+        $report['records'] = $records;
+
+        return $report;
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     * @return list<array{key: string, fact_id: string, value: mixed}>
+     */
+    private static function facts(array $report): array
+    {
+        $facts = [];
+        foreach (is_array($report['records'] ?? null) ? $report['records'] : [] as $record) {
+            if (!is_array($record) || ($record['record_type'] ?? null) !== 'observation' || !is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            foreach ($record['facts'] as $fact) {
+                if (is_array($fact) && is_string($fact['key'] ?? null) && is_string($fact['fact_id'] ?? null)) {
+                    $facts[] = ['key' => $fact['key'], 'fact_id' => $fact['fact_id'], 'value' => $fact['value'] ?? null];
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     * @return list<string>
+     */
+    private static function factIds(array $report): array
+    {
+        return array_map(static fn(array $fact): string => $fact['fact_id'], self::facts($report));
+    }
+
+    /** @return list<RemediationAction> */
+    private static function actionsFor(RemediationPlan $plan, string $cve, RemediationActionKind $kind): array
+    {
+        return array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->cve === $cve && $action->kind === $kind));
     }
 
     private const RENAME_KEY = '__rename_key__';

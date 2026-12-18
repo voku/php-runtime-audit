@@ -264,12 +264,26 @@ final class RemediationPlanBuilder
         $validEvidenceIds = array_values(array_unique([...$validPatchEvidenceIds, ...$identity->evidenceIds]));
         // A configuration finding is its own axis: an unpatched verdict outranks it, but an
         // upgrade alone does not resolve it, so the upgrade proposal carries it along.
-        $configurationReview = $verdict === 'potentially_affected' && $this->configurationExposureNeedsInvestigation($cve, $subjectId, $factsByKey);
+        $exposureState = $this->configurationExposureState($cve, $subjectId, $factsByKey);
+        // Some advisories need a configuration step even after the update (the catalog marks the
+        // mitigation required-for-explicit-enable); the upgrade proposal names it up front, whatever
+        // the exposure state, instead of leaving it to the re-run after the upgrade.
+        $afterUpdateMitigation = $exposureState !== null && $exposureState !== 'needs_investigation'
+            ? self::afterUpdateMitigation($advisory)
+            : null;
+        $configurationReview = $verdict === 'potentially_affected'
+            && ($exposureState === 'needs_investigation' || $afterUpdateMitigation !== null);
         if ($verdict === 'needs_investigation' || $configurationReview) {
             $configurationEvidenceIds = $this->configurationEvidenceIds($cve, $subjectId, $factsById, $factsByKey, $configurationReview);
             $validEvidenceIds = array_values(array_unique([...$validEvidenceIds, ...$configurationEvidenceIds]));
         }
-        $configurationPrerequisite = 'This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.';
+        $configurationPrerequisite = $afterUpdateMitigation === null
+            ? 'This subject also has a configuration finding for this advisory (configuration_exposure: needs_investigation). Review the cited configuration evidence as part of the same change: upgrading alone does not resolve it.'
+            : sprintf(
+                'This advisory requires a configuration step even after the update: %s (configuration_exposure: %s). Review it, and any cited configuration evidence, as part of the same change: upgrading alone does not resolve it.',
+                $afterUpdateMitigation,
+                $exposureState,
+            );
 
         $advisoryTitle = $advisory !== null ? SafeText::plain($advisory['title']) : 'Advisory not found in the loaded catalog';
         $sourceNote = $advisory !== null ? sprintf(' See the advisory source for the authoritative fixed version: %s', $advisory['source_url']) : '';
@@ -691,14 +705,35 @@ final class RemediationPlanBuilder
     }
 
     /** @param array<string, ReportFact> $factsByKey */
-    private function configurationExposureNeedsInvestigation(string $cve, string $subjectId, array $factsByKey): bool
+    private function configurationExposureState(string $cve, string $subjectId, array $factsByKey): ?string
     {
         $exposure = $factsByKey['advisory.' . $cve . '.' . $subjectId . '.configuration_exposure']['value'] ?? null;
         if ($exposure instanceof \stdClass) {
             $exposure = get_object_vars($exposure);
         }
+        if (!is_array($exposure)) {
+            return null;
+        }
+        $state = $exposure['state'] ?? null;
 
-        return is_array($exposure) && ($exposure['state'] ?? null) === 'needs_investigation';
+        // The state is echoed into the prerequisite; anything but a plain token is reported as such.
+        return is_string($state) && preg_match('/\A[a-z_]{1,32}\z/', $state) === 1 ? $state : 'unrecognized';
+    }
+
+    /**
+     * The catalog's own description of a configuration step that stays required after the update.
+     *
+     * @param array{mitigations: list<array{setting: string, value: string, effect: string, source_url: string}>}|null $advisory
+     */
+    private static function afterUpdateMitigation(?array $advisory): ?string
+    {
+        foreach ($advisory['mitigations'] ?? [] as $mitigation) {
+            if ($mitigation['effect'] === 'required-for-explicit-enable') {
+                return SafeText::plain($mitigation['setting'], 128) . ' ' . SafeText::plain($mitigation['value'], 256);
+            }
+        }
+
+        return null;
     }
 
     /** @param list<string> $warnings */
