@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+    "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
     "history": [
         {
@@ -215,6 +215,60 @@
                 "stage_id": "blindspot-review",
                 "submission_id": "submission:blindspot-review:1:0d21120b",
                 "summary": "Fresh agent-loop-blindspot-reviewer: CHANGES_REQUIRED. (1) MEDIUM: gap and warning always blame a container seccomp profile and say re-run on the host, but the same entry fires on a non-root Ubuntu 24.04 host (AppArmor userns restriction; the repo's own bounded-dpkg-real-host.yml and first-host-dogfood.yml run exactly that) and when setpriv/unshare are missing (SystemProcessRunner.php:61-63): wrong cause and remedy. (2) LOW-MEDIUM: an inconclusive self-test (timeout, truncation, spawn failure) is cached as refused and withholds every command though each command would run in its own sandbox anyway. (3) LOW: README says no runtime or package facts; /proc worker and config facts remain. Non-blocking: summarize.php allowlist omits runtime.command_isolation (out of scope); test duplicates sandbox argv; README docker example omits -d register_argc_argv=1 for php:8.5 images.",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:41:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:41:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:575515c2e597f0a0565ea581f7299de91cf0e0ab15a52900d310cb9c10e77acf",
+                    "execution-evidence:sha256:f5a5d4e0afb9db8549ac4cde8f454bb19bc38e1a3e0d9da37081128625550da8",
+                    "execution-evidence:sha256:33b7c4180218bcd7e8d30e408ec4ab68c6ed72f270c821943c92131361fa1e52",
+                    "execution-evidence:sha256:aeb73b8fd391a3ad40b924c145bb704beb19a7a469376a780f1587e4dcbedabe",
+                    "execution-evidence:sha256:6d22e19d1b87e1bd798a852a15bf04c3b00a505f9c212cba6f2877bee6e4aaf2",
+                    "execution-evidence:sha256:68d6e81f056e262262dbca9c42327396869ca20d1a55191d88d43fba239d114c",
+                    "execution-evidence:sha256:3271ffbc3b6ce94c5e8e384f454f68b7f4f0ed1108775fa76b47566ab2b2aa1e",
+                    "execution-evidence:sha256:e6dc3f3a95735d11ce1552b79350f158da930c03a35f72b78bdd0eb5c5711232",
+                    "execution-evidence:sha256:3903f4dcef15752755d6299fdee1aeadf3d8760807e727d3fe670d779135d90f",
+                    "execution-evidence:sha256:5dba5a7d2f11167afa5ebcf1d7647595db4cafd2f153fc59406a1107f6df931e"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:575515c2e597f0a0565ea581f7299de91cf0e0ab15a52900d310cb9c10e77acf",
+                    "execution-evidence:sha256:f5a5d4e0afb9db8549ac4cde8f454bb19bc38e1a3e0d9da37081128625550da8",
+                    "execution-evidence:sha256:33b7c4180218bcd7e8d30e408ec4ab68c6ed72f270c821943c92131361fa1e52",
+                    "execution-evidence:sha256:aeb73b8fd391a3ad40b924c145bb704beb19a7a469376a780f1587e4dcbedabe",
+                    "execution-evidence:sha256:6d22e19d1b87e1bd798a852a15bf04c3b00a505f9c212cba6f2877bee6e4aaf2",
+                    "execution-evidence:sha256:68d6e81f056e262262dbca9c42327396869ca20d1a55191d88d43fba239d114c",
+                    "execution-evidence:sha256:3271ffbc3b6ce94c5e8e384f454f68b7f4f0ed1108775fa76b47566ab2b2aa1e",
+                    "execution-evidence:sha256:e6dc3f3a95735d11ce1552b79350f158da930c03a35f72b78bdd0eb5c5711232",
+                    "execution-evidence:sha256:3903f4dcef15752755d6299fdee1aeadf3d8760807e727d3fe670d779135d90f",
+                    "execution-evidence:sha256:5dba5a7d2f11167afa5ebcf1d7647595db4cafd2f153fc59406a1107f6df931e"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "context_id": "build-sandbox-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:1c080627",
+                "summary": "Addressed blindspot review 1: gap (449 bytes) and warning (255 bytes, fits the 256 cut) now name missing setpriv/unshare and host policies restricting unprivileged user namespaces as causes and running as root on the host as a fix; SystemProcessRunner::isCleanRefusal withholds commands only on a non-zero exit without timeout/truncation/runner error, otherwise each command runs in its own sandbox; README says /proc and config facts remain and mentions -d register_argc_argv=1 for php:8.5; CHANGELOG reworded; runner test uses the SANDBOX_PREFIX constant and a provider pins isCleanRefusal. composer test 516 OK, analyse OK, format OK, disposable checks exit 0; PHAR replay on bookworm with network access shows the whole new warning.",
                 "task_id": "PRA-8965215740384695462",
                 "validation_references": []
             }
