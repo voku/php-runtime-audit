@@ -1,0 +1,43 @@
+{
+    "acceptance_criteria": [
+        "A renderer test for a plan whose only subject is local-host asserts the new bottom line, with and without plan warnings, and that it never says a runtime subject was assessed.",
+        "The existing summaryWordings cases keep their bottom lines.",
+        "Dogfood: the alpine and bookworm containers with network access show the new bottom line; the other targets are unchanged.",
+        "CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "5f6f64c65d2aaa349260b85cc8ddb90351230352",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T21:31:05+00:00",
+    "goal": "When every subject in the plan is the unidentified placeholder (subject id local-host, label 'No runtime subject was identified on this host.'), the REPORT.md bottom line says that no runtime subject was identified, so nothing was assessed and the report decides nothing (unknown is not safe). It points to the report warnings below when the plan has warnings, and otherwise to identifying the PHP runtime and re-running the audit. Reports with at least one identified subject keep their current bottom line.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the JSON plan, verdicts, counts, the summary table rows or the warnings.",
+        "No change to the placeholder subject itself or to when AdvisoryEvaluator adds it."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Remediation/RemediationReportMarkdownRenderer.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965219520975259719",
+    "updated_at": "2026-12-18T21:31:05+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
