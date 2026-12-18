@@ -1,0 +1,238 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T12:08:50+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:08:50+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:afb2921f059bb15ea327d51cd32d7172bd792897f9e857fca8733df86a1c0c43",
+                    "execution-evidence:sha256:6140a18608fd4d8d17005b5e1445456b286149aeb588955e0b599cfd8248d30b",
+                    "execution-evidence:sha256:8930890fae468748bbda112c56a87ffa3d40a17bf50f947284caca0987982373",
+                    "execution-evidence:sha256:2b23b3b03ada4b9886c0d07e1a0d54e7c46bcd25ea2f0461903da2ccbe2d3c4f"
+                ],
+                "candidate_revision": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:afb2921f059bb15ea327d51cd32d7172bd792897f9e857fca8733df86a1c0c43",
+                    "execution-evidence:sha256:6140a18608fd4d8d17005b5e1445456b286149aeb588955e0b599cfd8248d30b",
+                    "execution-evidence:sha256:8930890fae468748bbda112c56a87ffa3d40a17bf50f947284caca0987982373",
+                    "execution-evidence:sha256:2b23b3b03ada4b9886c0d07e1a0d54e7c46bcd25ea2f0461903da2ccbe2d3c4f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:ce3f8891",
+                "summary": "RemediationPlanBuilder set configurationReview only for exposure state needs_investigation (configurationExposureNeedsInvestigation). AdvisoryEvaluator turns every verified_fixed CVE-2026-115560 assessment into needs_investigation, so the review appears only after the upgrade. The catalog marks the after-update step as mitigation effect required-for-explicit-enable (only CVE-2026-115560's session.serialize_handler).",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:08:50+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:08:50+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:685f941d7b3e3bf2c78352d6b362a5b0f800f5f781fa7d1219c414060b2e0699",
+                    "execution-evidence:sha256:7240800304b9c3847aee9aabfdb89853351c1e1561930de0a87fc94e6efd7407",
+                    "execution-evidence:sha256:53dd16fba1b8a788d7407d670ce2bae05de8c71081404bd6ff989bd2ba3c2896",
+                    "execution-evidence:sha256:be60feb4fbb7b41c34f427b726dddf6f6e695835fceb5ff236c94b1e79d06b8b"
+                ],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:685f941d7b3e3bf2c78352d6b362a5b0f800f5f781fa7d1219c414060b2e0699",
+                    "execution-evidence:sha256:7240800304b9c3847aee9aabfdb89853351c1e1561930de0a87fc94e6efd7407",
+                    "execution-evidence:sha256:53dd16fba1b8a788d7407d670ce2bae05de8c71081404bd6ff989bd2ba3c2896",
+                    "execution-evidence:sha256:be60feb4fbb7b41c34f427b726dddf6f6e695835fceb5ff236c94b1e79d06b8b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:06cfe5f4",
+                "summary": "configurationExposureState + afterUpdateMitigation: potentially_affected upgrades of advisories with a required-for-explicit-enable mitigation carry configurationReview for any cited exposure state, with a prerequisite quoting the catalog mitigation and the state (non-token states echoed as 'unrecognized'). 6 new tests fail on the old code. composer test 549 OK, analyse OK, format OK, disposable checks exit 0. PHAR dogfood: php 8.2.35 image 'Upgrade PHP 8.2.35 → 8.2.37; then Review the flagged configuration (1 advisories)'; bookworm-old vendor upgrade gains the same step; fixed rows unchanged.",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:11:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:11:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8ec6b81d916d9676d5ecb13f9965c61aee3b8f5031129d180033c1a2a00b53c7",
+                    "execution-evidence:sha256:5262ae46ed5343c56ba3d0729d6eb86e828d53b6f8fa0c5664d33294f42d74fb",
+                    "execution-evidence:sha256:fd354098d4c044b6f81a3464a626c566ab4af1f266f306980310945b68c8c164",
+                    "execution-evidence:sha256:714d1ebbbf591dda6e8ec9075f9cece41999fe662ae4e80b4aee6639c9a61508"
+                ],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8ec6b81d916d9676d5ecb13f9965c61aee3b8f5031129d180033c1a2a00b53c7",
+                    "execution-evidence:sha256:5262ae46ed5343c56ba3d0729d6eb86e828d53b6f8fa0c5664d33294f42d74fb",
+                    "execution-evidence:sha256:fd354098d4c044b6f81a3464a626c566ab4af1f266f306980310945b68c8c164",
+                    "execution-evidence:sha256:714d1ebbbf591dda6e8ec9075f9cece41999fe662ae4e80b4aee6639c9a61508"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "context_id": "correctness-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "observations": [
+                    "Prerequisite template says 'Upgrading alone does not resolve this advisory'; the literal 'even after the update' comes from the CVE-2026-115560 catalog value.",
+                    "Mitigation text comes from the builder's loaded catalog, not the report's mitigation fact, which is not cited.",
+                    "CVE-2026-126714 unchanged-assertions do not pin that fixture's exposure state is not needs_investigation."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:e6bcb592",
+                "summary": "Fresh code review of 80d6c1e..74c2f9f: pass. State parsing safe (non-token states echoed as unrecognized), needs_investigation path unchanged, evidence cites only existing configuration facts, pre-upgrade flag agrees with the evaluator's post-update needs_investigation for CVE-2026-115560, no consumer breaks; phpunit 549 OK, phpstan max OK on src/tests Remediation.",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:11:23+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:11:23+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:159b084bcccdd0bcd2edf84adfc9bf8ef7075f53ffeed8e6442da579d25fca71",
+                    "execution-evidence:sha256:4ab380ea44361f7232e24bedfa40d66485745e0dc22c3e5213b0256a4fdbc4ac",
+                    "execution-evidence:sha256:b6c4d3c40573ddb5267408d6135754150933c2b21727fdf7b7a020884ba95059",
+                    "execution-evidence:sha256:081e4e27525ec91efd8b2d7b50e3f0614fdc8c0b76bf0335366c0708410eb6c1"
+                ],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:159b084bcccdd0bcd2edf84adfc9bf8ef7075f53ffeed8e6442da579d25fca71",
+                    "execution-evidence:sha256:4ab380ea44361f7232e24bedfa40d66485745e0dc22c3e5213b0256a4fdbc4ac",
+                    "execution-evidence:sha256:b6c4d3c40573ddb5267408d6135754150933c2b21727fdf7b7a020884ba95059",
+                    "execution-evidence:sha256:081e4e27525ec91efd8b2d7b50e3f0614fdc8c0b76bf0335366c0708410eb6c1"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "context_id": "blindspot-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "observations": [
+                    "Summary counts configuration reviews but the Review column stays 0 (pre-existing; now on every CVE-2026-115560-affected runtime) - fits #55 report polish.",
+                    "The effect string required-for-explicit-enable is free-form and undocumented; a future advisory could reuse it for a non-after-update mitigation, or a misspelling would silently drop the flag.",
+                    "README 'whatever the configuration_exposure state' omits that the exposure fact must exist; needs_investigation keeps the generic prerequisite without quoting the catalog mitigation."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:987d047b",
+                "summary": "Fresh blind-spot review: pass. Evaluator always emits CVE-2026-115560 exposure and turns every verified fix into needs_investigation, so the pre-upgrade flag adds no noise beyond the post-upgrade re-run; forged states echoed only as tokens; a forged not_observed cannot clear the flag; evidence ids only existing configuration facts; JSON shape unchanged.",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:12:43+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:12:43+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:3596d9eae31bd33fa9d92734ae030f4c73f8b3ea83f5ae2e4e88164d69053355",
+                    "execution-evidence:sha256:4c87c591613dadf3b14a3be580314f20830b6a0e77486ac357a81fa6e065bb1f",
+                    "execution-evidence:sha256:1a3cf9a42a21ca98f2d799456b1b4419517ec9e8ae83e6a5453e66b678337b16",
+                    "execution-evidence:sha256:41fae4127f5256811cafd6f61457f46a48c04d5f2b1514a0c4511dee6520176b"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "consistency_references": [
+                    "execution-evidence:sha256:19bb04dc58fc12effb62d3c2ea4d4f473340a37a50b59e458c1da348ef1eae63"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:59632b59f6adfac6696020905ee7a49b37ed779ec68b213d9e8394ac90ccba5c",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965221513161960110: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965221513161960110 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965221513161960110:8383bc5ac990be6b binds active Session 2026-12-18-pra-8965221513161960110-r1-fb97a75b to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965221513161960110 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": [
+                    "execution-evidence:sha256:3596d9eae31bd33fa9d92734ae030f4c73f8b3ea83f5ae2e4e88164d69053355",
+                    "execution-evidence:sha256:4c87c591613dadf3b14a3be580314f20830b6a0e77486ac357a81fa6e065bb1f",
+                    "execution-evidence:sha256:1a3cf9a42a21ca98f2d799456b1b4419517ec9e8ae83e6a5453e66b678337b16",
+                    "execution-evidence:sha256:41fae4127f5256811cafd6f61457f46a48c04d5f2b1514a0c4511dee6520176b"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965221513161960110"
+}
