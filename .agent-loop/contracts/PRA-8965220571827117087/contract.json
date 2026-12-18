@@ -1,0 +1,42 @@
+{
+    "acceptance_criteria": [
+        "ProcessCommand::ApkPackages argv is exactly ['/sbin/apk', 'info', '-v', '--no-network'] and a unit test pins it.",
+        "On php:8.3-cli-alpine (Alpine 3.25, apk-tools 3) run with --network none, the PHAR's apk-packages command completes within the timeout and the report gives upstream-release verdicts instead of 34 no-verdict.",
+        "alpine:3.21 and alpine:3.22 (apk-tools 2) accept the argv, exit 0 and list the same packages as without the flag.",
+        "CHANGELOG records the fix."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "737ebda868811e7c81b866f747ac358c239da287",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T09:21:11+00:00",
+    "goal": "Make the apk package inventory work without network: add --no-network to the fixed 'apk info -v' argv so apk-tools 3 (Alpine 3.25) does not try to refresh its index and exceed the 3 s timeout.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the network sandbox, command timeouts, output limits, executable allowlist, or advisory verdict logic."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/ProcessCommand.php",
+        "tests/RuntimeInventory/ProcessRunnerTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965220571827117087",
+    "updated_at": "2026-12-18T09:21:11+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
