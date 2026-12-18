@@ -69,6 +69,9 @@ final class RemediationPlanBuilder
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment-budget' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment budget, so some subjects have no proposals here. See the advisory.assessment-budget coverage entry; absence of a proposal is not evidence of safety.';
                 }
+                if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.command_isolation' && ($entry['status'] ?? null) !== 'attempted') {
+                    $warnings[] = 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).';
+                }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';
                 }

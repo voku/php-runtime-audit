@@ -1,0 +1,201 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T02:28:47+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965215740384695462/contract.json",
+                "sha256": "sha256:e3c6fec24dce4f234b8a8e064ba4858d69d59563e340ac0a0a85c5813701000a"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965215740384695462",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "a29ec459eeebbfd58f8e38b8b653e8f0f3b885c1980a3630ba8c81f89634a5e9",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965215740384695462.md",
+                "sha256": "sha256:a29ec459eeebbfd58f8e38b8b653e8f0f3b885c1980a3630ba8c81f89634a5e9"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "SystemProcessRunner self-tests the sandbox once per instance (setpriv --version inside the same unshare boundary); when that fails, every command returns the existing 'network isolation is unavailable; command was not executed' error without being executed, so the collector records error_category network_isolation_unavailable.",
+                "When any command result is network_isolation_unavailable, the inventory carries a blocked runtime.command_isolation coverage entry whose gap says commands were not run because kernel network isolation could not be established (for example a container seccomp profile blocking user namespaces) and to re-run on the host or in a container started with --network none and --security-opt no-new-privileges; otherwise no such entry is added.",
+                "RemediationPlanBuilder adds a report warning naming that cause and fix when the runtime.command_isolation coverage entry is not attempted, so REPORT.md shows it under Report warnings; the no-runtime-subject fallback remains unknown (fail closed).",
+                "On debian and ubuntu, packages named exactly php-cli, php-fpm, php-cgi or libapache2-mod-php are not package subjects; on RHEL php-cli and on unknown distributions behaviour is unchanged; versioned packages (php8.2-cli, libapache2-mod-php8.2) remain subjects.",
+                "README documents running the audit in a container with --network none and --security-opt no-new-privileges and what the report says when the sandbox is unavailable; CHANGELOG has an Unreleased entry for both fixes."
+            ],
+            "goal": "When the command sandbox (unshare user+net namespace) cannot be created, run no command, name that cause and the fix in the inventory coverage and in the remediation report; and stop treating Debian/Ubuntu dependency metapackages (unversioned php-cli, php-fpm, php-cgi, libapache2-mod-php) as runtime package subjects.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965215740384695462/contract.json",
+                "sha256": "sha256:e3c6fec24dce4f234b8a8e064ba4858d69d59563e340ac0a0a85c5813701000a"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965215740384695462/contract.json",
+                "sha256": "sha256:e3c6fec24dce4f234b8a8e064ba4858d69d59563e340ac0a0a85c5813701000a"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T02:47:39+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/472ce25059d7a355b37b2ffbe5808b84222700d36e07dfe1e86a35b881e2dd32.json",
+                "sha256": "sha256:30016d7d926572798f61b19b70d061fb161be0cd2e5d545a4a0634653e3da08b"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:b5bacfe5a78ef94f6b391b83ec5e84ed8b178df8576fb0cbe043c7f184cd85e8",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:5521033e2d8b99427633e90c8620f6d918006cd698750dec0859284572b14b66"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Advisories/AdvisoryEvaluator.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/SystemProcessRunner.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Advisories/AdvisoryEvaluatorTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/SystemProcessRunnerTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 8,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "5ee1ad0e031e30b78cc2533ea78f71d6f797cef25f89507b28e03144cd6f22a6",
+            "compilation_id": "compilation.PRA-8965215740384695462.2026-12-18-022847.26b5e6af",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "1700ec3f75abbb33ef7c9fe24a4300d0d6b905570267411b8deab37eb5b1c060",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965215740384695462/meta.json",
+                "sha256": "sha256:14b3236c106c561f584722669263c9502bb651829f45c29f21dee26fa3b70165"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965215740384695462/reviews/PRA-8965215740384695462.blindspots.json",
+                "sha256": "sha256:86d863f18a4bccae68737c430f582b054707529c0ae2646fb8cf484f2eaa14be"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "9991c47ef11633a3d4d4246f583c221912380813",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965215740384695462-r1-28f018dc",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965215740384695462-r1-28f018dc/session.json",
+                "sha256": "sha256:27c52ef18f7dc8519e2168d20c2ce23f8231b28740eee28358fd9afa3d830886"
+            },
+            "state": "done",
+            "task_id": "PRA-8965215740384695462"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:3c65d60ebf77f0f0e1e6d4afd3fca8728bb95d53663e462fc777f8c6f8212d37",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965215740384695462/verification.json",
+                "sha256": "sha256:cc46c41b2b55f87a5121a86cfea16365e1a7edc4b172380a083359f8646dd6d6"
+            },
+            "source_session_id": "2026-12-18-pra-8965215740384695462-r1-28f018dc",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965215740384695462"
+}

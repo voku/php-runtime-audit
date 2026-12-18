@@ -9,6 +9,16 @@ use Throwable;
 /** Executes only allowlisted commands with bounded time/output and kernel network isolation. */
 final class SystemProcessRunner implements ProcessRunner
 {
+    private const SANDBOX_PREFIX = ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--'];
+
+    private ?bool $sandboxAvailable = null;
+
+    /**
+     * @param (\Closure(): bool)|null $sandboxSelfTest replaces the real self-test in tests; it can
+     *                                                only withhold commands, never run one outside the sandbox
+     */
+    public function __construct(private readonly ?\Closure $sandboxSelfTest = null) {}
+
     public function run(ProcessCommandSpec $command): ProcessResult
     {
         if (!$command instanceof ProcessCommand && !$command instanceof DiscoveredPhpCommand) {
@@ -51,7 +61,12 @@ final class SystemProcessRunner implements ProcessRunner
         if (!is_executable('/usr/bin/setpriv') || !is_executable('/usr/bin/unshare')) {
             return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
         }
-        $isolated = ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', ...$argv];
+        if (!$this->sandboxIsAvailable()) {
+            // The kernel or a container's seccomp profile refused the namespaces: run nothing, so a
+            // failed boundary is reported as such instead of as a failed query.
+            return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
+        }
+        $isolated = [...self::SANDBOX_PREFIX, ...$argv];
         $result = $this->execute($isolated, $command->timeoutSeconds(), $command->outputLimitBytes());
         if (!$result->succeeded()) {
             // Never expose partial facts when the boundary could not be established or execution failed.
@@ -66,6 +81,34 @@ final class SystemProcessRunner implements ProcessRunner
         }
 
         return $result;
+    }
+
+    /**
+     * Establish the same boundary once around a fixed, already-required binary that touches nothing.
+     * Only a clean refusal (a non-zero exit, not a timeout, truncation or start failure) withholds
+     * commands: anything inconclusive falls through, and each command still runs in its own sandbox.
+     */
+    private function sandboxIsAvailable(): bool
+    {
+        if ($this->sandboxAvailable === null) {
+            if ($this->sandboxSelfTest !== null) {
+                $this->sandboxAvailable = ($this->sandboxSelfTest)();
+            } else {
+                $selfTest = $this->execute([...self::SANDBOX_PREFIX, '/usr/bin/setpriv', '--version'], 3.0, 4096);
+                $this->sandboxAvailable = !self::isCleanRefusal($selfTest);
+            }
+        }
+
+        return $this->sandboxAvailable;
+    }
+
+    public static function isCleanRefusal(ProcessResult $selfTest): bool
+    {
+        return $selfTest->exitCode !== null
+            && $selfTest->exitCode !== 0
+            && !$selfTest->timedOut
+            && !$selfTest->truncated
+            && $selfTest->error === null;
     }
 
     /** @return list<string> */

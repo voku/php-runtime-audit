@@ -725,6 +725,13 @@ final class AdvisoryEvaluator
     /** @phpstan-param list<AdvisoryDefinition> $advisories */
     private function isRuntimePackageName(string $name, array $advisories, ?string $distribution): bool
     {
+        // Debian/Ubuntu's unversioned php-cli, php-fpm, php-cgi and libapache2-mod-php are dependency
+        // metapackages that only pull in the versioned runtime (phpX.Y-cli, ...), which is its own subject.
+        if (in_array($distribution, ['debian', 'ubuntu'], true)
+            && in_array($name, ['php-cli', 'php-fpm', 'php-cgi', 'libapache2-mod-php'], true)) {
+            return false;
+        }
+
         if (preg_match('/\Aphp[0-9]{2,3}-php-(?:cli|fpm|cgi)\z/', $name) === 1
             || preg_match('/\Aphp(?:[0-9]+(?:\.[0-9]+)?|[0-9]{2,3})?-(?:cli|fpm|cgi)\z/', $name) === 1
             || preg_match('/\Alibapache2-mod-php(?:[0-9]+(?:\.[0-9]+)?)?\z/', $name) === 1

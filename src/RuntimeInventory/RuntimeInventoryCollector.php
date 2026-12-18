@@ -31,6 +31,8 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
  */
 final class RuntimeInventoryCollector
 {
+    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: setpriv or unshare is missing, or user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces. Run the audit as root on the host with util-linux installed, or in a container started with --network none and --security-opt no-new-privileges.';
+
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;
     private const MAX_CONFIG_FILES = 64;
@@ -73,6 +75,8 @@ final class RuntimeInventoryCollector
     private bool $workerDiscoveryIncomplete = false;
     private bool $runtimeDiscoveryTruncated = false;
     private bool $runtimeDiscoveryIncomplete = false;
+    /** @var list<string> fact keys of commands the runner withheld because the sandbox was unavailable */
+    private array $isolationUnavailableFactKeys = [];
     private bool $cliProbeIncomplete = false;
     private bool $fpmProbeIncomplete = false;
     private int $pathDirectoriesInspected = 0;
@@ -113,6 +117,7 @@ final class RuntimeInventoryCollector
         $this->workerDiscoveryIncomplete = false;
         $this->runtimeDiscoveryTruncated = false;
         $this->runtimeDiscoveryIncomplete = false;
+        $this->isolationUnavailableFactKeys = [];
         $this->cliProbeIncomplete = false;
         $this->fpmProbeIncomplete = false;
         $this->pathDirectoriesInspected = 0;
@@ -293,13 +298,17 @@ final class RuntimeInventoryCollector
             if ($command instanceof DiscoveredPhpCommand) {
                 $this->addFact('command.' . $command->id() . '.path', $path, $source);
             }
+            $errorCategory = $this->commandErrorCategory($result);
             $this->addFact('command.' . $command->id() . '.result', [
                 'succeeded' => $result->succeeded(),
                 'exit_code' => $rawExitCode,
                 'timed_out' => $result->timedOut,
                 'truncated' => $result->truncated,
-                'error_category' => $this->commandErrorCategory($result),
+                'error_category' => $errorCategory,
             ], $source);
+            if ($errorCategory === 'network_isolation_unavailable') {
+                $this->isolationUnavailableFactKeys[] = 'command.' . $command->id() . '.result';
+            }
         }
     }
 
@@ -1192,7 +1201,7 @@ final class RuntimeInventoryCollector
                 : 'No supported package database query produced a complete package inventory.';
         }
 
-        return [
+        $coverage = [
             [
                 'check_id' => 'runtime.cli',
                 'status' => $runtimes === [] ? 'blocked' : 'attempted',
@@ -1232,6 +1241,17 @@ final class RuntimeInventoryCollector
                 'gap' => $discoveryGaps === [] ? null : implode(' ', $discoveryGaps),
             ],
         ];
+        if ($this->isolationUnavailableFactKeys !== []) {
+            // Named on its own so the report can say why every other check came back empty.
+            $coverage[] = [
+                'check_id' => 'runtime.command_isolation',
+                'status' => 'blocked',
+                'evidence_ids' => array_slice($this->factIdsForKeys($this->isolationUnavailableFactKeys), 0, 64),
+                'gap' => self::COMMAND_ISOLATION_GAP,
+            ];
+        }
+
+        return $coverage;
     }
 
     /** @return list<string> */

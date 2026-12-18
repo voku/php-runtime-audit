@@ -15,6 +15,9 @@ use voku\PhpRuntimeAudit\Remediation\RemediationPlan;
 use voku\PhpRuntimeAudit\Remediation\RemediationAction;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommandSpec;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessResult;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 
 /**
@@ -595,6 +598,42 @@ final class RemediationPlanBuilderTest extends TestCase
             $this->buildPlanFor('debian-fpm')->warnings,
             static fn(string $warning): bool => str_contains($warning, 'assessment target limit'),
         ));
+    }
+
+    public function test_an_unavailable_command_sandbox_is_named_in_the_report_and_decides_nothing(): void
+    {
+        $root = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';
+        $refusingRunner = new class implements ProcessRunner {
+            public function run(ProcessCommandSpec $command): ProcessResult
+            {
+                return new ProcessResult(null, '', error: 'network isolation is unavailable; command was not executed');
+            }
+        };
+        $inventory = (new RuntimeInventoryCollector($refusingRunner, $root, '2026-10-25T00:00:00Z'))->collect();
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+
+        $isolationWarnings = array_values(array_filter($plan->warnings, static fn(string $warning): bool => str_contains($warning, 'runtime.command_isolation')));
+        self::assertCount(1, $isolationWarnings);
+        self::assertStringContainsString('--network none --security-opt no-new-privileges', $isolationWarnings[0]);
+        self::assertLessThanOrEqual(256, strlen($isolationWarnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
+        self::assertNotSame([], $plan->actions);
+        foreach ($plan->actions as $action) {
+            self::assertNotContains($action->kind, [RemediationActionKind::NoActionRequired, RemediationActionKind::UpgradePackage, RemediationActionKind::UpgradePhpRelease], 'no verdict without command facts');
+        }
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        $warningsAt = strpos($markdown, "## Report warnings");
+        self::assertIsInt($warningsAt);
+        self::assertLessThan(strpos($markdown, '## Details'), $warningsAt, 'the cause is shown before the details');
+        self::assertStringContainsString('setpriv/unshare missing or user namespaces refused', $markdown);
+        self::assertStringContainsString('Run as root on the host', $markdown);
+        self::assertStringContainsString('no-new-privileges (runtime.command\\_isolation).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
+
+        self::assertSame([], array_values(array_filter(
+            $this->buildPlanFor('debian-fpm')->warnings,
+            static fn(string $warning): bool => str_contains($warning, 'runtime.command_isolation'),
+        )));
     }
 
     public function test_upstream_build_below_the_fix_gets_one_php_release_upgrade_and_keeps_its_fixed_verdicts(): void

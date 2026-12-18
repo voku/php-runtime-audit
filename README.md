@@ -36,6 +36,14 @@ php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report 
 
 Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Nothing is written to disk, no packages are changed, and no service is restarted.
 
+Every command the collector runs (the PHP probes and the package query) runs in a fresh user and network namespace that it creates with `setpriv` and `unshare` from util-linux. If that sandbox cannot be created (the tools are missing, or user namespaces are refused, for example by Docker's default seccomp profile in a container with network access, or by a host policy such as Ubuntu's restriction of unprivileged user namespaces), no command is run: the report has no runtime or package facts from commands, patch status stays unknown, and `REPORT.md` says so under *Report warnings* (coverage entry `runtime.command_isolation`). Facts read from `/proc` and from configuration files are still collected. Run the audit as root on the host with util-linux installed, or start the container without network access and without privilege escalation, which the collector accepts as isolation of its own (on `php:8.5` images also pass `-d register_argc_argv=1` to `php`):
+
+```bash
+docker run --rm --network none --security-opt no-new-privileges \
+  -v "$PWD/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro" IMAGE \
+  php /opt/php-runtime-audit.phar inventory > runtime-report.json
+```
+
 Each report includes the OS identity, separate CLI and web-worker versions, package-manager evidence, Apache module mappings, SAPI-scoped PHP settings where their configuration paths are known, configured extension directives, worker start ticks, source digests and advisory citations. CLI-only settings are not used as FPM or Apache evidence. A setting with missing, conflicting, symlinked or truncated source data remains unknown. FPM config attribution uses an observed `-y`/`--fpm-config` path or rewritten master title; pool workers inherit only from a captured parent with the same executable and version. Custom paths and missing parent linkage remain unknown. A suspicious value in any inspected applicable web-SAPI configuration source may request investigation, but does not change patch status or prove that a worker loaded the setting. Worker version evidence is withheld if a versioned process name, executable and before/after `/proc` identity do not agree, or an explicit argv version conflicts. The CLI probe runs PHP with `-n`; it records compiled-in CLI extensions while configuration files record extension directives separately. It does not load the host's configured extensions during collection.
 
 ### Use a prebuilt PHAR
