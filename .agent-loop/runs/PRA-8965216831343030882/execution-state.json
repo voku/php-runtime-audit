@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
     "history": [
         {
@@ -219,6 +219,96 @@
                 "summary": "Fresh code re-review of 5cbba48..5c4ddec: pass. Reviews counted and named per upgrade step; Review step equals the Review column for builder plans; clause branches cannot produce '1 of the 1'; grammar checked in every combination; bottom-line limit 640 bytes; no other consumer of the old strings; phpunit 555 OK.",
                 "task_id": "PRA-8965216831343030882",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:11:19+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:11:19+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:13c27e632026b13717d5bbb958629b01a35ab944a9bac69b2e19d53b2e319293",
+                    "execution-evidence:sha256:4ae602e3291f4a308c6af16701c22861e4f3545a3ab5d6a508b5b4a580477a27",
+                    "execution-evidence:sha256:864911c7b8dc9329a46b1ab5fc18e67c7ef5862ce65f35ddd2f10f1c56687cd2",
+                    "execution-evidence:sha256:cc996b2124775af843a4d31dd82f8249e6a6ea787c0ce91a2d320a882b2267d2"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:13c27e632026b13717d5bbb958629b01a35ab944a9bac69b2e19d53b2e319293",
+                    "execution-evidence:sha256:4ae602e3291f4a308c6af16701c22861e4f3545a3ab5d6a508b5b4a580477a27",
+                    "execution-evidence:sha256:864911c7b8dc9329a46b1ab5fc18e67c7ef5862ce65f35ddd2f10f1c56687cd2",
+                    "execution-evidence:sha256:cc996b2124775af843a4d31dd82f8249e6a6ea787c0ce91a2d320a882b2267d2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "context_id": "blindspot-reviewer-fresh-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "observations": [
+                    "Crafted plans only: review flags on non-upgrade kinds or versionless UpgradePhpRelease go to the Review step (count can exceed the column); a subject with only versionless UpgradePhpRelease reads 'None: every assessed advisory is fixed' (pre-existing).",
+                    "'for all 2 advisories' could read 'for both advisories'; on a crafted mixed row the upstream step's N is its own count, not the Upgrade column."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:67e84e91",
+                "summary": "Fresh blind-spot re-review: pass. For builder-produced plans the summary agrees with the columns; review still visible in row, bottom line, Details marker and JSON; crafted 260-byte vendor build keeps its no-verdict note under the 640-byte limit, escaping intact; no consumer parses the old wording.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:12:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:12:53+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:8ec5e57398b22636a15b4cd770e3dc0e4f4b247736208c1fea10db98f71da779",
+                    "execution-evidence:sha256:01e0c2f95c8fa63329b0294dfcbbf8daceef89986fe481521e8f35d15ce04642",
+                    "execution-evidence:sha256:4b7a9e408d440be9a14281a8a6fc34068edb605b7967bc73ecdb104a9499c2dd",
+                    "execution-evidence:sha256:89f06f9edb449321b74db882fbbcecdfb5b6a3ab00e413297b154401e1eaec23"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:12e320d7ea4aeebe4fad916d98934e7e5c6bd8e2",
+                "consistency_references": [
+                    "execution-evidence:sha256:072d70187f3b7a5e6888d31a0d6a0ef20b376d984231fb9c3f5c09aadb488531"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:3df39aecc31581150a3275799d1ec8169a1d8b6ccade6bcfdac44f6ca9937f52",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965216831343030882: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965216831343030882 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965216831343030882:4d30781fb683f26e binds active Session 2026-12-18-pra-8965216831343030882-r1-65f9d1a3 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965216831343030882 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": [
+                    "execution-evidence:sha256:8ec5e57398b22636a15b4cd770e3dc0e4f4b247736208c1fea10db98f71da779",
+                    "execution-evidence:sha256:01e0c2f95c8fa63329b0294dfcbbf8daceef89986fe481521e8f35d15ce04642",
+                    "execution-evidence:sha256:4b7a9e408d440be9a14281a8a6fc34068edb605b7967bc73ecdb104a9499c2dd",
+                    "execution-evidence:sha256:89f06f9edb449321b74db882fbbcecdfb5b6a3ab00e413297b154401e1eaec23"
+                ]
             }
         }
     ],
