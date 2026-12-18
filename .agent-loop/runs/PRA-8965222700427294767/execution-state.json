@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
     "contract_revision": 2,
-    "current_attempt": 3,
-    "current_stage_id": "blindspot-review",
+    "current_attempt": 1,
+    "current_stage_id": "verify",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -403,6 +403,56 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:3:37853f05",
                 "summary": "CHANGELOG fix correct (direction 'below', true for the earlier state); new Debian entry matches the catalog (15+15 rules); README and CHANGELOG contain no statement the new rules make false; phpunit 499 OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:38:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:38:53+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:216a11f18a8a9b0a969f145aff6f63d4242b4355bd0bf952bfb691709ef2c498",
+                    "execution-evidence:sha256:2b3fef98d4e67372e9d5f5bb2326eb095b193b5ff1f2b2c2cf92608503be3f7b",
+                    "execution-evidence:sha256:2dd5c1fc8ef993f4030929ecc3d89e169732601fda9a41846938ca4828a80b89",
+                    "execution-evidence:sha256:a77bb890e233477f10c683757481dd38b68f4a17ea2db3bbb51b005bfaeb9870",
+                    "execution-evidence:sha256:237dab193f5c1c2139e50c297c3e4281866c5077e4ad2f0decb5b6fb85518e40",
+                    "execution-evidence:sha256:12f5c4cc43060fd81c351ae734e06947d59a8b9a99cdb48f07273663f5fb7ef2"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:216a11f18a8a9b0a969f145aff6f63d4242b4355bd0bf952bfb691709ef2c498",
+                    "execution-evidence:sha256:2b3fef98d4e67372e9d5f5bb2326eb095b193b5ff1f2b2c2cf92608503be3f7b",
+                    "execution-evidence:sha256:2dd5c1fc8ef993f4030929ecc3d89e169732601fda9a41846938ca4828a80b89",
+                    "execution-evidence:sha256:a77bb890e233477f10c683757481dd38b68f4a17ea2db3bbb51b005bfaeb9870",
+                    "execution-evidence:sha256:237dab193f5c1c2139e50c297c3e4281866c5077e4ad2f0decb5b6fb85518e40",
+                    "execution-evidence:sha256:12f5c4cc43060fd81c351ae734e06947d59a8b9a99cdb48f07273663f5fb7ef2"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "blindspot-review-3-a6f8",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "Trixie ordering is pinned only by the catalog test; no evaluator test runs a trixie fixture against it",
+                    "The Ubuntu-no-fixed-build claim is time-bound and needs updating when Ubuntu publishes"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:3:5cc83947",
+                "summary": "Both fixes hold (test premise, CHANGELOG wording); catalog shape and acceptance tests verified; sweep of docs/, resources/skills, resources/schemas found no stale per-advisory status; phpunit 499 OK.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
