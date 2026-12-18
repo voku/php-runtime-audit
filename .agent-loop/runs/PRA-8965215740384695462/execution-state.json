@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
     "history": [
         {
@@ -102,6 +102,119 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:26d35c3f",
                 "summary": "SystemProcessRunner self-tests the unshare boundary once (setpriv --version inside it; injectable closure for tests) and withholds every command with 'network isolation is unavailable' when refused; collector records network_isolation_unavailable fact keys and adds a blocked runtime.command_isolation coverage entry (gap names cause and --network none --security-opt no-new-privileges); RemediationPlanBuilder warns (<=256 bytes so REPORT.md shows it whole); AdvisoryEvaluator skips php-cli/php-fpm/php-cgi/libapache2-mod-php on debian/ubuntu. Tests: runner (refused/working/real self-test), collector (refused vs failed-inside), plan builder end-to-end, evaluator metapackages (5 fail without fix). composer test 511 OK, analyse OK, format OK, disposable checks exit 0; PHAR replay on Debian bookworm: --network host now shows the warning, --network none shows CLI+php8.2-cli only (28 fixed).",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:39:02+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:39:02+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4e374f9079afb2e50938a6bbe91bdb70a5ed6415e55f1971ac1f91717f602407",
+                    "execution-evidence:sha256:efccf591b6890c7ae55cd5263f7eebd66cb9d9b6c75c457b15b17a834f4d0dd6",
+                    "execution-evidence:sha256:405b5817550c4208f346e518697588b7a32da5de0075c1811246f7de1391ece8",
+                    "execution-evidence:sha256:40fda419bc565c7f690faedac88176749dce765d83d29ab72be8a8959b1f6808",
+                    "execution-evidence:sha256:e19b8ba8af6a9b951e7a67043e26d6650897953823e51dbc407ba9ddb9548be2",
+                    "execution-evidence:sha256:7683acd9ac6d969dc88dd16175cf61dc9844a7cf84046bc9b0745db04f81626e",
+                    "execution-evidence:sha256:83f80fc7acdb679846a9e7975698ddb64b3c923fda9efdae0df7e0d440d4b18b",
+                    "execution-evidence:sha256:37b719690da7e0893e2c4aa65c7165def6d213c97103e09b14a6e89b18ae1d36",
+                    "execution-evidence:sha256:f9feba5c8b9628a44582c7c217626f03c3cd854beb72f35744534569b8faed6f",
+                    "execution-evidence:sha256:dd86410a6c1f76add51841f57b9d71be336044d4aa5b8f78a679966d830b91f1"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4e374f9079afb2e50938a6bbe91bdb70a5ed6415e55f1971ac1f91717f602407",
+                    "execution-evidence:sha256:efccf591b6890c7ae55cd5263f7eebd66cb9d9b6c75c457b15b17a834f4d0dd6",
+                    "execution-evidence:sha256:405b5817550c4208f346e518697588b7a32da5de0075c1811246f7de1391ece8",
+                    "execution-evidence:sha256:40fda419bc565c7f690faedac88176749dce765d83d29ab72be8a8959b1f6808",
+                    "execution-evidence:sha256:e19b8ba8af6a9b951e7a67043e26d6650897953823e51dbc407ba9ddb9548be2",
+                    "execution-evidence:sha256:7683acd9ac6d969dc88dd16175cf61dc9844a7cf84046bc9b0745db04f81626e",
+                    "execution-evidence:sha256:83f80fc7acdb679846a9e7975698ddb64b3c923fda9efdae0df7e0d440d4b18b",
+                    "execution-evidence:sha256:37b719690da7e0893e2c4aa65c7165def6d213c97103e09b14a6e89b18ae1d36",
+                    "execution-evidence:sha256:f9feba5c8b9628a44582c7c217626f03c3cd854beb72f35744534569b8faed6f",
+                    "execution-evidence:sha256:dd86410a6c1f76add51841f57b9d71be336044d4aa5b8f78a679966d830b91f1"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "context_id": "correctness-sandbox-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "observations": [
+                    "Missing setpriv/unshare yields the same error, so the warning names the wrong cause (kernel/seccomp).",
+                    "A one-off self-test timeout is cached and withholds every command.",
+                    "test_a_working_sandbox_still_runs_the_command_inside_it only checks the error is not 'unavailable'."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:9156fa04",
+                "summary": "Fresh agent-loop-code-reviewer: PASS on 9991c47..b2aecf1. No command can run outside the sandbox; self-test cached per instance and closure cannot weaken isolation; collector state reset; coverage entry schema-valid; warning 251 bytes fits the 256 cut; metapackage exclusion Debian/Ubuntu only with no effect on CLI package lookup; tests pin the behaviour; README/CHANGELOG accurate.",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:39:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:39:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9fb5f0473f969288c6cf295bfbbfecdc524edd106239acc12a9d92d322490896",
+                    "execution-evidence:sha256:08912d23226333300051b5afdde72262885146831b0de824766e736f7625028b",
+                    "execution-evidence:sha256:39c1b770f90849e4673829e504389d90c0f7e9e9c6ca2cca52e69f5f9868c284",
+                    "execution-evidence:sha256:51f8c6f069aa5c1b2a304155885a3f850f945215d3706a96c0c178ec8e74b12d",
+                    "execution-evidence:sha256:ac178e5c7eb90e763d3d855526f3f3351033feb1debc94051627a48a6f92d93c",
+                    "execution-evidence:sha256:362bf01c237e7096c8bdc2fa7fb5a38a1861b7ac05b1c3c225da19aa236e7387",
+                    "execution-evidence:sha256:ca990340f322f31905e2ade876933457a66fcfdaca803107a759ef9b50c8c27e",
+                    "execution-evidence:sha256:57ba74bb8f27eabbefe4668c705dd70f5719fe9705b3761cd357a9e271acf7bb",
+                    "execution-evidence:sha256:a6641401ef71a05160fd6d4fa4265f258134e2cf1bb56cccedeb2284106b622a",
+                    "execution-evidence:sha256:d44ea0e86c179e7c38f2787a5f0ae393a571e83c4f73538b011ce26d975096ad"
+                ],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9fb5f0473f969288c6cf295bfbbfecdc524edd106239acc12a9d92d322490896",
+                    "execution-evidence:sha256:08912d23226333300051b5afdde72262885146831b0de824766e736f7625028b",
+                    "execution-evidence:sha256:39c1b770f90849e4673829e504389d90c0f7e9e9c6ca2cca52e69f5f9868c284",
+                    "execution-evidence:sha256:51f8c6f069aa5c1b2a304155885a3f850f945215d3706a96c0c178ec8e74b12d",
+                    "execution-evidence:sha256:ac178e5c7eb90e763d3d855526f3f3351033feb1debc94051627a48a6f92d93c",
+                    "execution-evidence:sha256:362bf01c237e7096c8bdc2fa7fb5a38a1861b7ac05b1c3c225da19aa236e7387",
+                    "execution-evidence:sha256:ca990340f322f31905e2ade876933457a66fcfdaca803107a759ef9b50c8c27e",
+                    "execution-evidence:sha256:57ba74bb8f27eabbefe4668c705dd70f5719fe9705b3761cd357a9e271acf7bb",
+                    "execution-evidence:sha256:a6641401ef71a05160fd6d4fa4265f258134e2cf1bb56cccedeb2284106b622a",
+                    "execution-evidence:sha256:d44ea0e86c179e7c38f2787a5f0ae393a571e83c4f73538b011ce26d975096ad"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:d4984c009e07a6861dab6a01c58d89eb57882d84",
+                "context_id": "blindspot-sandbox-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:0d21120b",
+                "summary": "Fresh agent-loop-blindspot-reviewer: CHANGES_REQUIRED. (1) MEDIUM: gap and warning always blame a container seccomp profile and say re-run on the host, but the same entry fires on a non-root Ubuntu 24.04 host (AppArmor userns restriction; the repo's own bounded-dpkg-real-host.yml and first-host-dogfood.yml run exactly that) and when setpriv/unshare are missing (SystemProcessRunner.php:61-63): wrong cause and remedy. (2) LOW-MEDIUM: an inconclusive self-test (timeout, truncation, spawn failure) is cached as refused and withholds every command though each command would run in its own sandbox anyway. (3) LOW: README says no runtime or package facts; /proc worker and config facts remain. Non-blocking: summarize.php allowlist omits runtime.command_isolation (out of scope); test duplicates sandbox argv; README docker example omits -d register_argc_argv=1 for php:8.5 images.",
                 "task_id": "PRA-8965215740384695462",
                 "validation_references": []
             }
