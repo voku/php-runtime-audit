@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "verify",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
     "history": [
         {
@@ -392,6 +392,50 @@
                 "summary": "Fresh agent-loop-blindspot-reviewer: PASS on 9991c47..c71591d. Neither a false refusal nor a false success runs a command outside the sandbox; a withholding runner against 8 fixtures gives no verdicts and exactly one runtime.command_isolation entry; warning complete in REPORT.md; bounded-dpkg-real-host CI exits 1 with Operation not permitted, which isCleanRefusal treats as refusal, and its assertions still hold (inferred); bin/PHAR use the no-arg constructor; catalog Debian/Ubuntu rules list only versioned names.",
                 "task_id": "PRA-8965215740384695462",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T02:46:33+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T02:46:33+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215740384695462",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:2219e4b70905b3b8305527d9a0c250ff623415d57a479908bca3105c28091f7b",
+                    "execution-evidence:sha256:0f60686a6d0b81d1a22b372ce431cd31abb830c0ac5d2f1e1a7d0468da9cd850",
+                    "execution-evidence:sha256:0afb87f91c76c7084184bd9e975c83add067a535fff035b573723ff9b75df4a5",
+                    "execution-evidence:sha256:cd5f4243e0fe15718c2f140f478cda19abc53086cca6e94a7f80d93b8aac04f5"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9991c47ef11633a3d4d4246f583c221912380813:a4349bd2affdfb5aff8a31b36ed0fed47acc58ae",
+                "consistency_references": [
+                    "execution-evidence:sha256:e95819747b21bf9473280efe20c984ecf6f243a021049a9d2ef083b4afc4a5fa"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:2181f8269682508f25e48ac6b60dfb7724cd00cae0ab24433a3814a192a1e3b1",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215740384695462:78400c89a8ce064a",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:5cf80cc15f84a087b580c92538f4f95c56c846fb1f572a6c40152814a6849d01",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215740384695462: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215740384695462 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215740384695462:78400c89a8ce064a binds active Session 2026-12-18-pra-8965215740384695462-r1-28f018dc to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215740384695462 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965215740384695462",
+                "validation_references": [
+                    "execution-evidence:sha256:2219e4b70905b3b8305527d9a0c250ff623415d57a479908bca3105c28091f7b",
+                    "execution-evidence:sha256:0f60686a6d0b81d1a22b372ce431cd31abb830c0ac5d2f1e1a7d0468da9cd850",
+                    "execution-evidence:sha256:0afb87f91c76c7084184bd9e975c83add067a535fff035b573723ff9b75df4a5",
+                    "execution-evidence:sha256:cd5f4243e0fe15718c2f140f478cda19abc53086cca6e94a7f80d93b8aac04f5"
+                ]
             }
         }
     ],
