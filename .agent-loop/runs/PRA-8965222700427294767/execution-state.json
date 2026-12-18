@@ -3,7 +3,7 @@
     "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
     "contract_revision": 2,
     "current_attempt": 3,
-    "current_stage_id": "correctness-review",
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -354,6 +354,55 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:3:297fa75b",
                 "summary": "Fixed blindspot finding: the existing December CHANGELOG entry now reads 'no mitigations are encoded, and no vendor backports at first (see the Debian entry below), so their patch status stayed unknown', following the November pattern. Docs-only change; tests unchanged (499 OK).",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:37:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:37:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:096763b3f067aef99ea146ef43bac03f078f2ec69d5417f69f82a193e6a0d28c",
+                    "execution-evidence:sha256:285079a7dd43c02a79d54b857bb95b1283d9152b0c899bb76c9fdc9b94b426fc",
+                    "execution-evidence:sha256:cbcbd75bf631fba45102857764a1a10ce1a16d378612af848747d3368fcb9cb3",
+                    "execution-evidence:sha256:4318f89ecc11bcb5c6a0b5e0bac80d5099642a270d5dde745f38b3683bd868f0",
+                    "execution-evidence:sha256:9a62aa6e91e59a577d73f2bfa8a5c674b3e3e3644a6813af6780b18e84ba2fde",
+                    "execution-evidence:sha256:d578df82f06f1f430b7ab1b1f54ce8267aed0c9c0b4e9e15741014b237286b94"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:096763b3f067aef99ea146ef43bac03f078f2ec69d5417f69f82a193e6a0d28c",
+                    "execution-evidence:sha256:285079a7dd43c02a79d54b857bb95b1283d9152b0c899bb76c9fdc9b94b426fc",
+                    "execution-evidence:sha256:cbcbd75bf631fba45102857764a1a10ce1a16d378612af848747d3368fcb9cb3",
+                    "execution-evidence:sha256:4318f89ecc11bcb5c6a0b5e0bac80d5099642a270d5dde745f38b3683bd868f0",
+                    "execution-evidence:sha256:9a62aa6e91e59a577d73f2bfa8a5c674b3e3e3644a6813af6780b18e84ba2fde",
+                    "execution-evidence:sha256:d578df82f06f1f430b7ab1b1f54ce8267aed0c9c0b4e9e15741014b237286b94"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "correctness-review-3-a155",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "CHANGELOG.md:18 'Ubuntu has published no fixed build for them yet' will go stale and was not checked against Ubuntu sources"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:37853f05",
+                "summary": "CHANGELOG fix correct (direction 'below', true for the earlier state); new Debian entry matches the catalog (15+15 rules); README and CHANGELOG contain no statement the new rules make false; phpunit 499 OK.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
