@@ -1,11 +1,96 @@
 {
     "attention": null,
-    "candidate_revision": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+    "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-18T13:01:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:01:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:b486ace7756fcc9a6631d4ec2b3d4990c615a11d1a126a42bbb9615643a875ac",
+                    "execution-evidence:sha256:296e25eb9a9db321b3a50783b5820d5bee8e17cb063323a42b319a449a1d3082",
+                    "execution-evidence:sha256:71e62646d08ef42f9020291a6f98cd0869a6f37485b6b4afd911456251f59fec",
+                    "execution-evidence:sha256:4d0b027e80190e55e21362aefd9c09e93e322818e222eefd57d66ef28760c464"
+                ],
+                "candidate_revision": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:b486ace7756fcc9a6631d4ec2b3d4990c615a11d1a126a42bbb9615643a875ac",
+                    "execution-evidence:sha256:296e25eb9a9db321b3a50783b5820d5bee8e17cb063323a42b319a449a1d3082",
+                    "execution-evidence:sha256:71e62646d08ef42f9020291a6f98cd0869a6f37485b6b4afd911456251f59fec",
+                    "execution-evidence:sha256:4d0b027e80190e55e21362aefd9c09e93e322818e222eefd57d66ef28760c464"
+                ],
+                "attempt": 1,
+                "candidate_revision": "5cbba489305cfccbfdde72961d1f84e1a7aafcd0",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:29786a0a",
+                "summary": "RemediationReportMarkdownRenderer::recommendation added configuration reviews of upgrade actions to the Review step count while the row's Review column counts only investigate_configuration; counts were printed as '%d advisories' and 'runtime subject(s)'; the no-verdict note was a second parenthetical. Only RemediationPlanBuilderTest pins these strings (3 tests); coverage-gap 'subject(s)' texts are matched by the plan builder and stay.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T13:01:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T13:01:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:5eef5e9744f0e57646f5a17551f67138feeeb231feac05054ae11d87a43feee0",
+                    "execution-evidence:sha256:0acea9b24333c5219fc167d5df4064bc6b8bef292a11d9c8b86abc6ded4e4a82",
+                    "execution-evidence:sha256:be2276c41b307ccaddfb6cdbe41667de53156047a4f53eced0ce96a8b07ae674",
+                    "execution-evidence:sha256:391765259da4eb2618fa57218a2de7d67370398b6779fe3590226d438904c024"
+                ],
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216831343030882",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:5eef5e9744f0e57646f5a17551f67138feeeb231feac05054ae11d87a43feee0",
+                    "execution-evidence:sha256:0acea9b24333c5219fc167d5df4064bc6b8bef292a11d9c8b86abc6ded4e4a82",
+                    "execution-evidence:sha256:be2276c41b307ccaddfb6cdbe41667de53156047a4f53eced0ce96a8b07ae674",
+                    "execution-evidence:sha256:391765259da4eb2618fa57218a2de7d67370398b6779fe3590226d438904c024"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5cbba489305cfccbfdde72961d1f84e1a7aafcd0:738512e3c104e5d37e8a47ff865fd4fa65d7ca64",
+                "context_id": "claude-main",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:052eadaddd622733588474332277ece6ff575225e72fb7f2eaab6c4b71a6207e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216831343030882:4d30781fb683f26e",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:4bb2f055",
+                "summary": "a63ea7f: configuration reviews riding on an upgrade are appended to the upgrade step ('and review the configuration for N of these advisories'), the Review step counts only the Review column (fallback adds them when there is no upgrade step), counted() pluralises every summary count and the bottom line, undecided follows as '; N more advisories have no verdict (see Details)'. New data-provider test (4 cases); 7 assertions fail on the old renderer. composer test 553 OK, analyse OK, format OK, disposable exit 0; PHAR dogfood on 7 targets shows the new wording.",
+                "task_id": "PRA-8965216831343030882",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
