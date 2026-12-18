@@ -1,0 +1,43 @@
+{
+    "acceptance_criteria": [
+        "A potentially_affected upgrade action (upgrade_php_release or upgrade_package) for such an advisory sets configuration_review_required when the subject's configuration_exposure fact is present with any state; needs_investigation keeps today's behaviour and prerequisite text.",
+        "For a state other than needs_investigation, the prerequisite names the cited exposure state and says the advisory requires the configuration step even after the update; evidence cites the exposure's configuration facts where they exist.",
+        "Advisories without such a mitigation, and subjects without a configuration_exposure fact, are unchanged; tests cover upstream and vendor upgrades, the unknown and not_observed states, and an advisory without the effect.",
+        "Dogfood: the official php 8.2.35 image summary reads 'Upgrade PHP 8.2.35 → 8.2.37; then Review the flagged configuration (1 advisories)'."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "80d6c1e189316fca5bb3ca41be4a0cf0daa543b4",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T11:57:38+00:00",
+    "goal": "An upgrade proposal for an advisory whose catalog lists a mitigation with effect required-for-explicit-enable (today only CVE-2026-115560: matching serializers even after the update) carries configuration_review_required, so the summary names the configuration step next to the upgrade instead of only after a re-run.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the advisory evaluator, patch verdicts, configuration_exposure states, the catalog data, or the REPORT.md renderer; no other #55 items."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Remediation/RemediationPlanBuilder.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965221513161960110",
+    "updated_at": "2026-12-18T11:57:38+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
