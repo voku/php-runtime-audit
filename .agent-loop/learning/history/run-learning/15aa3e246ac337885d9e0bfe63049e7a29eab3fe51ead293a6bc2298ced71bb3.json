@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+    "decision": "follow_up_required",
+    "decided_by": "claude",
+    "decided_at": "2026-12-18T01:55:46+00:00",
+    "reason": "PR #59 merged the identical rules mid-review; the remaining test pins and README line ship in PR #60.",
+    "finding_ids": [],
+    "follow_up_ref": "https://github.com/voku/php-runtime-audit/pull/60",
+    "contract_revision": 2,
+    "implementation_snapshot": "sha256:cfa1879382af1d856a783251ebc48e3d672521f5d190c01b3754dd83956ff0a2",
+    "validation_evidence_sha256": "sha256:be4165a4a4705d73cddb438c43d70311eb79cf0029c1c3582ef70994fba627e6",
+    "review_evidence_sha256": "sha256:b5b2ab3e1373b23e7d95d9e6329bee8ab936bf54201913123c567f52ac58f49d"
+}

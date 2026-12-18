@@ -1,9 +1,9 @@
 {
     "disagreements": [],
     "mode": "governed",
-    "next_action": "perform the approved host-native implementation for PRA-8965222700427294767 before calling agent-loop finish PRA-8965222700427294767",
+    "next_action": "none",
     "next_action_invocation": null,
-    "next_action_kind": "host_work",
+    "next_action_kind": "none",
     "references": {
         "approval": {
             "approved_at": "2026-12-18T01:24:01+00:00",
@@ -74,11 +74,17 @@
             "state": "not_required"
         },
         "learning": {
+            "decided_at": "2026-12-18T01:55:46+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
             "observation_mode": "checked",
             "owner": "agent-learning",
-            "review_observations": [],
             "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/15aa3e246ac337885d9e0bfe63049e7a29eab3fe51ead293a6bc2298ced71bb3.json",
+                "sha256": "sha256:ad39d32ec9a7600c17d5f6f8f4894e024f13222037aae101c3b661f14e84f76a"
+            },
+            "state": "decided"
         },
         "map": {
             "observation_mode": "checked",
@@ -123,8 +129,11 @@
         "review": {
             "observation_mode": "checked",
             "owner": "agent-recall-compiler",
-            "path": ".agent-loop/recall/PRA-8965222700427294767/reviews/PRA-8965222700427294767.blindspots.json",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965222700427294767/reviews/PRA-8965222700427294767.blindspots.json",
+                "sha256": "sha256:b5b2ab3e1373b23e7d95d9e6329bee8ab936bf54201913123c567f52ac58f49d"
+            },
+            "state": "warn"
         },
         "search_index": {
             "observation_mode": "checked",
@@ -140,37 +149,27 @@
             "session_id": "2026-12-18-pra-8965222700427294767-r2-c4349b40",
             "source": {
                 "path": ".agent-loop/sessions/2026-12-18-pra-8965222700427294767-r2-c4349b40/session.json",
-                "sha256": "sha256:937163ec94dbc19c1814ddd60087dd7e6d3666a2865c173f5f24a0b6f4b8c6cc"
+                "sha256": "sha256:b1c1e284ae980b9d374d71824bef509151f3dedd0da333d966cb0bf645ed38b6"
             },
-            "state": "active",
+            "state": "done",
             "task_id": "PRA-8965222700427294767"
         },
         "verification": {
-            "action": "agent-loop workflow status PRA-8965222700427294767 --format=json",
-            "action_invocation": {
-                "arguments": [
-                    "workflow",
-                    "status",
-                    "PRA-8965222700427294767",
-                    "--format=json"
-                ],
-                "executable": "agent-loop",
-                "template": false
-            },
-            "gate": "execution_review",
-            "implementation_snapshot": "sha256:c5d5d763737c75801276ef18431d8539532dd7fc689b42d0cb16f47907add72f",
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:cfa1879382af1d856a783251ebc48e3d672521f5d190c01b3754dd83956ff0a2",
             "observation_mode": "checked",
             "owner": "agent-loop",
-            "reason": "independent review pipeline is incomplete at stage investigate",
-            "recall_outcome_draft": null,
-            "repair_action": null,
-            "repair_invocation": null,
-            "state": "blocked",
-            "validation_failed": false
+            "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965222700427294767/verification.json",
+                "sha256": "sha256:5350a600aec579123adbab0452184d318faea27cfb7ff6aa33a892e151ad45e7"
+            },
+            "source_session_id": "2026-12-18-pra-8965222700427294767-r2-c4349b40",
+            "state": "passed"
         }
     },
     "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
     "schema_version": "1.0",
-    "state": "incomplete",
+    "state": "complete",
     "task_id": "PRA-8965222700427294767"
 }
