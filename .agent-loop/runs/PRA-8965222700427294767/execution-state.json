@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
     "history": [
         {
@@ -42,6 +42,52 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:ac33c5d0",
                 "summary": "Sources verified: security-tracker.debian.org CVE pages for all 15 2026-12-17 advisories list php8.2 bookworm 8.2.37-1~deb12u1 (DLA-4993-1) and php8.4 trixie 8.4.29-1~deb13u1 (DSA-6720-1). Catalog has 60 distinct source URLs; 15 tracker URLs make 75 of the 96 allowed (AdvisoryCatalog::MAX_DISTINCT_SOURCE_URLS). Rule shape follows #58 (tracker per CVE, package_names cli/fpm/cgi/libapache2-mod). Tests to revisit: AdvisoryEvaluatorTest bookworm/noble ordering tests and any budget/fact-count tests on Debian fixtures; add a December bookworm ordering test.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:29:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:29:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:dda9003c8b4a01c14638a5499b69a97b404117abf49d2599b9222481caba1bb0",
+                    "execution-evidence:sha256:13012f0fb0f1091bf26ecf9be02984dd36a3b3fe67d6882e35e34a3ccc061f96",
+                    "execution-evidence:sha256:1ef4be9a3afa5bcbefea32a39e4cec3500f320d7142f96e4168d63133aa6e23e",
+                    "execution-evidence:sha256:158f20cae36e6fa0bcc9dcdd144ff59ce6465e94b91716b4494743bea1e9dfcf",
+                    "execution-evidence:sha256:5b087a85301c1ac36f05018cd57368c67e48ab0ecaa5a67f04304a7b4e9e7aae",
+                    "execution-evidence:sha256:82b7f6dbed3b3ef0a3156c164d1486c5222f33cb1e8599a7e09aa1db551878fe"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:dda9003c8b4a01c14638a5499b69a97b404117abf49d2599b9222481caba1bb0",
+                    "execution-evidence:sha256:13012f0fb0f1091bf26ecf9be02984dd36a3b3fe67d6882e35e34a3ccc061f96",
+                    "execution-evidence:sha256:1ef4be9a3afa5bcbefea32a39e4cec3500f320d7142f96e4168d63133aa6e23e",
+                    "execution-evidence:sha256:158f20cae36e6fa0bcc9dcdd144ff59ce6465e94b91716b4494743bea1e9dfcf",
+                    "execution-evidence:sha256:5b087a85301c1ac36f05018cd57368c67e48ab0ecaa5a67f04304a7b4e9e7aae",
+                    "execution-evidence:sha256:82b7f6dbed3b3ef0a3156c164d1486c5222f33cb1e8599a7e09aa1db551878fe"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "build-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:419df29b",
+                "summary": "30 Debian rules (bookworm php8.2 8.2.37-1~deb12u1 DLA-4993-1, trixie php8.4 8.4.29-1~deb13u1 DSA-6720-1, tracker URL per CVE, revision 2026-12-17) for the 15 December advisories; catalog test pins them; new evaluator test orders bookworm packages (8.2.36 potentially_affected, 8.2.37 and deb12u2 verified_fixed); new CLI test: proven below/at fixed build and unproven at fixed build (unknown). 20 new assertions fail on the old catalog. composer test 499 OK, analyse OK, format-check OK, disposable checks exit 0. Distinct sources 75 of 96.",
                 "task_id": "PRA-8965222700427294767",
                 "validation_references": []
             }
