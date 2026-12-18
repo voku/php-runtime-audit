@@ -1,9 +1,17 @@
 {
-    "attention": null,
+    "attention": {
+        "created_at": "2026-12-18T19:52:04+00:00",
+        "id": "attention:bd1864c86832c299",
+        "kind": "runner_failed",
+        "message": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nCannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?",
+        "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+        "stage_id": "verify",
+        "task_id": "PRA-8965217275972616694"
+    },
     "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
     "contract_revision": 1,
-    "current_attempt": 4,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 1,
+    "current_stage_id": "verify",
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
         {
@@ -385,6 +393,131 @@
                 "summary": "Commit 467ae51 fixes blind-spot B1/B2: the warning (251 bytes) and gap name the fix per location (host FPM: audit as root there; FPM in a container: audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one); README shows a runnable disposable-container FPM audit command and limits the capability to it; CHANGELOG updated. composer test 571 OK, analyse and format-check OK. Live php:8.2.35: README command gives no warning and 5 of 5 subjects; without the capability the reworded warning appears and 3 of 5.",
                 "task_id": "PRA-8965217275972616694",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:50:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:50:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e1ac73d56a1551efc5d734f42734a7b52b256bfa2fb3058ca85ce7e4229aa5cf",
+                    "execution-evidence:sha256:d09ac9fe81b741511e9895181a3941bd32627d8c30b8b9d2831f83fc375f936f",
+                    "execution-evidence:sha256:93852daab41cf885cc9c276febf0f117f2c6ad9f0efa031ded381dd6a5878c96",
+                    "execution-evidence:sha256:359defe06600f76dbf68a59e5705f9797c5a2a74195c07993f12b032ee4e4314",
+                    "execution-evidence:sha256:11804027fe5b0062ce4ae4eb92d8337ddb259b4948c0a706264fabd1842ef43f",
+                    "execution-evidence:sha256:a5c15a2efc1d7dacbf54dfbda4403a5ef3e8eec29f21b063909b25ad08bcf990"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e1ac73d56a1551efc5d734f42734a7b52b256bfa2fb3058ca85ce7e4229aa5cf",
+                    "execution-evidence:sha256:d09ac9fe81b741511e9895181a3941bd32627d8c30b8b9d2831f83fc375f936f",
+                    "execution-evidence:sha256:93852daab41cf885cc9c276febf0f117f2c6ad9f0efa031ded381dd6a5878c96",
+                    "execution-evidence:sha256:359defe06600f76dbf68a59e5705f9797c5a2a74195c07993f12b032ee4e4314",
+                    "execution-evidence:sha256:11804027fe5b0062ce4ae4eb92d8337ddb259b4948c0a706264fabd1842ef43f",
+                    "execution-evidence:sha256:a5c15a2efc1d7dacbf54dfbda4403a5ef3e8eec29f21b063909b25ad08bcf990"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "correctness-review-4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: test the longest combined runtime.workers gap stays <=1000 bytes; README example waits a fixed second for FPM workers."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:4:b418ba3e",
+                "summary": "Pass on 641444c..467ae51: 136 filtered tests OK; warning 251 bytes reaches REPORT.md whole; worst-case runtime.workers gap 933 of 1000 schema bytes; flag conditions and non-goals hold; README command correct. Observations: gap headroom only 67 bytes (add a max-length test); README sleep 1 is a fixed wait.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:51:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T19:51:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7a92d459b2f4cf9f4d43fb72598e1109956f87c0ee49665f241d663e74d3acda",
+                    "execution-evidence:sha256:1bab55b8fe8d7243fb8a5b42362b14a49a3a725d132011478288e9aadef5082c",
+                    "execution-evidence:sha256:1d303d52b214c96b1ab7a77e42857aac65b288cf9bb719ec29ee5f4b5b89eedc",
+                    "execution-evidence:sha256:3c343249139f9dbbd421ac9467dd39b9e7648fde8389b90570abd59d541eef6b",
+                    "execution-evidence:sha256:3076e151edc20f9277e9000885334a447085dca9836b56c3a8588bc9187e8af8",
+                    "execution-evidence:sha256:fb239527e6bfe022e90480798ea9fe721a6dcec921fe8ba14107b0b81511cd83"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7a92d459b2f4cf9f4d43fb72598e1109956f87c0ee49665f241d663e74d3acda",
+                    "execution-evidence:sha256:1bab55b8fe8d7243fb8a5b42362b14a49a3a725d132011478288e9aadef5082c",
+                    "execution-evidence:sha256:1d303d52b214c96b1ab7a77e42857aac65b288cf9bb719ec29ee5f4b5b89eedc",
+                    "execution-evidence:sha256:3c343249139f9dbbd421ac9467dd39b9e7648fde8389b90570abd59d541eef6b",
+                    "execution-evidence:sha256:3076e151edc20f9277e9000885334a447085dca9836b56c3a8588bc9187e8af8",
+                    "execution-evidence:sha256:fb239527e6bfe022e90480798ea9fe721a6dcec921fe8ba14107b0b81511cd83"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "context_id": "blindspot-review-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: README should say to audit the running container's image ID (docker inspect --format '{{.Image}}') with the same config mounts, and that runtime changes inside the live container are not covered.",
+                    "Follow-up: warning omits --security-opt no-new-privileges; README command assumptions (php-fpm name, sh, entrypoint); Kubernetes guidance."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:82f47cd4",
+                "summary": "Pass on 641444c..467ae51: warning fits and reaches REPORT.md; no consumer breaks; no clash with runtime.command_isolation; wording consistent across warning, gap and README; README command fails loudly on missing php-fpm. Non-blocking: (1) 'disposable copy of its image' does not say to use the running container's image ID and config mounts, so tag drift could suggest fixed; (2) warning omits no-new-privileges; (3) README command assumes php-fpm on PATH, sh and pass-through ENTRYPOINT; (4) no Kubernetes/Podman guidance; (5) LSM ptrace case.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T19:52:04+00:00",
+            "handoff": null,
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:398d5031254e0b43efdbba03316d0c866e5f1b3e",
+                "consistency_references": [
+                    "execution-evidence:sha256:7d2f8500b665cef670725c2835e2513b0e3fe5fcf5c3edcf51a188100976a6a8"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "failed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:3b0078e2012f9d5c9f749de7782c7a774e2397b7d79717a5bf63357062ddd0b3",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965217275972616694: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965217275972616694 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965217275972616694:fcb8efd8e24f5bce binds active Session 2026-12-18-pra-8965217275972616694-r1-fadc03ba to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965217275972616694 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nCannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": [
+                    "execution-evidence:sha256:c26613afe4458ae0c9b22e194555a82f58e41ec787c02a31816cbeaf822dbd4c",
+                    "execution-evidence:sha256:ceb2303ac206ee849cfd327d8766e1751a46a43b18a29827f733b7442443f57d",
+                    "execution-evidence:sha256:38302cd09b417af421f5979a584bbea009a003bc863dde8b3477c13a9351d673",
+                    "execution-evidence:sha256:b8df95b55ba2a12a16f033dc9cc57ce1beebd374e6f95e01a8c36bb98e8b4738"
+                ]
             }
         }
     ],
