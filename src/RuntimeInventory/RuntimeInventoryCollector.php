@@ -1062,9 +1062,11 @@ final class RuntimeInventoryCollector
             $workerDetailsIncomplete = !$identityStable || !is_string($exeLink) || $executable === null;
             if ($kind === 'fpm' && $version === null) {
                 $workerDetailsIncomplete = true;
-                // stat stays readable after FPM drops privileges; without it the worker may simply have exited.
+                // stat stays readable after FPM drops privileges. A worker that exited, or is a zombie
+                // awaiting its reap, loses these links too, whoever reads them: that is no access problem.
                 if (!is_string($exeLink) && $namespaceEvidence['worker_links_unreadable']
-                    && $statBefore !== null && $statAfter !== null) {
+                    && $this->sameProcessSnapshot($identityBefore, $identityAfter, (int) $entry, $name)
+                    && $this->processIsLive($statBefore) && $this->processIsLive($statAfter)) {
                     $this->fpmWorkerLinksDenied = true;
                 }
             }
@@ -2201,6 +2203,18 @@ final class RuntimeInventoryCollector
     }
 
     /** @param ProcessIdentity|null $identity */
+    /** proc(5) field 3: a zombie (Z) or dead (X, x) task has released its exe, namespace and root links. */
+    private function processIsLive(?string $stat): bool
+    {
+        $close = $stat === null ? false : strrpos($stat, ')');
+        if ($stat === null || $close === false) {
+            return false;
+        }
+        $state = substr(ltrim(substr($stat, $close + 1)), 0, 1);
+
+        return $state !== '' && !in_array($state, ['Z', 'X', 'x'], true);
+    }
+
     private function identityMatches(?array $identity, int $pid, string $command): bool
     {
         return $identity !== null && $identity['pid'] === $pid && $identity['command'] === $command;

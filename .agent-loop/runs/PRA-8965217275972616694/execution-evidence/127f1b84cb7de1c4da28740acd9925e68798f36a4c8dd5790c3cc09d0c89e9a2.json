@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T16:59:30+00:00",
+    "reference": "execution-evidence:sha256:127f1b84cb7de1c4da28740acd9925e68798f36a4c8dd5790c3cc09d0c89e9a2",
+    "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+    "schema_version": "1.0",
+    "source_digest": "sha256:8de9716c0b5d8f0f428926044dc3ab4cd9c47d49e8a37a22f5d16b4169430435",
+    "source_reference": "workspace-file:tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+    "stage_id": "build",
+    "task_id": "PRA-8965217275972616694"
+}

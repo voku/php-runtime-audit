@@ -1,8 +1,8 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:ac8fe444e11847d67a2cd5c04642e719df5a4815",
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
     "contract_revision": 1,
-    "current_attempt": 2,
+    "current_attempt": 3,
     "current_stage_id": "build",
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
@@ -124,6 +124,88 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:f111a82c",
                 "summary": "F1 (low/medium, verified): a worker that exits between the comm read and the link reads (ENOENT on exe, ns/mnt, root) sets the access-denied flag, so REPORT.md blames the kernel and recommends SYS_PTRACE for a race. Fix: also require /proc/<pid>/stat readable before and after. Observation: README 'only to read those links' too narrow; the audit also hashes the executable via /proc/<pid>/exe.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T16:59:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T16:59:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ecd6b39a18a448a99f5e399247c49c571714272d46bb0c3e7b7d369d48267b44",
+                    "execution-evidence:sha256:2e54b540e90ec91a09256772b342d227387c3f36f3dc199856e1a3a0035a469a",
+                    "execution-evidence:sha256:a94d26d229127b4050bebbe84107f16faecaa267730a3990e4077bf5944b0d6d",
+                    "execution-evidence:sha256:0172b22810403292301c37eb2286e5e2dc3e5a059392738cec5c285839bad1a8",
+                    "execution-evidence:sha256:9e591fcb8447aba9902344f2bbd3730c286b584d463c4563b39e3811f2a7613d",
+                    "execution-evidence:sha256:127f1b84cb7de1c4da28740acd9925e68798f36a4c8dd5790c3cc09d0c89e9a2"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ecd6b39a18a448a99f5e399247c49c571714272d46bb0c3e7b7d369d48267b44",
+                    "execution-evidence:sha256:2e54b540e90ec91a09256772b342d227387c3f36f3dc199856e1a3a0035a469a",
+                    "execution-evidence:sha256:a94d26d229127b4050bebbe84107f16faecaa267730a3990e4077bf5944b0d6d",
+                    "execution-evidence:sha256:0172b22810403292301c37eb2286e5e2dc3e5a059392738cec5c285839bad1a8",
+                    "execution-evidence:sha256:9e591fcb8447aba9902344f2bbd3730c286b584d463c4563b39e3811f2a7613d",
+                    "execution-evidence:sha256:127f1b84cb7de1c4da28740acd9925e68798f36a4c8dd5790c3cc09d0c89e9a2"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:009fb059",
+                "summary": "Commit 438ce18 fixes F1: the access-denied flag also requires /proc/<pid>/stat readable before and after the link reads; new collector case 'worker exited: links and stat gone' expects no access gap and fails without the fix. README wording narrowed to 'those workers' /proc entries'. composer test 568 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM re-run: warning without SYS_PTRACE, none with it.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:00:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:00:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:73eea42a0f2d3a5ae3b664a901b63dbdf3f63887e0074e2b19426cefca0063b8"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:73eea42a0f2d3a5ae3b664a901b63dbdf3f63887e0074e2b19426cefca0063b8"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+                "context_id": "correctness-review-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:98670ef8",
+                "summary": "F1 (medium): a zombie or exiting FPM worker keeps /proc/<pid>/stat readable (state Z/X) while exe, ns/mnt and root fail, so the access sentence fires even with SYS_PTRACE or as root; the before/after stat check also does not require the same process (pid reuse). Fix: require sameProcessSnapshot and a live state (not Z/X). F2 (low): add a zombie-state fixture case. F3 (info): run-wide flag can mix causes across workers; acceptable.",
                 "task_id": "PRA-8965217275972616694",
                 "validation_references": []
             }

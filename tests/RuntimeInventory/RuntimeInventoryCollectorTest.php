@@ -853,6 +853,9 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'exe and root denied' => [['exe', 'root'], [], true];
         yield 'only exe denied, namespace and root readable' => [['exe'], [], false];
         yield 'worker exited: links and stat gone' => [['exe', 'ns/mnt', 'root', 'stat'], [], false];
+        yield 'zombie worker: links gone, stat state Z' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) Z 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], false];
+        yield 'dead worker: links gone, stat state X' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) X 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], false];
+        yield 'sleeping worker: links denied, stat state S' => [['exe', 'ns/mnt', 'root'], ['stat' => "123 (php-fpm8.2) S 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"], true];
         yield 'readable but different mount namespace' => [[], ['ns/mnt' => 'mnt:[4026532999]'], false];
         yield 'readable but different namespace, exe denied' => [['exe'], ['ns/mnt' => 'mnt:[4026532999]'], false];
     }
