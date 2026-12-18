@@ -85,7 +85,7 @@ final class AdvisoryEvaluatorTest extends TestCase
             /** @var RuntimeAuditReport $report */
             $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
             self::assertGreaterThan(0, $report['summary']['assessment_count']);
-            self::assertSame(515, $this->countReportFactsWithPrefix($report, 'runtime.cli.'));
+            self::assertSame(618, $this->countReportFactsWithPrefix($report, 'runtime.cli.'));
         } finally {
             $this->removeDirectory($root);
         }
@@ -197,6 +197,48 @@ final class AdvisoryEvaluatorTest extends TestCase
             ), 0, 20);
             self::assertArrayHasKey($subjectId, $assessmentsBySubject, $package['name'] . ' gets a package assessment subject.');
         }
+    }
+
+    /** @return iterable<string, array{string, string|null, bool}> */
+    public static function sharedFilesPackageDistributions(): iterable
+    {
+        yield 'Debian, whose php-common holds only shared files' => ['debian-fpm', null, false];
+        yield 'Ubuntu, packaged the Debian way' => ['debian-fpm', 'ubuntu', false];
+        yield 'RHEL, whose php-common carries the runtime' => ['rhel10-fpm', null, true];
+        yield 'a distribution no rule covers keeps every rule name' => ['debian-fpm', 'gentoo', true];
+    }
+
+    #[DataProvider('sharedFilesPackageDistributions')]
+    public function test_a_vendor_rule_package_name_is_a_subject_only_on_that_vendors_distribution(string $fixture, ?string $distribution, bool $isSubject): void
+    {
+        $inventory = $this->collectInventory($fixture);
+        $packageSourceId = null;
+        foreach ($inventory['facts'] as $fact) {
+            if ($fact['key'] === 'package.0.version') {
+                $packageSourceId = $fact['source_id'];
+                break;
+            }
+        }
+        self::assertIsString($packageSourceId);
+        if ($distribution !== null) {
+            $inventory['distribution'] = $distribution;
+        }
+        $package = ['name' => 'php-common', 'version' => '2:93', 'architecture' => 'all'];
+        $index = count($inventory['packages']);
+        $inventory['packages'][] = $package;
+        foreach (['version', 'architecture'] as $field) {
+            $inventory['facts'][] = [
+                'fact_id' => 'fact.package.' . $index . '.' . $field,
+                'key' => 'package.' . $index . '.' . $field,
+                'value' => $package[$field],
+                'source_id' => $packageSourceId,
+            ];
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory, self::syntheticCatalogWithAdvisoryCount(19));
+        $subjectId = 'package-' . substr(hash('sha256', "php-common\0" . '2:93' . "\0" . 'all'), 0, 20);
+
+        self::assertSame($isSubject, in_array($subjectId, array_column($evaluation['assessments'], 'subject_id'), true));
     }
 
     public function test_dpkg_multiarch_packages_keep_distinct_assessment_subjects(): void

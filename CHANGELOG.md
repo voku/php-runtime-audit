@@ -31,6 +31,10 @@ for current delivery gates). Entries below track notable merges to `main`.
 
 ### Fixed
 
+- A Debian/Ubuntu PHP CLI binary at `/usr/bin/phpX.Y` is now proven against its `phpX.Y-cli` package the way FPM workers are: the on-disk file must be a regular, non-symlinked ELF binary whose MD5 matches the one dpkg's single `phpX.Y-cli[:arch].md5sums` manifest lists, with the package installed at the inventoried version. The runtime carries `package_provenance` (fact `runtime.cli.N.package_provenance`), and the evaluator gives the CLI a vendor-rule verdict only when that proof names the CLI's own path, package and version. Any other path, a mismatch, missing or ambiguous metadata, or a non-dpkg host keeps it unverified and `unknown`. On a stock Ubuntu 24.04 host the CLI now gets the same verdicts as its package.
+- A vendor rule's package names count as runtime package subjects only on that vendor's distribution, so Debian/Ubuntu's shared-files `php-common` is no longer assessed as a runtime because the RHEL rules list RHEL's `php-common`. A distribution no rule names still uses every rule's names.
+- `REPORT.md`: a no-verdict summary with several causes names the three most frequent with their counts (and how many remain) instead of "see the reasons in its sections"; markdown escaping in the report now escapes only characters that can change structure (block markers at the start, emphasis, code, links, tables, HTML), so versions, dates and sentences no longer show stray backslashes. The summary cell holds up to 640 characters.
+
 - `dpkg-query` exits 1 when no package matches `*php*`; that complete, empty package inventory was recorded as a failed query, which blocked every package-based verdict on hosts and containers without PHP packages. The raw exit code stays in the command fact (PRA-18).
 - The dpkg package query output lost the trailing tab of its last record when the alphabetically last `*php*` package is absent (`pkg-php-tools\t\tunknown ok not-installed\t`), so a normal Ubuntu 24.04 host was reported with an incomplete package inventory and no vendor rule could match. Only line breaks are trimmed now (PRA-18).
 

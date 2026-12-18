@@ -29,12 +29,23 @@ final class SafeText
         return $stripped;
     }
 
-    /** Escape Markdown-significant characters so untrusted text cannot alter document structure. */
+    /**
+     * Escape the characters that can change Markdown structure so untrusted text cannot alter the
+     * document: emphasis, code, links, HTML, table cells and strikethrough anywhere, plus a block
+     * marker at the start, because callers place this text right after a list or heading prefix.
+     * Plain punctuation such as dates, versions, paths and parentheses stays readable as is.
+     */
     public static function markdown(string $value, int $maxLength = self::MAX_LENGTH): string
     {
-        $plain = self::plain($value, $maxLength);
+        $escaped = (string) preg_replace('/([\\\\`*_\[\]<>|~])/', '\\\\$1', self::plain($value, $maxLength));
+        // A link destination can only follow a closing bracket; escape that parenthesis as well.
+        $escaped = str_replace('\\](', '\\]\\(', $escaped);
 
-        return (string) preg_replace('/([\\\\`*_{}\[\]()#+!|<>~-])/', '\\\\$1', $plain);
+        // A leading dash is always escaped: after a list prefix, a run such as "--" would form a thematic break.
+        $escaped = (string) preg_replace('/\A(#|>|-|\+(?=\s|\z))/', '\\\\$1', $escaped);
+
+        // An ordered-list marker is neutralised by escaping its delimiter: a backslash before a digit is not an escape.
+        return (string) preg_replace('/\A([0-9]{1,9})([.)])(?=\s|\z)/', '$1\\\\$2', $escaped);
     }
 
     /**

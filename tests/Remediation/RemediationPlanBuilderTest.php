@@ -618,13 +618,13 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
-        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\).', $firstScreen);
-        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 \\(4 more advisories have no verdict; see Details\\) |', $firstScreen);
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subject(s) need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 (4 more advisories have no verdict; see Details).', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 (4 more advisories have no verdict; see Details) |', $firstScreen);
         // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
         self::assertSame(9, substr_count($markdown, "\n### "));
         self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
         foreach ($upgrades as $action) {
-            self::assertStringContainsString(str_replace('-', '\\-', $action->cve), $markdown);
+            self::assertStringContainsString($action->cve, $markdown);
         }
     }
 
@@ -745,6 +745,38 @@ final class RemediationPlanBuilderTest extends TestCase
 
         self::assertStringContainsString($row, $markdown);
         self::assertStringNotContainsString('no vendor backport applies', $markdown);
+    }
+
+    public function test_a_summary_with_several_causes_names_the_most_frequent_ones_with_counts(): void
+    {
+        $actions = [];
+        foreach (['cause A' => 4, 'cause B' => 3, 'cause C' => 2, 'cause D' => 1] as $cause => $count) {
+            for ($i = 0; $i < $count; ++$i) {
+                $cve = sprintf('CVE-2024-%04d', count($actions) + 1);
+                $actions[] = new RemediationAction(
+                    'action-' . $cve,
+                    'cli-aaaa',
+                    'PHP CLI',
+                    $cve,
+                    'Title ' . $cve,
+                    RemediationActionKind::AwaitVendorEvidence,
+                    'why',
+                    [],
+                    [],
+                    'Wait.',
+                    'risk',
+                    'rollback',
+                    'verify',
+                    [],
+                    false,
+                    reason: ucfirst($cause) . '. Detail for ' . $cve . '.',
+                );
+            }
+        }
+
+        $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, $actions, []));
+
+        self::assertStringContainsString('No change proposed: the evidence cannot decide 10 advisories (4: cause A; 3: cause B; 2: cause C; 1 more for other reasons, see Details)', $markdown);
     }
 
     public function test_a_merged_report_section_keeps_every_advisorys_configuration_review(): void

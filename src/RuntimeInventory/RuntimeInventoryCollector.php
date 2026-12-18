@@ -12,7 +12,7 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 /**
  * Collects bounded local facts without contacting or changing the audited host.
  *
- * @phpstan-type RuntimeCli array{id: string, kind: 'cli', binary_path: string, version: string, sapi: 'cli', extensions: list<string>|null}
+ * @phpstan-type RuntimeCli array{id: string, kind: 'cli', binary_path: string, version: string, sapi: 'cli', extensions: list<string>|null, package_provenance?: PackageProvenance}
  * @phpstan-type RuntimeFpmExecutable array{id: string, binary_path: string, version: string|null}
  * @phpstan-type RuntimePackage array{name: string, version: string, architecture?: string|null}
  * @phpstan-import-type PackageProvenance from RuntimePackageProvenance
@@ -145,6 +145,7 @@ final class RuntimeInventoryCollector
         $runtimes = $this->collectCliRuntimes();
         $fpmExecutables = $this->collectFpmExecutables();
         $packageState = $this->collectPackages();
+        $runtimes = $this->recordCliProvenance($runtimes, $packageState['manager'], $packageState['packages'], $os['ID'] ?? null);
         $workers = $this->collectWorkers($packageState['manager'], $packageState['packages'], $os['ID'] ?? null);
         $configurationState = $this->collectConfiguration();
         $configuration = $configurationState['configuration'];
@@ -672,6 +673,31 @@ final class RuntimeInventoryCollector
             $this->addFact($prefix . '.sapi', $sapi, $sourceId);
             $this->addFact($prefix . '.binary_path', $command->executablePath(), $sourceId);
             $this->addFact($prefix . '.extensions', $extensions, $sourceId);
+        }
+
+        return $runtimes;
+    }
+
+    /**
+     * Binds each CLI binary to its dpkg package when the local package database proves it, so a
+     * sourced vendor rule can decide the CLI's verdict the way it does for a proven FPM worker.
+     *
+     * @param list<RuntimeCli> $runtimes
+     * @param list<RuntimePackage> $packages
+     * @return list<RuntimeCli>
+     */
+    private function recordCliProvenance(array $runtimes, ?string $manager, array $packages, ?string $distribution): array
+    {
+        $integrity = new RuntimePackageProvenance($this->rootRealPath);
+        foreach ($runtimes as $index => $runtime) {
+            $result = $integrity->checkCliBinary($distribution, $manager, $packages, $runtime['binary_path']);
+            $provenance = $result['provenance'];
+            foreach ($result['sources'] as $integritySource) {
+                $provenance['evidence_source_ids'][] = $this->addSource('file', $integritySource['locator'], $integritySource['content']);
+            }
+            $runtimes[$index]['package_provenance'] = $provenance;
+            $source = $this->addSource('other', 'runtime.cli.' . ($index + 1) . ':package-provenance', json_encode($provenance, JSON_THROW_ON_ERROR));
+            $this->addFact('runtime.cli.' . ($index + 1) . '.package_provenance', $provenance, $source);
         }
 
         return $runtimes;

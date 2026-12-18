@@ -1,0 +1,44 @@
+{
+    "acceptance_criteria": [
+        "A CLI binary whose on-disk file matches its dpkg package's md5sums, with the package installed at the inventoried version, gets verified provenance; any mismatch, missing or ambiguous metadata, non-dpkg host, unmapped path or symlinked binary keeps it unverified and the verdict unknown.",
+        "On the Ubuntu dogfood host the php8.3-cli CLI binary reports the same 2 fixed verdicts as its package, and the summary names the remaining causes with counts.",
+        "php-common on a Debian/Ubuntu host is no longer listed as a runtime subject, while RHEL php-common stays a subject.",
+        "Untrusted text still cannot inject Markdown structure, links, HTML or control bytes into REPORT.md (existing hostile-text tests keep passing)."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "c7a1f37baad5a9be211f11f9523a0d406db4cd0e",
+    "behavior_anchors": [],
+    "created_at": "2026-12-18T00:18:01+00:00",
+    "goal": "Make the audit's answer on Debian/Ubuntu hosts with distro PHP packages clear, as found by dogfooding the merged PHAR on Ubuntu 24.04: (1) prove a CLI binary's package provenance the way FPM workers are proven, from the local dpkg status and the package's md5sums for the on-disk binary (e.g. /usr/bin/php8.3 in php8.3-cli), so a sourced vendor rule can decide its verdict; (2) when a subject's no-verdict advisories have different causes, the REPORT.md summary names each cause with its count instead of 'see the reasons in its sections'; (3) a package named only by another vendor's rule (php-common on Debian/Ubuntu, which a RHEL rule lists) is no longer a runtime subject; (4) REPORT.md escapes only the characters that can change Markdown structure, so plain text such as dates, versions and parentheses reads cleanly in a terminal.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Adding Ubuntu or other vendor fixed-version data to the advisory catalog.",
+        "Changing verdicts for upstream builds, FPM workers or Apache workers."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "tests/RuntimeInventory",
+        "tests/Advisories",
+        "tests/Remediation",
+        "tests/fixtures"
+    ],
+    "status": "superseded",
+    "tags": [],
+    "task_id": "PRA-8965219378394009307",
+    "updated_at": "2026-12-18T00:18:13+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}

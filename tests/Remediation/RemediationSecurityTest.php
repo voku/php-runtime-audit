@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\Remediation;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
@@ -411,6 +412,26 @@ final class RemediationSecurityTest extends TestCase
         $escaped = SafeText::markdown('*bold* [link](http://x) `code` # heading');
         self::assertStringNotContainsString('[link](http://x)', $escaped);
         self::assertStringContainsString('\\*bold\\*', $escaped);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function markdownBlockAndLinkText(): iterable
+    {
+        yield 'a heading marker' => ['# h', '\\# h'];
+        yield 'a quote marker' => ['> q', '\\> q'];
+        yield 'a bullet marker' => ['- b', '\\- b'];
+        yield 'a dash run that would close the list with a rule' => ['--', '\\--'];
+        yield 'a thematic break' => ['---', '\\---'];
+        yield 'an ordered-list marker' => ['1. z', '1\\. z'];
+        yield 'a link' => ['x](javascript:a)', 'x\\]\\(javascript:a)'];
+        yield 'a version with a tilde' => ['8.2.35-1~deb12u1', '8.2.35-1\\~deb12u1'];
+        yield 'plain punctuation inside a sentence' => ['2026-12-18 (PHP 8.3.6) - fixed. Done!', '2026-12-18 (PHP 8.3.6) - fixed. Done!'];
+    }
+
+    #[DataProvider('markdownBlockAndLinkText')]
+    public function test_safe_text_markdown_escapes_only_what_can_change_structure(string $text, string $expected): void
+    {
+        self::assertSame($expected, SafeText::markdown($text));
     }
 
     public function test_safe_identifier_allowlist_rejects_shell_metacharacters(): void
