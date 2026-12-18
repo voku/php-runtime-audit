@@ -3,7 +3,7 @@
     "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
     "history": [
         {
@@ -86,6 +86,53 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:06cfe5f4",
                 "summary": "configurationExposureState + afterUpdateMitigation: potentially_affected upgrades of advisories with a required-for-explicit-enable mitigation carry configurationReview for any cited exposure state, with a prerequisite quoting the catalog mitigation and the state (non-token states echoed as 'unrecognized'). 6 new tests fail on the old code. composer test 549 OK, analyse OK, format OK, disposable checks exit 0. PHAR dogfood: php 8.2.35 image 'Upgrade PHP 8.2.35 → 8.2.37; then Review the flagged configuration (1 advisories)'; bookworm-old vendor upgrade gains the same step; fixed rows unchanged.",
+                "task_id": "PRA-8965221513161960110",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T12:11:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T12:11:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8ec6b81d916d9676d5ecb13f9965c61aee3b8f5031129d180033c1a2a00b53c7",
+                    "execution-evidence:sha256:5262ae46ed5343c56ba3d0729d6eb86e828d53b6f8fa0c5664d33294f42d74fb",
+                    "execution-evidence:sha256:fd354098d4c044b6f81a3464a626c566ab4af1f266f306980310945b68c8c164",
+                    "execution-evidence:sha256:714d1ebbbf591dda6e8ec9075f9cece41999fe662ae4e80b4aee6639c9a61508"
+                ],
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221513161960110",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8ec6b81d916d9676d5ecb13f9965c61aee3b8f5031129d180033c1a2a00b53c7",
+                    "execution-evidence:sha256:5262ae46ed5343c56ba3d0729d6eb86e828d53b6f8fa0c5664d33294f42d74fb",
+                    "execution-evidence:sha256:fd354098d4c044b6f81a3464a626c566ab4af1f266f306980310945b68c8c164",
+                    "execution-evidence:sha256:714d1ebbbf591dda6e8ec9075f9cece41999fe662ae4e80b4aee6639c9a61508"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:80d6c1e189316fca5bb3ca41be4a0cf0daa543b4:a4f9104248bf8509a4caf895ab66f46676fc7d15",
+                "context_id": "correctness-reviewer-fresh",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:eeee3b8c9c2b8b0400bbf1eb802e26b713c9ec382c3ced515270f06585570d60",
+                "observations": [
+                    "Prerequisite template says 'Upgrading alone does not resolve this advisory'; the literal 'even after the update' comes from the CVE-2026-115560 catalog value.",
+                    "Mitigation text comes from the builder's loaded catalog, not the report's mitigation fact, which is not cited.",
+                    "CVE-2026-126714 unchanged-assertions do not pin that fixture's exposure state is not needs_investigation."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965221513161960110:8383bc5ac990be6b",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:e6bcb592",
+                "summary": "Fresh code review of 80d6c1e..74c2f9f: pass. State parsing safe (non-token states echoed as unrecognized), needs_investigation path unchanged, evidence cites only existing configuration facts, pre-upgrade flag agrees with the evaluator's post-update needs_investigation for CVE-2026-115560, no consumer breaks; phpunit 549 OK, phpstan max OK on src/tests Remediation.",
                 "task_id": "PRA-8965221513161960110",
                 "validation_references": []
             }
