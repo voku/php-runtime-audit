@@ -626,7 +626,8 @@ final class RemediationPlanBuilderTest extends TestCase
         $warningsAt = strpos($markdown, "## Report warnings");
         self::assertIsInt($warningsAt);
         self::assertLessThan(strpos($markdown, '## Details'), $warningsAt, 'the cause is shown before the details');
-        self::assertStringContainsString('the kernel refused the network sandbox', $markdown);
+        self::assertStringContainsString('setpriv/unshare missing or user namespaces refused', $markdown);
+        self::assertStringContainsString('Run as root on the host', $markdown);
         self::assertStringContainsString('no-new-privileges (runtime.command\\_isolation).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
 
         self::assertSame([], array_values(array_filter(

@@ -83,16 +83,32 @@ final class SystemProcessRunner implements ProcessRunner
         return $result;
     }
 
-    /** Establish the same boundary once around a fixed, already-required binary that touches nothing. */
+    /**
+     * Establish the same boundary once around a fixed, already-required binary that touches nothing.
+     * Only a clean refusal (a non-zero exit, not a timeout, truncation or start failure) withholds
+     * commands: anything inconclusive falls through, and each command still runs in its own sandbox.
+     */
     private function sandboxIsAvailable(): bool
     {
         if ($this->sandboxAvailable === null) {
-            $this->sandboxAvailable = $this->sandboxSelfTest !== null
-                ? ($this->sandboxSelfTest)()
-                : $this->execute([...self::SANDBOX_PREFIX, '/usr/bin/setpriv', '--version'], 3.0, 4096)->succeeded();
+            if ($this->sandboxSelfTest !== null) {
+                $this->sandboxAvailable = ($this->sandboxSelfTest)();
+            } else {
+                $selfTest = $this->execute([...self::SANDBOX_PREFIX, '/usr/bin/setpriv', '--version'], 3.0, 4096);
+                $this->sandboxAvailable = !self::isCleanRefusal($selfTest);
+            }
         }
 
         return $this->sandboxAvailable;
+    }
+
+    public static function isCleanRefusal(ProcessResult $selfTest): bool
+    {
+        return $selfTest->exitCode !== null
+            && $selfTest->exitCode !== 0
+            && !$selfTest->timedOut
+            && !$selfTest->truncated
+            && $selfTest->error === null;
     }
 
     /** @return list<string> */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\RuntimeInventory;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\NetworkIsolation;
@@ -92,18 +93,37 @@ final class SystemProcessRunnerTest extends TestCase
     public function test_the_real_self_test_agrees_with_running_a_command_in_the_sandbox(): void
     {
         self::requireTheSandboxPath();
+        $prefix = (new \ReflectionClassConstant(SystemProcessRunner::class, 'SANDBOX_PREFIX'))->getValue();
+        self::assertIsArray($prefix);
         $execute = new \ReflectionMethod(SystemProcessRunner::class, 'execute');
-        $boundary = $execute->invoke(new SystemProcessRunner(), ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', '/usr/bin/setpriv', '--version'], 3.0, 4096);
+        $boundary = $execute->invoke(new SystemProcessRunner(), [...array_values($prefix), '/usr/bin/setpriv', '--version'], 3.0, 4096);
         self::assertInstanceOf(ProcessResult::class, $boundary);
 
         $result = (new SystemProcessRunner())->run(ProcessCommand::DpkgPackages);
 
-        if ($boundary->succeeded()) {
-            self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
-        } else {
+        if (SystemProcessRunner::isCleanRefusal($boundary)) {
             self::assertSame('network isolation is unavailable; command was not executed', $result->error);
             self::assertNull($result->exitCode);
+        } else {
+            self::assertNotSame('network isolation is unavailable; command was not executed', $result->error);
         }
+    }
+
+    /** @return iterable<string, array{ProcessResult, bool}> */
+    public static function selfTestOutcomes(): iterable
+    {
+        yield 'the namespace was refused' => [new ProcessResult(1, '', "unshare: unshare failed: Operation not permitted\n"), true];
+        yield 'the boundary was established' => [new ProcessResult(0, "setpriv from util-linux 2.39.3\n"), false];
+        yield 'the self-test timed out' => [new ProcessResult(null, '', '', true), false];
+        yield 'the self-test output was truncated' => [new ProcessResult(1, '', '', false, true), false];
+        yield 'the self-test could not be started' => [new ProcessResult(null, '', error: 'allowlisted command could not be started'), false];
+    }
+
+    /** An inconclusive self-test must not withhold commands: each still runs in its own sandbox and fails closed. */
+    #[DataProvider('selfTestOutcomes')]
+    public function test_only_a_clean_refusal_withholds_commands(ProcessResult $selfTest, bool $withheld): void
+    {
+        self::assertSame($withheld, SystemProcessRunner::isCleanRefusal($selfTest));
     }
 
     private static function requireTheSandboxPath(): void

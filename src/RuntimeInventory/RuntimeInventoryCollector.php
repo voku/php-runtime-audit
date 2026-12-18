@@ -31,7 +31,7 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
  */
 final class RuntimeInventoryCollector
 {
-    public const COMMAND_ISOLATION_GAP = 'Commands were not run because kernel network isolation could not be established (user namespaces were refused, for example by a container seccomp profile), so no runtime or package facts came from them. Re-run on the host, or in a container started with --network none and --security-opt no-new-privileges.';
+    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: setpriv or unshare is missing, or user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces. Run the audit as root on the host with util-linux installed, or in a container started with --network none and --security-opt no-new-privileges.';
 
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;

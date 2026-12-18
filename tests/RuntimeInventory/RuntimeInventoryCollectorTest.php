@@ -626,6 +626,9 @@ final class RuntimeInventoryCollectorTest extends TestCase
             self::assertSame(RuntimeInventoryCollector::COMMAND_ISOLATION_GAP, $isolation[0]['gap']);
             self::assertStringContainsString('--network none', (string) $isolation[0]['gap']);
             self::assertStringContainsString('--security-opt no-new-privileges', (string) $isolation[0]['gap']);
+            self::assertStringContainsString('setpriv or unshare is missing', (string) $isolation[0]['gap']);
+            self::assertStringContainsString('host policy that restricts unprivileged user namespaces', (string) $isolation[0]['gap']);
+            self::assertStringContainsString('as root on the host', (string) $isolation[0]['gap']);
         } finally {
             $this->removeTemporaryTree($root);
         }
