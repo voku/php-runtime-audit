@@ -703,13 +703,14 @@ final class RemediationPlanBuilderTest extends TestCase
             return;
         }
         self::assertCount(1, $warnings);
-        self::assertStringContainsString('Run as root on the host, or add --cap-add SYS_PTRACE to the container', $warnings[0]);
+        self::assertStringContainsString('FPM on the host: audit as root there.', $warnings[0]);
+        self::assertStringContainsString('audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one', $warnings[0]);
         self::assertLessThanOrEqual(256, strlen($warnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $warningsAt = strpos($markdown, '## Report warnings');
         self::assertIsInt($warningsAt);
         self::assertLessThan(strpos($markdown, '## Details'), $warningsAt, 'the cause is shown before the details');
-        self::assertStringContainsString('SYS\\_PTRACE to the container (runtime.workers).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
+        self::assertStringContainsString('never the live one (runtime.workers).', $markdown, 'the whole warning, fix included, reaches REPORT.md');
     }
 
     public function test_a_resolved_fpm_worker_gets_no_access_warning(): void

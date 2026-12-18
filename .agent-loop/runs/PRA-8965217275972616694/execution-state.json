@@ -1,9 +1,17 @@
 {
-    "attention": null,
-    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:2f04732411d95226f37e2419265e96972024ecaf",
+    "attention": {
+        "created_at": "2026-12-18T17:07:46+00:00",
+        "id": "attention:9197a47422f89c44",
+        "kind": "review_changes_required",
+        "message": "Review requested changes in 3 rounds; a human decides how to continue. B1 (medium): 'Run as root on the host' does not help when FPM runs in a container (docker exec case): from the host the worker is in a different readable namespace, stays unknown, and the warning disappears. B2 (medium): 'add --cap-add SYS_PTRACE to the container' does not say which container; an operator may add it to the production container, giving the PHP app ptrace over its container. Fix: tie each remedy to where FPM runs and limit the capability to a disposable, network-less audit container; README needs a runnable example.",
+        "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+        "stage_id": "blindspot-review",
+        "task_id": "PRA-8965217275972616694"
+    },
+    "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
     "contract_revision": 1,
-    "current_attempt": 3,
-    "current_stage_id": "build",
+    "current_attempt": 1,
+    "current_stage_id": "blindspot-review",
     "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
     "history": [
         {
@@ -206,6 +214,137 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:2:98670ef8",
                 "summary": "F1 (medium): a zombie or exiting FPM worker keeps /proc/<pid>/stat readable (state Z/X) while exe, ns/mnt and root fail, so the access sentence fires even with SYS_PTRACE or as root; the before/after stat check also does not require the same process (pid reuse). Fix: require sameProcessSnapshot and a live state (not Z/X). F2 (low): add a zombie-state fixture case. F3 (info): run-wide flag can mix causes across workers; acceptable.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:02:32+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:02:32+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a3aa40243991948a76d079620d20d1fea4f61d8493030a5de486891ca4871e9e",
+                    "execution-evidence:sha256:ff5a4e710fc79d1d020b0f8ca2cbc499112bba9a2af0143f6f70aeb0eba4d324",
+                    "execution-evidence:sha256:d811a55413f781d4bd4bfeba2acfe8d4dca1d8ffa668cd1884d82f2dc3f3a985",
+                    "execution-evidence:sha256:3621840d1a2605ba2acf641ad1858ea391421ed05ff6514d41f446c70344165a",
+                    "execution-evidence:sha256:2fd58756a52bcb925c40ec42d79c79410b04383f2be9115e673335967ce1eaac",
+                    "execution-evidence:sha256:5259395d7727142c4d04a08b03049b6a17cc93378ea3e778ba2e6c144b58f2b2"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a3aa40243991948a76d079620d20d1fea4f61d8493030a5de486891ca4871e9e",
+                    "execution-evidence:sha256:ff5a4e710fc79d1d020b0f8ca2cbc499112bba9a2af0143f6f70aeb0eba4d324",
+                    "execution-evidence:sha256:d811a55413f781d4bd4bfeba2acfe8d4dca1d8ffa668cd1884d82f2dc3f3a985",
+                    "execution-evidence:sha256:3621840d1a2605ba2acf641ad1858ea391421ed05ff6514d41f446c70344165a",
+                    "execution-evidence:sha256:2fd58756a52bcb925c40ec42d79c79410b04383f2be9115e673335967ce1eaac",
+                    "execution-evidence:sha256:5259395d7727142c4d04a08b03049b6a17cc93378ea3e778ba2e6c144b58f2b2"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "build-3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:0ef36264",
+                "summary": "Commits 19f2896 and 474a589 fix review-2 F1/F2: the access flag now requires sameProcessSnapshot (pid, ppid, start ticks) before and after, and a live stat state (not Z, X, x) via processIsLive; new fixture cases zombie Z and dead X expect no sentence (both fail without the fix), sleeping S with denied links expects it. 474a589 restores the identityMatches docblock (PHPStan). composer test 571 OK (1 skipped), analyse and format-check OK. Live php:8.2.35 FPM with 19f2896 PHAR: warning without SYS_PTRACE, none with it, 5 of 5 resolve with it. F3 (run-wide flag) accepted as informational.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:05:05+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:05:05+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:0827f6ff75fa056c9543701b30781a941a1c3bf0bc2db962fd4f66b652c47caa",
+                    "execution-evidence:sha256:fc395fa530028f181774d51936476ac849e25c1eedf9f954fa47adf5c6dbe65d",
+                    "execution-evidence:sha256:43a5b1dc4162c8f0ae352d9582aebe27c98ed61350837050c0132eb0954f64ca",
+                    "execution-evidence:sha256:97567b56adb3ffe99fc4e47ab2e2fb40d46f522245b9562c4296f13b35cc58fe",
+                    "execution-evidence:sha256:be506e413529d520ebe12e7d6ead2a73a58cd9c02ba57a2caa85b9ef0fa1cdc0",
+                    "execution-evidence:sha256:ad419fccff33dcd222e5f16d273d1b38de4a019af3c766cb50b7bab7e873ec46"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:0827f6ff75fa056c9543701b30781a941a1c3bf0bc2db962fd4f66b652c47caa",
+                    "execution-evidence:sha256:fc395fa530028f181774d51936476ac849e25c1eedf9f954fa47adf5c6dbe65d",
+                    "execution-evidence:sha256:43a5b1dc4162c8f0ae352d9582aebe27c98ed61350837050c0132eb0954f64ca",
+                    "execution-evidence:sha256:97567b56adb3ffe99fc4e47ab2e2fb40d46f522245b9562c4296f13b35cc58fe",
+                    "execution-evidence:sha256:be506e413529d520ebe12e7d6ead2a73a58cd9c02ba57a2caa85b9ef0fa1cdc0",
+                    "execution-evidence:sha256:ad419fccff33dcd222e5f16d273d1b38de4a019af3c766cb50b7bab7e873ec46"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "correctness-review-3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "observations": [
+                    "Follow-up: distinguish EACCES from ENOENT, add different-root and pid-reuse test cases, mention LSM ptrace policy."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:fa77497a",
+                "summary": "Pass on 641444c..474a589: full suite 571 OK, analyse and format-check clean; no existing runtime fixture emits the new sentence; namespace mismatch, exited, zombie, pid-reuse, hidepid and deleted-exe cases do not fire. Observations (non-blocking): microsecond do_exit window (ENOENT vs EACCES not distinguished), sameProcessSnapshot not tested in isolation, no readable-different-root case, LSM-denied ptrace may need more than SYS_PTRACE.",
+                "task_id": "PRA-8965217275972616694",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T17:07:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T17:07:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:51638beeb54c0a4f6b6624d4226d4a5e7bdfd54204f61c2eac8d4d5901d6b662"
+                ],
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965217275972616694",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:51638beeb54c0a4f6b6624d4226d4a5e7bdfd54204f61c2eac8d4d5901d6b662"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:641444c19338adebe92b6956d069749aa2d604e0:10ed6462079f012227a06482330af5740e415079",
+                "context_id": "blindspot-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b7cf830a0efc3c0ec1fdac26adef957bd5598cc7df81e5428ccd2599b9aed799",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965217275972616694:fcb8efd8e24f5bce",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:7c4c08f0",
+                "summary": "B1 (medium): 'Run as root on the host' does not help when FPM runs in a container (docker exec case): from the host the worker is in a different readable namespace, stays unknown, and the warning disappears. B2 (medium): 'add --cap-add SYS_PTRACE to the container' does not say which container; an operator may add it to the production container, giving the PHP app ptrace over its container. Fix: tie each remedy to where FPM runs and limit the capability to a disposable, network-less audit container; README needs a runnable example.",
                 "task_id": "PRA-8965217275972616694",
                 "validation_references": []
             }

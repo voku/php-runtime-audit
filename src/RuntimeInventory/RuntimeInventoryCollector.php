@@ -41,7 +41,7 @@ final class RuntimeInventoryCollector
      * The collector could read its own /proc links but not those of a PHP-FPM worker whose version
      * stayed unresolved: after FPM drops privileges the kernel denies them to an unprivileged reader.
      */
-    public const FPM_WORKER_ACCESS_DENIED_GAP = 'The /proc exe, ns/mnt or root links of a PHP-FPM worker could not be read, so its runtime version stays unknown: the kernel denies them once FPM drops privileges. Run the audit as root on the host, or in a container started with --cap-add SYS_PTRACE.';
+    public const FPM_WORKER_ACCESS_DENIED_GAP = 'The /proc exe, ns/mnt or root links of a PHP-FPM worker could not be read, so its runtime version stays unknown: the kernel denies them once FPM drops privileges. If FPM runs on the host, run the audit there as root. If it runs in a container, audit a disposable copy of its image started with --network none, --security-opt no-new-privileges and --cap-add SYS_PTRACE; never add the capability to a live container.';
 
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;

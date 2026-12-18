@@ -86,7 +86,7 @@ final class RemediationPlanBuilder
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.workers'
                     && is_string($entry['gap'] ?? null)
                     && str_contains($entry['gap'], RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP)) {
-                    $warnings[] = 'PHP-FPM worker version unknown: the kernel denied access to the worker\'s /proc links after FPM dropped privileges. Run as root on the host, or add --cap-add SYS_PTRACE to the container (runtime.workers).';
+                    $warnings[] = 'PHP-FPM worker version unknown: its /proc links were denied after FPM dropped privileges. FPM on the host: audit as root there. In a container: audit a disposable copy run with --network none --cap-add SYS_PTRACE, never the live one (runtime.workers).';
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';

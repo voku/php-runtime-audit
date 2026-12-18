@@ -51,7 +51,15 @@ docker run --rm --network none --security-opt no-new-privileges \
   php /opt/php-runtime-audit.phar inventory > runtime-report.json
 ```
 
-To audit PHP-FPM workers that run inside that container, start them before the audit in the same command, and add `--cap-add SYS_PTRACE`: once FPM drops privileges to its pool user, the kernel no longer lets the audit read a pool worker's `/proc` `exe`, `ns/mnt` and `root` links, so those workers stay `version unknown`, and `REPORT.md` warns about it (`runtime.workers`). The capability also permits tracing other processes in that container; the audit uses it only to read those workers' `/proc` entries, and the container keeps `--network none` and `no-new-privileges`. On a host, running the audit as root has the same effect.
+To audit the PHP-FPM workers of an image, start FPM in that disposable container before the audit, and add `--cap-add SYS_PTRACE`:
+
+```bash
+docker run --rm --network none --security-opt no-new-privileges --cap-add SYS_PTRACE \
+  -v "$PWD/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro" IMAGE \
+  sh -c 'php-fpm -D && sleep 1 && php /opt/php-runtime-audit.phar inventory' > runtime-report.json
+```
+
+Once FPM drops privileges to its pool user, the kernel no longer lets the audit read a pool worker's `/proc` `exe`, `ns/mnt` and `root` links without that capability, so those workers stay `version unknown`, and `REPORT.md` warns about it (`runtime.workers`). The capability also permits tracing every other process in the container; the audit uses it only to read the workers' `/proc` entries. Add it only to such a disposable, network-less audit container, never to a live one that serves requests. If FPM runs on the host itself, running the audit there as root has the same effect; for FPM that runs in a container, audit a disposable copy of its image as above, because from the host its workers are in another mount namespace and stay `version unknown`.
 
 Each report includes the OS identity, separate CLI and web-worker versions, package-manager evidence, Apache module mappings, SAPI-scoped PHP settings where their configuration paths are known, configured extension directives, worker start ticks, source digests and advisory citations. CLI-only settings are not used as FPM or Apache evidence. A setting with missing, conflicting, symlinked or truncated source data remains unknown. FPM config attribution uses an observed `-y`/`--fpm-config` path or rewritten master title; pool workers inherit only from a captured parent with the same executable and version. Custom paths and missing parent linkage remain unknown. A suspicious value in any inspected applicable web-SAPI configuration source may request investigation, but does not change patch status or prove that a worker loaded the setting. Worker version evidence is withheld if a versioned process name, executable and before/after `/proc` identity do not agree, or an explicit argv version conflicts. The CLI probe runs PHP with `-n`; it records compiled-in CLI extensions while configuration files record extension directives separately. It does not load the host's configured extensions during collection.
 
