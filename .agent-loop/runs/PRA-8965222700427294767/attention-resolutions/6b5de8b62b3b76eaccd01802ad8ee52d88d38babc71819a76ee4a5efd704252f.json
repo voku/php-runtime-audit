@@ -1,0 +1,14 @@
+{
+    "actor": "voku",
+    "attempt": 1,
+    "attention_id": "attention:3b2b514fecd946b6",
+    "contract_revision": 2,
+    "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+    "kind": "execution_attention_resolution",
+    "resolved_at": "2026-12-18T01:48:31+00:00",
+    "response": null,
+    "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+    "schema_version": "1.0",
+    "stage_id": "verify",
+    "task_id": "PRA-8965222700427294767"
+}

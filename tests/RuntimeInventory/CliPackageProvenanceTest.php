@@ -95,6 +95,32 @@ final class CliPackageProvenanceTest extends TestCase
         self::assertStringNotContainsString('web worker', $rationale);
     }
 
+    /** @return iterable<string, array{string|null, bool, string}> */
+    public static function cliBuildsAgainstTheDecemberDebianRule(): iterable
+    {
+        yield 'a proven CLI below DLA-4993-1' => [null, true, 'potentially_affected'];
+        yield 'a proven CLI at the build DLA-4993-1 published' => ['8.2.37-1~deb12u1', true, 'verified_fixed'];
+        yield 'an unproven CLI at that build' => ['8.2.37-1~deb12u1', false, 'unknown'];
+    }
+
+    #[DataProvider('cliBuildsAgainstTheDecemberDebianRule')]
+    public function test_a_cli_binary_is_ordered_against_the_december_debian_build_only_when_proven(?string $build, bool $proven, string $expected): void
+    {
+        if ($build !== null) {
+            $this->replaceInFile('/var/lib/dpkg/status', 'Version: ' . self::PACKAGE_VERSION . "\n", 'Version: ' . $build . "\n");
+            $this->replaceInFile('/commands.json', 'php8.2-cli\\t' . self::PACKAGE_VERSION, 'php8.2-cli\\t' . $build);
+            // The CLI reports the upstream release its package build carries.
+            $this->replaceInFile('/commands.json', '\\"version\\":\\"8.2.35\\"', '\\"version\\":\\"8.2.37\\"');
+        }
+        if (!$proven) {
+            file_put_contents($this->root . self::CLI_PATH, "tampered\n", FILE_APPEND);
+        }
+
+        $assessment = $this->cliAssessment($this->collect(), 'CVE-2026-151113');
+
+        self::assertSame($expected, $assessment['patch_status']);
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function cliBinariesThatAreNotProven(): iterable
     {

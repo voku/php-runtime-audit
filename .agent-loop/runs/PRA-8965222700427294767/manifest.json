@@ -1,0 +1,175 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-18T01:24:01+00:00",
+            "approved_by": "voku",
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965222700427294767/contract.json",
+                "sha256": "sha256:0cdd662a26e39d1ba2baf3998ba9f884a413b54454a0bb4b3be091c5aeaf7387"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965222700427294767",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "85114a298991b1411e2708fd2adcc759cefcb64255880d713ab923cff5fea7ee",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965222700427294767.md",
+                "sha256": "sha256:85114a298991b1411e2708fd2adcc759cefcb64255880d713ab923cff5fea7ee"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Each of the 15 December advisories carries exactly one bookworm rule (php8.2-cli, php8.2-fpm, php8.2-cgi, libapache2-mod-php8.2; fixed_version 8.2.37-1~deb12u1) and one trixie rule (php8.4-cli, php8.4-fpm, php8.4-cgi, libapache2-mod-php8.4; fixed_version 8.4.29-1~deb13u1), each with source_url https://security-tracker.debian.org/tracker/<CVE> and revision 2026-12-17; no other rule changes.",
+                "A provenance-verified Debian worker or CLI at the fixed build gets verified_fixed for a December advisory, one below it potentially_affected, and an unverified one stays unknown; covered by tests.",
+                "The catalog still loads within its source and fact limits, and existing tests that assumed no December Debian rule are updated without weakening their intent."
+            ],
+            "goal": "Add sourced Debian fixed builds (bookworm php8.2 8.2.37-1~deb12u1 via DLA-4993-1, trixie php8.4 8.4.29-1~deb13u1 via DSA-6720-1) for the 15 php-src advisories published 2026-12-17 to the bundled catalog, so Debian hosts with those builds get verdicts instead of unknown.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965222700427294767/contract.json",
+                "sha256": "sha256:0cdd662a26e39d1ba2baf3998ba9f884a413b54454a0bb4b3be091c5aeaf7387"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965222700427294767/contract.json",
+                "sha256": "sha256:0cdd662a26e39d1ba2baf3998ba9f884a413b54454a0bb4b3be091c5aeaf7387"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-18T01:55:46+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/15aa3e246ac337885d9e0bfe63049e7a29eab3fe51ead293a6bc2298ced71bb3.json",
+                "sha256": "sha256:ad39d32ec9a7600c17d5f6f8f4894e024f13222037aae101c3b661f14e84f76a"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:dc431c688c08f85b241c1aabcf5810cdea926a3783a9872655f72bcca0a1e77c",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:100f6d282cab26125d2cfd821b909eeac8f9a0274398672dae0add6bfc4025c9"
+            },
+            "stale_entries": [
+                {
+                    "path": "tests/Advisories/AdvisoryCatalogTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Advisories/AdvisoryEvaluatorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 2,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "15c45f65536abe1a7a6ec52b9494952d19c44e5f819599c4625fa49d9b26d879",
+            "compilation_id": "compilation.PRA-8965222700427294767.2026-12-18-012401.11678642",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "43958959c1c6afe4665de6ad41d9e1578039ca6ea389d1115c495dd8e1e3bcfd",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965222700427294767/meta.json",
+                "sha256": "sha256:8a862a325bd0ca49189a72c316cbdbb94efc24ef5dcef7437c6033d3cfda52e5"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965222700427294767/reviews/PRA-8965222700427294767.blindspots.json",
+                "sha256": "sha256:b5b2ab3e1373b23e7d95d9e6329bee8ab936bf54201913123c567f52ac58f49d"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-18-pra-8965222700427294767-r2-c4349b40",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-18-pra-8965222700427294767-r2-c4349b40/session.json",
+                "sha256": "sha256:b1c1e284ae980b9d374d71824bef509151f3dedd0da333d966cb0bf645ed38b6"
+            },
+            "state": "done",
+            "task_id": "PRA-8965222700427294767"
+        },
+        "verification": {
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:cfa1879382af1d856a783251ebc48e3d672521f5d190c01b3754dd83956ff0a2",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965222700427294767/verification.json",
+                "sha256": "sha256:5350a600aec579123adbab0452184d318faea27cfb7ff6aa33a892e151ad45e7"
+            },
+            "source_session_id": "2026-12-18-pra-8965222700427294767-r2-c4349b40",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965222700427294767"
+}

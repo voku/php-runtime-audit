@@ -1,0 +1,555 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+    "contract_revision": 2,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+    "history": [
+        {
+            "accepted_at": "2026-12-18T01:24:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:24:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a452f0578c64772d5d35afd0e4815d2b609bfdd765a7666558a4ae74e46d67c4",
+                    "execution-evidence:sha256:e65c16e13b46604ea1049e7d4359231149b6f420b4af175753386830a7e1db8d",
+                    "execution-evidence:sha256:810e7438470dbb7279bc1901460dd6af35d0e85cdacb09423c2f9086b7f5414a"
+                ],
+                "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a452f0578c64772d5d35afd0e4815d2b609bfdd765a7666558a4ae74e46d67c4",
+                    "execution-evidence:sha256:e65c16e13b46604ea1049e7d4359231149b6f420b4af175753386830a7e1db8d",
+                    "execution-evidence:sha256:810e7438470dbb7279bc1901460dd6af35d0e85cdacb09423c2f9086b7f5414a"
+                ],
+                "attempt": 1,
+                "candidate_revision": "b5221c257df962ce660172f3a5886cd8e9df62ef",
+                "context_id": "investigate-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:ac33c5d0",
+                "summary": "Sources verified: security-tracker.debian.org CVE pages for all 15 2026-12-17 advisories list php8.2 bookworm 8.2.37-1~deb12u1 (DLA-4993-1) and php8.4 trixie 8.4.29-1~deb13u1 (DSA-6720-1). Catalog has 60 distinct source URLs; 15 tracker URLs make 75 of the 96 allowed (AdvisoryCatalog::MAX_DISTINCT_SOURCE_URLS). Rule shape follows #58 (tracker per CVE, package_names cli/fpm/cgi/libapache2-mod). Tests to revisit: AdvisoryEvaluatorTest bookworm/noble ordering tests and any budget/fact-count tests on Debian fixtures; add a December bookworm ordering test.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:29:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:29:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:dda9003c8b4a01c14638a5499b69a97b404117abf49d2599b9222481caba1bb0",
+                    "execution-evidence:sha256:13012f0fb0f1091bf26ecf9be02984dd36a3b3fe67d6882e35e34a3ccc061f96",
+                    "execution-evidence:sha256:1ef4be9a3afa5bcbefea32a39e4cec3500f320d7142f96e4168d63133aa6e23e",
+                    "execution-evidence:sha256:158f20cae36e6fa0bcc9dcdd144ff59ce6465e94b91716b4494743bea1e9dfcf",
+                    "execution-evidence:sha256:5b087a85301c1ac36f05018cd57368c67e48ab0ecaa5a67f04304a7b4e9e7aae",
+                    "execution-evidence:sha256:82b7f6dbed3b3ef0a3156c164d1486c5222f33cb1e8599a7e09aa1db551878fe"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:dda9003c8b4a01c14638a5499b69a97b404117abf49d2599b9222481caba1bb0",
+                    "execution-evidence:sha256:13012f0fb0f1091bf26ecf9be02984dd36a3b3fe67d6882e35e34a3ccc061f96",
+                    "execution-evidence:sha256:1ef4be9a3afa5bcbefea32a39e4cec3500f320d7142f96e4168d63133aa6e23e",
+                    "execution-evidence:sha256:158f20cae36e6fa0bcc9dcdd144ff59ce6465e94b91716b4494743bea1e9dfcf",
+                    "execution-evidence:sha256:5b087a85301c1ac36f05018cd57368c67e48ab0ecaa5a67f04304a7b4e9e7aae",
+                    "execution-evidence:sha256:82b7f6dbed3b3ef0a3156c164d1486c5222f33cb1e8599a7e09aa1db551878fe"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "build-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:419df29b",
+                "summary": "30 Debian rules (bookworm php8.2 8.2.37-1~deb12u1 DLA-4993-1, trixie php8.4 8.4.29-1~deb13u1 DSA-6720-1, tracker URL per CVE, revision 2026-12-17) for the 15 December advisories; catalog test pins them; new evaluator test orders bookworm packages (8.2.36 potentially_affected, 8.2.37 and deb12u2 verified_fixed); new CLI test: proven below/at fixed build and unproven at fixed build (unknown). 20 new assertions fail on the old catalog. composer test 499 OK, analyse OK, format-check OK, disposable checks exit 0. Distinct sources 75 of 96.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:31:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:31:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:70416a5cde417852c04e87fcbb738737122671e1d5080274d973780cd34b7af1",
+                    "execution-evidence:sha256:812c0b3011f65c93731163e11927a2b88bc81576a130673beb2b7022d96285da",
+                    "execution-evidence:sha256:e5a92f1c84f802e8b7702d659eaeefe49eb1fceeb6a9cd4fdcffc71b20f5f0c5",
+                    "execution-evidence:sha256:acfbfe6cec4876dcff8d1e16a3776cbfb7c32458d1c83ed7e28186f12769f8be",
+                    "execution-evidence:sha256:3e65d12997090bc0324c651eaf3bd541cb85a9420e7fa928c8bce907757bcb69",
+                    "execution-evidence:sha256:67b378b980646c25d1c6a2c5fd608798527f65ac810d4a554f9f3749f5de85d2"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:70416a5cde417852c04e87fcbb738737122671e1d5080274d973780cd34b7af1",
+                    "execution-evidence:sha256:812c0b3011f65c93731163e11927a2b88bc81576a130673beb2b7022d96285da",
+                    "execution-evidence:sha256:e5a92f1c84f802e8b7702d659eaeefe49eb1fceeb6a9cd4fdcffc71b20f5f0c5",
+                    "execution-evidence:sha256:acfbfe6cec4876dcff8d1e16a3776cbfb7c32458d1c83ed7e28186f12769f8be",
+                    "execution-evidence:sha256:3e65d12997090bc0324c651eaf3bd541cb85a9420e7fa928c8bce907757bcb69",
+                    "execution-evidence:sha256:67b378b980646c25d1c6a2c5fd608798527f65ac810d4a554f9f3749f5de85d2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "correctness-review-1-acfa",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "CVE-2026-150185: Debian rates it unimportant (ZTS builds not enabled), so a proven build below the fix is reported potentially_affected, conservative but possibly a false positive",
+                    "Evaluator tests cover only the bookworm rule; trixie is pinned only by the catalog test",
+                    "The unproven-CLI case passes without the new data (a guard, not data proof)",
+                    "The 2026-12-17 date of DSA-6720-1/DLA-4993-1 and the Ubuntu no-fixed-build claim in CHANGELOG were not visible on the tracker pages"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:3b7b330a",
+                "summary": "15 Dec advisories each gain exactly the bookworm 8.2.37-1~deb12u1 and trixie 8.4.29-1~deb13u1 Debian rules, verified against security-tracker.debian.org (DLA-4993-1/DSA-6720-1); no other catalog change; limits OK (75/96 URLs, 88/256 facts); 499 tests pass, new tests fail on the old catalog.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:34:00+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:34:00+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3772b43ab8cea32c9ce0b9659c92ccbba94bebf5df6a498c27dfd7d3fdce212e"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3772b43ab8cea32c9ce0b9659c92ccbba94bebf5df6a498c27dfd7d3fdce212e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:4f6d34d8849c029aa6ac99532e8b705a9778d5ac",
+                "context_id": "blindspot-review-1-a122",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:09bf581c",
+                "summary": "tests/Advisories/AdvisoryEvaluatorTest.php:36 keeps the comment that no December vendor rule is sourced; its unknown assertion now passes only because the debian-fpm worker lacks provenance, so the test was not updated as acceptance criterion 3 requires. DSA-6720-1 and DLA-4993-1 verified dated 2026-12-17 on lists.debian.org.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:34:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:34:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a05a2cdb72fa7363c99520d290fb187c296300d15cb5f8a01541a9a1111a0eda",
+                    "execution-evidence:sha256:016f0f372b21a43f8233c990ff7211954cd1cf86180341dae70a43501bb468fa",
+                    "execution-evidence:sha256:880e1d62be1288ad6f95132527dbb35617c702668dddc04bc92932407901e54d",
+                    "execution-evidence:sha256:5a5889dbdd3855ca72db2d368f1e79ff726a14a14f0b068b000b4970ff0a4f41",
+                    "execution-evidence:sha256:6b7cd1dcdacf06408b700e4e7bf527bf5dc1ee65f5b2987c8cec14ff866ebe1e",
+                    "execution-evidence:sha256:4c716a8fcd8a7889ac0f54c4674c8ebf06b37c7619f4230aee0f583c273a513c"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a05a2cdb72fa7363c99520d290fb187c296300d15cb5f8a01541a9a1111a0eda",
+                    "execution-evidence:sha256:016f0f372b21a43f8233c990ff7211954cd1cf86180341dae70a43501bb468fa",
+                    "execution-evidence:sha256:880e1d62be1288ad6f95132527dbb35617c702668dddc04bc92932407901e54d",
+                    "execution-evidence:sha256:5a5889dbdd3855ca72db2d368f1e79ff726a14a14f0b068b000b4970ff0a4f41",
+                    "execution-evidence:sha256:6b7cd1dcdacf06408b700e4e7bf527bf5dc1ee65f5b2987c8cec14ff866ebe1e",
+                    "execution-evidence:sha256:4c716a8fcd8a7889ac0f54c4674c8ebf06b37c7619f4230aee0f583c273a513c"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:53183474",
+                "summary": "Fixed blindspot finding: the debian-fpm worker test now states that a December bookworm rule exists but the unproven worker stays unknown, and asserts both 8.2.35 package subjects read potentially_affected for every December advisory (fails on the old catalog). composer test 499 OK, analyse OK, format-check OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:35:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:35:55+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e7adc242d35c6a30a06a5ada219245280370c58bd854da615ff8edb958014cdd",
+                    "execution-evidence:sha256:96b15120593e63932f9304fb3af2e8f8f75e147f40abfafaecd23f8f577c3ef3",
+                    "execution-evidence:sha256:f8050a9420605dc7dc2552d39d4f051049b9d6540f07f8f01e3d15821875f42d",
+                    "execution-evidence:sha256:ea1cf6e607f9ec6ba75d802d3e70cb9324ec1c8a7a645411cfd928d9fc6b9333",
+                    "execution-evidence:sha256:a3c06cc41ae3a89f217d458a3b82ec5c7468e1ca9adf369e99dee2f1e81fd9b1",
+                    "execution-evidence:sha256:dc6a1adf6ca28fe1a999412a8bf61dcddbd3acad0c4d982dbc9fb306beae3d5b"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e7adc242d35c6a30a06a5ada219245280370c58bd854da615ff8edb958014cdd",
+                    "execution-evidence:sha256:96b15120593e63932f9304fb3af2e8f8f75e147f40abfafaecd23f8f577c3ef3",
+                    "execution-evidence:sha256:f8050a9420605dc7dc2552d39d4f051049b9d6540f07f8f01e3d15821875f42d",
+                    "execution-evidence:sha256:ea1cf6e607f9ec6ba75d802d3e70cb9324ec1c8a7a645411cfd928d9fc6b9333",
+                    "execution-evidence:sha256:a3c06cc41ae3a89f217d458a3b82ec5c7468e1ca9adf369e99dee2f1e81fd9b1",
+                    "execution-evidence:sha256:dc6a1adf6ca28fe1a999412a8bf61dcddbd3acad0c4d982dbc9fb306beae3d5b"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "correctness-review-2-a99f",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "No test shows a provenance-verified FPM/Apache worker reaching verified_fixed under a December rule; the CLI path covers the worker-or-CLI criterion",
+                    "The trixie rule is checked only as catalog data; no evaluation test orders a trixie subject against it"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:e5ef3e03",
+                "summary": "Stale-comment fix verified: comment true, new package assertions correct and fail against the old catalog, worker-unknown intent intact. Catalog diff adds exactly the 30 specified Debian rules to the 15 December advisories; phpunit 499 OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:36:56+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:36:56+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:03a0c6ba18c0147ba1e0184cc1247ed541cbc8c73af4929f63f9659deff13bf5"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:03a0c6ba18c0147ba1e0184cc1247ed541cbc8c73af4929f63f9659deff13bf5"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:979bee82045b8eedd05da45af9cb14d15c1f3363",
+                "context_id": "blindspot-review-2-a806",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:120d094f",
+                "summary": "CHANGELOG.md:16 (existing December entry, same Unreleased section) still says no vendor backports are encoded so patch status stays unknown; false now that the new entry adds Debian bookworm/trixie rules. Follow the November pattern from 5b83888 ('at first (see the next entry)').",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:37:07+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:37:07+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c2544ba06bdd1238a5588305436cae8a0dd4313329bf97a0299219c96821a0d7",
+                    "execution-evidence:sha256:c2e7510be4cd625b2abcd637ac6a00ef70591c1831f08fbdc66b28f8429b79d6",
+                    "execution-evidence:sha256:2c4dad140fc091c603a72494fab56ceba22103e66fdaa35752a733e407209215",
+                    "execution-evidence:sha256:ec90cdaefdd16ce38225803d4a2bb9ab69044ae1a42f6fd71c79d6939a1aeec0",
+                    "execution-evidence:sha256:b19215941c4e6a8dbac13b93447d441b02502e78d28bc9d3efc80455bc4b8b4b",
+                    "execution-evidence:sha256:625cd35307d846134e441f821530ccd0a874fde8bb4ea3df701f7699eed80a66"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c2544ba06bdd1238a5588305436cae8a0dd4313329bf97a0299219c96821a0d7",
+                    "execution-evidence:sha256:c2e7510be4cd625b2abcd637ac6a00ef70591c1831f08fbdc66b28f8429b79d6",
+                    "execution-evidence:sha256:2c4dad140fc091c603a72494fab56ceba22103e66fdaa35752a733e407209215",
+                    "execution-evidence:sha256:ec90cdaefdd16ce38225803d4a2bb9ab69044ae1a42f6fd71c79d6939a1aeec0",
+                    "execution-evidence:sha256:b19215941c4e6a8dbac13b93447d441b02502e78d28bc9d3efc80455bc4b8b4b",
+                    "execution-evidence:sha256:625cd35307d846134e441f821530ccd0a874fde8bb4ea3df701f7699eed80a66"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "build-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:297fa75b",
+                "summary": "Fixed blindspot finding: the existing December CHANGELOG entry now reads 'no mitigations are encoded, and no vendor backports at first (see the Debian entry below), so their patch status stayed unknown', following the November pattern. Docs-only change; tests unchanged (499 OK).",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:37:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:37:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:096763b3f067aef99ea146ef43bac03f078f2ec69d5417f69f82a193e6a0d28c",
+                    "execution-evidence:sha256:285079a7dd43c02a79d54b857bb95b1283d9152b0c899bb76c9fdc9b94b426fc",
+                    "execution-evidence:sha256:cbcbd75bf631fba45102857764a1a10ce1a16d378612af848747d3368fcb9cb3",
+                    "execution-evidence:sha256:4318f89ecc11bcb5c6a0b5e0bac80d5099642a270d5dde745f38b3683bd868f0",
+                    "execution-evidence:sha256:9a62aa6e91e59a577d73f2bfa8a5c674b3e3e3644a6813af6780b18e84ba2fde",
+                    "execution-evidence:sha256:d578df82f06f1f430b7ab1b1f54ce8267aed0c9c0b4e9e15741014b237286b94"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:096763b3f067aef99ea146ef43bac03f078f2ec69d5417f69f82a193e6a0d28c",
+                    "execution-evidence:sha256:285079a7dd43c02a79d54b857bb95b1283d9152b0c899bb76c9fdc9b94b426fc",
+                    "execution-evidence:sha256:cbcbd75bf631fba45102857764a1a10ce1a16d378612af848747d3368fcb9cb3",
+                    "execution-evidence:sha256:4318f89ecc11bcb5c6a0b5e0bac80d5099642a270d5dde745f38b3683bd868f0",
+                    "execution-evidence:sha256:9a62aa6e91e59a577d73f2bfa8a5c674b3e3e3644a6813af6780b18e84ba2fde",
+                    "execution-evidence:sha256:d578df82f06f1f430b7ab1b1f54ce8267aed0c9c0b4e9e15741014b237286b94"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "correctness-review-3-a155",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "CHANGELOG.md:18 'Ubuntu has published no fixed build for them yet' will go stale and was not checked against Ubuntu sources"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:37853f05",
+                "summary": "CHANGELOG fix correct (direction 'below', true for the earlier state); new Debian entry matches the catalog (15+15 rules); README and CHANGELOG contain no statement the new rules make false; phpunit 499 OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:38:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:38:53+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:216a11f18a8a9b0a969f145aff6f63d4242b4355bd0bf952bfb691709ef2c498",
+                    "execution-evidence:sha256:2b3fef98d4e67372e9d5f5bb2326eb095b193b5ff1f2b2c2cf92608503be3f7b",
+                    "execution-evidence:sha256:2dd5c1fc8ef993f4030929ecc3d89e169732601fda9a41846938ca4828a80b89",
+                    "execution-evidence:sha256:a77bb890e233477f10c683757481dd38b68f4a17ea2db3bbb51b005bfaeb9870",
+                    "execution-evidence:sha256:237dab193f5c1c2139e50c297c3e4281866c5077e4ad2f0decb5b6fb85518e40",
+                    "execution-evidence:sha256:12f5c4cc43060fd81c351ae734e06947d59a8b9a99cdb48f07273663f5fb7ef2"
+                ],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:216a11f18a8a9b0a969f145aff6f63d4242b4355bd0bf952bfb691709ef2c498",
+                    "execution-evidence:sha256:2b3fef98d4e67372e9d5f5bb2326eb095b193b5ff1f2b2c2cf92608503be3f7b",
+                    "execution-evidence:sha256:2dd5c1fc8ef993f4030929ecc3d89e169732601fda9a41846938ca4828a80b89",
+                    "execution-evidence:sha256:a77bb890e233477f10c683757481dd38b68f4a17ea2db3bbb51b005bfaeb9870",
+                    "execution-evidence:sha256:237dab193f5c1c2139e50c297c3e4281866c5077e4ad2f0decb5b6fb85518e40",
+                    "execution-evidence:sha256:12f5c4cc43060fd81c351ae734e06947d59a8b9a99cdb48f07273663f5fb7ef2"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "context_id": "blindspot-review-3-a6f8",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "observations": [
+                    "Trixie ordering is pinned only by the catalog test; no evaluator test runs a trixie fixture against it",
+                    "The Ubuntu-no-fixed-build claim is time-bound and needs updating when Ubuntu publishes"
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:3:5cc83947",
+                "summary": "Both fixes hold (test premise, CHANGELOG wording); catalog shape and acceptance tests verified; sweep of docs/, resources/skills, resources/schemas found no stale per-advisory status; phpunit 499 OK.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:39:22+00:00",
+            "handoff": null,
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "consistency_references": [
+                    "execution-evidence:sha256:776ced86ee9b7b0667a9f8b615d129bf5e676c648710029453a1ca92ea64c7e4"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "failed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:bb54a55161fe3623f8ec3d3cbe1fc0eda4dc9597e12af1610b7074d71242653c",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222700427294767: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222700427294767 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222700427294767:b8febdd53575464e binds active Session 2026-12-18-pra-8965222700427294767-r2-c4349b40 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222700427294767 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nhp-code-coverage/src': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tests': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/php-code-coverage/tools': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpunit/phpunit': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/theseer': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/nikic': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phar-io': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/myclabs': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/voku': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/phpdocumentor': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/webmozart': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/helgesverre': No space left on device\ncp: error copying '/home/user/php-runtime-audit/vendor/autoload.php' to '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/autoload.php': No space left on device\ncp: cannot create directory '/tmp/claude-0/s/512558007429/scratchpad/.runtime-fixture.PumR3A/project/vendor/bin': No space left on device",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": [
+                    "execution-evidence:sha256:832119d7d3663e27e221fd0122c73bb2bcdc9d69293846ceca2e923197ff82d0",
+                    "execution-evidence:sha256:095c3bb81601b8491495a52b5346cc77e92c0e34ca2fafbde09a77a8832f4cf7",
+                    "execution-evidence:sha256:cdb1750c4a6cb68f73d17de82bae28854862ae73d372c78dea86b6bdb43a15a7",
+                    "execution-evidence:sha256:70594aea8796525280230626e074c2e07c634cc98f4fb24fc3ad61e21a50096e"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:48:50+00:00",
+            "handoff": null,
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "failed",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "verify",
+                "submission_id": "submission:verify:2:18f35780",
+                "summary": "CANDIDATE_MISMATCH: after review, origin/main gained #59 (identical 30 Debian rules) and was merged into the branch (1e6b83b), so the workspace no longer holds the reviewed candidate. The merged candidate needs a fresh build/review/verify round.",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T01:52:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T01:52:11+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965222700427294767",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:6a90e5a88834a151911aec86b21b0e36e900ddde446b1bb020c5dce88b48f890",
+                    "execution-evidence:sha256:357442ebc106431ed5b0ae72cc617b328e084a1d685c401bfd1cf5feacf36483",
+                    "execution-evidence:sha256:47febef5da85360ba323d99d4baf6b58591075b2c64e30370f5655223bffad66",
+                    "execution-evidence:sha256:0404fd859a989146f8499584287cc8587af93be776eb3e13411af53653bfa853"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+                "consistency_references": [
+                    "execution-evidence:sha256:920fc1aba659cf42320c7918dbfe0a9485cb0432e6a33adc76f13dfdf06eb6ca"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:d2cee7ed6069023e8e293e4c09d3c864de8badf8a005bb15fd065459239e085d",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965222700427294767: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965222700427294767 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965222700427294767:b8febdd53575464e binds active Session 2026-12-18-pra-8965222700427294767-r2-c4349b40 to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965222700427294767 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965222700427294767",
+                "validation_references": [
+                    "execution-evidence:sha256:6a90e5a88834a151911aec86b21b0e36e900ddde446b1bb020c5dce88b48f890",
+                    "execution-evidence:sha256:357442ebc106431ed5b0ae72cc617b328e084a1d685c401bfd1cf5feacf36483",
+                    "execution-evidence:sha256:47febef5da85360ba323d99d4baf6b58591075b2c64e30370f5655223bffad66",
+                    "execution-evidence:sha256:0404fd859a989146f8499584287cc8587af93be776eb3e13411af53653bfa853"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965222700427294767"
+}

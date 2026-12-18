@@ -1,0 +1,16 @@
+{
+    "attempt": 3,
+    "candidate_revision": "git-tree-v1:b5221c257df962ce660172f3a5886cd8e9df62ef:e3a6e2c269d0db5665a1f30f263cb3e5ad514551",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:689377227c87b8c24d0e9d255de9ec88fe0a87a0b677bafc774d42524a2e8282",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-18T01:38:53+00:00",
+    "reference": "execution-evidence:sha256:12f5c4cc43060fd81c351ae734e06947d59a8b9a99cdb48f07273663f5fb7ef2",
+    "run_id": "run:PRA-8965222700427294767:b8febdd53575464e",
+    "schema_version": "1.0",
+    "source_digest": "sha256:69d5958841239fe1fee9a4adaf7a17936ebf1866fce0713237184ea85ce2a8f3",
+    "source_reference": "workspace-file:tests/RuntimeInventory/CliPackageProvenanceTest.php",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-8965222700427294767"
+}
