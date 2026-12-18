@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
     "history": [
         {
@@ -78,6 +78,46 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:214bb852",
                 "summary": "Commit f2c649d: appendSummary renders 'no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe)' plus a pointer to the warnings or to identifying the runtime when the only subject is local-host; new 2-case renderer test fails without the change; summaryWordings unchanged; CHANGELOG Fixed entry. composer test 576 OK, analyse and format-check OK. Dogfood f2c649d vs 5f6f64c: only the two networked runs' bottom lines differ; 12 other targets identical.",
+                "task_id": "PRA-8965219520975259719",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-18T22:20:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-18T22:20:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:b563f7a9a72191990ed4ac5f6e952dc9b2c02c1333728f71367b4fc7b84a8cec",
+                    "execution-evidence:sha256:b4d03bb37e8559a5fb0a48a22b139fade140e60084b58d5a8c66add75f52c84e",
+                    "execution-evidence:sha256:e232fbe7401064000e842aea3f3060df481b0817f1428772d914817441261e81"
+                ],
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965219520975259719",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:b563f7a9a72191990ed4ac5f6e952dc9b2c02c1333728f71367b4fc7b84a8cec",
+                    "execution-evidence:sha256:b4d03bb37e8559a5fb0a48a22b139fade140e60084b58d5a8c66add75f52c84e",
+                    "execution-evidence:sha256:e232fbe7401064000e842aea3f3060df481b0817f1428772d914817441261e81"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5f6f64c65d2aaa349260b85cc8ddb90351230352:caed0057e0193aeebc4a2fed72be35cb0a739936",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e5f6151dc1749059927674078ec5068d8b89b717eeabb835934c42470ec94214",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965219520975259719:bb3021cbd12b6d72",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:e54c97d3",
+                "summary": "Logic passes (local-host never beside real subjects or upgrades; subject-id keying consistent; warnings render below the summary; tests adequate). One wording overclaim fixed before merge: 'See the report warnings below for the cause.' fires for any plan warning, including unrelated builder warnings (dropped evidence id, missing observation record), so it can point at a warning that is not the cause. Observations: 'local-host' literal repeated in four places with no evaluator-to-renderer test; no mixed-subject test (unreachable).",
                 "task_id": "PRA-8965219520975259719",
                 "validation_references": []
             }

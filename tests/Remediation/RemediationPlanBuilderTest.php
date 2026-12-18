@@ -1538,7 +1538,7 @@ final class RemediationPlanBuilderTest extends TestCase
     /** @return iterable<string, array{list<string>, string}> */
     public static function unidentifiedSubjectWarnings(): iterable
     {
-        yield 'with a warning that names the cause' => [['No command ran: the sandbox could not be created (runtime.command_isolation).'], 'See the report warnings below for the cause.'];
+        yield 'with a warning that names the cause' => [['No command ran: the sandbox could not be created (runtime.command_isolation).'], 'Check the report warnings below, then re-run the audit.'];
         yield 'without warnings' => [[], 'Identify which PHP runtime serves this host, then re-run the audit.'];
     }
 

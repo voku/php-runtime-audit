@@ -122,7 +122,7 @@ final class RemediationReportMarkdownRenderer
             // The evaluator adds this placeholder only when it found no runtime subject at all.
             $lines[] = '**Bottom line:** no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe). '
                 . ($hasWarnings
-                    ? 'See the report warnings below for the cause.'
+                    ? 'Check the report warnings below, then re-run the audit.'
                     : 'Identify which PHP runtime serves this host, then re-run the audit.');
         } else {
             $lines[] = sprintf(
