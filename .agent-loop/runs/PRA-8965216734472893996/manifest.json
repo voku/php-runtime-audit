@@ -1,0 +1,169 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965216734472893996 before calling agent-loop finish PRA-8965216734472893996",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-21T22:53:42+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216734472893996/contract.json",
+                "sha256": "sha256:3ed174ebc16c5f67434965b18bcf84abd7e7a6a573e08b7174b23f73384f2a3a"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965216734472893996",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "a0c883375a7ae982c9e664667c4daa59ade5f4edd17bae32ff52f6f5e89b874a",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965216734472893996.md",
+                "sha256": "sha256:a0c883375a7ae982c9e664667c4daa59ade5f4edd17bae32ff52f6f5e89b874a"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Unit tests cover each cause for a known CLI path, a discovered path and an FPM path, including a timeout recorded inside the sandbox, where error_category is network_isolation_or_query_failed and only timed_out names the cause.",
+                "No warning for a successful probe, a sandbox-withheld command, or a failed package query.",
+                "The path comes from the fixed command list, or from a discovered path that passes the allowlist and matches its command id; malformed, duplicate or edited facts never put other text into the warning.",
+                "Every warning fits the 256-character limit of REPORT.md; at most five binaries are named, and any others are counted.",
+                "End-to-end test: inventory with a failing PHP binary goes through evaluator, report builder, plan builder and renderer; the warning is shown and the bottom line says to check the warnings.",
+                "Real containers with a hanging, exiting, unstartable, non-executable and garbage-printing PHP binary each show the matching warning in REPORT.md.",
+                "Dogfood: all 13 targets are unchanged apart from timestamps and process ids; CHANGELOG updated."
+            ],
+            "goal": "When the audit finds a PHP CLI or PHP-FPM binary but cannot read its version, REPORT.md and the JSON plan get a report warning that names the binary, says what went wrong and gives the command to check it, for example: 'PHP was found at /usr/bin/php, but running it for the audit timed out, so its version could not be read. Check it with: /usr/bin/php -v'. Causes told apart: timed out, too much output, failed with exit code N, could not be started, ran but gave no readable version. The warning is derived only from facts the audit JSON already records (command.*.result, command.*.path, runtime.cli.*, runtime.fpm_executable.*), so it also appears when another PHP runtime was identified.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965216734472893996/contract.json",
+                "sha256": "sha256:3ed174ebc16c5f67434965b18bcf84abd7e7a6a573e08b7174b23f73384f2a3a"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965216734472893996/contract.json",
+                "sha256": "sha256:3ed174ebc16c5f67434965b18bcf84abd7e7a6a573e08b7174b23f73384f2a3a"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:16af866d7750240130e8931f0cc8f590940d376c7d76ef03c8fbf04eedd5ad25",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:2fc9dc69ac64864a1a577c0f696a9f19fcc8543a3e31b286db7de2492af40464"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "b9c1a213b390d260fc401f93d5503f33dea9003ca95d1268791c4d8217bba633",
+            "compilation_id": "compilation.PRA-8965216734472893996.2026-12-21-225342.481dd571",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "8be2c4311c85b834eff21665c7dd0cee8911c6f6c67ec516a87f64ab0ac3c817",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965216734472893996/meta.json",
+                "sha256": "sha256:57b40a93a3647a66437cded9cbc45e906ebd4f92889034c2551a8d354b3fc728"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965216734472893996/reviews/PRA-8965216734472893996.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "d57658cee595b7677d4b495c512f0fb3cef50899",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-21-pra-8965216734472893996-r1-08f945fd",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-21-pra-8965216734472893996-r1-08f945fd/session.json",
+                "sha256": "sha256:139a98c9e9923c2aead47e054033c2e9680e1db8a3c80fbba52d0e5e7dddc3d1"
+            },
+            "state": "active",
+            "task_id": "PRA-8965216734472893996"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965216734472893996 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965216734472893996",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "implementation",
+            "implementation_snapshot": null,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "Implementation snapshot scoped path does not exist yet: src/Remediation/PhpProbeWarnings.php (a deleted path needs a Contract base_commit that tracks it)",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965216734472893996"
+}

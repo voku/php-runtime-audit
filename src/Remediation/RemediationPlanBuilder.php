@@ -93,6 +93,7 @@ final class RemediationPlanBuilder
                 }
             }
         }
+        array_push($warnings, ...PhpProbeWarnings::fromFacts($factsByKey));
 
         $actions = [];
         foreach ($records as $record) {

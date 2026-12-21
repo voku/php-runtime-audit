@@ -1,0 +1,14 @@
+{
+    "contract_revision": 1,
+    "contract_source": {
+        "path": ".agent-loop/contracts/PRA-8965216734472893996/contract.json",
+        "sha256": "sha256:3ed174ebc16c5f67434965b18bcf84abd7e7a6a573e08b7174b23f73384f2a3a"
+    },
+    "kind": "governed_run",
+    "learning_root": ".agent-loop/learning",
+    "prepared_at": "2026-12-21T22:53:42+00:00",
+    "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+    "schema_version": "1.0",
+    "session_id": "2026-12-21-pra-8965216734472893996-r1-08f945fd",
+    "task_id": "PRA-8965216734472893996"
+}

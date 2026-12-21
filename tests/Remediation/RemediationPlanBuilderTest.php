@@ -1629,6 +1629,41 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertStringContainsString(sprintf('| No runtime subject was identified on this host. | 0 | 0 | %d | 0 |', count($catalog->advisories)), $markdown);
     }
 
+    public function test_a_php_binary_that_hangs_is_named_in_the_report_end_to_end(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-hanging-php-' . bin2hex(random_bytes(8));
+        self::assertTrue(mkdir($root . '/usr/bin', 0700, true));
+        try {
+            self::assertNotFalse(file_put_contents($root . '/usr/bin/php', ''));
+            self::assertTrue(chmod($root . '/usr/bin/php', 0755));
+            $hangingRunner = new class implements ProcessRunner {
+                public function run(ProcessCommandSpec $command): ProcessResult
+                {
+                    return new ProcessResult(9, '', timedOut: true);
+                }
+            };
+            $inventory = (new RuntimeInventoryCollector($hangingRunner, $root, '2026-10-25T00:00:00Z'))->collect();
+        } finally {
+            if (is_file($root . '/usr/bin/php')) {
+                unlink($root . '/usr/bin/php');
+            }
+            rmdir($root . '/usr/bin');
+            rmdir($root . '/usr');
+            rmdir($root);
+        }
+
+        $plan = (new RemediationPlanBuilder())->build((new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load())));
+
+        $warning = 'PHP was found at /usr/bin/php, but running it for the audit timed out, so its version could not be read. Check it with: /usr/bin/php -v';
+        self::assertSame([$warning], $plan->warnings);
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+        self::assertStringContainsString("## Report warnings\n\n- " . $warning . "\n", $markdown);
+        self::assertStringContainsString(
+            '**Bottom line:** no runtime subject was identified, so no advisory could be decided (unknown is not safe). Check the report warnings below',
+            $markdown,
+        );
+    }
+
     /** @param list<array{RemediationActionKind, bool}> $kinds */
     #[DataProvider('summaryWordings')]
     public function test_the_summary_agrees_with_its_columns_and_counts_in_singular_and_plural(array $kinds, string $row, string $bottomLine): void
