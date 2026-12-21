@@ -50,6 +50,24 @@ php_admin_value[session.upload_progress.enabled] = 1
 php_admin_value[session.serialize_handler] = php_serialize
 CONF
 
+# Audit only a runtime that is really up: the name of process 1 alone is already right before
+# Apache has forked a worker, and an audit in that gap finds too little.
+ready_probe="$project_root/tests/fixtures/runtime/disposable-runtime-ready.php"
+wait_until_ready() {
+    ready_container=$1
+    shift
+    missing=
+    for attempt in {1..50}; do
+        if missing=$(docker_local exec "$ready_container" php /opt/pra-ready.php /proc "$@" 2>&1); then
+            return 0
+        fi
+        sleep 0.2
+    done
+    echo "Container did not become ready: $missing" >&2
+    docker_local logs "$ready_container" >&2
+    return 1
+}
+
 run_fixture() {
     kind=$1
     image=$2
@@ -57,8 +75,10 @@ run_fixture() {
     label=$4
     expected_version_prefix=$5
     docker_local image inspect "$image" >/dev/null 2>&1 || docker_local pull "$image" >/dev/null
-    mounts=(-v "$production:/audit:ro")
+    mounts=(-v "$production:/audit:ro" -v "$ready_probe:/opt/pra-ready.php:ro")
+    pools=()
     if [ "$kind" = fpm ]; then
+        pools=(www)
         mounts+=(-v "$fixture_dir/pool.conf:/usr/local/etc/php-fpm.d/zz-pra-fixture.conf:ro")
     fi
     # The collector verifies each worker's mount namespace and process root before
@@ -68,20 +88,7 @@ run_fixture() {
     container=$(docker_local run --detach --network none --cap-add SYS_PTRACE --security-opt no-new-privileges \
         "${mounts[@]}" "$image")
     containers+=("$container")
-    ready=false
-    for attempt in {1..30}; do
-        if docker_local exec "$container" php -r \
-            'exit(trim((string) file_get_contents("/proc/1/comm")) === $argv[1] ? 0 : 1);' \
-            "$process_name" >/dev/null 2>&1; then
-            ready=true
-            break
-        fi
-        sleep 0.2
-    done
-    if [ "$ready" != true ]; then
-        docker_local logs "$container" >&2
-        exit 1
-    fi
+    wait_until_ready "$container" "$process_name" "${pools[@]}"
     # bin/php-runtime-audit-inventory deliberately refuses to run when register_argc_argv is
     # disabled (tests/RuntimeInventory/InventoryCliArgumentsTest.php covers this; it is a security
     # guard, not a bug, so it must not be weakened). The php:8.5-fpm image's active configuration
@@ -134,7 +141,7 @@ run_session_fixture() {
     scenario_dir="$scenario_root/$scenario"
     test -d "$scenario_dir"
     mounts=(-v "$production:/audit:ro" -v "$fixture_dir/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro"
-        -v "$session_probe:/opt/pra-probe:ro")
+        -v "$session_probe:/opt/pra-probe:ro" -v "$ready_probe:/opt/pra-ready.php:ro")
     if [ -f "$scenario_dir/pools.conf" ]; then
         mounts+=(-v "$scenario_dir/pools.conf:/usr/local/etc/php-fpm.d/zz-pra-session.conf:ro")
     fi
@@ -148,24 +155,7 @@ run_session_fixture() {
     if [ -f "$scenario_dir/pools.conf" ]; then
         mapfile -t pools < <(sed -n 's/^\[\([A-Za-z0-9_-]*\)\]$/\1/p' "$scenario_dir/pools.conf")
     fi
-    ready=false
-    for attempt in {1..50}; do
-        # Ready once the expected master runs and every scenario pool has spawned a worker.
-        if docker_local exec "$container" php -r '
-            if (trim((string) file_get_contents("/proc/1/comm")) !== $argv[1]) { exit(1); }
-            $titles = "";
-            foreach (glob("/proc/[0-9]*/cmdline") ?: [] as $file) { $titles .= (string) @file_get_contents($file) . "\n"; }
-            foreach (array_slice($argv, 2) as $pool) { if (!str_contains($titles, "pool " . $pool)) { exit(1); } }
-            exit(0);' "$process_name" "${pools[@]}" >/dev/null 2>&1; then
-            ready=true
-            break
-        fi
-        sleep 0.2
-    done
-    if [ "$ready" != true ]; then
-        docker_local logs "$container" >&2
-        exit 1
-    fi
+    wait_until_ready "$container" "$process_name" "${pools[@]}"
     label="session-$scenario-$mode"
     if [ "$mode" = phar ]; then
         docker_local exec "$container" php -d register_argc_argv=1 /opt/php-runtime-audit.phar inventory \

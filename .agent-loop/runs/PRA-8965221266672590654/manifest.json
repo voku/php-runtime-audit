@@ -6,14 +6,14 @@
     "next_action_kind": "host_work",
     "references": {
         "approval": {
-            "approved_at": "2026-12-21T22:01:08+00:00",
+            "approved_at": "2026-12-21T22:03:21+00:00",
             "approved_by": "voku",
-            "contract_revision": 1,
+            "contract_revision": 2,
             "observation_mode": "checked",
             "owner": "agent-loop",
             "source": {
                 "path": ".agent-loop/contracts/PRA-8965221266672590654/contract.json",
-                "sha256": "sha256:6c2a810bd4245b7a1c5033bbd80ac658d6240ed026a2edf896d73264f1ff6dd7"
+                "sha256": "sha256:75c8f5883ec0f64d58e4065da039bafaaef6ce0b8e03de260bade37434107bcc"
             },
             "state": "current"
         },
@@ -39,23 +39,24 @@
         },
         "contract": {
             "acceptance_criteria": [
-                "Unit tests run the probe against fake /proc trees: not ready for a wrong process name, Apache without the PHP module, Apache without a worker, FPM without a pool worker, and FPM with one named pool missing; ready for complete Apache and FPM trees.",
+                "Unit tests run the probe against fake /proc trees: not ready for a wrong process name, Apache without the PHP module, Apache without a worker, Apache whose only worker has a readable map without the module, FPM without a pool worker, and FPM with one named pool missing; ready for complete Apache and FPM trees, and for an Apache worker whose map cannot be read.",
                 "Both readiness loops in the script use the probe; no loop accepts the process name alone.",
                 "The old condition is shown to be true while no Apache worker exists yet, and the new probe is not ready at that moment.",
+                "composer analyse and composer format-check cover the new probe file.",
                 "The complete script passes three times in a row.",
                 "CHANGELOG updated."
             ],
-            "goal": "The disposable runtime checks audit a container only once its web runtime is really up. One shared, read-only probe, run inside the container, decides this for every fixture. Apache is ready when process 1 is apache2, has the PHP module mapped, and has at least one worker child that has it mapped too. PHP-FPM is ready when process 1 is php-fpm and at least one pool worker runs, including every pool the scenario names. Waiting stays bounded; on timeout the script fails and says what was still missing.",
+            "goal": "The disposable runtime checks audit a container only once its web runtime is really up. One shared, read-only probe, run inside the container, decides this for every fixture. Apache is ready when process 1 is apache2, has the PHP module mapped, and has at least one worker child; a worker whose memory map can be read must show the module too. In fixtures without SYS_PTRACE that map cannot be read, and a worker forked from process 1 with the module mapped is enough. PHP-FPM is ready when process 1 is php-fpm and at least one pool worker runs, including every pool the scenario names. Waiting stays bounded; on timeout the script fails and says what was still missing.",
             "observation_mode": "checked",
             "owner": "agent-loop",
             "rejected_at": null,
             "rejected_by": null,
             "rejection_reason": null,
-            "revision": 1,
-            "run_revision": 1,
+            "revision": 2,
+            "run_revision": 2,
             "source": {
                 "path": ".agent-loop/contracts/PRA-8965221266672590654/contract.json",
-                "sha256": "sha256:6c2a810bd4245b7a1c5033bbd80ac658d6240ed026a2edf896d73264f1ff6dd7"
+                "sha256": "sha256:75c8f5883ec0f64d58e4065da039bafaaef6ce0b8e03de260bade37434107bcc"
             },
             "state": "approved"
         },
@@ -65,10 +66,10 @@
             "state": "none"
         },
         "execution_contract": {
-            "contract_revision": 1,
+            "contract_revision": 2,
             "contract_source": {
                 "path": ".agent-loop/contracts/PRA-8965221266672590654/contract.json",
-                "sha256": "sha256:6c2a810bd4245b7a1c5033bbd80ac658d6240ed026a2edf896d73264f1ff6dd7"
+                "sha256": "sha256:75c8f5883ec0f64d58e4065da039bafaaef6ce0b8e03de260bade37434107bcc"
             },
             "observation_mode": "checked",
             "owner": "agent-loop",
@@ -79,7 +80,7 @@
             "observation_mode": "checked",
             "owner": "agent-learning",
             "review_observations": [],
-            "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+            "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
             "state": "missing"
         },
         "map": {
@@ -96,18 +97,18 @@
         "outcome_lineage": {
             "observation_mode": "checked",
             "owner": "agent-learning",
-            "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+            "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
             "state": "run_bound"
         },
         "recall": {
-            "bundle_sha256": "1ae24b73ac2bd7eae3c43bcf5e87225c9cb583871aa925feeef1049af6cf22c9",
-            "compilation_id": "compilation.PRA-8965221266672590654.2026-12-21-220108.ead6621a",
+            "bundle_sha256": "cd48486aafeebfe9c46a6049bbf461eb33be9dc793f8f0e8a2ed9fd5c7459344",
+            "compilation_id": "compilation.PRA-8965221266672590654.2026-12-21-220321.b4c03c7c",
             "observation_mode": "checked",
             "owner": "agent-recall-compiler",
-            "snapshot_sha256": "55e8d226488fc646203c84ac7e375cdb964bc07e1feccaa35349a6903ec66c19",
+            "snapshot_sha256": "0b121274fb214727c0c42788ab1f836b60d53b5848dea47f3c20a7ccc7fdcf71",
             "source": {
                 "path": ".agent-loop/recall/PRA-8965221266672590654/meta.json",
-                "sha256": "sha256:931f2b9461f870077dae95c8f6fbe63f393aa4c9f7c9f8349b8339478f6fe26c"
+                "sha256": "sha256:a9326a5f840929dd55532345edc07e39492b130c7498f06f84454634199f08a9"
             },
             "state": "compiled"
         },
@@ -128,10 +129,10 @@
             "ephemeral": false,
             "observation_mode": "checked",
             "owner": "agent-session",
-            "session_id": "2026-12-21-pra-8965221266672590654-r1-9381c02d",
+            "session_id": "2026-12-21-pra-8965221266672590654-r2-15324e2a",
             "source": {
-                "path": ".agent-loop/sessions/2026-12-21-pra-8965221266672590654-r1-9381c02d/session.json",
-                "sha256": "sha256:f2cc73d5cef1bc079fbab41dc605795a1c360372ddc2bc7453823a8a577e3bce"
+                "path": ".agent-loop/sessions/2026-12-21-pra-8965221266672590654-r2-15324e2a/session.json",
+                "sha256": "sha256:08ad0a3b4e7263e391ba7dcd6a5f41c37d2e6d645cc95195903ae0db3b013f0d"
             },
             "state": "active",
             "task_id": "PRA-8965221266672590654"
@@ -160,7 +161,7 @@
             "validation_failed": false
         }
     },
-    "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+    "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
     "schema_version": "1.0",
     "state": "incomplete",
     "task_id": "PRA-8965221266672590654"

@@ -1,0 +1,51 @@
+{
+    "attention": null,
+    "candidate_revision": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:615161d749fc191c8e9bd481dfc5db9b1540ff297c986ea8a4ec363fa7426fa7",
+    "history": [
+        {
+            "accepted_at": "2026-12-21T22:01:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T22:01:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1f8745b66e20b152e74999b2cf010c20768bb49062266874fb98695e9028c0f4"
+                ],
+                "candidate_revision": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:615161d749fc191c8e9bd481dfc5db9b1540ff297c986ea8a4ec363fa7426fa7",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221266672590654",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1f8745b66e20b152e74999b2cf010c20768bb49062266874fb98695e9028c0f4"
+                ],
+                "attempt": 1,
+                "candidate_revision": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:615161d749fc191c8e9bd481dfc5db9b1540ff297c986ea8a4ec363fa7426fa7",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:97fe5cd0",
+                "summary": "Two readiness loops: run_fixture accepts /proc/1/comm alone; run_session_fixture adds only pool titles, so Apache there also passes on the name alone. Observed: apache2 named with libphp mapped but no child for 13-41 ms in 2 of 3 starts.",
+                "task_id": "PRA-8965221266672590654",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965221266672590654"
+}
