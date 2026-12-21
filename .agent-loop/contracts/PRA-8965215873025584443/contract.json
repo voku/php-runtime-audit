@@ -1,0 +1,47 @@
+{
+    "acceptance_criteria": [
+        "Renderer test: the exact bottom line with warnings (check the warnings and identify the runtime) and without warnings (identify the runtime); neither says 'nothing was assessed' or that a runtime subject was assessed.",
+        "End-to-end test: an inventory without any PHP runtime goes through AdvisoryEvaluator, RuntimeAuditReportBuilder, RemediationPlanBuilder and the renderer; every assessment has the placeholder subject and verdict unknown, and the report shows the new bottom line.",
+        "The literal 'local-host' occurs in src/ only in the AdvisoryEvaluator constant and the inventory asset_id.",
+        "Dogfood: only the two networked containers' bottom lines change; the other 11 targets are unchanged apart from timestamps and process ids.",
+        "CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "ed53a9092c506f3618be17757bbb2a0745b997d3",
+    "behavior_anchors": [],
+    "created_at": "2026-12-21T21:18:48+00:00",
+    "goal": "When no runtime subject was identified, the REPORT.md bottom line reads: 'no runtime subject was identified, so no advisory could be decided (unknown is not safe).' This matches the JSON, which holds one unknown assessment per advisory. The next step always names identifying which PHP runtime serves the host; when the plan has warnings it also says to check the report warnings below first. The placeholder subject id local-host becomes one public constant on AdvisoryEvaluator, used by the evaluator, SubjectIdentity and the renderer.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the JSON plan or report, verdicts, counts, summary table rows, warnings, or the value of the placeholder id.",
+        "The inventory's asset_id 'local-host' in RuntimeInventoryCollector names the audited asset, not a runtime subject; it stays separate.",
+        "No change to the bottom line of reports with at least one identified subject."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Advisories/AdvisoryEvaluator.php",
+        "src/Remediation/SubjectIdentity.php",
+        "src/Remediation/RemediationReportMarkdownRenderer.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965215873025584443",
+    "updated_at": "2026-12-21T21:18:48+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
