@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "ed53a9092c506f3618be17757bbb2a0745b997d3",
+    "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
     "history": [
         {
@@ -43,6 +43,50 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:59d58bed",
                 "summary": "Placeholder id local-host is a literal in AdvisoryEvaluator:56, SubjectIdentity:28 and the renderer:19; RuntimeInventoryCollector:176 uses the same string as asset_id (separate concept). Bottom line at renderer:121-126; all assessments for the placeholder are unknown because it has no version.",
+                "task_id": "PRA-8965215873025584443",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T21:24:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T21:24:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:769c1e969ed03af5f03c232664fb23439ae3fc06d144c7db117389d6fd9c2d40",
+                    "execution-evidence:sha256:f0aca4941c002c47b094babe8d3bcb3e54f5def8c9e07dac38cf1e59cb435536",
+                    "execution-evidence:sha256:dad9e573a8a63e210101b6aa06c32cab824e2b18cef2e9a225563f0743587e59",
+                    "execution-evidence:sha256:17f7e7b4f562581a30061e8b8e012ea13450ca7b01e9bdb356e7c59c6aaa4769",
+                    "execution-evidence:sha256:89b5a8915871ca895e7a0d68a3471d823455160a4350eb6e450a58017bf16569"
+                ],
+                "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215873025584443",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:769c1e969ed03af5f03c232664fb23439ae3fc06d144c7db117389d6fd9c2d40",
+                    "execution-evidence:sha256:f0aca4941c002c47b094babe8d3bcb3e54f5def8c9e07dac38cf1e59cb435536",
+                    "execution-evidence:sha256:dad9e573a8a63e210101b6aa06c32cab824e2b18cef2e9a225563f0743587e59",
+                    "execution-evidence:sha256:17f7e7b4f562581a30061e8b8e012ea13450ca7b01e9bdb356e7c59c6aaa4769",
+                    "execution-evidence:sha256:89b5a8915871ca895e7a0d68a3471d823455160a4350eb6e450a58017bf16569"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:e6dc6db5",
+                "summary": "Bottom line reworded, identify step always shown, shared constant AdvisoryEvaluator::UNIDENTIFIED_SUBJECT_ID, renderer and end-to-end tests; 578 tests OK, analyse and format-check OK; tests fail with the old renderer.",
                 "task_id": "PRA-8965215873025584443",
                 "validation_references": []
             }
