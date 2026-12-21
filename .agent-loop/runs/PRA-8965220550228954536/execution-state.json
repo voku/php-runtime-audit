@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "9f51e68316de822cd9214f6bb42d9378b2cf581e",
+    "candidate_revision": "git-tree-v1:9f51e68316de822cd9214f6bb42d9378b2cf581e:8af3440097408bc143c7b4eef1557ac701fe623d",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
     "history": [
         {
@@ -42,6 +42,54 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:934f628c",
                 "summary": "SystemProcessRunner::run replaces every failed sandboxed result by one with an error, so RuntimeInventoryCollector::isEmptyDpkgPhpMatch (needs error === null) never matches. Reproduced on php:8.2: 27 upgrades isolated, 0 in the sandbox; a trial fix gives 27 in both.",
+                "task_id": "PRA-8965220550228954536",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T23:26:29+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T23:26:29+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:289a5ad81caa6fc5143dbc688485eceac4fb3ef0eb9ff2402c6a755940f77b57",
+                    "execution-evidence:sha256:00dfc1f6926f07d8f0a973b58515962c5ee6910f310ffee75269276e38976ab9",
+                    "execution-evidence:sha256:7a2e029b4b6020cff3e2ce8aec8feac5eb480be143996a69721e27f517eca4e1",
+                    "execution-evidence:sha256:1aceb0b2642a9c7060913d4c92d2ed30ab9936085b1edc06fb6500ddd70f0d01",
+                    "execution-evidence:sha256:0a2cef6d585ed0453ea25ff25dbb5e3d9e7a55146ab6529428dce454dee4bdca",
+                    "execution-evidence:sha256:480babf126f73b6327dfd4fe17d73872add0985d62874b1752f97dc3dad17526",
+                    "execution-evidence:sha256:880148a7b98f66a29a488e05562059eb0af24573d625dbf0e6f96808d4b3dbb2"
+                ],
+                "candidate_revision": "git-tree-v1:9f51e68316de822cd9214f6bb42d9378b2cf581e:8af3440097408bc143c7b4eef1557ac701fe623d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220550228954536:ed65fc521c6f79b0",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220550228954536",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:289a5ad81caa6fc5143dbc688485eceac4fb3ef0eb9ff2402c6a755940f77b57",
+                    "execution-evidence:sha256:00dfc1f6926f07d8f0a973b58515962c5ee6910f310ffee75269276e38976ab9",
+                    "execution-evidence:sha256:7a2e029b4b6020cff3e2ce8aec8feac5eb480be143996a69721e27f517eca4e1",
+                    "execution-evidence:sha256:1aceb0b2642a9c7060913d4c92d2ed30ab9936085b1edc06fb6500ddd70f0d01",
+                    "execution-evidence:sha256:0a2cef6d585ed0453ea25ff25dbb5e3d9e7a55146ab6529428dce454dee4bdca",
+                    "execution-evidence:sha256:480babf126f73b6327dfd4fe17d73872add0985d62874b1752f97dc3dad17526",
+                    "execution-evidence:sha256:880148a7b98f66a29a488e05562059eb0af24573d625dbf0e6f96808d4b3dbb2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9f51e68316de822cd9214f6bb42d9378b2cf581e:8af3440097408bc143c7b4eef1557ac701fe623d",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220550228954536:ed65fc521c6f79b0",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:19aa89e1",
+                "summary": "SystemProcessRunner::resultFromSandbox passes on success and dpkg-query's exact empty match only; one shared check in ProcessCommand. 638 tests, analyse, format-check and the full disposable script pass; the new sandboxed run fails with the old code; 13 dogfood reports unchanged.",
                 "task_id": "PRA-8965220550228954536",
                 "validation_references": []
             }
