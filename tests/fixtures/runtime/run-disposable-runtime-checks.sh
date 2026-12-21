@@ -5,6 +5,7 @@ project_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
 fixture_parent=${TMPDIR:-$project_root}
 fixture_dir=$(mktemp -d "$fixture_parent/.runtime-fixture.XXXXXX")
 containers=()
+sandbox_network=
 
 docker_local() {
     env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH \
@@ -19,6 +20,9 @@ cleanup() {
             status=1
         fi
     done
+    if [ -n "$sandbox_network" ] && ! docker_local network rm "$sandbox_network" >/dev/null; then
+        status=1
+    fi
     rm -rf -- "$fixture_dir"
     exit "$status"
 }
@@ -74,6 +78,7 @@ run_fixture() {
     process_name=$3
     label=$4
     expected_version_prefix=$5
+    commands=${6:-direct}
     docker_local image inspect "$image" >/dev/null 2>&1 || docker_local pull "$image" >/dev/null
     mounts=(-v "$production:/audit:ro" -v "$ready_probe:/opt/pra-ready.php:ro")
     pools=()
@@ -85,10 +90,25 @@ run_fixture() {
     # attributing configuration. Linux hides those links from sibling processes
     # without CAP_SYS_PTRACE, even when they run under the same container UID.
     # Keep this capability inside the disposable, network-disabled audit container.
-    container=$(docker_local run --detach --network none --cap-add SYS_PTRACE --security-opt no-new-privileges \
-        "${mounts[@]}" "$image")
+    isolation=(--network none --security-opt no-new-privileges)
+    if [ "$commands" = sandboxed ]; then
+        # A container without any network counts as isolated, so the audit runs its commands directly.
+        # On a normal host it wraps each one in its own sandbox. Give this container an interface on a
+        # network without outside access, and what creating a user and network namespace needs.
+        if [ -z "$sandbox_network" ]; then
+            sandbox_network=$(docker_local network create --internal "pra-runtime-fixture-$$-$RANDOM")
+        fi
+        isolation=(--network "$sandbox_network" --cap-add SYS_ADMIN
+            --security-opt seccomp=unconfined --security-opt apparmor=unconfined)
+    fi
+    container=$(docker_local run --detach "${isolation[@]}" --cap-add SYS_PTRACE "${mounts[@]}" "$image")
     containers+=("$container")
     wait_until_ready "$container" "$process_name" "${pools[@]}"
+    if [ "$commands" = sandboxed ] && ! docker_local exec "$container" php -r 'require "/audit/vendor/autoload.php";
+        exit(\voku\PhpRuntimeAudit\RuntimeInventory\NetworkIsolation::currentNamespaceIsIsolated() ? 1 : 0);'; then
+        echo "The $label container is already isolated, so this run would not test the command sandbox." >&2
+        exit 1
+    fi
     # bin/php-runtime-audit-inventory deliberately refuses to run when register_argc_argv is
     # disabled (tests/RuntimeInventory/InventoryCliArgumentsTest.php covers this; it is a security
     # guard, not a bug, so it must not be weakened). The php:8.5-fpm image's active configuration
@@ -116,6 +136,8 @@ run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a34905247
 run_fixture apache 'php:8.4-apache@sha256:c6527b06c772a2c3cae648ce58c23a2a12ed2fed41cdfb0619ea64be008cc601' apache2 apache-8.4 '8.4.'
 run_fixture fpm 'php:8.5-fpm@sha256:f49965c6e6a237eb3b27a6fc565e167839dc8abc65ee0652af0078f6ecdf4bbd' php-fpm fpm-8.5 '8.5.'
 run_fixture apache 'php:8.5-apache@sha256:7cd25eb48f9763dfeabe8fda3939897aca2001802fadeafa1b602f26c735ef96' apache2 apache-8.5 '8.5.'
+# The same image as the first run, but with every command in the audit's own sandbox, as on a normal host.
+run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a349052472e7640d402ef998754b3' php-fpm fpm-8.2-sandboxed '8.2.' sandboxed
 
 # Session-store scenarios (issue #38 slice 4): configuration-only inputs from
 # tests/fixtures/runtime/session-scenarios, mounted read-only into the same pinned, network-less

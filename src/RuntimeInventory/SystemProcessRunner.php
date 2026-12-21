@@ -71,20 +71,29 @@ final class SystemProcessRunner implements ProcessRunner
             return new ProcessResult(null, '', error: self::ERROR_SANDBOX_REFUSED);
         }
         $isolated = self::sandboxedArgv($argv);
-        $result = $this->execute($isolated, $command->timeoutSeconds(), $command->outputLimitBytes());
-        if (!$result->succeeded()) {
-            // Never expose partial facts when the boundary could not be established or execution failed.
-            return new ProcessResult(
-                $result->exitCode,
-                '',
-                $result->stderr,
-                $result->timedOut,
-                $result->truncated,
-                'network isolation or isolated command failed; facts are unavailable',
-            );
+
+        return self::resultFromSandbox($command, $this->execute($isolated, $command->timeoutSeconds(), $command->outputLimitBytes()));
+    }
+
+    /**
+     * Never expose partial facts when the boundary could not be established or execution failed.
+     * The one failure passed through is dpkg-query's own complete answer that no package matches:
+     * its fixed message proves that the query itself ran, so the boundary was established.
+     */
+    public static function resultFromSandbox(ProcessCommandSpec $command, ProcessResult $result): ProcessResult
+    {
+        if ($result->succeeded() || ($command instanceof ProcessCommand && $command->isEmptyPackageMatch($result))) {
+            return $result;
         }
 
-        return $result;
+        return new ProcessResult(
+            $result->exitCode,
+            '',
+            $result->stderr,
+            $result->timedOut,
+            $result->truncated,
+            'network isolation or isolated command failed; facts are unavailable',
+        );
     }
 
     /**

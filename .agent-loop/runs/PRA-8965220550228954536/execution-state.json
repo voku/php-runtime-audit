@@ -1,0 +1,56 @@
+{
+    "attention": null,
+    "candidate_revision": "9f51e68316de822cd9214f6bb42d9378b2cf581e",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
+    "history": [
+        {
+            "accepted_at": "2026-12-21T23:23:25+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T23:23:25+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8f7488925a27135ebfab11b61a6155b0754a18fed7573611ff23cd7f2b2382c7",
+                    "execution-evidence:sha256:7ae49f2f470ce82b08615bcdbd7d901008fb9bf6e4cad875a0f3005caccc607b",
+                    "execution-evidence:sha256:9ebf10fcad1b7da5d111ab8c10c6548c3a995fa5bd36ee9616e28f5fcbe05ec4"
+                ],
+                "candidate_revision": "9f51e68316de822cd9214f6bb42d9378b2cf581e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220550228954536:ed65fc521c6f79b0",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220550228954536",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8f7488925a27135ebfab11b61a6155b0754a18fed7573611ff23cd7f2b2382c7",
+                    "execution-evidence:sha256:7ae49f2f470ce82b08615bcdbd7d901008fb9bf6e4cad875a0f3005caccc607b",
+                    "execution-evidence:sha256:9ebf10fcad1b7da5d111ab8c10c6548c3a995fa5bd36ee9616e28f5fcbe05ec4"
+                ],
+                "attempt": 1,
+                "candidate_revision": "9f51e68316de822cd9214f6bb42d9378b2cf581e",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:621d8e341d5d052665765ae3f7e205456b4b9dd024363dc1b1726da24ff5177f",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220550228954536:ed65fc521c6f79b0",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:934f628c",
+                "summary": "SystemProcessRunner::run replaces every failed sandboxed result by one with an error, so RuntimeInventoryCollector::isEmptyDpkgPhpMatch (needs error === null) never matches. Reproduced on php:8.2: 27 upgrades isolated, 0 in the sandbox; a trial fix gives 27 in both.",
+                "task_id": "PRA-8965220550228954536",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965220550228954536:ed65fc521c6f79b0",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965220550228954536"
+}

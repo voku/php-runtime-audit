@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommand;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommandSpec;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessResult;
+use voku\PhpRuntimeAudit\RuntimeInventory\ProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 use voku\PhpRuntimeAudit\RuntimeInventory\SystemProcessRunner;
 
@@ -561,6 +564,34 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'exit 1 with output' => [['exit_code' => 1, 'stdout' => "php8.2-cli\t8.2.35-1\tinstall ok installed\tamd64\n", 'stderr' => "dpkg-query: no packages found matching *php*\n"], 'unknown', null];
         yield 'exit 2 with the no-match message' => [['exit_code' => 2, 'stdout' => '', 'stderr' => "dpkg-query: no packages found matching *php*\n"], 'unknown', null];
         yield 'timed out no-match' => [['exit_code' => 1, 'stdout' => '', 'stderr' => "dpkg-query: no packages found matching *php*\n", 'timed_out' => true], 'unknown', null];
+    }
+
+    public function test_an_empty_dpkg_php_match_from_the_sandbox_is_a_complete_empty_inventory(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-dpkg-sandbox-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        mkdir($root . '/var/lib/dpkg', 0777, true);
+        file_put_contents($root . '/usr/bin/dpkg-query', 'fixture package query');
+        file_put_contents($root . '/var/lib/dpkg/status', "Package: libc6\nStatus: install ok installed\nArchitecture: amd64\n");
+        $runner = new class implements ProcessRunner {
+            public function run(ProcessCommandSpec $command): ProcessResult
+            {
+                return SystemProcessRunner::resultFromSandbox($command, new ProcessResult(1, '', "dpkg-query: no packages found matching *php*\n"));
+            }
+        };
+
+        try {
+            $inventory = (new RuntimeInventoryCollector($runner, $root, '2026-12-17T00:00:00Z', ''))->collect();
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+
+        self::assertSame('attempted', $inventory['package_inventory_state']);
+        self::assertSame(0, $this->factValue($inventory, 'packages.php_named_record_count'));
+        self::assertSame(
+            ['succeeded' => true, 'exit_code' => 1, 'timed_out' => false, 'truncated' => false, 'error_category' => null],
+            $this->factValue($inventory, 'command.dpkg-packages.result'),
+        );
     }
 
     /** @param array<string, mixed> $result */
