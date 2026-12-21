@@ -27,19 +27,24 @@ enum ProcessCommand: string implements ProcessCommandSpec
     case RpmPackages = 'rpm-packages';
     case ApkPackages = 'apk-packages';
 
+    /**
+     * Prints JSON without json_encode(): under "php -n" the function is missing where json is a
+     * shared module, such as PHP 7.4 from Debian 11. Keep it parseable on legacy PHP 5.x targets.
+     */
+    public const VERSION_PROBE = <<<'PHP'
+        echo '{"version":"' . PHP_VERSION . '","sapi":"' . PHP_SAPI . '","extensions":["' . implode('","', get_loaded_extensions()) . '"]}';
+        PHP;
+
     /** @return list<string> */
     public function argv(): array
     {
-        // Keep this probe parseable on legacy PHP 5.x targets.
-        $phpScript = 'echo json_encode(array("version" => PHP_VERSION, "sapi" => PHP_SAPI, "extensions" => get_loaded_extensions()));';
-
         return match ($this) {
-            self::PhpUsrBin => ['/usr/bin/php', '-n', '-r', $phpScript],
-            self::PhpUsrLocalBin => ['/usr/local/bin/php', '-n', '-r', $phpScript],
-            self::Php82 => ['/usr/bin/php8.2', '-n', '-r', $phpScript],
-            self::Php83 => ['/usr/bin/php8.3', '-n', '-r', $phpScript],
-            self::Php84 => ['/usr/bin/php8.4', '-n', '-r', $phpScript],
-            self::Php85 => ['/usr/bin/php8.5', '-n', '-r', $phpScript],
+            self::PhpUsrBin => ['/usr/bin/php', '-n', '-r', self::VERSION_PROBE],
+            self::PhpUsrLocalBin => ['/usr/local/bin/php', '-n', '-r', self::VERSION_PROBE],
+            self::Php82 => ['/usr/bin/php8.2', '-n', '-r', self::VERSION_PROBE],
+            self::Php83 => ['/usr/bin/php8.3', '-n', '-r', self::VERSION_PROBE],
+            self::Php84 => ['/usr/bin/php8.4', '-n', '-r', self::VERSION_PROBE],
+            self::Php85 => ['/usr/bin/php8.5', '-n', '-r', self::VERSION_PROBE],
             self::FpmUsrSbin => ['/usr/sbin/php-fpm', '-n', '-v'],
             self::FpmUsrLocalSbin => ['/usr/local/sbin/php-fpm', '-n', '-v'],
             self::Fpm82 => ['/usr/sbin/php-fpm8.2', '-n', '-v'],

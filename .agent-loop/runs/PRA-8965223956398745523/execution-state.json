@@ -1,0 +1,56 @@
+{
+    "attention": null,
+    "candidate_revision": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
+    "history": [
+        {
+            "accepted_at": "2026-12-21T23:49:33+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T23:49:33+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:39ebe5997e03cdbdd2084161cc2964c61a575df308a25cf58b42eb0668b33c99",
+                    "execution-evidence:sha256:6e08ca7c21259700ebd31b0e099d4b15975ae7eb1c7ef553984719417321f50e",
+                    "execution-evidence:sha256:4879ac22ed54813abb7f9904083026fa493f140b68f296ff85e47ba6cf0e3eae"
+                ],
+                "candidate_revision": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965223956398745523",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:39ebe5997e03cdbdd2084161cc2964c61a575df308a25cf58b42eb0668b33c99",
+                    "execution-evidence:sha256:6e08ca7c21259700ebd31b0e099d4b15975ae7eb1c7ef553984719417321f50e",
+                    "execution-evidence:sha256:4879ac22ed54813abb7f9904083026fa493f140b68f296ff85e47ba6cf0e3eae"
+                ],
+                "attempt": 1,
+                "candidate_revision": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:5f33ea42",
+                "summary": "Both CLI probes call json_encode() under php -n. Debian 11 php7.4 has json as a shared module, so the probe exits 255. Reproduced in a Debian 11 container; a trial probe without json_encode reads 7.4.33 there and leaves three other images unchanged.",
+                "task_id": "PRA-8965223956398745523",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965223956398745523"
+}

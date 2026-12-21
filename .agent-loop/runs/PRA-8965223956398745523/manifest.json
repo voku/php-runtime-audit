@@ -1,0 +1,167 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965223956398745523 before calling agent-loop finish PRA-8965223956398745523",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-21T23:49:33+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965223956398745523",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "41ea9533a9e1e7f64735582aad4874c152d9ab3c49ed79b40cf9af3c66f53eb1",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965223956398745523.md",
+                "sha256": "sha256:41ea9533a9e1e7f64735582aad4874c152d9ab3c49ed79b40cf9af3c66f53eb1"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A unit test runs the real check with json_encode() disabled and gets the correct version, SAPI and extensions; it fails with the old code.",
+                "With json available the output is byte-identical to the old check; output that is not valid JSON still leaves the version unknown.",
+                "The check stays parseable on PHP 5.3 (no short array syntax) and exists once, used by the fixed and the discovered PHP commands.",
+                "In a Debian 11 container the CLI /usr/bin/php7.4 is listed as PHP 7.4.33 and the exit-code-255 warning is gone.",
+                "Dogfood: all 13 targets are unchanged apart from timestamps and process ids; CHANGELOG updated."
+            ],
+            "goal": "The audit reads the version, SAPI and loaded extensions of PHP builds whose json extension is a separate module, such as PHP 7.4 from Debian 11. Today the version check calls json_encode() with the PHP configuration switched off, where such builds do not have it: the check exits 255, the CLI is missing from the report's subjects and a warning says that PHP could not be run. The check prints the same JSON without json_encode() and is defined once instead of twice.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:b768d75556259c892d5eaa97739efa8e9b38a9ac88aa7cac78a3f988b9f3598d",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:121cbb9ae2639703a173c74829edacd239242361900951f561522a559bd2fa49"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "2f0b60aab546451f7f9802dd555b8242b12223e0f2283841065852a3a8a1b2c7",
+            "compilation_id": "compilation.PRA-8965223956398745523.2026-12-21-234933.bdf29c13",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "cc33d399b8f4490a99a8b5511d954925979eda28f659bb3af69790e17d092f6c",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965223956398745523/meta.json",
+                "sha256": "sha256:37c0cdb9adfa1604f524c316e044c1fedbb6bdff0d094c95190556484afe36fa"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965223956398745523/reviews/PRA-8965223956398745523.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-21-pra-8965223956398745523-r1-434a95b1",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-21-pra-8965223956398745523-r1-434a95b1/session.json",
+                "sha256": "sha256:ff332036ad6be844f8015493422870a001a4526ec4404abc47cabb04a2861e2f"
+            },
+            "state": "active",
+            "task_id": "PRA-8965223956398745523"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965223956398745523 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965223956398745523",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:ef0d1ba9866d3988aa17392fa5787fa84676418cb9ed2d5837ba175f0de69671",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965223956398745523"
+}
