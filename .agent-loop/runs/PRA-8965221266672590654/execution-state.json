@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+    "candidate_revision": "git-tree-v1:d5b2701f7aadf8d9dec299a1a8a7320a032757d5:7896ce461ce2f580ab4e37f0231e6091bdbbe586",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:14538b300f257c3e9dc4e20a1e52c9747df298f8815259028fd8824e9c6e5286",
     "history": [
         {
@@ -37,6 +37,50 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:b7f5b285",
                 "summary": "Two readiness loops: run_fixture accepts /proc/1/comm alone; run_session_fixture adds only pool titles, so Apache there also passes on the name alone. apache2 named with no child for 13-41 ms in 2 of 3 starts. Worker maps are denied without SYS_PTRACE.",
+                "task_id": "PRA-8965221266672590654",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T22:06:19+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T22:06:19+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:706fed300061f25789c2a6166466cd0dea3f7da0f7f7d169d8ad67da35565936",
+                    "execution-evidence:sha256:a297e505c268ed3b8af36ac667b62543bd54f0b155c46394c310af8d0bda13e8",
+                    "execution-evidence:sha256:c774cdec8a874d1aa384681cad3560d5634717ffb4945d656c9f9a1799f85210",
+                    "execution-evidence:sha256:b973278ada5ef462341cc42b3ed27c8973cabdaf000f07d58032e1a01b544ebe",
+                    "execution-evidence:sha256:51eae63acb6a07e77815fb246e5179d034c66a30b6c4b974c093bcc867fcead3"
+                ],
+                "candidate_revision": "git-tree-v1:d5b2701f7aadf8d9dec299a1a8a7320a032757d5:7896ce461ce2f580ab4e37f0231e6091bdbbe586",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:14538b300f257c3e9dc4e20a1e52c9747df298f8815259028fd8824e9c6e5286",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221266672590654",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:706fed300061f25789c2a6166466cd0dea3f7da0f7f7d169d8ad67da35565936",
+                    "execution-evidence:sha256:a297e505c268ed3b8af36ac667b62543bd54f0b155c46394c310af8d0bda13e8",
+                    "execution-evidence:sha256:c774cdec8a874d1aa384681cad3560d5634717ffb4945d656c9f9a1799f85210",
+                    "execution-evidence:sha256:b973278ada5ef462341cc42b3ed27c8973cabdaf000f07d58032e1a01b544ebe",
+                    "execution-evidence:sha256:51eae63acb6a07e77815fb246e5179d034c66a30b6c4b974c093bcc867fcead3"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:d5b2701f7aadf8d9dec299a1a8a7320a032757d5:7896ce461ce2f580ab4e37f0231e6091bdbbe586",
+                "context_id": "build-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:14538b300f257c3e9dc4e20a1e52c9747df298f8815259028fd8824e9c6e5286",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:aaff431f",
+                "summary": "Shared readiness probe used by both loops; 15 new unit tests; 593 tests OK, analyse and format-check OK and covering the probe. Apache paused with SIGSTOP before any worker existed: old check ready, new probe not ready (3 of 3), ready after resume. Full script passed three times in a row, 6 Apache workers each time.",
                 "task_id": "PRA-8965221266672590654",
                 "validation_references": []
             }
