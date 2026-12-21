@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:615161d749fc191c8e9bd481dfc5db9b1540ff297c986ea8a4ec363fa7426fa7",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-21T22:01:08+00:00",
+    "reference": "execution-evidence:sha256:1f8745b66e20b152e74999b2cf010c20768bb49062266874fb98695e9028c0f4",
+    "run_id": "run:PRA-8965221266672590654:4d9f55274f870ea2",
+    "schema_version": "1.0",
+    "source_digest": "sha256:4b511bd58e7a9148f4204f57630d03f0e577695fcb000799b576a9e4d73c22c8",
+    "source_reference": "workspace-file:tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+    "stage_id": "investigate",
+    "task_id": "PRA-8965221266672590654"
+}

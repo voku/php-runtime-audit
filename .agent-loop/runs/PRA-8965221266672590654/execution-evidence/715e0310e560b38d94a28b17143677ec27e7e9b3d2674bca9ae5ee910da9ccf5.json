@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:d5b2701f7aadf8d9dec299a1a8a7320a032757d5:5b7bc91f8f7676b08a0bbc6307d48dfb3ee43e5a",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:14538b300f257c3e9dc4e20a1e52c9747df298f8815259028fd8824e9c6e5286",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-21T22:20:12+00:00",
+    "reference": "execution-evidence:sha256:715e0310e560b38d94a28b17143677ec27e7e9b3d2674bca9ae5ee910da9ccf5",
+    "run_id": "run:PRA-8965221266672590654:02315f7df43b1909",
+    "schema_version": "1.0",
+    "source_digest": "sha256:ad5039e6c4ecbdbbec77db748b8d9e60524e7576498da6884ae0e09bdd55d04a",
+    "source_reference": "workspace-file:tests/fixtures/runtime/disposable-runtime-ready.php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-8965221266672590654"
+}
