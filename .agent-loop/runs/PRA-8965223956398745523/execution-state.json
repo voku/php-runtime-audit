@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+    "candidate_revision": "git-tree-v1:68c231e030676d8f6131db1b3e98ec1bcf892b86:f63739300a4ee2d5ea60c22652b9ed5222a97776",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
     "history": [
         {
@@ -42,6 +42,48 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:5f33ea42",
                 "summary": "Both CLI probes call json_encode() under php -n. Debian 11 php7.4 has json as a shared module, so the probe exits 255. Reproduced in a Debian 11 container; a trial probe without json_encode reads 7.4.33 there and leaves three other images unchanged.",
+                "task_id": "PRA-8965223956398745523",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T23:51:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T23:51:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3bf4fe4018ffb420e383366c44b9c5ed13cfdc3abbc7febf212f52ab918fb5df",
+                    "execution-evidence:sha256:5f2d3e5a6d10f452034348bf2919a83cc296e97610f943901d0ea28ddca31ca9",
+                    "execution-evidence:sha256:ee5c36f9f7aa361cfd39d43e9efaad186531056dd365d14a125ad54250558cf2",
+                    "execution-evidence:sha256:37a033788c61de40266ba9d6c07e53f16ffe9b04ca1ca5fedca1bc579f8846d2"
+                ],
+                "candidate_revision": "git-tree-v1:68c231e030676d8f6131db1b3e98ec1bcf892b86:f63739300a4ee2d5ea60c22652b9ed5222a97776",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965223956398745523",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3bf4fe4018ffb420e383366c44b9c5ed13cfdc3abbc7febf212f52ab918fb5df",
+                    "execution-evidence:sha256:5f2d3e5a6d10f452034348bf2919a83cc296e97610f943901d0ea28ddca31ca9",
+                    "execution-evidence:sha256:ee5c36f9f7aa361cfd39d43e9efaad186531056dd365d14a125ad54250558cf2",
+                    "execution-evidence:sha256:37a033788c61de40266ba9d6c07e53f16ffe9b04ca1ca5fedca1bc579f8846d2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:68c231e030676d8f6131db1b3e98ec1bcf892b86:f63739300a4ee2d5ea60c22652b9ed5222a97776",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:4989560e467ccd31e97cf2946bb8c8cdbd9ad66a5de2e5123c3471c423674d82",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:bf945c7f",
+                "summary": "One shared VERSION_PROBE prints the JSON without json_encode(). 639 tests, analyse, format-check and the disposable script pass; the new test fails with the old code; Debian 11 php7.4 is read as 7.4.33 without the warning; 13 dogfood reports unchanged.",
                 "task_id": "PRA-8965223956398745523",
                 "validation_references": []
             }
