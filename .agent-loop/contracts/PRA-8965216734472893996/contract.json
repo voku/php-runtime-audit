@@ -1,0 +1,49 @@
+{
+    "acceptance_criteria": [
+        "Unit tests cover each cause for a known CLI path, a discovered path and an FPM path, including a timeout recorded inside the sandbox, where error_category is network_isolation_or_query_failed and only timed_out names the cause.",
+        "No warning for a successful probe, a sandbox-withheld command, or a failed package query.",
+        "The path comes from the fixed command list, or from a discovered path that passes the allowlist and matches its command id; malformed, duplicate or edited facts never put other text into the warning.",
+        "Every warning fits the 256-character limit of REPORT.md; at most five binaries are named, and any others are counted.",
+        "End-to-end test: inventory with a failing PHP binary goes through evaluator, report builder, plan builder and renderer; the warning is shown and the bottom line says to check the warnings.",
+        "Real containers with a hanging, exiting, unstartable, non-executable and garbage-printing PHP binary each show the matching warning in REPORT.md.",
+        "Dogfood: all 13 targets are unchanged apart from timestamps and process ids; CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "d57658cee595b7677d4b495c512f0fb3cef50899",
+    "behavior_anchors": [],
+    "created_at": "2026-12-21T22:52:04+00:00",
+    "goal": "When the audit finds a PHP CLI or PHP-FPM binary but cannot read its version, REPORT.md and the JSON plan get a report warning that names the binary, says what went wrong and gives the command to check it, for example: 'PHP was found at /usr/bin/php, but running it for the audit timed out, so its version could not be read. Check it with: /usr/bin/php -v'. Causes told apart: timed out, too much output, failed with exit code N, could not be started, ran but gave no readable version. The warning is derived only from facts the audit JSON already records (command.*.result, command.*.path, runtime.cli.*, runtime.fpm_executable.*), so it also appears when another PHP runtime was identified.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the audit JSON, the collector, how or whether commands run, verdicts, counts, proposals or the bottom line text (it already points to the report warnings when there are any).",
+        "Commands withheld because the command sandbox is unavailable keep their existing runtime.command_isolation warning and get no second one.",
+        "The other observations on the card (bottom line and subject count for edited report JSON, test nits) stay on the backlog."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Remediation/PhpProbeWarnings.php",
+        "src/Remediation/RemediationPlanBuilder.php",
+        "tests/Remediation/PhpProbeWarningsTest.php",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965216734472893996",
+    "updated_at": "2026-12-21T22:52:04+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
