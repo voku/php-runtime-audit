@@ -51,7 +51,7 @@ php_admin_value[session.serialize_handler] = php_serialize
 CONF
 
 # Audit only a runtime that is really up: the name of process 1 alone is already right before
-# Apache has forked a worker, and an audit in that gap finds too little.
+# Apache has mapped mod_php or forked a worker, and an audit in that gap finds too little.
 ready_probe="$project_root/tests/fixtures/runtime/disposable-runtime-ready.php"
 wait_until_ready() {
     ready_container=$1
