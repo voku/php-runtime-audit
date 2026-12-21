@@ -1,17 +1,9 @@
 {
-    "attention": {
-        "created_at": "2026-12-21T21:29:52+00:00",
-        "id": "attention:4f12d0073fbd50d4",
-        "kind": "runner_failed",
-        "message": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215873025584443: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215873025584443 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215873025584443:7adc32dc784a6393 binds active Session 2026-12-21-pra-8965215873025584443-r1-7cdaa363 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215873025584443 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[FAIL] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh (exit 1)\nfpm (audited-runtime-version 8.2.*): real worker/CLI evidence verified; 145 upstream-release verdicts, 25 unknown; 3 workers.\napache (audited-runtime-version 8.4.*): real worker/CLI evidence verified; 31 upstream-release verdicts, 37 unknown; 1 workers.\nfpm (audited-runtime-version 8.5.*): real worker/CLI evidence verified; 170 upstream-release verdicts, 0 unknown; 3 workers.\n\nWARNING: Support for cgroup v1 is deprecated and planned to be removed by no later than May 2029 (https://github.com/moby/moby/issues/51111)\nDisposable runtime check failed: Real worker, isolated CLI probe, or Apache module evidence is missing.",
-        "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
-        "stage_id": "verify",
-        "task_id": "PRA-8965215873025584443"
-    },
+    "attention": null,
     "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "verify",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
     "history": [
         {
@@ -216,6 +208,50 @@
                     "execution-evidence:sha256:e0eca2e26b182ab8124e8f98d786ed42cd9ec371fcb393bec1d6786718abb401",
                     "execution-evidence:sha256:8f1d6573172184bef8609ef9fed934240795a6db812d111adf4bd5c3c81ed1b4",
                     "execution-evidence:sha256:c7602fff179a62d1bc16a9bc865d9e191c8ef18566704ec78c27dde4f32a5171"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T21:34:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T21:34:03+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215873025584443",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:ef5b33df3811a6eba670b38de5f10b7b7deaed5a47df570ead90a53b786258e6",
+                    "execution-evidence:sha256:8f93b48de4c6425ba516444ea28c302f73d2e0eb663594c7a9fcf9ea5979c366",
+                    "execution-evidence:sha256:8a8ee34436cb5a1d32cde92b1963f6da376a5fb7a503051e99c584802d300163",
+                    "execution-evidence:sha256:61278c6f71b68b010f8ce25c4e2b9d1e42b8ef52c52e30347ba4197c46ff68aa"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:ed53a9092c506f3618be17757bbb2a0745b997d3:020e108d5fb89cbe2b08c4600acd080f5b8bf6c1",
+                "consistency_references": [
+                    "execution-evidence:sha256:c8c50df8f37c4334131b6ac44add0db8f3396b4fa727f3d0c1af17b5b4545ebe"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:51bf18fc11ff219260d9e5cfb20ac26223dc55f6704ac80ac40eeebb2c16bc23",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215873025584443: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215873025584443 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215873025584443:7adc32dc784a6393 binds active Session 2026-12-21-pra-8965215873025584443-r1-7cdaa363 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215873025584443 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965215873025584443",
+                "validation_references": [
+                    "execution-evidence:sha256:ef5b33df3811a6eba670b38de5f10b7b7deaed5a47df570ead90a53b786258e6",
+                    "execution-evidence:sha256:8f93b48de4c6425ba516444ea28c302f73d2e0eb663594c7a9fcf9ea5979c366",
+                    "execution-evidence:sha256:8a8ee34436cb5a1d32cde92b1963f6da376a5fb7a503051e99c584802d300163",
+                    "execution-evidence:sha256:61278c6f71b68b010f8ce25c4e2b9d1e42b8ef52c52e30347ba4197c46ff68aa"
                 ]
             }
         }

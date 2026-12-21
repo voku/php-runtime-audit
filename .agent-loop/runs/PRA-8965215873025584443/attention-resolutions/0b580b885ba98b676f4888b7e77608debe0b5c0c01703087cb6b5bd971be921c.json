@@ -1,0 +1,14 @@
+{
+    "actor": "voku",
+    "attempt": 1,
+    "attention_id": "attention:4f12d0073fbd50d4",
+    "contract_revision": 1,
+    "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+    "kind": "execution_attention_resolution",
+    "resolved_at": "2026-12-21T21:33:00+00:00",
+    "response": "yes, rerun the verify stage, record it as voku",
+    "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+    "schema_version": "1.0",
+    "stage_id": "verify",
+    "task_id": "PRA-8965215873025584443"
+}
