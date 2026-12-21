@@ -1,0 +1,45 @@
+{
+    "acceptance_criteria": [
+        "Unit tests run the probe against fake /proc trees: not ready for a wrong process name, Apache without the PHP module, Apache without a worker, FPM without a pool worker, and FPM with one named pool missing; ready for complete Apache and FPM trees.",
+        "Both readiness loops in the script use the probe; no loop accepts the process name alone.",
+        "The old condition is shown to be true while no Apache worker exists yet, and the new probe is not ready at that moment.",
+        "The complete script passes three times in a row.",
+        "CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "d5b2701f7aadf8d9dec299a1a8a7320a032757d5",
+    "behavior_anchors": [],
+    "created_at": "2026-12-21T21:54:22+00:00",
+    "goal": "The disposable runtime checks audit a container only once its web runtime is really up. One shared, read-only probe, run inside the container, decides this for every fixture. Apache is ready when process 1 is apache2, has the PHP module mapped, and has at least one worker child that has it mapped too. PHP-FPM is ready when process 1 is php-fpm and at least one pool worker runs, including every pool the scenario names. Waiting stays bounded; on timeout the script fails and says what was still missing.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to src/, the audit's behaviour, the assertions on the audit output, the pinned images, or the container isolation flags.",
+        "No retry of a failed audit or assertion: a real failure still fails the script at once."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+        "tests/fixtures/runtime/disposable-runtime-ready.php",
+        "tests/RuntimeInventory/DisposableRuntimeReadyTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965221266672590654",
+    "updated_at": "2026-12-21T21:54:22+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
