@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-21T22:57:07+00:00",
+    "reference": "execution-evidence:sha256:d1daed009300bf4aea0b6a1c00ea7849966540c261274d88730287691ecbda1b",
+    "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+    "schema_version": "1.0",
+    "source_digest": "sha256:96d63c545dc2a5588fd2e35618bbfb041deb8f50cb794c2903f0bd4c562908bb",
+    "source_reference": "workspace-file:tests/Remediation/PhpProbeWarningsTest.php",
+    "stage_id": "build",
+    "task_id": "PRA-8965216734472893996"
+}

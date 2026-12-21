@@ -1,11 +1,96 @@
 {
     "attention": null,
-    "candidate_revision": "d57658cee595b7677d4b495c512f0fb3cef50899",
+    "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-21T22:57:07+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T22:57:07+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:24cb7f717f95154c69eb7ad690803b736643bd9c63fefce5446ccfe93193d771",
+                    "execution-evidence:sha256:b58e28d6f8cb251e0b2667ac1abfffbdc3813074a3204a2517807f807f00d978",
+                    "execution-evidence:sha256:82b21b2fccc3ec04674cf06995af7b93d399872b8a5e6bcabf15246b7946c2fa"
+                ],
+                "candidate_revision": "d57658cee595b7677d4b495c512f0fb3cef50899",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216734472893996",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:24cb7f717f95154c69eb7ad690803b736643bd9c63fefce5446ccfe93193d771",
+                    "execution-evidence:sha256:b58e28d6f8cb251e0b2667ac1abfffbdc3813074a3204a2517807f807f00d978",
+                    "execution-evidence:sha256:82b21b2fccc3ec04674cf06995af7b93d399872b8a5e6bcabf15246b7946c2fa"
+                ],
+                "attempt": 1,
+                "candidate_revision": "d57658cee595b7677d4b495c512f0fb3cef50899",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:6e5956bb",
+                "summary": "The audit JSON already records path and cause of every failed PHP probe (command.*.result, command.*.path); the plan builder never turned them into a warning. In the sandbox error_category is generic, timed_out and exit_code are still exact.",
+                "task_id": "PRA-8965216734472893996",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T22:57:07+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T22:57:07+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ccbc9f5c1e348a72e393da4e8c5bfea1f749f0754495c7e6b674ba2000a2c1ce",
+                    "execution-evidence:sha256:db0b84d57543afded1efbd912922c861dc690c4f37f11bc8afac10ac5bdfff77",
+                    "execution-evidence:sha256:e2be295a6d0bd0806de95df5f7760140a1cad8b4f6c317506cfe1c6a51475338",
+                    "execution-evidence:sha256:d1daed009300bf4aea0b6a1c00ea7849966540c261274d88730287691ecbda1b",
+                    "execution-evidence:sha256:85762d5f143d2d757561fd0432ea5bf8a65bbeed7442e22ed86e166bbfc4ec11"
+                ],
+                "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216734472893996",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ccbc9f5c1e348a72e393da4e8c5bfea1f749f0754495c7e6b674ba2000a2c1ce",
+                    "execution-evidence:sha256:db0b84d57543afded1efbd912922c861dc690c4f37f11bc8afac10ac5bdfff77",
+                    "execution-evidence:sha256:e2be295a6d0bd0806de95df5f7760140a1cad8b4f6c317506cfe1c6a51475338",
+                    "execution-evidence:sha256:d1daed009300bf4aea0b6a1c00ea7849966540c261274d88730287691ecbda1b",
+                    "execution-evidence:sha256:85762d5f143d2d757561fd0432ea5bf8a65bbeed7442e22ed86e166bbfc4ec11"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:d8e61f6c",
+                "summary": "PhpProbeWarnings derives one warning per unreadable PHP binary from trusted facts; 621 tests, analyse and format-check pass; 11 real broken-binary runs show the matching warning; 13 dogfood reports unchanged.",
+                "task_id": "PRA-8965216734472893996",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],

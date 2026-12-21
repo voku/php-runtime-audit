@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "d57658cee595b7677d4b495c512f0fb3cef50899",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-21T22:57:07+00:00",
+    "reference": "execution-evidence:sha256:b58e28d6f8cb251e0b2667ac1abfffbdc3813074a3204a2517807f807f00d978",
+    "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+    "schema_version": "1.0",
+    "source_digest": "sha256:7c7aa46e2bbea2654215b94e90c3d542ee9f9939039cff7a3bffc51601a66710",
+    "source_reference": "workspace-file:src/RuntimeInventory/SystemProcessRunner.php",
+    "stage_id": "investigate",
+    "task_id": "PRA-8965216734472893996"
+}
