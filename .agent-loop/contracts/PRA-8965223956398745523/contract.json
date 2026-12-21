@@ -1,0 +1,45 @@
+{
+    "acceptance_criteria": [
+        "A unit test runs the real check with json_encode() disabled and gets the correct version, SAPI and extensions; it fails with the old code.",
+        "With json available the output is byte-identical to the old check; output that is not valid JSON still leaves the version unknown.",
+        "The check stays parseable on PHP 5.3 (no short array syntax) and exists once, used by the fixed and the discovered PHP commands.",
+        "In a Debian 11 container the CLI /usr/bin/php7.4 is listed as PHP 7.4.33 and the exit-code-255 warning is gone.",
+        "Dogfood: all 13 targets are unchanged apart from timestamps and process ids; CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+    "behavior_anchors": [],
+    "created_at": "2026-12-21T23:47:48+00:00",
+    "goal": "The audit reads the version, SAPI and loaded extensions of PHP builds whose json extension is a separate module, such as PHP 7.4 from Debian 11. Today the version check calls json_encode() with the PHP configuration switched off, where such builds do not have it: the check exits 255, the CLI is missing from the report's subjects and a warning says that PHP could not be run. The check prints the same JSON without json_encode() and is defined once instead of twice.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No new verdicts for Debian 11: there are no Debian 11 advisory rules, so its PHP 7.4 packages and CLI stay without a verdict, as the FPM executable already does.",
+        "No change to how PHP is started (still -n, same paths, limits and sandbox), to the FPM version check, the advisory rules, the audit JSON format or the report texts."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/ProcessCommand.php",
+        "src/RuntimeInventory/DiscoveredPhpCommand.php",
+        "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965223956398745523",
+    "updated_at": "2026-12-21T23:47:48+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
