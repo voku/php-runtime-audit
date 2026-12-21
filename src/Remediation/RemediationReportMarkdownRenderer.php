@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
+use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
 use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 
 /**
@@ -15,9 +16,6 @@ use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
  */
 final class RemediationReportMarkdownRenderer
 {
-    /** SubjectIdentity labels this subject id 'No runtime subject was identified on this host.' */
-    private const UNIDENTIFIED_SUBJECT_ID = 'local-host';
-
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
 
@@ -118,11 +116,11 @@ final class RemediationReportMarkdownRenderer
                     ? SafeText::markdown((string) array_key_first($recommendations), 640) . '.'
                     : 'See the recommended action per subject below.',
             );
-        } elseif (array_keys($subjects) === [self::UNIDENTIFIED_SUBJECT_ID]) {
+        } elseif (array_keys($subjects) === [AdvisoryEvaluator::UNIDENTIFIED_SUBJECT_ID]) {
             // The evaluator adds this placeholder only when it found no runtime subject at all.
-            $lines[] = '**Bottom line:** no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe). '
+            $lines[] = '**Bottom line:** no runtime subject was identified, so no advisory could be decided (unknown is not safe). '
                 . ($hasWarnings
-                    ? 'Check the report warnings below, then re-run the audit.'
+                    ? 'Check the report warnings below and identify which PHP runtime serves this host, then re-run the audit.'
                     : 'Identify which PHP runtime serves this host, then re-run the audit.');
         } else {
             $lines[] = sprintf(

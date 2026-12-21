@@ -613,15 +613,7 @@ final class RemediationPlanBuilderTest extends TestCase
     public function test_an_unavailable_command_sandbox_is_named_in_the_report_and_decides_nothing(string $error, string $cause): void
     {
         $root = dirname(__DIR__) . '/fixtures/runtime/debian-fpm';
-        $refusingRunner = new class ($error) implements ProcessRunner {
-            public function __construct(private readonly string $error) {}
-
-            public function run(ProcessCommandSpec $command): ProcessResult
-            {
-                return new ProcessResult(null, '', error: $this->error);
-            }
-        };
-        $inventory = (new RuntimeInventoryCollector($refusingRunner, $root, '2026-10-25T00:00:00Z'))->collect();
+        $inventory = (new RuntimeInventoryCollector(self::refusingRunner($error), $root, '2026-10-25T00:00:00Z'))->collect();
         $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
 
         $plan = (new RemediationPlanBuilder())->build($report);
@@ -1386,6 +1378,18 @@ final class RemediationPlanBuilderTest extends TestCase
         return (new RemediationPlanBuilder())->build($report);
     }
 
+    private static function refusingRunner(string $error): ProcessRunner
+    {
+        return new class ($error) implements ProcessRunner {
+            public function __construct(private readonly string $error) {}
+
+            public function run(ProcessCommandSpec $command): ProcessResult
+            {
+                return new ProcessResult(null, '', error: $this->error);
+            }
+        };
+    }
+
     /** @phpstan-return RuntimeInventory */
     private function collectInventory(string $name): array
     {
@@ -1538,19 +1542,19 @@ final class RemediationPlanBuilderTest extends TestCase
     /** @return iterable<string, array{list<string>, string}> */
     public static function unidentifiedSubjectWarnings(): iterable
     {
-        yield 'with a warning that names the cause' => [['No command ran: the sandbox could not be created (runtime.command_isolation).'], 'Check the report warnings below, then re-run the audit.'];
+        yield 'with a warning that names the cause' => [['No command ran: the sandbox could not be created (runtime.command_isolation).'], 'Check the report warnings below and identify which PHP runtime serves this host, then re-run the audit.'];
         yield 'without warnings' => [[], 'Identify which PHP runtime serves this host, then re-run the audit.'];
     }
 
     /** @param list<string> $warnings */
     #[DataProvider('unidentifiedSubjectWarnings')]
-    public function test_the_bottom_line_says_nothing_was_assessed_when_no_runtime_subject_was_identified(array $warnings, string $next): void
+    public function test_the_bottom_line_says_no_advisory_could_be_decided_when_no_runtime_subject_was_identified(array $warnings, string $next): void
     {
         $actions = [];
         foreach ([RemediationActionKind::InvestigateUnknownSubject, RemediationActionKind::InvestigateUnknownSubject] as $index => $kind) {
             $actions[] = new RemediationAction(
                 'action-' . $index,
-                'local-host',
+                AdvisoryEvaluator::UNIDENTIFIED_SUBJECT_ID,
                 'No runtime subject was identified on this host.',
                 sprintf('CVE-2024-%04d', $index + 1),
                 'Title',
@@ -1570,12 +1574,59 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-18T00:00:00+00:00', null, $actions, $warnings));
 
         self::assertStringContainsString(
-            '**Bottom line:** no runtime subject was identified, so nothing was assessed and this report decides nothing (unknown is not safe). ' . $next,
+            '**Bottom line:** no runtime subject was identified, so no advisory could be decided (unknown is not safe). ' . $next,
             $markdown,
         );
+        self::assertStringNotContainsString('nothing was assessed', $markdown);
         self::assertStringNotContainsString('runtime subject assessed', $markdown);
         self::assertStringNotContainsString('runtime subjects assessed', $markdown);
         self::assertStringContainsString('| No runtime subject was identified on this host. | 0 | 0 | 2 | 0 |', $markdown, 'the summary row is unchanged');
+    }
+
+    /** @return iterable<string, array{bool, string}> */
+    public static function hostsWithoutAnIdentifiedRuntime(): iterable
+    {
+        yield 'no PHP at all, so nothing to warn about' => [false, 'Identify which PHP runtime serves this host, then re-run the audit.'];
+        yield 'a PHP binary the sandbox refuses to run' => [true, 'Check the report warnings below and identify which PHP runtime serves this host, then re-run the audit.'];
+    }
+
+    #[DataProvider('hostsWithoutAnIdentifiedRuntime')]
+    public function test_an_inventory_without_an_identified_runtime_reaches_the_undecided_bottom_line_end_to_end(bool $refusedBinary, string $next): void
+    {
+        $root = sys_get_temp_dir() . '/pra-no-runtime-' . bin2hex(random_bytes(8));
+        self::assertTrue(mkdir($root . '/usr/bin', 0700, true));
+        try {
+            if ($refusedBinary) {
+                self::assertNotFalse(file_put_contents($root . '/usr/bin/php', ''));
+                self::assertTrue(chmod($root . '/usr/bin/php', 0755));
+            }
+            $inventory = (new RuntimeInventoryCollector(self::refusingRunner(SystemProcessRunner::ERROR_SANDBOX_REFUSED), $root, '2026-10-25T00:00:00Z'))->collect();
+        } finally {
+            if (is_file($root . '/usr/bin/php')) {
+                unlink($root . '/usr/bin/php');
+            }
+            rmdir($root . '/usr/bin');
+            rmdir($root . '/usr');
+            rmdir($root);
+        }
+        $catalog = AdvisoryCatalog::load();
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, $catalog);
+
+        self::assertCount(count($catalog->advisories), $evaluation['assessments']);
+        foreach ($evaluation['assessments'] as $assessment) {
+            self::assertSame('local-host', $assessment['subject_id'], 'the id is part of the JSON output');
+            self::assertSame('unknown', $assessment['verdict']);
+        }
+
+        $plan = (new RemediationPlanBuilder())->build((new RuntimeAuditReportBuilder())->build($inventory, $evaluation));
+        self::assertSame($refusedBinary, $plan->warnings !== []);
+        $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
+
+        self::assertStringContainsString(
+            '**Bottom line:** no runtime subject was identified, so no advisory could be decided (unknown is not safe). ' . $next,
+            $markdown,
+        );
+        self::assertStringContainsString(sprintf('| No runtime subject was identified on this host. | 0 | 0 | %d | 0 |', count($catalog->advisories)), $markdown);
     }
 
     /** @param list<array{RemediationActionKind, bool}> $kinds */
