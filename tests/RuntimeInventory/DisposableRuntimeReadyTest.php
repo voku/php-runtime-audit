@@ -76,7 +76,7 @@ final class DisposableRuntimeReadyTest extends TestCase
 
     public function test_an_unknown_process_name_is_a_usage_error_and_never_ready(): void
     {
-        self::assertSame(2, $this->probe([$this->proc, 'nginx'])[0]);
+        self::assertSame([2, 'Expected a proc root and apache2 or php-fpm.'], $this->probe([$this->proc, 'nginx']));
     }
 
     public function test_both_readiness_checks_of_the_script_use_the_probe(): void
@@ -102,9 +102,17 @@ final class DisposableRuntimeReadyTest extends TestCase
      */
     private function probe(array $arguments): array
     {
-        $command = [PHP_BINARY, dirname(__DIR__) . '/fixtures/runtime/disposable-runtime-ready.php', ...$arguments];
-        exec(implode(' ', array_map(escapeshellarg(...), $command)) . ' 2>/dev/null', $output, $status);
+        $process = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/fixtures/runtime/disposable-runtime-ready.php', ...$arguments],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+        );
+        self::assertIsResource($process);
+        // One short line at most, so reading the pipes in turn cannot block.
+        $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
 
-        return [$status, implode("\n", $output)];
+        return [proc_close($process), trim($output)];
     }
 }

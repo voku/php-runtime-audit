@@ -58,7 +58,7 @@ wait_until_ready() {
     shift
     missing=
     for attempt in {1..50}; do
-        if missing=$(docker_local exec "$ready_container" php /opt/pra-ready.php /proc "$@" 2>&1); then
+        if missing=$(docker_local exec "$ready_container" php -d register_argc_argv=1 /opt/pra-ready.php /proc "$@" 2>&1); then
             return 0
         fi
         sleep 0.2
