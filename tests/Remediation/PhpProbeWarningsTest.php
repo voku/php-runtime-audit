@@ -7,6 +7,7 @@ namespace voku\PhpRuntimeAudit\Tests\Remediation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Remediation\PhpProbeWarnings;
+use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\RuntimeInventory\DiscoveredPhpCommand;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommand;
 
@@ -21,7 +22,7 @@ final class PhpProbeWarningsTest extends TestCase
         yield 'too much output inside the sandbox' => [self::failed(9, 'network_isolation_or_query_failed', truncated: true), 'it printed too much output when the audit ran it, so its version could not be read'];
         yield 'exit code' => [self::failed(127, 'query_failed'), 'running it for the audit failed with exit code 127, so its version could not be read'];
         yield 'exit code inside the sandbox' => [self::failed(127, 'network_isolation_or_query_failed'), 'running it for the audit failed with exit code 127, so its version could not be read'];
-        yield 'not startable' => [self::failed(null, 'execution_unavailable'), 'the audit could not start it, so its version could not be read'];
+        yield 'not startable, or killed by a signal' => [self::failed(null, 'execution_unavailable'), 'the audit could not start it or it crashed, so its version could not be read'];
         yield 'an impossible exit code 0' => [self::failed(0, 'query_failed'), 'running it for the audit failed, so its version could not be read'];
     }
 
@@ -51,7 +52,7 @@ final class PhpProbeWarningsTest extends TestCase
         }
     }
 
-    public function test_only_the_binary_that_gave_no_readable_version_is_named(): void
+    public function test_only_the_binary_that_gave_no_usable_version_data_is_named(): void
     {
         $facts = [
             'command.php-8.3.result' => self::succeeded(),
@@ -68,14 +69,17 @@ final class PhpProbeWarningsTest extends TestCase
             'runtime.discovery.fpm_probe_incomplete' => true,
         ];
 
-        self::assertSame([
-            'PHP was found at /usr/bin/php8.4, but it gave no readable version when the audit ran it. Check it with: /usr/bin/php8.4 -v',
-            'PHP was found at /usr/sbin/php-fpm8.4, but it gave no readable version when the audit ran it. Check it with: /usr/sbin/php-fpm8.4 -v',
-        ], PhpProbeWarnings::fromFacts(self::facts($facts)));
+        $cli = 'PHP was found at /usr/bin/php8.4, but it gave no usable version data when the audit ran it. Check it with: /usr/bin/php8.4 -v';
+        $fpm = 'PHP was found at /usr/sbin/php-fpm8.4, but it gave no usable version data when the audit ran it. Check it with: /usr/sbin/php-fpm8.4 -v';
+        self::assertSame([$cli, $fpm], PhpProbeWarnings::fromFacts(self::facts($facts)));
 
+        // Without the collector's own flag for that kind of binary, nothing is claimed.
         $facts['runtime.discovery.cli_probe_incomplete'] = false;
+        self::assertSame([$fpm], PhpProbeWarnings::fromFacts(self::facts($facts)));
         $facts['runtime.discovery.fpm_probe_incomplete'] = false;
-        self::assertSame([], PhpProbeWarnings::fromFacts(self::facts($facts)), 'without the collector\'s own flag nothing is claimed');
+        self::assertSame([], PhpProbeWarnings::fromFacts(self::facts($facts)));
+        $facts['runtime.discovery.cli_probe_incomplete'] = true;
+        self::assertSame([$cli], PhpProbeWarnings::fromFacts(self::facts($facts)));
     }
 
     /** @return iterable<string, array{array<string, mixed>}> */
@@ -124,6 +128,40 @@ final class PhpProbeWarningsTest extends TestCase
         self::assertSame(['PHP was found at /usr/bin/php, but running it for the audit failed, so its version could not be read. Check it with: /usr/bin/php -v'], $warnings);
     }
 
+    public function test_a_numeric_fact_key_does_not_abort_the_report(): void
+    {
+        // PHP turns a numeric-string array key into an int; an edited report can hold such a key.
+        $facts = [];
+        foreach ([
+            '5' => ['a' => 1],
+            '7' => '/usr/bin/php',
+            'command.php-usr-bin.result' => self::succeeded(),
+            'runtime.discovery.cli_probe_incomplete' => true,
+        ] as $key => $value) {
+            $facts[] = ['fact_id' => 'fact-' . $key, 'key' => (string) $key, 'value' => $value, 'source_id' => 'source-1'];
+        }
+
+        $plan = (new RemediationPlanBuilder())->build(['records' => [['record_type' => 'observation', 'facts' => $facts]]]);
+
+        self::assertSame(['PHP was found at /usr/bin/php, but it gave no usable version data when the audit ran it. Check it with: /usr/bin/php -v'], $plan->warnings);
+    }
+
+    public function test_the_check_command_is_kept_up_to_exactly_the_report_limit(): void
+    {
+        $warningFor = static function (int $exitCode): string {
+            $command = DiscoveredPhpCommand::fromPath('/usr/bin/php' . str_repeat('8', 53), 'cli');
+
+            return PhpProbeWarnings::fromFacts(self::facts([
+                'command.' . $command->id() . '.path' => $command->executablePath(),
+                'command.' . $command->id() . '.result' => self::failed($exitCode, 'query_failed'),
+            ]))[0];
+        };
+
+        self::assertSame(256, strlen($warningFor(12)));
+        self::assertStringEndsWith('8 -v', $warningFor(12));
+        self::assertStringEndsWith('.path in the audit JSON.', $warningFor(123), 'one character more would be cut off in REPORT.md');
+    }
+
     public function test_a_path_too_long_for_the_report_points_to_the_audit_json(): void
     {
         $command = DiscoveredPhpCommand::fromPath('/usr/bin/php' . str_repeat('8', 200), 'cli');
@@ -133,7 +171,7 @@ final class PhpProbeWarningsTest extends TestCase
             'command.' . $command->id() . '.result' => self::failed(null, 'execution_unavailable'),
         ]));
 
-        self::assertSame(['PHP was found, but the audit could not start it, so its version could not be read. Its path is too long to show here: see command.' . $command->id() . '.path in the audit JSON.'], $warnings);
+        self::assertSame(['PHP was found, but the audit could not start it or it crashed, so its version could not be read. Its path is too long to show here: see command.' . $command->id() . '.path in the audit JSON.'], $warnings);
         self::assertLessThanOrEqual(256, strlen($warnings[0]));
     }
 

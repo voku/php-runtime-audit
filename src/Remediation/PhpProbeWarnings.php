@@ -25,17 +25,17 @@ final class PhpProbeWarnings
     private const MAX_NAMED_BINARIES = 5;
 
     /**
-     * @param array<string, ReportFact> $factsByKey
+     * @param array<string, ReportFact> $factsByKey a numeric key arrives as int, so read the fact's own key
      *
      * @return list<string>
      */
     public static function fromFacts(array $factsByKey): array
     {
         $warnings = [];
-        foreach ($factsByKey as $key => $fact) {
+        foreach ($factsByKey as $fact) {
             // A report built in this process holds objects; one decoded from JSON holds arrays.
             $result = $fact['value'] instanceof \stdClass ? (array) $fact['value'] : $fact['value'];
-            if (!is_array($result) || preg_match('/\Acommand\.(.+)\.result\z/', $key, $matches) !== 1) {
+            if (!is_array($result) || preg_match('/\Acommand\.(.+)\.result\z/', $fact['key'], $matches) !== 1) {
                 continue;
             }
             $command = self::phpCommand($matches[1], $factsByKey);
@@ -87,7 +87,7 @@ final class PhpProbeWarnings
     {
         $succeeded = $result['succeeded'] ?? null;
         if ($succeeded === true) {
-            return self::versionWasUnreadable($command, $factsByKey) ? 'it gave no readable version when the audit ran it' : null;
+            return self::versionWasUnreadable($command, $factsByKey) ? 'it gave no usable version data when the audit ran it' : null;
         }
         // A withheld command never ran; the runtime.command_isolation warning already says why.
         if ($succeeded !== false || ($result['error_category'] ?? null) === 'network_isolation_unavailable') {
@@ -100,7 +100,8 @@ final class PhpProbeWarnings
             ($result['timed_out'] ?? null) === true => 'running it for the audit timed out, so its version could not be read',
             ($result['truncated'] ?? null) === true => 'it printed too much output when the audit ran it, so its version could not be read',
             is_int($exitCode) && $exitCode !== 0 => sprintf('running it for the audit failed with exit code %d, so its version could not be read', $exitCode),
-            $exitCode === null => 'the audit could not start it, so its version could not be read',
+            // The runner records no exit code when the start failed and when a signal, such as a segfault, ended PHP.
+            $exitCode === null => 'the audit could not start it or it crashed, so its version could not be read',
             default => 'running it for the audit failed, so its version could not be read',
         };
     }
@@ -113,9 +114,9 @@ final class PhpProbeWarnings
             return false;
         }
         $pattern = $command->isFpm() ? '/\Aruntime\.fpm_executable\.\d+\.binary_path\z/' : '/\Aruntime\.cli\.\d+\.binary_path\z/';
-        foreach ($factsByKey as $key => $fact) {
-            if ($fact['value'] === $command->executablePath() && preg_match($pattern, $key) === 1) {
-                $version = $factsByKey[substr($key, 0, -strlen('binary_path')) . 'version']['value'] ?? null;
+        foreach ($factsByKey as $fact) {
+            if ($fact['value'] === $command->executablePath() && preg_match($pattern, $fact['key']) === 1) {
+                $version = $factsByKey[substr($fact['key'], 0, -strlen('binary_path')) . 'version']['value'] ?? null;
 
                 return $version === null;
             }

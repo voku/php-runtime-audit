@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
     "history": [
         {
@@ -86,6 +86,50 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:d8e61f6c",
                 "summary": "PhpProbeWarnings derives one warning per unreadable PHP binary from trusted facts; 621 tests, analyse and format-check pass; 11 real broken-binary runs show the matching warning; 13 dogfood reports unchanged.",
+                "task_id": "PRA-8965216734472893996",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-21T22:59:40+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T22:59:40+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:713f666e29cac4794387ec1c3a57beb86dcb188bf580c60be9f10eefbc64e51e",
+                    "execution-evidence:sha256:a45f066d50df81e10e35c625bb1819695e11d0b9128a4bd0900388dd5d4e0514",
+                    "execution-evidence:sha256:1c9b840d8f40c51acd791edb1a4bd312e1aeb6f00ac62e3f59215da246a8ab03",
+                    "execution-evidence:sha256:d77ecd0cb92473c09e1552de96647c0990183cfd848aacc737f8b2c58e637f8c",
+                    "execution-evidence:sha256:4d3cf03f5e304bebb739b37d5ec3c1732170c9eeca1424dd1a05372485de42b0"
+                ],
+                "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965216734472893996",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:713f666e29cac4794387ec1c3a57beb86dcb188bf580c60be9f10eefbc64e51e",
+                    "execution-evidence:sha256:a45f066d50df81e10e35c625bb1819695e11d0b9128a4bd0900388dd5d4e0514",
+                    "execution-evidence:sha256:1c9b840d8f40c51acd791edb1a4bd312e1aeb6f00ac62e3f59215da246a8ab03",
+                    "execution-evidence:sha256:d77ecd0cb92473c09e1552de96647c0990183cfd848aacc737f8b2c58e637f8c",
+                    "execution-evidence:sha256:4d3cf03f5e304bebb739b37d5ec3c1732170c9eeca1424dd1a05372485de42b0"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:d57658cee595b7677d4b495c512f0fb3cef50899:14564076e67ad209981f1d0d0acb046db8e1985c",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d032fcf94763746354a30e2decd8aee4a5f47c10a8ef7e3bcf7c0e6ddafbbb8f",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965216734472893996:e69b80e80593d841",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:47a0a8d8",
+                "summary": "Changes required (both reviewers): a numeric fact key makes preg_match throw a TypeError and aborts the report; a PHP binary killed by a signal is reported as not startable. Tests must also pin the 256-byte boundary and the separate CLI and FPM flags.",
                 "task_id": "PRA-8965216734472893996",
                 "validation_references": []
             }
