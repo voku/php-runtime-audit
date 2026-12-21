@@ -204,6 +204,7 @@ final class RuntimeInventoryCollectorTest extends TestCase
         self::assertIsArray($data);
         self::assertSame(PHP_VERSION, $data['version']);
         self::assertSame('cli', $data['sapi']);
+        self::assertIsArray($data['extensions']);
         self::assertContains('Core', $data['extensions']);
         self::assertSame(self::runPhp('', $jsonEncode), [$exitCode, $output], 'the same bytes as json_encode()');
     }
