@@ -27,6 +27,12 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  */
 final class AdvisoryEvaluator
 {
+    /**
+     * Subject of the single placeholder target added when no runtime subject was identified. It has
+     * no version, so every advisory stays unknown for it.
+     */
+    public const UNIDENTIFIED_SUBJECT_ID = 'local-host';
+
     private const MAX_TARGETS = 128;
     /** PHP ini boolean spellings (case-insensitive, trimmed). */
     private const INI_TRUE_VALUES = ['1', 'on', 'true', 'yes'];
@@ -53,7 +59,7 @@ final class AdvisoryEvaluator
         // second: the selected subjects, in the same relevance order, within the report budget.
         $targets = $this->selectTargets($targets);
         if ($targets === []) {
-            $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => 'local-host', 'kind' => 'unknown', 'runtime_path' => null, 'runtime_path_fact_id' => null, 'parent_pid' => null, 'process_start_ticks_since_boot' => null, 'fpm_configuration_path' => null, 'fpm_configuration_state' => 'unavailable', 'fpm_pool_name' => null, 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
+            $targets[] = ['id' => 'web-runtime-unknown', 'subject_id' => self::UNIDENTIFIED_SUBJECT_ID, 'kind' => 'unknown', 'runtime_path' => null, 'runtime_path_fact_id' => null, 'parent_pid' => null, 'process_start_ticks_since_boot' => null, 'fpm_configuration_path' => null, 'fpm_configuration_state' => 'unavailable', 'fpm_pool_name' => null, 'version' => null, 'package' => null, 'package_version' => null, 'source_fact_id' => null, 'package_fact_id' => null, 'deleted' => false, 'provenance_verified' => false, 'provenance_fact_id' => null];
         }
         [$targets, $omittedSubjectIds] = $this->admitTargets($inventory, $catalog, $targets, $observedTargetCount);
         $evaluation = $this->evaluateTargets($inventory, $catalog, $targets, $observedTargetCount);

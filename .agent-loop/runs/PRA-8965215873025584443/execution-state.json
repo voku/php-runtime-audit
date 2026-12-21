@@ -1,0 +1,57 @@
+{
+    "attention": null,
+    "candidate_revision": "ed53a9092c506f3618be17757bbb2a0745b997d3",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+    "history": [
+        {
+            "accepted_at": "2026-12-21T21:22:38+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-21T21:22:38+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:efcff3cf7cd50e6355db1369f8524f9f2457a449013dc5bf9feca0e6329b919c",
+                    "execution-evidence:sha256:2bb2de2baf5b5f6720a6739a7d131364d00205bd1ab00bc84eb7d9eb46bb878b",
+                    "execution-evidence:sha256:61848ad454ef98e6014b0b2b2eb255405947762649762166fa7ea09d88bcc5a6",
+                    "execution-evidence:sha256:672384e0981031166a0f534dd72ef8f38ac7a73f78c06005a97adf31c2adb25f"
+                ],
+                "candidate_revision": "ed53a9092c506f3618be17757bbb2a0745b997d3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215873025584443",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:efcff3cf7cd50e6355db1369f8524f9f2457a449013dc5bf9feca0e6329b919c",
+                    "execution-evidence:sha256:2bb2de2baf5b5f6720a6739a7d131364d00205bd1ab00bc84eb7d9eb46bb878b",
+                    "execution-evidence:sha256:61848ad454ef98e6014b0b2b2eb255405947762649762166fa7ea09d88bcc5a6",
+                    "execution-evidence:sha256:672384e0981031166a0f534dd72ef8f38ac7a73f78c06005a97adf31c2adb25f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "ed53a9092c506f3618be17757bbb2a0745b997d3",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:e2ade21394bdc035a8e4cfd280e83e902e876b1ac05d0a00066668e36ae9d7b5",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:59d58bed",
+                "summary": "Placeholder id local-host is a literal in AdvisoryEvaluator:56, SubjectIdentity:28 and the renderer:19; RuntimeInventoryCollector:176 uses the same string as asset_id (separate concept). Bottom line at renderer:121-126; all assessments for the placeholder are unknown because it has no version.",
+                "task_id": "PRA-8965215873025584443",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965215873025584443:7adc32dc784a6393",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965215873025584443"
+}

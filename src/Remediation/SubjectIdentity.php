@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
+use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
+
 /**
  * Resolves an assessment's subject_id back to a human-readable label and the specific fact_ids
  * that identify it, purely from the report's own observation facts. This never trusts the
@@ -25,7 +27,7 @@ final readonly class SubjectIdentity
     /** @phpstan-param array<string, ReportFact> $byKey */
     public static function resolveIndexed(array $byKey, string $subjectId): self
     {
-        if ($subjectId === 'local-host') {
+        if ($subjectId === AdvisoryEvaluator::UNIDENTIFIED_SUBJECT_ID) {
             return new self('unknown', 'No runtime subject was identified on this host.', []);
         }
 
