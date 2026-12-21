@@ -92,4 +92,20 @@ enum ProcessCommand: string implements ProcessCommandSpec
     {
         return str_starts_with($this->value, 'fpm-');
     }
+
+    /**
+     * dpkg-query exits 1 when its pattern matches nothing: the database was read and holds no PHP
+     * package. Only its own fixed message on an otherwise clean exit 1 counts; any other output, a
+     * timeout, truncation or a runner error stays a failed query.
+     */
+    public function isEmptyPackageMatch(ProcessResult $result): bool
+    {
+        return $this === self::DpkgPackages
+            && $result->exitCode === 1
+            && !$result->timedOut
+            && !$result->truncated
+            && $result->error === null
+            && $result->stdout === ''
+            && trim($result->stderr) === 'dpkg-query: no packages found matching *php*';
+    }
 }

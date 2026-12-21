@@ -151,6 +151,45 @@ final class SystemProcessRunnerTest extends TestCase
         self::assertSame($withheld, SystemProcessRunner::isCleanRefusal($selfTest));
     }
 
+    /** @return iterable<string, array{ProcessCommandSpec, ProcessResult, bool}> */
+    public static function sandboxedResults(): iterable
+    {
+        $noMatch = "dpkg-query: no packages found matching *php*\n";
+
+        yield 'success' => [ProcessCommand::DpkgPackages, new ProcessResult(0, "php8.2-cli\t8.2.37-1\tinstall ok installed\tamd64\n"), true];
+        yield 'dpkg-query found no PHP package' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', $noMatch), true];
+        yield 'the same answer with output' => [ProcessCommand::DpkgPackages, new ProcessResult(1, "partial\n", $noMatch), false];
+        yield 'the same answer with exit code 2' => [ProcessCommand::DpkgPackages, new ProcessResult(2, '', $noMatch), false];
+        yield 'the same answer without an exit code' => [ProcessCommand::DpkgPackages, new ProcessResult(null, '', $noMatch), false];
+        yield 'the same answer after a timeout' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', $noMatch, timedOut: true), false];
+        yield 'the same answer truncated' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', $noMatch, truncated: true), false];
+        yield 'the same answer with a runner error' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', $noMatch, error: 'allowlisted command could not be started'), false];
+        yield 'the same answer and another message' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', $noMatch . "dpkg-query: warning: something else\n"), false];
+        yield 'the boundary was refused' => [ProcessCommand::DpkgPackages, new ProcessResult(1, '', "unshare: unshare failed: Operation not permitted\n"), false];
+        yield 'another package manager with that message' => [ProcessCommand::RpmPackages, new ProcessResult(1, '', $noMatch), false];
+        yield 'a PHP probe with that message' => [ProcessCommand::PhpUsrBin, new ProcessResult(1, '', $noMatch), false];
+        yield 'a discovered PHP probe with that message' => [DiscoveredPhpCommand::fromPath('/usr/bin/php8.6', 'cli'), new ProcessResult(1, '', $noMatch), false];
+        yield 'a failed PHP probe with output' => [ProcessCommand::PhpUsrBin, new ProcessResult(255, "partial\n", "error\n"), false];
+    }
+
+    #[DataProvider('sandboxedResults')]
+    public function test_the_sandbox_passes_on_only_success_and_a_complete_empty_package_match(ProcessCommandSpec $command, ProcessResult $result, bool $passedOn): void
+    {
+        $returned = SystemProcessRunner::resultFromSandbox($command, $result);
+
+        if ($passedOn) {
+            self::assertSame($result, $returned);
+
+            return;
+        }
+        self::assertSame('', $returned->stdout, 'no partial facts');
+        self::assertSame('network isolation or isolated command failed; facts are unavailable', $returned->error);
+        self::assertSame(
+            [$result->exitCode, $result->stderr, $result->timedOut, $result->truncated],
+            [$returned->exitCode, $returned->stderr, $returned->timedOut, $returned->truncated],
+        );
+    }
+
     private static function requireTheSandboxPath(): void
     {
         if (NetworkIsolation::currentNamespaceIsIsolated()) {

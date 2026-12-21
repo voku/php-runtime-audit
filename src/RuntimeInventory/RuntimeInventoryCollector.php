@@ -290,9 +290,8 @@ final class RuntimeInventoryCollector
             }
             $result = $this->processRunner->run($command);
             $rawExitCode = $result->exitCode;
-            if ($command === ProcessCommand::DpkgPackages && self::isEmptyDpkgPhpMatch($result)) {
-                // dpkg-query exits 1 when the pattern matches nothing: the database was read and
-                // holds no PHP package, which is a complete (empty) inventory, not a failed query.
+            if ($command instanceof ProcessCommand && $command->isEmptyPackageMatch($result)) {
+                // A complete (empty) inventory, not a failed query.
                 $result = new ProcessResult(0, '');
             }
             if ($isRuntimeProbe) {
@@ -616,20 +615,6 @@ final class RuntimeInventoryCollector
             'executable' => is_executable($this->path($path)),
             'execution' => 'not_attempted_untrusted_path',
         ], $source);
-    }
-
-    /**
-     * Only dpkg-query's own fixed "no packages found" message on an otherwise clean exit 1
-     * counts; any other output, a timeout, truncation or a runner error stays a failed query.
-     */
-    private static function isEmptyDpkgPhpMatch(ProcessResult $result): bool
-    {
-        return $result->exitCode === 1
-            && !$result->timedOut
-            && !$result->truncated
-            && $result->error === null
-            && $result->stdout === ''
-            && trim($result->stderr) === 'dpkg-query: no packages found matching *php*';
     }
 
     private function commandErrorCategory(ProcessResult $result): ?string
