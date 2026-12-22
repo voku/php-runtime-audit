@@ -1,11 +1,110 @@
 {
     "attention": null,
-    "candidate_revision": "c5e532302fa007aa1275a3186d5088ab2ff0dd9b",
+    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-22T09:38:42+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:38:42+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:563ad1f7b0bd5b56bbbf9f9d4a41da37c0731e75d7a96a50cd22d5548b57177e",
+                    "execution-evidence:sha256:66f22f37e3b48585d36a419b88eda96f411e11cc0bd4034f914816d599bd719e",
+                    "execution-evidence:sha256:25d5d51a4af224f6bc542dd61917372579827963ec20f2473b8afe98dc1b8363",
+                    "execution-evidence:sha256:73b3854ae2edad0739f70c9673f4b5db56cf90482916a2c8d889e20be7275ebf",
+                    "execution-evidence:sha256:b6defa3585aab174955646d7b1c0308166c9f324cd5d88577fd721f19ae6afd0",
+                    "execution-evidence:sha256:dbfd8f071d0235a1159360bb7289472d21f108072293645f8c59a1bddbab0a93",
+                    "execution-evidence:sha256:cd03a36850efdf208fcc9e2ed540834996cacabb35a5f2aeb7e6068cb3284f8d"
+                ],
+                "candidate_revision": "c5e532302fa007aa1275a3186d5088ab2ff0dd9b",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:563ad1f7b0bd5b56bbbf9f9d4a41da37c0731e75d7a96a50cd22d5548b57177e",
+                    "execution-evidence:sha256:66f22f37e3b48585d36a419b88eda96f411e11cc0bd4034f914816d599bd719e",
+                    "execution-evidence:sha256:25d5d51a4af224f6bc542dd61917372579827963ec20f2473b8afe98dc1b8363",
+                    "execution-evidence:sha256:73b3854ae2edad0739f70c9673f4b5db56cf90482916a2c8d889e20be7275ebf",
+                    "execution-evidence:sha256:b6defa3585aab174955646d7b1c0308166c9f324cd5d88577fd721f19ae6afd0",
+                    "execution-evidence:sha256:dbfd8f071d0235a1159360bb7289472d21f108072293645f8c59a1bddbab0a93",
+                    "execution-evidence:sha256:cd03a36850efdf208fcc9e2ed540834996cacabb35a5f2aeb7e6068cb3284f8d"
+                ],
+                "attempt": 1,
+                "candidate_revision": "c5e532302fa007aa1275a3186d5088ab2ff0dd9b",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:da19b523",
+                "summary": "No tags or releases exist; build workflows can be reused through workflow_call; actions/attest is GitHub's current signing action; license files are identical for both platforms.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:38:43+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:38:43+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:6d82e3c6df3db96c478a21a802bf2799e3926fd35d850e26af69925e6d9f6873",
+                    "execution-evidence:sha256:04aff7c87dc0fb7c3801ab62acc75c20e5397f84d1d8ed1c2cd8b2b0d077087a",
+                    "execution-evidence:sha256:07c4f8d5ee23b3f3c6f252689c38bc62aeb4eadf14d8f15398121750f536ad58",
+                    "execution-evidence:sha256:57a37fae9500e7eb19409e37b30cd50b92ffb708ee3fc0fd20017050cf42a8c4",
+                    "execution-evidence:sha256:e3f193c529d1cba098fdd0dbc5cc32f6e9c3c71c7a9d722730697dd1f6d4c4ca",
+                    "execution-evidence:sha256:e566e9d0a8e048bf3d1462ed15dc473f82528d4cec83f29a28b8983be4b134ab",
+                    "execution-evidence:sha256:7b52e18d0a31ce1395340820384b1be764d7d3ecd68fed7881b7813186ac8a8e",
+                    "execution-evidence:sha256:af6c28434c2e5837f527218246823bfc7322e7dd3ded23a1483e7098d7a7be2e"
+                ],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:6d82e3c6df3db96c478a21a802bf2799e3926fd35d850e26af69925e6d9f6873",
+                    "execution-evidence:sha256:04aff7c87dc0fb7c3801ab62acc75c20e5397f84d1d8ed1c2cd8b2b0d077087a",
+                    "execution-evidence:sha256:07c4f8d5ee23b3f3c6f252689c38bc62aeb4eadf14d8f15398121750f536ad58",
+                    "execution-evidence:sha256:57a37fae9500e7eb19409e37b30cd50b92ffb708ee3fc0fd20017050cf42a8c4",
+                    "execution-evidence:sha256:e3f193c529d1cba098fdd0dbc5cc32f6e9c3c71c7a9d722730697dd1f6d4c4ca",
+                    "execution-evidence:sha256:e566e9d0a8e048bf3d1462ed15dc473f82528d4cec83f29a28b8983be4b134ab",
+                    "execution-evidence:sha256:7b52e18d0a31ce1395340820384b1be764d7d3ecd68fed7881b7813186ac8a8e",
+                    "execution-evidence:sha256:af6c28434c2e5837f527218246823bfc7322e7dd3ded23a1483e7098d7a7be2e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:f26dbd8b",
+                "summary": "Release workflow, --version, README, CHANGELOG 0.1.0. Tested locally: version check with good and bad input, both executables and the PHAR, file collection, draft step with a stand-in for gh, README commands against a local copy.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
