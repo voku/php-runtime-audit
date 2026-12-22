@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+    "decision": "follow_up_required",
+    "decided_by": "claude",
+    "decided_at": "2026-12-22T00:25:45+00:00",
+    "reason": null,
+    "finding_ids": [],
+    "follow_up_ref": ".agent-loop/todo/cards/PRA-8965218061139586932.md",
+    "contract_revision": 1,
+    "implementation_snapshot": "sha256:219bce499e061feaad0befa2672b42398e87fc74ba726a02f45d55aa2df06324",
+    "validation_evidence_sha256": "sha256:0fa6dfd3c5c1b127daa81476faf51810573bd94fa8524b3f196b3ba9a3adde9d",
+    "review_evidence_sha256": "sha256:d040655a0263927428e28e3db78d1265173f0814dda308e896305a68a1eb9f38"
+}

@@ -1,0 +1,227 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T00:17:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:17:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7e9d3a98d44402e49e230ee13a43b297c6d221d73747b53de16057e7cb09fd98",
+                    "execution-evidence:sha256:7c0302878deb982b6175e3dcb8703fd51e17e308e2c0821c1c940c1508a0bbbb"
+                ],
+                "candidate_revision": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7e9d3a98d44402e49e230ee13a43b297c6d221d73747b53de16057e7cb09fd98",
+                    "execution-evidence:sha256:7c0302878deb982b6175e3dcb8703fd51e17e308e2c0821c1c940c1508a0bbbb"
+                ],
+                "attempt": 1,
+                "candidate_revision": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:9f11d6cb",
+                "summary": "safeExtensions() rejects 'Zend OPcache' (space), so the whole list becomes null and cli_probe_incomplete is set. Reproduced on PHP 8.5.12; a trial fix restores the list and removes the gap.",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T00:21:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:21:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8a584ad1475d96468e10ce55d921364afc60694da10aa31e4a1afe113d203238",
+                    "execution-evidence:sha256:6d03c1eec69b52ed46414aef7b71822b121fd0487c0ee53a2d83fb2ecb5e7bf5",
+                    "execution-evidence:sha256:6c99eacdd3f3e89e7e33bcc3332a81d986b783eda739a4fa5d41c38843d755cd",
+                    "execution-evidence:sha256:64931eafeabb0ec260b4cc5a022e36dd6cb5a5c128fa95e2f18320a9c024c519"
+                ],
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8a584ad1475d96468e10ce55d921364afc60694da10aa31e4a1afe113d203238",
+                    "execution-evidence:sha256:6d03c1eec69b52ed46414aef7b71822b121fd0487c0ee53a2d83fb2ecb5e7bf5",
+                    "execution-evidence:sha256:6c99eacdd3f3e89e7e33bcc3332a81d986b783eda739a4fa5d41c38843d755cd",
+                    "execution-evidence:sha256:64931eafeabb0ec260b4cc5a022e36dd6cb5a5c128fa95e2f18320a9c024c519"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:6e9e1ea7",
+                "summary": "safeExtensions() records exactly 'Zend OPcache' as 'opcache'. 646 tests, analyse, format-check and the disposable script pass; unit test and disposable script fail with the old code on PHP 8.5; 13 dogfood reports unchanged.",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T00:22:59+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:22:59+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4668b39dd099a5a1150d409564a93f1461233b94d6822a0d9623cd7433ee925a",
+                    "execution-evidence:sha256:5dbc9c5281083e9e35464f9f6cd4aa9c9f73682bae38f4504054d833fb8dcb74",
+                    "execution-evidence:sha256:4500925e9a51e196e761c457348f89a88abbe002b85885c41d35329976a25ac2",
+                    "execution-evidence:sha256:498994185b555c4308b9ebe7a47b2318e882c6e660232bda891bf80ccb80d9cf"
+                ],
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4668b39dd099a5a1150d409564a93f1461233b94d6822a0d9623cd7433ee925a",
+                    "execution-evidence:sha256:5dbc9c5281083e9e35464f9f6cd4aa9c9f73682bae38f4504054d833fb8dcb74",
+                    "execution-evidence:sha256:4500925e9a51e196e761c457348f89a88abbe002b85885c41d35329976a25ac2",
+                    "execution-evidence:sha256:498994185b555c4308b9ebe7a47b2318e882c6e660232bda891bf80ccb80d9cf"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "context_id": "correctness-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:3a04fd63",
+                "summary": "Pass on 8794747..d87ff61, no required changes: all acceptance criteria met; 9 of 10 mutations caught, the survivor is a missing test for another letter case.",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T00:22:59+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:22:59+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:28e5661bff281bef5b9e97c5a1dba61e541cc704e2abb93e47868f25ce0ba265",
+                    "execution-evidence:sha256:129d68171c1e08ab5cf512cd751c47204985a1633e2ebebe72ceb8e49f865590",
+                    "execution-evidence:sha256:c8d41c9a14b3b20b16e2df8457d677ae74d96e1e6caf0b21ee52046e94c36212",
+                    "execution-evidence:sha256:b6f560b9ad2958511e9b02a27376128881acd6b08a42fb17cf7651c55f9ea545"
+                ],
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:28e5661bff281bef5b9e97c5a1dba61e541cc704e2abb93e47868f25ce0ba265",
+                    "execution-evidence:sha256:129d68171c1e08ab5cf512cd751c47204985a1633e2ebebe72ceb8e49f865590",
+                    "execution-evidence:sha256:c8d41c9a14b3b20b16e2df8457d677ae74d96e1e6caf0b21ee52046e94c36212",
+                    "execution-evidence:sha256:b6f560b9ad2958511e9b02a27376128881acd6b08a42fb17cf7651c55f9ea545"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "context_id": "blindspot-review-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "observations": [
+                    "Follow-up: test another letter case, accept the same name in AuditFacts, and document that the list shows built-in, not enabled, extensions."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:a2fc49b5",
+                "summary": "Pass, no required changes: no other built-in extension name fails the pattern in 11 local images; no consumer misreads 'opcache'; only the extension list and the discovery check change.",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T00:24:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:24:22+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:b44a7c2b1f7fe702f2ff11681bfaa461a6567a657a1710d8a1639af77c3fe365",
+                    "execution-evidence:sha256:15d68fe0701534c79338cab377d5dab26219982a820fb89daf38fc393660f3a1",
+                    "execution-evidence:sha256:c541a9e28345bab120996a4ccd3a3094aa5387ad290924075c731fce39d12c15",
+                    "execution-evidence:sha256:cc74707d4e6bfd15d959bc838a58eb131cb5ec7fcddd08f0283e0f92c9188199"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:87947478bcc7f983b80b304ab03c125cd30a00aa:05ea5de7b46aa0af69fc3cae8d7409434fd05515",
+                "consistency_references": [
+                    "execution-evidence:sha256:0624c6c2261c815db0f84895a82a16510fb849d5f6a5437bdb9dcf9d7a1ad14b"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:1b57507a3c02f405c7088c4aeb3ba23bcd0c6a625c7cfa8533744beafcd7372c",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215743633813797: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215743633813797 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215743633813797:42e2d40f06adbdfc binds active Session 2026-12-22-pra-8965215743633813797-r1-f9400cdf to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215743633813797 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": [
+                    "execution-evidence:sha256:b44a7c2b1f7fe702f2ff11681bfaa461a6567a657a1710d8a1639af77c3fe365",
+                    "execution-evidence:sha256:15d68fe0701534c79338cab377d5dab26219982a820fb89daf38fc393660f3a1",
+                    "execution-evidence:sha256:c541a9e28345bab120996a4ccd3a3094aa5387ad290924075c731fce39d12c15",
+                    "execution-evidence:sha256:cc74707d4e6bfd15d959bc838a58eb131cb5ec7fcddd08f0283e0f92c9188199"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965215743633813797"
+}

@@ -2230,6 +2230,10 @@ final class RuntimeInventoryCollector
         }
         $safe = [];
         foreach ($extensions as $extension) {
+            if ($extension === 'Zend OPcache') {
+                // Built in since PHP 8.5, so "php -n" lists it by its module name.
+                $extension = 'opcache';
+            }
             if (!is_string($extension) || preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $extension) !== 1) {
                 return null;
             }
