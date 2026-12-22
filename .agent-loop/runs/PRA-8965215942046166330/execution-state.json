@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
     "contract_revision": 1,
-    "current_attempt": 2,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
     "history": [
         {
@@ -202,6 +202,150 @@
                 "summary": "Fixed the review observations: release text names the 34 advisories and the right download, README commands stop after a failed download or checksum, build actions pinned by commit, release stops on unreleased changelog entries, pull requests build as 0.0.0, release steps written down.",
                 "task_id": "PRA-8965215942046166330",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:43:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:43:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8a6a0bd0f7be2da71086d8f2c079ec6dac70b0262638db2fe38e19066d35b230",
+                    "execution-evidence:sha256:c67f667ee612e5e8ebf3d22e4e5302a56d6e6d3c68ceab62fd3d92f183470b75",
+                    "execution-evidence:sha256:68214678c7ab9ebd3e8128d0fe410ec8a689ed4c5d0b470a5df1ae50ef669ecb",
+                    "execution-evidence:sha256:4a1daf09913d3087da007a0600a9c391bbf259ec332c8dcaf02150502ceff741",
+                    "execution-evidence:sha256:318dcea845c29c9a6f090db852ce9cc6df748d0b19c77c9b82945747af193339",
+                    "execution-evidence:sha256:f93501bdc2b559a7775887c2b274b88f988d159a679bc850c7754d287d4409b0",
+                    "execution-evidence:sha256:280d3404c80f1ed9f6acc35189d9137a0d9e36f52772f89b4df4a00c3f37f74e",
+                    "execution-evidence:sha256:d3617f53e4641e78c01fe2b862b87855d88960d2e63190f37eeffc08f22bb4f9"
+                ],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8a6a0bd0f7be2da71086d8f2c079ec6dac70b0262638db2fe38e19066d35b230",
+                    "execution-evidence:sha256:c67f667ee612e5e8ebf3d22e4e5302a56d6e6d3c68ceab62fd3d92f183470b75",
+                    "execution-evidence:sha256:68214678c7ab9ebd3e8128d0fe410ec8a689ed4c5d0b470a5df1ae50ef669ecb",
+                    "execution-evidence:sha256:4a1daf09913d3087da007a0600a9c391bbf259ec332c8dcaf02150502ceff741",
+                    "execution-evidence:sha256:318dcea845c29c9a6f090db852ce9cc6df748d0b19c77c9b82945747af193339",
+                    "execution-evidence:sha256:f93501bdc2b559a7775887c2b274b88f988d159a679bc850c7754d287d4409b0",
+                    "execution-evidence:sha256:280d3404c80f1ed9f6acc35189d9137a0d9e36f52772f89b4df4a00c3f37f74e",
+                    "execution-evidence:sha256:d3617f53e4641e78c01fe2b862b87855d88960d2e63190f37eeffc08f22bb4f9"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "context_id": "correctness-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:7b5ac71e",
+                "summary": "Independent review of the whole change in two passes: check step tested with 7 cases, pins match their tags, download commands stop on missing or damaged files, all five acceptance criteria met by reading and simulation; the workflow has not run on GitHub yet.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:43:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:43:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e91ab37a7703de2ed31f1dcc50c98b58782807da9225f07bb207e4509011abda",
+                    "execution-evidence:sha256:1edbcad9cb0178b18df1e746d094786e7daa310385b2dcdb32f6c08844b9f6a7",
+                    "execution-evidence:sha256:ce150d54d40ecc69a3fda41229241a84d4b1a9a4f0a6e0ed6588a4f88d593b21",
+                    "execution-evidence:sha256:8ca465aec6745feba9d50b4d8c2df206d2d0c92330cc76bb6a85251cb2297617",
+                    "execution-evidence:sha256:44c764029e8b4875c4fb6f3ab521045b26a48eeb7f07c3314223cd5b9fd50933",
+                    "execution-evidence:sha256:1eecc3b5143a854d8454432b0e97dcfdbfd594b136d0068f2bfa640b5804fd4d",
+                    "execution-evidence:sha256:1dd94e5b33ae6754d644e27ff2485cbf5ebcb1b2571ef8de8c11588d95ba3241",
+                    "execution-evidence:sha256:129b9df303c0c728c417433e65b551a17cf1c3513e5b69496cd829a075653b5e"
+                ],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e91ab37a7703de2ed31f1dcc50c98b58782807da9225f07bb207e4509011abda",
+                    "execution-evidence:sha256:1edbcad9cb0178b18df1e746d094786e7daa310385b2dcdb32f6c08844b9f6a7",
+                    "execution-evidence:sha256:ce150d54d40ecc69a3fda41229241a84d4b1a9a4f0a6e0ed6588a4f88d593b21",
+                    "execution-evidence:sha256:8ca465aec6745feba9d50b4d8c2df206d2d0c92330cc76bb6a85251cb2297617",
+                    "execution-evidence:sha256:44c764029e8b4875c4fb6f3ab521045b26a48eeb7f07c3314223cd5b9fd50933",
+                    "execution-evidence:sha256:1eecc3b5143a854d8454432b0e97dcfdbfd594b136d0068f2bfa640b5804fd4d",
+                    "execution-evidence:sha256:1dd94e5b33ae6754d644e27ff2485cbf5ebcb1b2571ef8de8c11588d95ba3241",
+                    "execution-evidence:sha256:129b9df303c0c728c417433e65b551a17cf1c3513e5b69496cd829a075653b5e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "context_id": "blindspot-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:15ffdac8",
+                "summary": "Independent blind-spot review of the whole change in two passes: fixes confirmed, new sentences true, process holds for the next release. Optional: tolerate a trailing space after the Unreleased heading; show the advisory date in REPORT.md.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:45:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:45:21+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:712a6110af3e05e2f8d9ba3cae6c299e0410948639a11641e0c68a1e0f4e3227",
+                    "execution-evidence:sha256:52b9a29ff6d7073a53afd97514b38e4797deaecb3fde62da1511dc93a3b261ea",
+                    "execution-evidence:sha256:1fcd40d2ed8f5fbbcfc8788992d68700e3c1260030a0e8b2a572b8cd5d4956d0",
+                    "execution-evidence:sha256:5ad1baf83bc6ccaa3d7470479e51ba41303b1e3a06ac525e1b0181166265b732"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "consistency_references": [
+                    "execution-evidence:sha256:2941694a47b6f04cc9f105bf43dfc83fbf14cf5149350223abb9880b2b246fed"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:339e89999f74cf7df2eb577929531c045438a1a0915b00f526ba58cac89271c7",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215942046166330: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215942046166330 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215942046166330:be876a0821f72bd3 binds active Session 2026-12-22-pra-8965215942046166330-r1-7a888bd8 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215942046166330 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tools/build-standalone.sh /tmp/runtime-audit-verify",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": [
+                    "execution-evidence:sha256:712a6110af3e05e2f8d9ba3cae6c299e0410948639a11641e0c68a1e0f4e3227",
+                    "execution-evidence:sha256:52b9a29ff6d7073a53afd97514b38e4797deaecb3fde62da1511dc93a3b261ea",
+                    "execution-evidence:sha256:1fcd40d2ed8f5fbbcfc8788992d68700e3c1260030a0e8b2a572b8cd5d4956d0",
+                    "execution-evidence:sha256:5ad1baf83bc6ccaa3d7470479e51ba41303b1e3a06ac525e1b0181166265b732"
+                ]
             }
         }
     ],
