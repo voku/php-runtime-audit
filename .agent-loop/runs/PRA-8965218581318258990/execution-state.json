@@ -1,8 +1,8 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
     "contract_revision": 2,
-    "current_attempt": 2,
+    "current_attempt": 3,
     "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
     "history": [
@@ -154,6 +154,82 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:2:df664aeb",
                 "summary": "The README commands for the PHAR and the source pass the option and work as written on Ubuntu 24.04, 26.04, 26.10 and Debian 12; the changelog says that updating is optional on other systems; 695 tests, analysis and format pass.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:00:44+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:00:44+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f19190ba2732161560011d17ec22f68bcc6e97a800207b8f88064f2b6e8d02e4",
+                    "execution-evidence:sha256:8a705358b908d367c4fc6abe8d931480be3000283b9e07b841a74b3ed2536f43"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f19190ba2732161560011d17ec22f68bcc6e97a800207b8f88064f2b6e8d02e4",
+                    "execution-evidence:sha256:8a705358b908d367c4fc6abe8d931480be3000283b9e07b841a74b3ed2536f43"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "context_id": "rel-correctness-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:0c3a7031",
+                "summary": "All statements and commands are correct. Taken up from the blind-spot review: 'updating is optional there' could be read as updating PHP, and people who audit Ubuntu images from another system are not addressed.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:00:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:00:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3a6442d638769a7a3e3af247fd187cd82c0dc8fece14ae5504f4cd6a7cc0457d",
+                    "execution-evidence:sha256:10b61f2d7a6a2cc710af4e9ef1db5dffd5a4e4848a77872e08ad8bc1f1aeff5e"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3a6442d638769a7a3e3af247fd187cd82c0dc8fece14ae5504f4cd6a7cc0457d",
+                    "execution-evidence:sha256:10b61f2d7a6a2cc710af4e9ef1db5dffd5a4e4848a77872e08ad8bc1f1aeff5e"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-build-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:15c6b1ab",
+                "summary": "The introduction speaks of updating this tool and names container images; nothing else changed.",
                 "task_id": "PRA-8965218581318258990",
                 "validation_references": []
             }
