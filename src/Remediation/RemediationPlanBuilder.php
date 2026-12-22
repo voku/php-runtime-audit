@@ -160,7 +160,7 @@ final class RemediationPlanBuilder
      * @param list<mixed> $records
      * @param list<string> $warnings
      * @param array<string, true> $duplicateFactIds
-     * @param bool $skippedEvidence set to true when anything that is or could be a fact is not returned
+     * @param bool $skippedEvidence set to true when a fact, an observation or a record without a type is skipped; other record types are not evidence
      * @phpstan-return list<ReportFact>
      */
     private function extractFacts(array $records, array &$warnings, array &$duplicateFactIds, bool &$skippedEvidence): array

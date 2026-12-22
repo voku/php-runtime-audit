@@ -7,6 +7,7 @@ namespace voku\PhpRuntimeAudit\Tests\Remediation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
+use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
@@ -463,7 +464,7 @@ final class RemediationSecurityTest extends TestCase
         yield 'second date hidden behind the ID of another fact' => [[['fact_id' => 'c', 'key' => 'os.id', 'value' => 'debian', 'source_id' => 's'], $catalog('2026-12-17'), $advisory('2026-10-25')], null];
         $object = static fn(string $asOf): array => ['value' => (object) ['as_of' => $asOf]] + $catalog($asOf);
         yield 'object instead of array' => [[$object('2026-10-25')], '2026-10-25'];
-        yield 'contradictory date in an object' => [[$object('2026-12-17'), $advisory('2026-10-25')], null];
+        yield 'contradictory date in an object' => [[$catalog('2026-10-25'), ['fact_id' => 'b', 'key' => 'advisory.CVE-2026-109618.cli-aaaa.assessment_basis'] + $object('2026-12-17')], null];
         yield 'catalog without a date' => [[['value' => ['digest' => 'x']] + $catalog(null), $advisory('2026-10-25')], null];
         foreach (['fact_id', 'key', 'source_id'] as $field) {
             $unreadable = $catalog('2026-12-17');
@@ -471,12 +472,25 @@ final class RemediationSecurityTest extends TestCase
             yield 'skipped fact without ' . $field => [[$advisory('2026-10-25'), $unreadable], null];
         }
         yield 'fact that is no record' => [[$advisory('2026-10-25'), 'as_of 2026-12-17'], null];
-        $many = [];
-        for ($index = 0; $index < 32_768; ++$index) {
-            $many[] = ['fact_id' => 'f' . $index, 'key' => 'other', 'value' => 1, 'source_id' => 's'];
+    }
+
+    public function test_the_advisory_list_date_is_unknown_when_the_report_has_more_facts_than_are_read(): void
+    {
+        $facts = [['fact_id' => 'a', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-10-25'], 'source_id' => 's']];
+        for ($index = 1; $index < RuntimeAuditReportBuilder::MAX_REPORT_FACTS; ++$index) {
+            $facts[] = ['fact_id' => 'f' . $index, 'key' => 'other', 'value' => 1, 'source_id' => 's'];
         }
-        yield 'all facts read' => [[$advisory('2026-10-25'), ...array_slice($many, 1)], '2026-10-25'];
-        yield 'more facts than the report reads' => [[$advisory('2026-10-25'), ...$many], null];
+        self::assertSame('2026-10-25', (new RemediationPlanBuilder())->build($this->baseReport($facts, []))->advisoriesAsOf);
+
+        $facts[] = ['fact_id' => 'last', 'key' => 'other', 'value' => 1, 'source_id' => 's'];
+        self::assertNull((new RemediationPlanBuilder())->build($this->baseReport($facts, []))->advisoriesAsOf);
+    }
+
+    public function test_a_record_type_of_a_later_version_keeps_the_advisory_list_date(): void
+    {
+        $report = $this->baseReport([['fact_id' => 'a', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-10-25'], 'source_id' => 's']], [['record_type' => 'later_type']]);
+
+        self::assertSame('2026-10-25', (new RemediationPlanBuilder())->build($report)->advisoriesAsOf);
     }
 
     /** @return iterable<string, array{mixed}> */
