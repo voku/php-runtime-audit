@@ -1,9 +1,9 @@
 {
     "disagreements": [],
     "mode": "governed",
-    "next_action": "perform the approved host-native implementation for PRA-8965220651749182775 before calling agent-loop finish PRA-8965220651749182775",
+    "next_action": "none",
     "next_action_invocation": null,
-    "next_action_kind": "host_work",
+    "next_action_kind": "none",
     "references": {
         "approval": {
             "approved_at": "2026-12-22T08:43:49+00:00",
@@ -75,11 +75,17 @@
             "state": "not_required"
         },
         "learning": {
+            "decided_at": "2026-12-22T08:55:06+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
             "observation_mode": "checked",
             "owner": "agent-learning",
-            "review_observations": [],
             "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/617bcfc1d579c6ce015e2b7e66297aa11e34c5b6d94cb519063c45298bc801ad.json",
+                "sha256": "sha256:1a49ec5165ff20b7745ba94e98f744b82d340fe0298cb00533a7ec60704aecaf"
+            },
+            "state": "decided"
         },
         "map": {
             "observation_mode": "checked",
@@ -90,7 +96,22 @@
                 "path": ".agent-loop/map/php-symbols.json",
                 "sha256": "sha256:4a4e9ffb7f46dcf2619d5e0246f7535e4640689fee87166090464ee99a4aea8d"
             },
-            "state": "ready"
+            "stale_entries": [
+                {
+                    "path": "src/CommandLine.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/CommandLineTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tools/build-phar.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 3,
+            "state": "stale"
         },
         "outcome_lineage": {
             "observation_mode": "checked",
@@ -113,14 +134,17 @@
         "review": {
             "observation_mode": "checked",
             "owner": "agent-recall-compiler",
-            "path": ".agent-loop/recall/PRA-8965220651749182775/reviews/PRA-8965220651749182775.blindspots.json",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965220651749182775/reviews/PRA-8965220651749182775.blindspots.json",
+                "sha256": "sha256:b3c0829fd413fff44adaaac3c451507c78ee509faaaf512b7eafc65e45a2b9c2"
+            },
+            "state": "warn"
         },
         "search_index": {
             "observation_mode": "checked",
             "owner": "agent-map",
             "path": ".agent-loop/map/search.sqlite",
-            "state": "missing"
+            "state": "unavailable"
         },
         "session": {
             "base_commit": "97346c3e02912144046fa0839b335033843c6fc0",
@@ -130,37 +154,27 @@
             "session_id": "2026-12-22-pra-8965220651749182775-r1-7960fe2a",
             "source": {
                 "path": ".agent-loop/sessions/2026-12-22-pra-8965220651749182775-r1-7960fe2a/session.json",
-                "sha256": "sha256:7bf6f5c1fd2136c0d47227343c8c33715b5dd653c0d352859a5df19bb910965e"
+                "sha256": "sha256:a9c013830d09bcf025b8a5250d85f405a37d599915ab44ff460a4faa0fcfbe3d"
             },
-            "state": "active",
+            "state": "done",
             "task_id": "PRA-8965220651749182775"
         },
         "verification": {
-            "action": "agent-loop workflow status PRA-8965220651749182775 --format=json",
-            "action_invocation": {
-                "arguments": [
-                    "workflow",
-                    "status",
-                    "PRA-8965220651749182775",
-                    "--format=json"
-                ],
-                "executable": "agent-loop",
-                "template": false
-            },
-            "gate": "execution_review",
-            "implementation_snapshot": "sha256:023b241a55417b09b3d24b80529927d3af581bb3fb393ac3250a256567ae8e4b",
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:01eedad39a5213bb396c06d353e035cb14a74122c19331032037fba6e782c6e8",
             "observation_mode": "checked",
             "owner": "agent-loop",
-            "reason": "independent review pipeline is incomplete at stage investigate",
-            "recall_outcome_draft": null,
-            "repair_action": null,
-            "repair_invocation": null,
-            "state": "blocked",
-            "validation_failed": false
+            "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965220651749182775/verification.json",
+                "sha256": "sha256:432729bf7085c54d47d6e23df0868997a4b91a56ab956a96cee1c48bdf65b941"
+            },
+            "source_session_id": "2026-12-22-pra-8965220651749182775-r1-7960fe2a",
+            "state": "passed"
         }
     },
     "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
     "schema_version": "1.0",
-    "state": "incomplete",
+    "state": "complete",
     "task_id": "PRA-8965220651749182775"
 }
