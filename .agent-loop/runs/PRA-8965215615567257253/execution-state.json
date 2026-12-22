@@ -1,8 +1,8 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+    "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
     "contract_revision": 2,
-    "current_attempt": 1,
+    "current_attempt": 2,
     "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
     "history": [
@@ -86,6 +86,92 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:70bfc92e",
                 "summary": "Build script, C starter, workflow, help text and docs. Built twice here for x86_64; reports equal the PHAR's in ten images plus an FPM container; runs in Debian and Alpine without PHP on a read-only file system; wrong checksum stops the build; tests, analyse and format pass. arm64 is not built here; only the workflow can prove it.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:22:36+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:22:36+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:69d35366dfc2f5f3e30fe4c86ae44591eba13f78d717c84c7d504203e67e76eb",
+                    "execution-evidence:sha256:2143d3bae90aeed2bd58b962ee119b58b379bd59702dc5184ae60e7a1ea43050",
+                    "execution-evidence:sha256:0cbf0a2039487202709cdebdc3a59bc59f6e3bafd1c8dd7f9701273076f1d7a2"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:69d35366dfc2f5f3e30fe4c86ae44591eba13f78d717c84c7d504203e67e76eb",
+                    "execution-evidence:sha256:2143d3bae90aeed2bd58b962ee119b58b379bd59702dc5184ae60e7a1ea43050",
+                    "execution-evidence:sha256:0cbf0a2039487202709cdebdc3a59bc59f6e3bafd1c8dd7f9701273076f1d7a2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "context_id": "correctness-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:33f871c2",
+                "summary": "Failed output exited 0 with no message; the build could embed a PHAR from the current directory; the arm64 build failed (asm/hwcap.h); license texts were incomplete; the workflow comparisons ignored exit codes.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:22:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:22:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8f0367ad64960c03b5135aca95d87103cb7bd45629ea0de0e4071a322e935f8d",
+                    "execution-evidence:sha256:122f68c872dd54bd353c7a6896afd62df356c5fef9e2acfd176d148866d4d364",
+                    "execution-evidence:sha256:267bfdfd3cfc80de599cbbc9b9a24fdee70d75a376bb785d01aacd0f082dc022",
+                    "execution-evidence:sha256:5083871b866203a48390c94ff0bd91dbf90bd2fef6537e4d64c8de4fa514adfe",
+                    "execution-evidence:sha256:023157d45b9245748ba03a7054e18f444dae28f29b6c53adf39fcd9e7eab7bd7",
+                    "execution-evidence:sha256:0081172192ec47de36f7b1f7af1b3624109179f10342abf610c2abee49af6499"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8f0367ad64960c03b5135aca95d87103cb7bd45629ea0de0e4071a322e935f8d",
+                    "execution-evidence:sha256:122f68c872dd54bd353c7a6896afd62df356c5fef9e2acfd176d148866d4d364",
+                    "execution-evidence:sha256:267bfdfd3cfc80de599cbbc9b9a24fdee70d75a376bb785d01aacd0f082dc022",
+                    "execution-evidence:sha256:5083871b866203a48390c94ff0bd91dbf90bd2fef6537e4d64c8de4fa514adfe",
+                    "execution-evidence:sha256:023157d45b9245748ba03a7054e18f444dae28f29b6c53adf39fcd9e7eab7bd7",
+                    "execution-evidence:sha256:0081172192ec47de36f7b1f7af1b3624109179f10342abf610c2abee49af6499"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "context_id": "build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:6df2b4f7",
+                "summary": "PHP messages go to stderr and never end in exit 0; the exit status is read after shutdown; the PHAR path is in /proc; the build links in its own directory, finds the ARM header and collects all license texts; the workflow checks a full disk and exit codes. x86_64 rebuilt, 16 targets checked; arm64 cross-built and run in an emulator with the same report as the PHAR.",
                 "task_id": "PRA-8965215615567257253",
                 "validation_references": []
             }

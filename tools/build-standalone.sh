@@ -49,22 +49,31 @@ cp -R "$root/bin" "$root/resources" "$root/src" "$root/tools" "$root/composer.js
 composer install --working-dir="$build/project" --no-dev --no-interaction --prefer-dist --no-progress --quiet
 php -d phar.readonly=0 "$build/project/tools/build-phar.php" "$build/php-runtime-audit.phar"
 
+# PHP reads the CPU features on ARM through this kernel header, which musl-gcc does not find itself.
+mkdir -p "$build/kernel/asm"
+hwcap=/usr/include/$(musl-gcc -print-multiarch)/asm/hwcap.h
+[ ! -f "$hwcap" ] || cp "$hwcap" "$build/kernel/asm/"
+
 echo "Compiling PHP $php_version..."
 if ! (
-    cd "$build/php"
-    CC=musl-gcc CFLAGS='-Os -fPIE' LDFLAGS=-static-pie ./configure \
+    cd "$build/php" &&
+    CC=musl-gcc CPPFLAGS="-I$build/kernel" CFLAGS='-Os -fPIE' LDFLAGS=-static-pie ./configure \
         --disable-all --disable-cgi --disable-cli --disable-phpdbg --enable-embed=static \
         --enable-ctype --enable-filter --enable-phar --without-pcre-jit \
-        --prefix=/nonexistent --with-config-file-path=/nonexistent
+        --prefix=/nonexistent --with-config-file-path=/nonexistent &&
     make -j"$(nproc)"
 ) >"$build/php.log" 2>&1; then
     tail -n 40 "$build/php.log" >&2
     fail 'PHP could not be compiled.'
 fi
 
-musl-gcc -Os -Wall -fPIE -static-pie -Wl,-z,relro,-z,now,-z,noexecstack "-Wa,-I$build" \
-    -isystem "$build/php" -isystem "$build/php/main" -isystem "$build/php/Zend" -isystem "$build/php/TSRM" \
-    -o "$build/php-runtime-audit" "$root/tools/standalone/main.c" "$build/php/libs/libphp.a" -lm
+# main.c embeds the php-runtime-audit.phar of the current directory.
+(
+    cd "$build"
+    musl-gcc -Os -Wall -fPIE -static-pie -Wl,-z,relro,-z,now,-z,noexecstack \
+        -isystem php -isystem php/main -isystem php/Zend -isystem php/TSRM \
+        -o php-runtime-audit "$root/tools/standalone/main.c" php/libs/libphp.a -lm
+)
 strip "$build/php-runtime-audit"
 
 if readelf --program-headers --dynamic "$build/php-runtime-audit" | grep -E 'INTERP|NEEDED'; then
@@ -73,17 +82,22 @@ fi
 "$build/php-runtime-audit" --help >/dev/null || fail 'the executable does not run.'
 
 {
-    echo 'php-runtime-audit contains the software below.'
+    echo "php-runtime-audit contains PHP $php_version and the other software below."
     echo 'This product includes PHP software, freely available from <http://www.php.net/software/>.'
-    for file in "$root/LICENSE" "$build/php/LICENSE" "$build/php/Zend/LICENSE" "$build/php/README.REDIST.BINS" \
-        "$build/php/ext/date/lib/LICENSE.rst" \
-        /usr/share/doc/musl/copyright "$build"/project/vendor/opis/*/LICENSE; do
+    for file in "$build/project/LICENSE" "$build/php/LICENSE" "$build/php/Zend/LICENSE" "$build/php/README.REDIST.BINS" \
+        "$build/php/ext/date/lib/LICENSE.rst" "$build/php/ext/standard/libavifinfo/LICENSE" \
+        /usr/share/doc/musl/copyright "$build/project/vendor/composer/LICENSE" \
+        "$build"/project/vendor/opis/*/LICENSE "$build"/project/vendor/opis/*/NOTICE; do
         [ -s "$file" ] || fail "license text is missing: $file"
         printf '\n===== %s =====\n\n' "${file#"$build/"}"
         cat "$file"
     done
+    # These files have their license only in the comment at the top of the source file.
+    for file in php/Zend/zend_strtod.c php/ext/hash/hash_sha_ni.c php/ext/hash/hash_sha_sse2.c; do
+        printf '\n===== %s =====\n\n' "$file"
+        sed '/\*\/$/q' "$build/$file"
+    done
 } >"$build/licenses.txt"
-sed -i "s#===== $root/LICENSE =====#===== php-runtime-audit/LICENSE =====#" "$build/licenses.txt"
 
 install -m 0755 "$build/php-runtime-audit" "$output"
 install -m 0644 "$build/licenses.txt" "$licenses"

@@ -8,6 +8,7 @@ on:
       - 'bin/**'
       - 'src/**'
       - 'resources/**'
+      - 'tests/fixtures/**'
       - 'tools/**'
       - '.github/workflows/build-standalone.yml'
   push:
@@ -19,6 +20,7 @@ on:
       - 'bin/**'
       - 'src/**'
       - 'resources/**'
+      - 'tests/fixtures/**'
       - 'tools/**'
       - '.github/workflows/build-standalone.yml'
   workflow_dispatch:
@@ -69,10 +71,15 @@ jobs:
           cd "$RUNNER_TEMP"
           fixtures="$GITHUB_WORKSPACE/tests/fixtures"
           "$audit" --help | grep -F 'Usage: ./php-runtime-audit '
-          diff <("$audit" evidence validate "$fixtures/evidence/v1/observation.valid.json") \
-            <(php "$phar" evidence validate "$fixtures/evidence/v1/observation.valid.json")
-          request='{"intent":"runtime-patch","facts":{}}'
-          diff <(printf '%s\n' "$request" | "$audit" profile) <(printf '%s\n' "$request" | php "$phar" profile)
+          "$audit" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-standalone.json
+          php "$phar" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-phar.json
+          grep -F '"valid": true' evidence-standalone.json
+          diff evidence-standalone.json evidence-phar.json
+          echo '{"intent":"runtime-patch","facts":{}}' > request.json
+          "$audit" profile < request.json > profile-standalone.json
+          php "$phar" profile < request.json > profile-phar.json
+          grep -F '"profile_context"' profile-standalone.json
+          diff profile-standalone.json profile-phar.json
           for source in host fixture; do
             arguments=()
             if [ "$source" = fixture ]; then arguments=(--fixture "$fixtures/runtime/debian-fpm"); fi
@@ -88,6 +95,10 @@ jobs:
           status=0
           "$audit" no-such-command || status=$?
           test "$status" = 2
+          status=0
+          "$audit" inventory --fixture "$fixtures/runtime/debian-fpm" > /dev/full 2> full-disk.txt || status=$?
+          test "$status" = 255
+          grep -F 'No space left on device' full-disk.txt
       - name: Ignore the PHP configuration of the host
         shell: bash
         run: |

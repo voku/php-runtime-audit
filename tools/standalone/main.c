@@ -6,9 +6,10 @@
 #include <main/php_memory_streams.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
-/* PHP recognises a PHAR by ".phar" in its path. No such file has to exist on the audited host. */
-#define EMBEDDED_PHAR_PATH "/php-runtime-audit-embedded.phar"
+/* PHP recognises a PHAR by ".phar" in its path. Nobody can create a file or symlink in /proc. */
+#define EMBEDDED_PHAR_PATH "/proc/php-runtime-audit.phar"
 
 __asm__(
     ".pushsection .rodata\n"
@@ -44,10 +45,22 @@ static php_stream *open_plain_file(php_stream_wrapper *wrapper, const char *file
     return stream;
 }
 
+static bool php_reported_a_problem = false;
+
+/*
+ * The audit writes its output to the STDOUT stream, so only PHP's own messages arrive here, such as
+ * "No space left on device". They must neither get into the JSON nor end in a successful exit.
+ */
+static size_t write_php_message(const char *message, size_t length)
+{
+    php_reported_a_problem = true;
+    fwrite(message, 1, length, stderr);
+
+    return length;
+}
+
 int main(int argc, char **argv)
 {
-    int status = 1;
-
     plain_files_ops = php_plain_files_wrapper.wops;
     plain_files_and_phar_ops = *plain_files_ops;
     plain_files_and_phar_ops.stream_opener = open_plain_file;
@@ -56,6 +69,7 @@ int main(int argc, char **argv)
     /* The PHAR runs only from the command line, and the host's php.ini must not affect the audit. */
     php_embed_module.name = "cli";
     php_embed_module.php_ini_ignore = 1;
+    php_embed_module.ub_write = write_php_message;
     if (php_embed_init(argc, argv) == FAILURE) {
         fputs("php-runtime-audit: the built-in PHP could not be started\n", stderr);
         return 1;
@@ -64,11 +78,11 @@ int main(int argc, char **argv)
     zend_first_try {
         zend_file_handle script;
 
-        /* Only PHP's own CLI defines these constants. */
+        /* Only PHP's own CLI defines these constants. A closed stream gives false, which the audit rejects. */
         zend_eval_string(
-            "define('STDIN', fopen('php://stdin', 'r'));"
-            "define('STDOUT', fopen('php://stdout', 'w'));"
-            "define('STDERR', fopen('php://stderr', 'w'));"
+            "define('STDIN', @fopen('php://stdin', 'r'));"
+            "define('STDOUT', @fopen('php://stdout', 'w'));"
+            "define('STDERR', @fopen('php://stderr', 'w'));"
             "define('PHP_RUNTIME_AUDIT_STANDALONE', true);",
             NULL,
             "php-runtime-audit startup"
@@ -77,12 +91,10 @@ int main(int argc, char **argv)
         script.primary_script = 1;
         CG(skip_shebang) = 1;
         php_execute_script(&script);
-        status = EG(exit_status);
         zend_destroy_file_handle(&script);
-    } zend_catch {
-        status = EG(exit_status);
     } zend_end_try();
+    /* Shutdown functions and destructors run here and can still change the exit status. */
     php_embed_shutdown();
 
-    return status;
+    return EG(exit_status) == 0 && php_reported_a_problem ? 255 : EG(exit_status);
 }
