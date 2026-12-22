@@ -13,12 +13,14 @@ final readonly class RemediationPlan
     /**
      * @param list<RemediationAction> $actions
      * @param list<string> $warnings explicit record of malformed or unresolvable input, never hidden
+     * @param ?string $advisoriesAsOf date (YYYY-MM-DD) of the advisory list the audit used, null if unknown
      */
     public function __construct(
         public string $generatedAt,
         public ?string $distribution,
         public array $actions,
         public array $warnings,
+        public ?string $advisoriesAsOf = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -29,6 +31,7 @@ final readonly class RemediationPlan
             'record_type' => 'remediation_plan',
             'generated_at' => $this->generatedAt,
             'distribution' => $this->distribution,
+            'advisories_as_of' => $this->advisoriesAsOf,
             'automatic_apply' => false,
             'actions' => array_map(static fn(RemediationAction $action): array => $action->toArray(), $this->actions),
             'warnings' => $this->warnings,

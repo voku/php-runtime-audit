@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace voku\PhpRuntimeAudit\Tests\Remediation;
 
 use PHPUnit\Framework\TestCase;
+use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 
 final class RemediationReportCliTest extends TestCase
@@ -24,6 +25,8 @@ final class RemediationReportCliTest extends TestCase
             $plan = $this->decodeJsonObject($result['stdout']);
             self::assertSame('remediation_plan', $plan['record_type']);
             self::assertFalse($plan['automatic_apply']);
+            $asOf = AdvisoryCatalog::load()->asOf;
+            self::assertSame($asOf, $plan['advisories_as_of']);
             $actions = $plan['actions'];
             if (!is_array($actions)) {
                 self::fail('Expected the plan to have an actions array.');
@@ -39,6 +42,10 @@ final class RemediationReportCliTest extends TestCase
             self::assertFileExists($reportPath);
             $markdown = (string) file_get_contents($reportPath);
             self::assertStringStartsWith("# Runtime Audit for PHP: remediation report\n", $markdown);
+            self::assertStringContainsString(
+                "\n\n**Advisory list:** as of $asOf. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: https://github.com/voku/php-runtime-audit/releases/latest\n\n",
+                $markdown,
+            );
             self::assertStringContainsString('**WHY**', $markdown);
             self::assertStringContainsString('**ROLLBACK**', $markdown);
         } finally {

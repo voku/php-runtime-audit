@@ -7,7 +7,7 @@
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](composer.json)
 [![Code style](https://img.shields.io/badge/code%20style-PER--CS-blue.svg)](composer.json)
 
-> **Status:** early, local-first CLI; 0.1.0 is an early release. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
+> **Status:** early, local-first CLI; releases before 1.0 are early releases. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
 
 A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **Runtime Audit for PHP** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
 
@@ -31,7 +31,7 @@ curl -fL --fail-early --remote-name-all \
   https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit-linux-x86_64 \
   https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit.licenses.txt \
   https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS &&
-  sha256sum --check --ignore-missing SHA256SUMS &&
+  grep -E 'x86_64|licenses' SHA256SUMS | sha256sum -c &&
   mv runtime-audit-linux-x86_64 runtime-audit &&
   chmod +x runtime-audit
 ```
@@ -91,7 +91,7 @@ Each release also has a self-contained `php-runtime-audit.phar`:
 curl -fL --fail-early --remote-name-all \
   https://github.com/voku/php-runtime-audit/releases/latest/download/php-runtime-audit.phar \
   https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS &&
-  sha256sum --check --ignore-missing SHA256SUMS
+  grep phar SHA256SUMS | sha256sum -c
 ```
 
 The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):
@@ -142,7 +142,7 @@ Compromise evidence is always reported separately from patch status: a `verified
 php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report REPORT.md > remediation-plan.json
 ```
 
-`REPORT.md` opens with a summary: one row per runtime subject with its counts of upgrade, review, no-verdict and fixed advisories and one recommended action (for example `Upgrade PHP 8.2.35 → 8.2.37`), then one section per subject and action that lists every advisory it covers. The JSON plan keeps one action per advisory and subject; an upstream build below a fix gets an `upgrade_php_release` action with its `upgrade` from/to versions, and an upgrade whose advisory also has a configuration finding carries `configuration_review_required` and the configuration evidence, because upgrading alone does not resolve it. An upgrade for an advisory whose catalog lists a mitigation with effect `required-for-explicit-enable` (today CVE-2026-115560: matching session serializers, or upload progress administratively disabled, even after the update) carries it too, whatever the subject's `configuration_exposure` state, so the summary names the review in the upgrade step (`Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for 1 of the 27 advisories`) instead of leaving it to the re-run after the upgrade. A separate `Review the flagged configuration for N advisories` step counts only the advisories in the Review column, and undecided advisories follow as `; N more advisories have no verdict (see Details)`.
+`REPORT.md` first says how recent the advisory list of the audit is (`advisories_as_of` in the JSON plan), because an audit does not know advisories published after that date. For newer ones, run the inventory again with the latest release. A summary follows: one row per runtime subject with its counts of upgrade, review, no-verdict and fixed advisories and one recommended action (for example `Upgrade PHP 8.2.35 → 8.2.37`), then one section per subject and action that lists every advisory it covers. The JSON plan keeps one action per advisory and subject; an upstream build below a fix gets an `upgrade_php_release` action with its `upgrade` from/to versions, and an upgrade whose advisory also has a configuration finding carries `configuration_review_required` and the configuration evidence, because upgrading alone does not resolve it. An upgrade for an advisory whose catalog lists a mitigation with effect `required-for-explicit-enable` (today CVE-2026-115560: matching session serializers, or upload progress administratively disabled, even after the update) carries it too, whatever the subject's `configuration_exposure` state, so the summary names the review in the upgrade step (`Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for 1 of the 27 advisories`) instead of leaving it to the re-run after the upgrade. A separate `Review the flagged configuration for N advisories` step counts only the advisories in the Review column, and undecided advisories follow as `; N more advisories have no verdict (see Details)`.
 
 Every proposal states its own prerequisites, risk, rollback, and verification steps. `requires_human_approval` is hardcoded `true` and cannot be set otherwise — no proposal, however confident, applies itself. A `verified_fixed` verdict that cites no evidence actually present in the report is flagged rather than trusted. The input report is treated as untrusted: malformed or unresolvable records are skipped and recorded as warnings, never guessed at, and all generated text is bounded and stripped of control characters before it reaches the Markdown report.
 
@@ -166,7 +166,7 @@ Found a security issue in this tool itself? See [`SECURITY.md`](SECURITY.md) —
 
 ## Delivery milestones
 
-The **Local MVP** requires independently verified runtime/patch evidence and reviewable remediation instructions. The **Public MVP** adds documentation and reproducible, security-reviewed download bundles. Source analysis and incident forensics are separate follow-up slices. See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for current gates — 0.1.0 is an early release and does not complete either of them.
+The **Local MVP** requires independently verified runtime/patch evidence and reviewable remediation instructions. The **Public MVP** adds documentation and reproducible, security-reviewed download bundles. Source analysis and incident forensics are separate follow-up slices. See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for current gates — a release does not mean that either of them is complete.
 
 ## Testing against real disposable PHP workers
 

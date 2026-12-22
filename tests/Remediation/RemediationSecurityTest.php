@@ -443,6 +443,45 @@ final class RemediationSecurityTest extends TestCase
         self::assertFalse(SafeText::isSafeIdentifier(''));
     }
 
+    /** @return iterable<string, array{list<array<string, mixed>>, ?string}> */
+    public static function advisoryListDates(): iterable
+    {
+        $catalog = static fn(mixed $asOf): array => ['fact_id' => 'c', 'key' => 'advisory.catalog', 'value' => ['as_of' => $asOf], 'source_id' => 's'];
+        $advisory = static fn(mixed $asOf): array => ['fact_id' => 'a', 'key' => 'advisory.CVE-2026-109618.as_of', 'value' => $asOf, 'source_id' => 's'];
+        // Older than the bundled catalog, so a fallback to that one would be noticed.
+        yield 'every place agrees' => [[$catalog('2026-10-25'), $advisory('2026-10-25')], '2026-10-25'];
+        yield 'missing' => [[], null];
+        yield 'date of something else' => [[['key' => 'runtime.as_of'] + $advisory('2026-10-25')], null];
+        yield 'contradictory' => [[$catalog('2026-10-25'), $advisory('2026-12-17')], null];
+        yield 'one place malformed' => [[$catalog('2026-10-25'), $advisory('soon')], null];
+        yield 'no such day' => [[$catalog('2026-02-30')], null];
+        yield 'trailing line break' => [[$catalog("2026-10-25\n")], null];
+        yield 'injected Markdown' => [[$catalog('2026-10-25](https://example.org)')], null];
+        yield 'not a string' => [[$catalog(['2026-10-25'])], null];
+        yield 'null' => [[$catalog(null)], null];
+        yield 'fact stated twice' => [[$catalog('2026-10-25'), $catalog('2026-12-17')], null];
+        yield 'second date hidden behind the ID of another fact' => [[['fact_id' => 'c', 'key' => 'os.id', 'value' => 'debian', 'source_id' => 's'], $catalog('2026-12-17'), $advisory('2026-10-25')], null];
+    }
+
+    /** @param list<array<string, mixed>> $facts */
+    #[DataProvider('advisoryListDates')]
+    public function test_the_advisory_list_date_is_unknown_unless_the_report_states_one_valid_date(array $facts, ?string $expected): void
+    {
+        $plan = (new RemediationPlanBuilder())->build($this->baseReport($facts, []));
+
+        self::assertSame($expected, $plan->toArray()['advisories_as_of']);
+        self::assertStringContainsString(
+            "\n**Advisory list:** " . ($expected === null ? 'date unknown' : 'as of ' . $expected)
+                . '. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: https://github.com/voku/php-runtime-audit/releases/latest' . "\n",
+            (new RemediationReportMarkdownRenderer())->render($plan),
+        );
+    }
+
+    public function test_a_report_without_records_has_no_advisory_list_date(): void
+    {
+        self::assertNull((new RemediationPlanBuilder())->build([])->advisoriesAsOf);
+    }
+
     /**
      * @param list<array<string, mixed>> $facts
      * @param list<array<string, mixed>> $assessments
