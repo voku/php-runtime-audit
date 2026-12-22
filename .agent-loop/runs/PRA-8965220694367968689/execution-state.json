@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:7b820504b467b24dab4c618d80568f94a0201c57:91bcfbfc3300499315212cede57b230b4f7bb0bf",
+    "candidate_revision": "git-tree-v1:7b820504b467b24dab4c618d80568f94a0201c57:5f17b66964105cbcae84ce2cbf7c2c387bd972f4",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:657af6d1b3e417f6267b62093d375eeaf2e403428dc622598db6d823a842f119",
     "history": [
         {
@@ -122,6 +122,46 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:e1a2b198",
                 "summary": "Both independent reviews found no blocking defect. Before the pull request: the object test uses a basis fact so that it proves the conversion, the fact limit has its own test, a test records that unknown record types keep the date, comment and changelog are more exact.",
+                "task_id": "PRA-8965220694367968689",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:00:36+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:00:36+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ba6235845d99cf5f7b3e8c95870d4911224a02d1e6b14cca7ccda4e8dbee67f5",
+                    "execution-evidence:sha256:73c632810ba73dabe6ba2d8aecc417a582d9eb0a21168a389968172b26d76f3e",
+                    "execution-evidence:sha256:1c77d83d94a4884cc96d9bd7b7f9340c8b2e478bc8f290e15bb1e800653934ca"
+                ],
+                "candidate_revision": "git-tree-v1:7b820504b467b24dab4c618d80568f94a0201c57:5f17b66964105cbcae84ce2cbf7c2c387bd972f4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:657af6d1b3e417f6267b62093d375eeaf2e403428dc622598db6d823a842f119",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220694367968689",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ba6235845d99cf5f7b3e8c95870d4911224a02d1e6b14cca7ccda4e8dbee67f5",
+                    "execution-evidence:sha256:73c632810ba73dabe6ba2d8aecc417a582d9eb0a21168a389968172b26d76f3e",
+                    "execution-evidence:sha256:1c77d83d94a4884cc96d9bd7b7f9340c8b2e478bc8f290e15bb1e800653934ca"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:7b820504b467b24dab4c618d80568f94a0201c57:5f17b66964105cbcae84ce2cbf7c2c387bd972f4",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:657af6d1b3e417f6267b62093d375eeaf2e403428dc622598db6d823a842f119",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:28fabe29",
+                "summary": "Review observations handled: only tests, one comment and the changelog changed. 695 tests, PHPStan and formatter pass; 32 inventories give identical results.",
                 "task_id": "PRA-8965220694367968689",
                 "validation_references": []
             }
