@@ -65,6 +65,10 @@ try {
         }
         if (preg_match('/^runtime\.cli\.[0-9]+\.version$/D', $key) === 1 && is_string($value)) {
             $cliSeen = true;
+            $extensions = $facts[substr($key, 0, -strlen('version')) . 'extensions'] ?? null;
+            if (!is_array($extensions) || $extensions === []) {
+                throw new RuntimeException('Expected the extension list of the real PHP CLI ' . $value . '.');
+            }
             if ($expectedVersionPrefix !== null) {
                 // A live Apache process cannot be asked its own PHP version the way FPM's binary
                 // can (worker.N.version is intentionally left null for apache workers), and recent
@@ -80,6 +84,9 @@ try {
     }
     if (!$workerSeen || !$cliSeen || ($argv[2] === 'apache' && !$moduleSeen) || $assessments === []) {
         throw new RuntimeException('Real worker, isolated CLI probe, or Apache module evidence is missing.');
+    }
+    if (($facts['runtime.discovery.cli_probe_incomplete'] ?? null) !== false) {
+        throw new RuntimeException('Expected usable data from every PHP CLI probe of this official image.');
     }
     if (!$fpmWorkerVersionMatches || !$cliVersionMatches) {
         throw new RuntimeException(sprintf(

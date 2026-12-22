@@ -1,0 +1,54 @@
+{
+    "attention": null,
+    "candidate_revision": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T00:17:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T00:17:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7e9d3a98d44402e49e230ee13a43b297c6d221d73747b53de16057e7cb09fd98",
+                    "execution-evidence:sha256:7c0302878deb982b6175e3dcb8703fd51e17e308e2c0821c1c940c1508a0bbbb"
+                ],
+                "candidate_revision": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215743633813797",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7e9d3a98d44402e49e230ee13a43b297c6d221d73747b53de16057e7cb09fd98",
+                    "execution-evidence:sha256:7c0302878deb982b6175e3dcb8703fd51e17e308e2c0821c1c940c1508a0bbbb"
+                ],
+                "attempt": 1,
+                "candidate_revision": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c744e0baba0c908c884763c50872b6c8d1d5fb8433d56e9ff0f63dfd3e7bf9cd",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:9f11d6cb",
+                "summary": "safeExtensions() rejects 'Zend OPcache' (space), so the whole list becomes null and cli_probe_incomplete is set. Reproduced on PHP 8.5.12; a trial fix restores the list and removes the gap.",
+                "task_id": "PRA-8965215743633813797",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965215743633813797:42e2d40f06adbdfc",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965215743633813797"
+}

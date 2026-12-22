@@ -212,9 +212,10 @@ final class RuntimeInventoryCollectorTest extends TestCase
     /** @return array{int, string} */
     private static function runPhp(string $options, string $code): array
     {
-        exec(escapeshellarg(PHP_BINARY) . ' -n ' . $options . ' -r ' . escapeshellarg($code) . ' 2>/dev/null', $output, $exitCode);
+        ob_start();
+        passthru(escapeshellarg(PHP_BINARY) . ' -n ' . $options . ' -r ' . escapeshellarg($code) . ' 2>/dev/null', $exitCode);
 
-        return [$exitCode, implode("\n", $output)];
+        return [$exitCode, (string) ob_get_clean()];
     }
 
     public function test_safe_fixed_php_symlink_is_probed_when_no_versioned_command_exists(): void
@@ -431,6 +432,59 @@ final class RuntimeInventoryCollectorTest extends TestCase
             self::assertStringContainsString('successful PHP CLI probes returned malformed or ambiguous runtime data', $coverage['gap'] ?? '');
         } finally {
             $this->removeTemporaryTree($root);
+        }
+    }
+
+    /** @return iterable<string, array{string, list<string>|null}> */
+    public static function probedExtensionNames(): iterable
+    {
+        yield 'built-in OPcache' => ['["Core","Zend OPcache","standard"]', ['core', 'opcache', 'standard']];
+        yield 'both OPcache names' => ['["opcache","Zend OPcache"]', ['opcache']];
+        yield 'a name that starts like OPcache' => ['["Core","Zend OPcache2"]', null];
+        yield 'a name that ends like OPcache' => ['["Core","The Zend OPcache"]', null];
+        yield 'OPcache with a line break' => ['["Core","Zend OPcache\\n"]', null];
+        yield 'another name with a space' => ['["Core","Other Name"]', null];
+        yield 'not a string' => ['["Core",1]', null];
+    }
+
+    /** @param list<string>|null $expected */
+    #[DataProvider('probedExtensionNames')]
+    public function test_only_the_built_in_opcache_name_may_contain_a_space(string $extensions, ?array $expected): void
+    {
+        $root = sys_get_temp_dir() . '/pra-extension-names-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/bin', 0777, true);
+        file_put_contents($root . '/usr/bin/php', 'fixture PHP CLI');
+        file_put_contents($root . '/commands.json', json_encode([
+            'commands' => [
+                ProcessCommand::PhpUsrBin->value => [
+                    'exit_code' => 0,
+                    'stdout' => '{"version":"8.5.12","sapi":"cli","extensions":' . $extensions . '}',
+                ],
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(
+                new FixtureProcessRunner($root),
+                $root,
+                '2026-12-22T00:00:00Z',
+                '/usr/bin',
+            ))->collect();
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+        $coverage = array_values(array_filter(
+            $inventory['coverage'],
+            static fn(array $entry): bool => $entry['check_id'] === 'runtime.discovery',
+        ))[0];
+
+        self::assertSame('8.5.12', $inventory['runtimes'][0]['version']);
+        self::assertSame($expected, $inventory['runtimes'][0]['extensions']);
+        self::assertSame($expected === null, $this->factValue($inventory, 'runtime.discovery.cli_probe_incomplete'));
+        self::assertSame($expected === null, str_contains($coverage['gap'] ?? '', 'PHP CLI probes returned malformed'));
+        if ($expected !== null) {
+            self::assertNull($coverage['gap']);
+            self::assertSame('attempted', $coverage['status']);
         }
     }
 
