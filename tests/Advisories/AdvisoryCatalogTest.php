@@ -372,6 +372,8 @@ final class AdvisoryCatalogTest extends TestCase
                     : 'https://security-tracker.debian.org/tracker/' . $advisory['cve'],
                 $rule['source_url'],
             );
+            // The evaluator uses the first rule that matches, so a second one for the release would hide a mistake.
+            self::assertArrayNotHasKey($rule['release'], $actual[$vendor]);
             $actual[$vendor][$rule['release']] = [$rule['fixed_version'], $rule['revision']];
         }
 
