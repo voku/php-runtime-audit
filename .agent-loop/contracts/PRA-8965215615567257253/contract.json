@@ -1,0 +1,47 @@
+{
+    "acceptance_criteria": [
+        "The executable is static, reads no php.ini, and writes no temporary files; a wrong checksum of the PHP source stops the build.",
+        "It runs in containers without PHP (Debian and Alpine) and reads PHP 7.4 on Debian 11.",
+        "Its REPORT.md equals the PHAR's apart from the timestamp for the available Debian, Alpine and official PHP 8.2 and 8.5 images; profile, evidence and error exit codes match the PHAR.",
+        "The workflow builds both architectures from the pull request, runs all four commands on each, runs the executable in a container without PHP, and uploads executable, SHA-256 checksum and license texts.",
+        "README shows the download and the two commands first and the PHAR second, and says that the built-in PHP must be updated by rebuilding; CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "801a436899f39d21fcaea1a8786c876841bc0351",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T07:04:16+00:00",
+    "goal": "The audit runs on a Linux server without PHP, or with only an old PHP: one static executable with its own PHP and the existing PHAR inside. Usage is ./php-runtime-audit inventory and ./php-runtime-audit report. A build script makes it from the official PHP source, checked against a fixed SHA-256, and a small C starter. A GitHub workflow builds and tests it for x86_64 and arm64 and offers it for download with a checksum and the required license texts, like the PHAR today.",
+    "kind": "task_contract",
+    "non_goals": [
+        "The PHAR stays and works as before; no change to the audit code, verdicts, advisory rules, JSON format or report.",
+        "No GitHub release, tag or package publication, and no Windows or macOS build.",
+        "The target server still needs setpriv and unshare from util-linux to run PHP safely, or an isolated container."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "tools/build-standalone.sh",
+        "tools/standalone/main.c",
+        ".github/workflows/build-standalone.yml",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965215615567257253",
+    "updated_at": "2026-12-22T07:04:16+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tools/build-standalone.sh"
+    ]
+}
