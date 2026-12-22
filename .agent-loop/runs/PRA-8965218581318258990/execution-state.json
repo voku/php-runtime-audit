@@ -1,0 +1,362 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+    "contract_revision": 2,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T12:56:23+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:56:23+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:fc433767822252f0c18813f49646e8304d27962e29278af2fe617022092554d1",
+                    "execution-evidence:sha256:0629f8d02305cc0bd6489b86f61d70b38dbb7a0247259829a65dcee6b6715c2e"
+                ],
+                "candidate_revision": "afcd8b269c48f9568cb1c55a4065b9e71b85fa01",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:fc433767822252f0c18813f49646e8304d27962e29278af2fe617022092554d1",
+                    "execution-evidence:sha256:0629f8d02305cc0bd6489b86f61d70b38dbb7a0247259829a65dcee6b6715c2e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "afcd8b269c48f9568cb1c55a4065b9e71b85fa01",
+                "context_id": "rel-investigate",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:53b83cf8",
+                "summary": "Section 0.1.1 exists; the Ubuntu 22.04 sentence is too broad; the PHAR inventory stops with the PHP 8.5 packages of Ubuntu unless -d register_argc_argv=1 is passed.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:56:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:56:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:23deb64f4b01ff731c341627cf5b0eee61ed056ec138898ec1510ab6cc39c533",
+                    "execution-evidence:sha256:ed7c2bed38987fca375692aab640567806b45324d257e723ce1b72a18cdc3336"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:23deb64f4b01ff731c341627cf5b0eee61ed056ec138898ec1510ab6cc39c533",
+                    "execution-evidence:sha256:ed7c2bed38987fca375692aab640567806b45324d257e723ce1b72a18cdc3336"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "context_id": "rel-build",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:e6fdb5ad",
+                "summary": "Changelog sentence made exact, README and changelog name the option for the inventory command on Ubuntu 26.04 and 26.10; tests, analysis and format pass; release check accepts 0.1.1 only.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:58:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:58:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:686d275683421aeae9a66a79bfee1c504b63946a530b56329e3ef9c86e80f1f0",
+                    "execution-evidence:sha256:41566429c39c5120193603f1f1c0f9a6df7f264d04a3d8b0a03c9ae012571dac"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:686d275683421aeae9a66a79bfee1c504b63946a530b56329e3ef9c86e80f1f0",
+                    "execution-evidence:sha256:41566429c39c5120193603f1f1c0f9a6df7f264d04a3d8b0a03c9ae012571dac"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "context_id": "rel-correctness-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:59e4b9c2",
+                "summary": "All statements are true and nothing blocks. Taken up from both reviews: the README commands themselves fail with Ubuntu's PHP 8.5, also from source, and the changelog does not say that updating is optional on other systems.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:59:06+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:59:06+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:47c42765e686c43bcfc16c07469c65998280274a0ff11de6b54882c0f26ed45a",
+                    "execution-evidence:sha256:f23c4781c4852b61d14fcbddf35b924dde835a7a23c74fac105b78ca8b10477d"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:47c42765e686c43bcfc16c07469c65998280274a0ff11de6b54882c0f26ed45a",
+                    "execution-evidence:sha256:f23c4781c4852b61d14fcbddf35b924dde835a7a23c74fac105b78ca8b10477d"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "context_id": "rel-build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:df664aeb",
+                "summary": "The README commands for the PHAR and the source pass the option and work as written on Ubuntu 24.04, 26.04, 26.10 and Debian 12; the changelog says that updating is optional on other systems; 695 tests, analysis and format pass.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:00:44+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:00:44+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f19190ba2732161560011d17ec22f68bcc6e97a800207b8f88064f2b6e8d02e4",
+                    "execution-evidence:sha256:8a705358b908d367c4fc6abe8d931480be3000283b9e07b841a74b3ed2536f43"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f19190ba2732161560011d17ec22f68bcc6e97a800207b8f88064f2b6e8d02e4",
+                    "execution-evidence:sha256:8a705358b908d367c4fc6abe8d931480be3000283b9e07b841a74b3ed2536f43"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "context_id": "rel-correctness-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:0c3a7031",
+                "summary": "All statements and commands are correct. Taken up from the blind-spot review: 'updating is optional there' could be read as updating PHP, and people who audit Ubuntu images from another system are not addressed.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:00:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:00:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3a6442d638769a7a3e3af247fd187cd82c0dc8fece14ae5504f4cd6a7cc0457d",
+                    "execution-evidence:sha256:10b61f2d7a6a2cc710af4e9ef1db5dffd5a4e4848a77872e08ad8bc1f1aeff5e"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3a6442d638769a7a3e3af247fd187cd82c0dc8fece14ae5504f4cd6a7cc0457d",
+                    "execution-evidence:sha256:10b61f2d7a6a2cc710af4e9ef1db5dffd5a4e4848a77872e08ad8bc1f1aeff5e"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-build-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:15c6b1ab",
+                "summary": "The introduction speaks of updating this tool and names container images; nothing else changed.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:01:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:01:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4687d9c2b0d214c86ddf2895a4a7cd915859260298ab9a5c9f0fec7281b47e0e",
+                    "execution-evidence:sha256:1b733362f658b852ce4a9fd393bd1e5f36a50e40db2e35fd4653e8648de0caa4"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4687d9c2b0d214c86ddf2895a4a7cd915859260298ab9a5c9f0fec7281b47e0e",
+                    "execution-evidence:sha256:1b733362f658b852ce4a9fd393bd1e5f36a50e40db2e35fd4653e8648de0caa4"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-correctness-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:f3bf21a0",
+                "summary": "Pass: every sentence of section 0.1.1 is true, the README commands work as written on Ubuntu and in the official images, the release check accepts 0.1.1 only.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:01:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:01:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:483b05414f286f9e3e44c76d8f32c079bf418f6c426321abd0165f78f7c6c06d",
+                    "execution-evidence:sha256:487c95276d7cac0c8ce0573f858359e00ffeeb7c6e85ad62ceda334de03078e6"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:483b05414f286f9e3e44c76d8f32c079bf418f6c426321abd0165f78f7c6c06d",
+                    "execution-evidence:sha256:487c95276d7cac0c8ce0573f858359e00ffeeb7c6e85ad62ceda334de03078e6"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-blindspot-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:ac46ad13",
+                "summary": "Pass: nothing in the introduction can be read as advice against updating PHP; the date must be corrected if the release is published on a later day.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:02:17+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:02:17+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:72a44b0fc73085ac49b3d96361eb74cb4531736bc6020ebd7c2ab24128145246",
+                    "execution-evidence:sha256:ea596d9c24432ce986fadacf51badea2f208db3f4b8f347bc65d2a8966007368",
+                    "execution-evidence:sha256:315656e05c10732b94013b1ff684699f959c76a05b8530f17f150af32c0dcc2b"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "consistency_references": [
+                    "execution-evidence:sha256:9d1771a68cf0e1e8ff9edcdbdcba6a98e6fd5819ae5d8a182c3dc47e07cfd916"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:bec58d89dbfbe967144bb8b293d1fe4f2464f71c221f285841b3ace4816cbf09",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965218581318258990: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965218581318258990 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965218581318258990:7ce12b0aae39460a binds active Session 2026-12-22-pra-8965218581318258990-r2-7d8201b2 to approved Contract revision 2\n[OK] sessions: 2 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965218581318258990 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": [
+                    "execution-evidence:sha256:72a44b0fc73085ac49b3d96361eb74cb4531736bc6020ebd7c2ab24128145246",
+                    "execution-evidence:sha256:ea596d9c24432ce986fadacf51badea2f208db3f4b8f347bc65d2a8966007368",
+                    "execution-evidence:sha256:315656e05c10732b94013b1ff684699f959c76a05b8530f17f150af32c0dcc2b"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965218581318258990"
+}

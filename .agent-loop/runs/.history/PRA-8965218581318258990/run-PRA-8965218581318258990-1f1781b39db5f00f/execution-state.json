@@ -1,0 +1,88 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1:32fa215c5ee0c9948c9fb7d7293e485eb71fb109",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "correctness-review",
+    "execution_plan_digest": "sha256:b4cd66de6fa7ca13d63fadf9702482e014aaf34f1d3235bce075c0e2f38920dc",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T12:25:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:25:11+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:daa1fa49d1337206c47ea48d55ceed927ed7a215c1a6e4963df3e179b310b718"
+                ],
+                "candidate_revision": "e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b4cd66de6fa7ca13d63fadf9702482e014aaf34f1d3235bce075c0e2f38920dc",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:daa1fa49d1337206c47ea48d55ceed927ed7a215c1a6e4963df3e179b310b718"
+                ],
+                "attempt": 1,
+                "candidate_revision": "e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b4cd66de6fa7ca13d63fadf9702482e014aaf34f1d3235bce075c0e2f38920dc",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:4699062d",
+                "summary": "Only CHANGELOG.md needs a change: README and plan name no version that has to follow, the Release workflow reads the newest section and requires an empty Unreleased section.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:25:12+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:25:12+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:d240a395ea4dc73368c327a897e891af3334ff6c5de51461fa663674db15e990"
+                ],
+                "candidate_revision": "git-tree-v1:e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1:32fa215c5ee0c9948c9fb7d7293e485eb71fb109",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b4cd66de6fa7ca13d63fadf9702482e014aaf34f1d3235bce075c0e2f38920dc",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:d240a395ea4dc73368c327a897e891af3334ff6c5de51461fa663674db15e990"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1:32fa215c5ee0c9948c9fb7d7293e485eb71fb109",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:b4cd66de6fa7ca13d63fadf9702482e014aaf34f1d3235bce075c0e2f38920dc",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:9a04fcf4",
+                "summary": "Section 0.1.1 with introduction and all former Unreleased entries; the version check accepts 0.1.1, refuses 0.1.0 and 0.1.2, release notes are exactly this section; section 0.1.0 unchanged.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965218581318258990"
+}

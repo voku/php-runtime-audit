@@ -1,0 +1,176 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-22T12:31:22+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217333040466530/contract.json",
+                "sha256": "sha256:3a1ab84dba3a81d36d663aec4109b0acfd1ae957ea91e32a49f7c6ad0ad87a0d"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965217333040466530",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "1b2531a123a2d1f42036586df5f5b0bc06dea9646ab5b996666d414277a07915",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965217333040466530.md",
+                "sha256": "sha256:1b2531a123a2d1f42036586df5f5b0bc06dea9646ab5b996666d414277a07915"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Each of the 15 advisories has exactly one rule for noble, resolute and stonking with the fixed version above, the date of Ubuntu's build and the address of the changelog of exactly this build, which lists the CVE.",
+                "An installed Ubuntu package below the fixed version leads to an upgrade proposal that names this version; the fixed version is no longer without a verdict for these advisories where the existing rules allow one.",
+                "Results for Debian, official PHP images, Alpine and hosts without PHP stay the same as before, shown by a dogfood run with both executables, plus a real Ubuntu 24.04 container with an old and with the fixed PHP package.",
+                "CHANGELOG.md names the new rules in section 0.1.1 and its introduction is true again; README.md no longer says that the PHP ChangeLog dates 8.6.1 to 03 Dec 2026, because php.net has corrected it."
+            ],
+            "goal": "Give Ubuntu hosts verdicts for the 15 PHP advisories of 2026-12-17. The advisory list gets the fixed package versions from Ubuntu's security notice USN-9888-1 of 2026-12-21: noble php8.3 8.3.6-0ubuntu0.24.04.15, resolute php8.5 8.5.4-0ubuntu1.9 and stonking php8.5 8.5.9-0ubuntu2.5. This becomes part of release 0.1.1.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217333040466530/contract.json",
+                "sha256": "sha256:3a1ab84dba3a81d36d663aec4109b0acfd1ae957ea91e32a49f7c6ad0ad87a0d"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965217333040466530/contract.json",
+                "sha256": "sha256:3a1ab84dba3a81d36d663aec4109b0acfd1ae957ea91e32a49f7c6ad0ad87a0d"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-22T12:47:21+00:00",
+            "decided_by": "claude",
+            "decision": "no_durable_learning",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217333040466530:3a2f1e8182fa35dd",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/a8d5f7747d0bbb225257e91e42619084e63101727d45768e382ec91dec8ad082.json",
+                "sha256": "sha256:9bb237145e721273022e52f9383b600b0a7c8f300af3a59e70fc7558c29a86db"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:06b827ab7be575f52ed5502e6f7999af261482502b61156cfc71ac72e1f9472d",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:b551127f4200ad2a750908f813d1b7aa35a8eb177e6af58a9741a97534c590d1"
+            },
+            "stale_entries": [
+                {
+                    "path": "tests/Advisories/AdvisoryCatalogTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Advisories/AdvisoryEvaluatorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 2,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217333040466530:3a2f1e8182fa35dd",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "b51d01512e56b58e222ac061b826aa5c206f86291ad1badbdf66801b3353f2a5",
+            "compilation_id": "compilation.PRA-8965217333040466530.2026-12-22-123122.2509c700",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "406fc7828ad870dfc9a4b6e89add49f1899d578cd395afd427be557ebc24fa67",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217333040466530/meta.json",
+                "sha256": "sha256:eede78d7411dfaee7c366b376f53c201e7ac3827691da8b4e2e141447f5f2d63"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217333040466530/reviews/PRA-8965217333040466530.blindspots.json",
+                "sha256": "sha256:a3b653a941334d7af938a8d2be9c2713e20bc36fca90073299fc0e529d1a58fe"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "000092e3311c7c780a80589fd46cea64812ccddc",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-22-pra-8965217333040466530-r1-8e0dde45",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-22-pra-8965217333040466530-r1-8e0dde45/session.json",
+                "sha256": "sha256:891035e2aa9d112f153a33512c5a51ef0822426e2e2cc5172d59600ab25551b0"
+            },
+            "state": "done",
+            "task_id": "PRA-8965217333040466530"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:d2e5f2658eeebc335d10b3942ff13fd18897f94ac3dc3596b03ae6818b42ecbb",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965217333040466530:3a2f1e8182fa35dd",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965217333040466530/verification.json",
+                "sha256": "sha256:71938b76b107df0401bd89fcc1cb3eb33131854c6ad4b0488a3712010caa2863"
+            },
+            "source_session_id": "2026-12-22-pra-8965217333040466530-r1-8e0dde45",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965217333040466530:3a2f1e8182fa35dd",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965217333040466530"
+}

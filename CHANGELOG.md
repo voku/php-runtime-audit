@@ -9,13 +9,21 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+An early release. If you use 0.1.0 to audit Ubuntu 24.04, 26.04 or 26.10, also as a container image, update this tool and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. For every other audited system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used, so updating this tool is optional there.
+
+The list has the same 34 advisories as 0.1.0, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
 - `REPORT.md` says how recent the advisory list of the audit is, that newer advisories and others that are not on the list were not checked, and where to get the latest release for a new inventory. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, or if a fact or an observation cannot be read, the report says that it is unknown (PRA-8965221663919605825, PRA-8965220694367968689).
+- Ubuntu's fixed builds for the 15 advisories of 2026-12-17 (USN-9888-1): php8.3 `8.3.6-0ubuntu0.24.04.15` for 24.04 (noble), php8.5 `8.5.4-0ubuntu1.9` for 26.04 (resolute) and php8.5 `8.5.9-0ubuntu2.5` for 26.10 (stonking), each from the changelog of that build. Ubuntu 22.04 has a fixed package too (php8.1 `8.1.2-1ubuntu2.30`), but the audit has no rule for that release yet, so Ubuntu's own PHP package gets no verdict there (PRA-8965217333040466530).
 
 ### Fixed
 
 - The download commands in the README check only the files they download, so an older file of a release in the same folder no longer stops them (PRA-8965221663919605825).
+- The README commands for the PHAR and the source now also work with the PHP 8.5 packages of Ubuntu 26.04 and 26.10: they pass `-d register_argc_argv=1` to `inventory`. The executables never needed it (PRA-8965218581318258990).
 
 ## [0.1.0] - 2026-12-22
 

@@ -1076,36 +1076,48 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertStringContainsString('runtime version is unknown', $assessment['CVE-2026-109618']['rationale']);
     }
 
-    public function test_noble_packages_are_ordered_against_the_sourced_ubuntu_november_builds(): void
+    public function test_noble_packages_are_ordered_against_the_sourced_ubuntu_builds(): void
     {
-        $changelog = 'https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog';
         $inventory = $this->collectInventory('ubuntu-apache');
-        $patched = $inventory;
-        foreach ($patched['packages'] as $index => $package) {
+        foreach ($inventory['packages'] as $package) {
             self::assertSame('8.3.6-0ubuntu0.24.04.13', $package['version']);
-            $patched['packages'][$index]['version'] = '8.3.6-0ubuntu0.24.04.14';
         }
+        // The first builds whose changelog lists the CVE: .14 fixed the November advisories, .15 (USN-9888-1) the December ones.
+        $sources = [
+            'CVE-2026-126714' => ['8.3.6-0ubuntu0.24.04.14', '2026-11-19'],
+            'CVE-2026-151113' => ['8.3.6-0ubuntu0.24.04.15', '2026-12-17'],
+        ];
+        $expectations = [
+            '8.3.6-0ubuntu0.24.04.13' => ['CVE-2026-126714' => 'potentially_affected', 'CVE-2026-151113' => 'potentially_affected'],
+            '8.3.6-0ubuntu0.24.04.14' => ['CVE-2026-126714' => 'verified_fixed', 'CVE-2026-151113' => 'potentially_affected'],
+            '8.3.6-0ubuntu0.24.04.15' => ['CVE-2026-126714' => 'verified_fixed', 'CVE-2026-151113' => 'verified_fixed'],
+        ];
 
-        foreach (['8.3.6-0ubuntu0.24.04.13' => [$inventory, 'potentially_affected'], '8.3.6-0ubuntu0.24.04.14' => [$patched, 'verified_fixed']] as $build => [$candidate, $expected]) {
-            [, $evaluation] = $this->evaluateInventory($candidate);
-            $packageAssessments = static fn(string $cve): array => array_values(array_filter(
-                $evaluation['assessments'],
-                static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
-                    && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
-            ));
-
-            // php8.3-cli and libapache2-mod-php8.3 are both ordered against the first build whose changelog lists the CVE.
-            $november = $packageAssessments('CVE-2026-126714');
-            self::assertCount(2, $november, $build);
-            foreach ($november as $assessment) {
-                self::assertSame($expected, $assessment['patch_status'], $build);
-                self::assertStringContainsString('Source: ' . $changelog . ' (revision 2026-11-19;', $assessment['rationale'], $build);
+        foreach ($expectations as $build => $expected) {
+            $candidate = $inventory;
+            foreach ($candidate['packages'] as $index => $package) {
+                $candidate['packages'][$index]['version'] = $build;
             }
+            [, $evaluation] = $this->evaluateInventory($candidate);
 
-            // Ubuntu has published no fixed build for the 2026-12-17 advisories yet, so they stay unknown on either build.
-            foreach ($packageAssessments('CVE-2026-151113') as $assessment) {
-                self::assertSame('unknown', $assessment['patch_status'], $build);
-                self::assertStringStartsWith('No exact vendor fixed-version rule matches', $assessment['rationale'], $build);
+            foreach ($expected as $cve => $patchStatus) {
+                $assessments = array_values(array_filter(
+                    $evaluation['assessments'],
+                    static fn(array $assessment): bool => str_starts_with($assessment['subject_id'], 'package-')
+                        && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':'),
+                ));
+                [$fixed, $revision] = $sources[$cve];
+
+                // php8.3-cli and libapache2-mod-php8.3 are both ordered against the build, citing its changelog.
+                self::assertCount(2, $assessments, $build . ' ' . $cve);
+                foreach ($assessments as $assessment) {
+                    self::assertSame($patchStatus, $assessment['patch_status'], $build . ' ' . $cve);
+                    self::assertStringContainsString(
+                        'Source: https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_' . $fixed . '/changelog (revision ' . $revision . ';',
+                        $assessment['rationale'],
+                        $build . ' ' . $cve,
+                    );
+                }
             }
         }
     }
