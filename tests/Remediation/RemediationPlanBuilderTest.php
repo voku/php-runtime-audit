@@ -1627,6 +1627,7 @@ final class RemediationPlanBuilderTest extends TestCase
             $markdown,
         );
         self::assertStringContainsString(sprintf('| No runtime subject was identified on this host. | 0 | 0 | %d | 0 |', count($catalog->advisories)), $markdown);
+        self::assertStringContainsString('**Advisory list:** as of ' . $catalog->asOf . '. Newer advisories were not checked.', $markdown);
     }
 
     public function test_a_php_binary_that_hangs_is_named_in_the_report_end_to_end(): void

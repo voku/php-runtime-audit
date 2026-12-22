@@ -7,8 +7,8 @@
         "The README download commands succeed with older release files in the same folder and still stop when a downloaded file is missing or damaged; the README status and milestone text need no edit for the next release."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-22T11:21:28+00:00",
+    "approved_by": "voku",
     "base_commit": "7981bcffed1f93aa851129e530c625c6ac66b6d3",
     "behavior_anchors": [],
     "created_at": "2026-12-22T11:17:37+00:00",
@@ -38,10 +38,10 @@
         "README.md",
         "CHANGELOG.md"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-8965221663919605825",
-    "updated_at": "2026-12-22T11:17:37+00:00",
+    "updated_at": "2026-12-22T11:21:28+00:00",
     "validation": [
         "composer test",
         "composer analyse",

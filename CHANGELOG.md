@@ -9,6 +9,14 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Added
+
+- `REPORT.md` says how recent the advisory list of the audit is, that newer advisories were not checked, and where to get the latest release. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, the report says that it is unknown (PRA-8965221663919605825).
+
+### Fixed
+
+- The download commands in the README check only the files they download, so an older file of a release in the same folder no longer stops them (PRA-8965221663919605825).
+
 ## [0.1.0] - 2026-12-22
 
 The first release, and an early one. It checks Linux servers for the 34 PHP security advisories from October to 2026-12-17 that the README lists, not for older ones; what it cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.

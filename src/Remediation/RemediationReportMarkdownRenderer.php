@@ -16,6 +16,7 @@ use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
  */
 final class RemediationReportMarkdownRenderer
 {
+    private const LATEST_RELEASE_URL = 'https://github.com/voku/php-runtime-audit/releases/latest';
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
 
@@ -43,6 +44,12 @@ final class RemediationReportMarkdownRenderer
             '',
             sprintf('Generated: %s', SafeText::markdown($plan->generatedAt)),
             sprintf('Distribution: %s', $plan->distribution !== null ? SafeText::markdown($plan->distribution) : '_unknown_'),
+            '',
+            sprintf(
+                '**Advisory list:** %s. Newer advisories were not checked. A newer release may know them: %s',
+                $plan->advisoriesAsOf !== null ? 'as of ' . SafeText::markdown($plan->advisoriesAsOf) : 'date unknown',
+                self::LATEST_RELEASE_URL,
+            ),
             '',
             '**This report proposes reviewable changes only. Nothing in it has been applied. Every action requires explicit human approval before execution, and this tool never runs, restarts, installs, or modifies anything on your behalf.**',
             '',

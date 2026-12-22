@@ -115,7 +115,42 @@ final class RemediationPlanBuilder
             is_string($distribution) ? SafeText::plain($distribution, 64) : null,
             $actions,
             $warnings,
+            self::advisoriesAsOf($facts, $duplicateFactIds),
         );
+    }
+
+    /**
+     * The date of the advisory list the audit used. It never falls back to the catalog loaded here,
+     * which may be newer; every place in the report that states the date has to agree.
+     *
+     * @phpstan-param list<ReportFact> $facts
+     * @param array<string, true> $duplicateFactIds
+     */
+    private static function advisoriesAsOf(array $facts, array $duplicateFactIds): ?string
+    {
+        $asOf = null;
+        foreach ($facts as $fact) {
+            if (!str_starts_with($fact['key'], 'advisory.')) {
+                continue;
+            }
+            if (str_ends_with($fact['key'], '.as_of')) {
+                $date = $fact['value'];
+            } elseif (is_array($fact['value']) && array_key_exists('as_of', $fact['value'])) {
+                $date = $fact['value']['as_of'];
+            } else {
+                continue;
+            }
+            if (!is_string($date)
+                || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $date, $parts) !== 1
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
+                || ($asOf !== null && $date !== $asOf)
+                || isset($duplicateFactIds[$fact['fact_id']])) {
+                return null;
+            }
+            $asOf = $date;
+        }
+
+        return $asOf;
     }
 
     /**
