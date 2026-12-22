@@ -1,0 +1,56 @@
+{
+    "acceptance_criteria": [
+        "inventory, report, evidence and profile each print a usage text on stdout and exit 0 with --help, without reading stdin, in the source, the PHAR and the executable; each text shows the command of that variant.",
+        "Other wrong arguments keep their exit code 2, and evidence keeps its JSON error output.",
+        "composer test fails on PHP deprecations, notices and warnings, and passes on PHP 8.3 and 8.5.",
+        "A rebuild that fails before the end leaves the old executable and license file untouched.",
+        "Both workflows check the help text of all four commands; README and CHANGELOG are updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "3107ff18b2d268b117b3d645ea52b1e0bf7883b2",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T07:43:51+00:00",
+    "goal": "Tidy up the standalone executable after its first release to main. Every command's --help works and shows the command the user really typed: ./php-runtime-audit in the executable, php php-runtime-audit.phar in the PHAR, php bin/... in the source. The README says who can start the workflow and what to do on a noexec mount. The tests fail on PHP deprecations and notices, so a newer built-in PHP cannot break the audit unnoticed. A local rebuild replaces the executable and its license file only after both are complete. The unused include in main.c is removed.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No decision or change about the name php-runtime-audit and the PHP license; that stays with the maintainer.",
+        "No change to verdicts, advisory rules, the JSON report, the remediation plan or REPORT.md, and no newer built-in PHP version.",
+        "No release, tag or automatic PHP update."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/CommandLine.php",
+        "src/Evidence/EvidenceCli.php",
+        "bin/php-runtime-audit",
+        "bin/php-runtime-audit-inventory",
+        "bin/php-runtime-audit-report",
+        "tools/build-phar.php",
+        "tools/standalone/main.c",
+        "tools/build-standalone.sh",
+        "composer.json",
+        ".github/workflows/build-phar.yml",
+        ".github/workflows/build-standalone.yml",
+        "tests/CommandLineTest.php",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965223908995044811",
+    "updated_at": "2026-12-22T07:43:51+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tools/build-standalone.sh"
+    ]
+}
