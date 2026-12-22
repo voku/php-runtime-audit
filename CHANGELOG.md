@@ -9,6 +9,10 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+An early release with one visible change: each report now says how recent the list of PHP security advisories is that the audit used. The list is the same as in 0.1.0: the 34 advisories from October to 2026-12-17 that the README lists, not older ones. Verdicts and recommendations are unchanged, and what the audit cannot verify stays `unknown`. The README explains the first steps.
+
 ### Added
 
 - `REPORT.md` says how recent the advisory list of the audit is, that newer advisories and others that are not on the list were not checked, and where to get the latest release for a new inventory. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, or if a fact or an observation cannot be read, the report says that it is unknown (PRA-8965221663919605825, PRA-8965220694367968689).
