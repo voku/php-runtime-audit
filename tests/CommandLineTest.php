@@ -12,32 +12,37 @@ final class CommandLineTest extends TestCase
     /** @return iterable<string, array{string, list<string>, string|null, non-empty-string}> */
     public static function helpProvider(): iterable
     {
-        yield 'inventory' => ['php-runtime-audit-inventory', [], null, 'Usage: php bin/php-runtime-audit-inventory [--fixture '];
-        yield 'report' => ['php-runtime-audit-report', [], null, 'Usage: php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report [--report '];
-        yield 'evidence' => ['php-runtime-audit-evidence', [], null, 'Usage: php bin/php-runtime-audit-evidence validate '];
-        yield 'profile' => ['php-runtime-audit', [], null, 'Usage: php bin/php-runtime-audit < '];
-        yield 'packaged inventory' => ['php-runtime-audit-inventory', [], './audit', 'Usage: ./audit inventory [--fixture '];
-        yield 'packaged report' => ['php-runtime-audit-report', [], './audit', 'Usage: ./audit inventory | ./audit report [--report '];
-        yield 'packaged evidence' => ['php-runtime-audit-evidence', [], './audit', 'Usage: ./audit evidence validate '];
-        yield 'packaged profile' => ['php-runtime-audit', [], './audit', 'Usage: ./audit profile < '];
-        yield 'inventory option value' => ['php-runtime-audit-inventory', ['--fixture'], null, 'Usage: php bin/php-runtime-audit-inventory '];
-        yield 'report option value' => ['php-runtime-audit-report', ['--report'], null, 'Usage: php bin/php-runtime-audit-inventory | '];
-        yield 'evidence file' => ['php-runtime-audit-evidence', ['validate'], null, 'Usage: php bin/php-runtime-audit-evidence '];
-        yield 'after an unknown argument' => ['php-runtime-audit', ['--unknown'], null, 'Usage: php bin/php-runtime-audit '];
+        yield 'inventory' => ['php-runtime-audit-inventory', ['--help'], null, 'Usage: php bin/php-runtime-audit-inventory [--fixture '];
+        yield 'report' => ['php-runtime-audit-report', ['--help'], null, 'Usage: php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report [--report '];
+        yield 'evidence' => ['php-runtime-audit-evidence', ['--help'], null, 'Usage: php bin/php-runtime-audit-evidence validate '];
+        yield 'profile' => ['php-runtime-audit', ['--help'], null, 'Usage: php bin/php-runtime-audit < '];
+        yield 'packaged inventory' => ['php-runtime-audit-inventory', ['--help'], './audit', 'Usage: ./audit inventory [--fixture '];
+        yield 'packaged report' => ['php-runtime-audit-report', ['--help'], './audit', 'Usage: ./audit inventory | ./audit report [--report '];
+        yield 'packaged evidence' => ['php-runtime-audit-evidence', ['--help'], './audit', 'Usage: ./audit evidence validate '];
+        yield 'packaged profile' => ['php-runtime-audit', ['--help'], './audit', 'Usage: ./audit profile < '];
+        yield 'inventory option value' => ['php-runtime-audit-inventory', ['--fixture', '--help'], null, 'Usage: php bin/php-runtime-audit-inventory '];
+        yield 'report option value' => ['php-runtime-audit-report', ['--report', '--help'], null, 'Usage: php bin/php-runtime-audit-inventory | '];
+        yield 'evidence file' => ['php-runtime-audit-evidence', ['validate', '--help'], null, 'Usage: php bin/php-runtime-audit-evidence '];
+        yield 'before another argument' => ['php-runtime-audit-report', ['--help', '--unknown'], null, 'Usage: php bin/php-runtime-audit-inventory | '];
+        yield 'short inventory' => ['php-runtime-audit-inventory', ['-h'], null, 'Usage: php bin/php-runtime-audit-inventory '];
+        yield 'short report' => ['php-runtime-audit-report', ['--report', '-h'], null, 'Usage: php bin/php-runtime-audit-inventory | '];
+        yield 'short evidence' => ['php-runtime-audit-evidence', ['-h', 'validate'], null, 'Usage: php bin/php-runtime-audit-evidence '];
+        yield 'short profile' => ['php-runtime-audit', ['--unknown', '-h'], null, 'Usage: php bin/php-runtime-audit '];
+        yield 'after an unknown argument' => ['php-runtime-audit', ['--unknown', '--help'], null, 'Usage: php bin/php-runtime-audit '];
     }
 
     /**
-     * @param list<string> $argumentsBefore
+     * @param list<string> $arguments
      * @param non-empty-string $usage
      */
     #[DataProvider('helpProvider')]
-    public function test_help_shows_the_command_to_type_without_reading_stdin(string $script, array $argumentsBefore, ?string $program, string $usage): void
+    public function test_help_shows_the_command_to_type_without_reading_stdin(string $script, array $arguments, ?string $program, string $usage): void
     {
         $prepend = tempnam(sys_get_temp_dir(), 'command-line-test-');
         self::assertIsString($prepend);
         try {
             file_put_contents($prepend, $program === null ? '' : "<?php define('PHP_RUNTIME_AUDIT_PROGRAM', '$program');");
-            $result = $this->runWithOpenStdin(['-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, ...$argumentsBefore, '--help']);
+            $result = $this->runWithOpenStdin(['-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, ...$arguments]);
         } finally {
             unlink($prepend);
         }
@@ -46,6 +51,7 @@ final class CommandLineTest extends TestCase
         self::assertSame(0, $result['exit']);
         self::assertStringStartsWith($usage, $result['stdout']);
         self::assertFileDoesNotExist(dirname(__DIR__) . '/--help');
+        self::assertFileDoesNotExist(dirname(__DIR__) . '/-h');
     }
 
     public function test_profile_rejects_unknown_arguments_without_reading_stdin(): void

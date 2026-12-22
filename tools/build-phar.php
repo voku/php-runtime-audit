@@ -196,11 +196,12 @@ $commands = [
     'profile' => 'php-runtime-audit',
 ];
 $command = $argv[1] ?? 'inventory';
-if ($command === '--help' || $command === '-h') {
-    fwrite(STDOUT, 'Usage: ' . PHP_RUNTIME_AUDIT_PROGRAM . " [inventory|report|evidence|profile] [arguments]\n");
-    exit(0);
-}
 if (!is_string($command) || !array_key_exists($command, $commands)) {
+    // The commands answer --help and -h themselves; see src/CommandLine.php.
+    if (array_intersect(['--help', '-h'], $argv) !== []) {
+        fwrite(STDOUT, 'Usage: ' . PHP_RUNTIME_AUDIT_PROGRAM . " [inventory|report|evidence|profile] [arguments]\n");
+        exit(0);
+    }
     fwrite(STDERR, "Unknown command. Use --help to list inventory, report, evidence, and profile.\n");
     exit(2);
 }

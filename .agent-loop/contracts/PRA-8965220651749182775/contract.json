@@ -1,0 +1,48 @@
+{
+    "acceptance_criteria": [
+        "With the PHAR and the standalone executable, --help or -h anywhere in the arguments prints a usage text on stdout and exits 0: the text of the command if the first argument is a command name, otherwise the general one.",
+        "For inventory, report, evidence and profile, -h behaves like --help in any position, does not read stdin and writes no file, on PHP 8.3 and on PHP 8.5 with its default settings.",
+        "Without --help or -h, all outputs and exit codes stay the same; an unknown command still exits 2 with its message on stderr.",
+        "Tests cover -h and a help option followed by another argument; both build workflows check the general help after an unknown argument."
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-22T08:43:49+00:00",
+    "approved_by": "voku",
+    "base_commit": "97346c3e02912144046fa0839b335033843c6fc0",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T08:40:29+00:00",
+    "goal": "Finish the help rule. The PHAR and the standalone executable also show their general help when --help or -h comes after an unknown first word, instead of the error Unknown command. -h does the same as --help in all four commands; today it works only without a command. The evidence command uses the shared argument code instead of its own copy. A test covers --help followed by another argument. CHANGELOG.md lists the stricter profile arguments under Changed.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No decision or change about the name php-runtime-audit and the PHP license; that stays with the maintainer and gets its own card.",
+        "The register_argc_argv guard in inventory stays as it is.",
+        "No change to audit results, JSON output, REPORT.md or the way the PHAR and the executable are built."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/CommandLine.php",
+        "bin/php-runtime-audit-evidence",
+        "tools/build-phar.php",
+        "tests/CommandLineTest.php",
+        ".github/workflows/build-phar.yml",
+        ".github/workflows/build-standalone.yml",
+        "CHANGELOG.md"
+    ],
+    "status": "approved",
+    "tags": [],
+    "task_id": "PRA-8965220651749182775",
+    "updated_at": "2026-12-22T08:43:49+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tools/build-standalone.sh /tmp/php-runtime-audit-verify"
+    ]
+}

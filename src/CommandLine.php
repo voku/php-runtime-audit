@@ -16,13 +16,13 @@ final class CommandLine
     }
 
     /**
-     * --help wins in any position, so it is never taken for the value of another option.
+     * --help or -h wins in any position, so it is never taken for the value of another option.
      *
      * @param list<string> $arguments
      */
     public static function asksForHelp(array $arguments): bool
     {
-        return in_array('--help', $arguments, true);
+        return array_intersect(['--help', '-h'], $arguments) !== [];
     }
 
     /** @param 'inventory'|'report'|'evidence'|'profile' $command */

@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "97346c3e02912144046fa0839b335033843c6fc0",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T08:43:49+00:00",
+    "reference": "execution-evidence:sha256:9c7f0b483e80c807f73d7c1b2eed33592ef4305c4914b9e1461fcfb952af6dd5",
+    "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+    "schema_version": "1.0",
+    "source_digest": "sha256:4bf1163c753fd6d1500cad5fa410650bd6c784bd8268a5b2dada11995dee5bdd",
+    "source_reference": "workspace-file:.github/workflows/build-phar.yml",
+    "stage_id": "investigate",
+    "task_id": "PRA-8965220651749182775"
+}

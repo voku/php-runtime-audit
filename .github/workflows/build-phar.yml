@@ -57,6 +57,7 @@ jobs:
         run: |
           phar="$RUNNER_TEMP/php-runtime-audit.phar"
           php "$phar" --help
+          php "$phar" --unknown -h | grep -F 'Usage: php php-runtime-audit.phar [inventory'
           php "$phar" > "$RUNNER_TEMP/default-inventory.json"
           php -r '$report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); if (!is_array($report["records"] ?? null) || !array_is_list($report["records"])) { fwrite(STDERR, "Default PHAR inventory returned an invalid report.\n"); exit(1); }' "$RUNNER_TEMP/default-inventory.json"
           for command in inventory report evidence profile; do
