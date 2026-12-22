@@ -26,7 +26,7 @@ final class AdvisoryCatalogTest extends TestCase
             self::assertSame($expected, $advisories[$cve]['fixed_upstream']);
             self::assertSame('2026-11-19', $advisories[$cve]['revision']);
             self::assertStringStartsWith('https://github.com/php/php-src/security/advisories/GHSA-', $advisories[$cve]['source_url']);
-            // Vendor backports are sourced individually: for November Ubuntu's and Debian's are encoded so far.
+            // Vendor backports are sourced individually: Ubuntu's and Debian's are encoded so far.
             self::assertVendorRules(self::UBUNTU_NOVEMBER, self::DEBIAN_NOVEMBER, $advisories[$cve]);
         }
         // October advisories keep their own revisions and thresholds.
@@ -42,6 +42,13 @@ final class AdvisoryCatalogTest extends TestCase
         'noble' => ['8.3.6-0ubuntu0.24.04.14', '2026-11-19'],
         'resolute' => ['8.5.4-0ubuntu1.6', '2026-11-19'],
         'stonking' => ['8.5.9-0ubuntu2.2', '2026-11-19'],
+    ];
+
+    /** As for November; the changelog of each build lists all 15 CVEs, published through USN-9888-1 on 2026-12-21. */
+    private const UBUNTU_DECEMBER = [
+        'noble' => ['8.3.6-0ubuntu0.24.04.15', '2026-12-17'],
+        'resolute' => ['8.5.4-0ubuntu1.9', '2026-12-17'],
+        'stonking' => ['8.5.9-0ubuntu2.5', '2026-12-17'],
     ];
 
     /**
@@ -168,9 +175,9 @@ final class AdvisoryCatalogTest extends TestCase
         self::assertSame('2026-12-17', $advisory['revision']);
         // Every supported branch, 8.6 included: the ChangeLog lists the fix in each release.
         self::assertSame(['8.2' => '8.2.37', '8.3' => '8.3.38', '8.4' => '8.4.29', '8.5' => '8.5.14', '8.6' => '8.6.1'], $advisory['fixed_upstream']);
-        // No mitigation is sourced for the December advisories yet, and of the vendor backports only Debian's.
+        // No mitigation is sourced for the December advisories yet.
         self::assertSame([], $advisory['mitigations']);
-        self::assertVendorRules([], self::DEBIAN_DECEMBER, $advisory);
+        self::assertVendorRules(self::UBUNTU_DECEMBER, self::DEBIAN_DECEMBER, $advisory);
     }
 
     public function test_bundled_catalog_appends_every_2026_12_17_advisory_once_in_changelog_order(): void
