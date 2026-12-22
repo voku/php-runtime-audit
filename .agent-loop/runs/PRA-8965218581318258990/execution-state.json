@@ -1,11 +1,88 @@
 {
     "attention": null,
-    "candidate_revision": "afcd8b269c48f9568cb1c55a4065b9e71b85fa01",
+    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
     "contract_revision": 2,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-22T12:56:23+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:56:23+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:fc433767822252f0c18813f49646e8304d27962e29278af2fe617022092554d1",
+                    "execution-evidence:sha256:0629f8d02305cc0bd6489b86f61d70b38dbb7a0247259829a65dcee6b6715c2e"
+                ],
+                "candidate_revision": "afcd8b269c48f9568cb1c55a4065b9e71b85fa01",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:fc433767822252f0c18813f49646e8304d27962e29278af2fe617022092554d1",
+                    "execution-evidence:sha256:0629f8d02305cc0bd6489b86f61d70b38dbb7a0247259829a65dcee6b6715c2e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "afcd8b269c48f9568cb1c55a4065b9e71b85fa01",
+                "context_id": "rel-investigate",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:53b83cf8",
+                "summary": "Section 0.1.1 exists; the Ubuntu 22.04 sentence is too broad; the PHAR inventory stops with the PHP 8.5 packages of Ubuntu unless -d register_argc_argv=1 is passed.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:56:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:56:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:23deb64f4b01ff731c341627cf5b0eee61ed056ec138898ec1510ab6cc39c533",
+                    "execution-evidence:sha256:ed7c2bed38987fca375692aab640567806b45324d257e723ce1b72a18cdc3336"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:23deb64f4b01ff731c341627cf5b0eee61ed056ec138898ec1510ab6cc39c533",
+                    "execution-evidence:sha256:ed7c2bed38987fca375692aab640567806b45324d257e723ce1b72a18cdc3336"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "context_id": "rel-build",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:e6fdb5ad",
+                "summary": "Changelog sentence made exact, README and changelog name the option for the inventory command on Ubuntu 26.04 and 26.10; tests, analysis and format pass; release check accepts 0.1.1 only.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
