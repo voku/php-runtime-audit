@@ -1,8 +1,8 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+    "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
     "contract_revision": 2,
-    "current_attempt": 1,
+    "current_attempt": 2,
     "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
     "history": [
@@ -78,6 +78,82 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:e6fdb5ad",
                 "summary": "Changelog sentence made exact, README and changelog name the option for the inventory command on Ubuntu 26.04 and 26.10; tests, analysis and format pass; release check accepts 0.1.1 only.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:58:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:58:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:686d275683421aeae9a66a79bfee1c504b63946a530b56329e3ef9c86e80f1f0",
+                    "execution-evidence:sha256:41566429c39c5120193603f1f1c0f9a6df7f264d04a3d8b0a03c9ae012571dac"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:686d275683421aeae9a66a79bfee1c504b63946a530b56329e3ef9c86e80f1f0",
+                    "execution-evidence:sha256:41566429c39c5120193603f1f1c0f9a6df7f264d04a3d8b0a03c9ae012571dac"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:52194dc7a1cb1cbdd15ba2937319fb524bd93928",
+                "context_id": "rel-correctness-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:59e4b9c2",
+                "summary": "All statements are true and nothing blocks. Taken up from both reviews: the README commands themselves fail with Ubuntu's PHP 8.5, also from source, and the changelog does not say that updating is optional on other systems.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T12:59:06+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T12:59:06+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:47c42765e686c43bcfc16c07469c65998280274a0ff11de6b54882c0f26ed45a",
+                    "execution-evidence:sha256:f23c4781c4852b61d14fcbddf35b924dde835a7a23c74fac105b78ca8b10477d"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:47c42765e686c43bcfc16c07469c65998280274a0ff11de6b54882c0f26ed45a",
+                    "execution-evidence:sha256:f23c4781c4852b61d14fcbddf35b924dde835a7a23c74fac105b78ca8b10477d"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:9c4737cea0f855693a34eda7aa1b3c3c1f05a461",
+                "context_id": "rel-build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:df664aeb",
+                "summary": "The README commands for the PHAR and the source pass the option and work as written on Ubuntu 24.04, 26.04, 26.10 and Debian 12; the changelog says that updating is optional on other systems; 695 tests, analysis and format pass.",
                 "task_id": "PRA-8965218581318258990",
                 "validation_references": []
             }
