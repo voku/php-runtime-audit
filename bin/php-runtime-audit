@@ -7,6 +7,7 @@ use voku\PhpRuntimeAudit\AuditProfiles\AuditFacts;
 use voku\PhpRuntimeAudit\AuditProfiles\AuditIntent;
 use voku\PhpRuntimeAudit\AuditProfiles\AuditProfileSelector;
 use voku\PhpRuntimeAudit\AuditProfiles\ProfileContextBuilder;
+use voku\PhpRuntimeAudit\CommandLine;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -71,6 +72,14 @@ function assertJsonObjectKeysAreUnique(string $json): void
             array_pop($contexts);
         }
     }
+}
+
+$arguments = $_SERVER['argv'] ?? [];
+if (is_array($arguments) && in_array('--help', $arguments, true)) {
+    fwrite(STDOUT, 'Usage: ' . CommandLine::command('profile') . " < request.json\n"
+        . "Reads a JSON object with an intent (runtime-patch, configuration, incident-triage, or source-review)\n"
+        . "and optional facts on stdin, and prints the audit profiles to read next as JSON to stdout.\n");
+    exit(0);
 }
 
 try {

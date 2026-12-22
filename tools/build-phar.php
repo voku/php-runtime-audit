@@ -184,6 +184,11 @@ if (!isset($argv, $argc) || !is_array($argv) || $argc !== count($argv)) {
     exit(2);
 }
 
+// tools/standalone/main.c defines PHP_RUNTIME_AUDIT_STANDALONE.
+define(
+    'PHP_RUNTIME_AUDIT_PROGRAM',
+    defined('PHP_RUNTIME_AUDIT_STANDALONE') ? './php-runtime-audit' : 'php php-runtime-audit.phar',
+);
 $commands = [
     'inventory' => 'php-runtime-audit-inventory',
     'report' => 'php-runtime-audit-report',
@@ -192,9 +197,7 @@ $commands = [
 ];
 $command = $argv[1] ?? 'inventory';
 if ($command === '--help' || $command === '-h') {
-    // tools/standalone/main.c defines the constant.
-    $program = defined('PHP_RUNTIME_AUDIT_STANDALONE') ? './php-runtime-audit' : 'php php-runtime-audit.phar';
-    fwrite(STDOUT, "Usage: $program [inventory|report|evidence|profile] [arguments]\n");
+    fwrite(STDOUT, 'Usage: ' . PHP_RUNTIME_AUDIT_PROGRAM . " [inventory|report|evidence|profile] [arguments]\n");
     exit(0);
 }
 if (!is_string($command) || !array_key_exists($command, $commands)) {

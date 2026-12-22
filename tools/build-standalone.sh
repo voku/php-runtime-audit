@@ -7,6 +7,8 @@
 # Needs: PHP 8.2+ with Composer (to build the PHAR), a C compiler, make, musl-tools, curl and xz.
 #
 # The executable contains this PHP, so raise the version and rebuild when PHP publishes security fixes.
+# Any PHP message, deprecations included, ends a run with exit status 255; composer test and the
+# "Build standalone executable" workflow must pass with the new version.
 # Take the checksum of the .tar.xz file from https://www.php.net/releases/.
 set -euo pipefail
 
@@ -30,9 +32,13 @@ output_directory=$(cd "$(dirname "$output")" && pwd) || fail 'the output directo
 output=$output_directory/$(basename "$output")
 [ ! -d "$output" ] || fail 'the output path is a directory.'
 licenses=$output.licenses.txt
+[ ! -d "$licenses" ] || fail 'the path of the license file is a directory.'
 
 build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT
+# On the file system of the output, so that finished files can be moved into place.
+staging=$(mktemp -d "$output_directory/.php-runtime-audit.XXXXXX") || fail 'the output directory is not writable.'
+trap 'rm -rf -- "$build" "$staging"' EXIT
 
 echo "Downloading PHP $php_version..."
 curl --fail --silent --show-error --location --proto '=https' --retry 3 \
@@ -99,6 +105,9 @@ fi
     done
 } >"$build/licenses.txt"
 
-install -m 0755 "$build/php-runtime-audit" "$output"
-install -m 0644 "$build/licenses.txt" "$licenses"
+# Both files are complete before either replaces an older one.
+install -m 0755 "$build/php-runtime-audit" "$staging/executable"
+install -m 0644 "$build/licenses.txt" "$staging/licenses"
+mv -f "$staging/licenses" "$licenses"
+mv -f "$staging/executable" "$output"
 echo "Built $output ($(stat -c %s "$output") bytes, $(uname -m), PHP $php_version) and $licenses."

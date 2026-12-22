@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
+use voku\PhpRuntimeAudit\CommandLine;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
 
@@ -12,8 +13,10 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 function usage(): string
 {
-    return "Usage: php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report [--report <path>]\n"
-        . "Reads a runtime audit report (as produced by php bin/php-runtime-audit-inventory) on stdin\n"
+    $inventory = CommandLine::command('inventory');
+
+    return "Usage: $inventory | " . CommandLine::command('report') . " [--report <path>]\n"
+        . "Reads a runtime audit report (as produced by $inventory) on stdin\n"
         . "and writes a remediation plan as JSON to stdout. This never executes, restarts, installs,\n"
         . "or modifies anything; every proposal requires explicit human approval and review.\n";
 }
