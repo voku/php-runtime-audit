@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
     "contract_revision": 1,
-    "current_attempt": 1,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 2,
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
     "history": [
         {
@@ -100,6 +100,56 @@
                 "stage_id": "build",
                 "submission_id": "submission:build:1:f26dbd8b",
                 "summary": "Release workflow, --version, README, CHANGELOG 0.1.0. Tested locally: version check with good and bad input, both executables and the PHAR, file collection, draft step with a stand-in for gh, README commands against a local copy.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:42:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:42:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e71e9aa4071f8abd5e41c948fabf92697673522a635f667e38b31554c3933e44",
+                    "execution-evidence:sha256:3294e90541a4ff7b79828d06a72d6b92d32ee0ca2cbc2346bd579cb1155a99d3",
+                    "execution-evidence:sha256:18ef9a772c2079ddbb8ae918e12718b0380c495923ef05d0c0bc1a45edef808f",
+                    "execution-evidence:sha256:e8f03c7d7f356ad8fe84711c12cab26aee67b1173cde9bb7f0f418eafd00f8e2",
+                    "execution-evidence:sha256:e9be1d85f809d0e0b7bdb16dff0be858d4db597f5a1dfec2c5272dae36917daf",
+                    "execution-evidence:sha256:1b77f67b9568566ba45543893c5c101e9d43961461cc8ecbb1a68900d6c64f82",
+                    "execution-evidence:sha256:bd26565e55212792e7af39c4a541213e344cb5adaaf00a4a4ea7a02a34a80c3b",
+                    "execution-evidence:sha256:f65b6d33700d32f25a9fe11584af47b5b4f42b8c7f29fbb0ffd59ba7db01ff2f"
+                ],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e71e9aa4071f8abd5e41c948fabf92697673522a635f667e38b31554c3933e44",
+                    "execution-evidence:sha256:3294e90541a4ff7b79828d06a72d6b92d32ee0ca2cbc2346bd579cb1155a99d3",
+                    "execution-evidence:sha256:18ef9a772c2079ddbb8ae918e12718b0380c495923ef05d0c0bc1a45edef808f",
+                    "execution-evidence:sha256:e8f03c7d7f356ad8fe84711c12cab26aee67b1173cde9bb7f0f418eafd00f8e2",
+                    "execution-evidence:sha256:e9be1d85f809d0e0b7bdb16dff0be858d4db597f5a1dfec2c5272dae36917daf",
+                    "execution-evidence:sha256:1b77f67b9568566ba45543893c5c101e9d43961461cc8ecbb1a68900d6c64f82",
+                    "execution-evidence:sha256:bd26565e55212792e7af39c4a541213e344cb5adaaf00a4a4ea7a02a34a80c3b",
+                    "execution-evidence:sha256:f65b6d33700d32f25a9fe11584af47b5b4f42b8c7f29fbb0ffd59ba7db01ff2f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+                "context_id": "correctness-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:5dc1db29",
+                "summary": "Both independent reviews found no blocking defect. Their optional findings on the public release text, the README download commands, unpinned build actions and unreleased changelog entries are fixed before the release, so the task goes back to build.",
                 "task_id": "PRA-8965215942046166330",
                 "validation_references": []
             }

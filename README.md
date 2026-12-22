@@ -27,16 +27,16 @@ See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full ro
 The audited server needs no PHP: `runtime-audit` is one static Linux executable with its own PHP inside. Download it from the [latest release](https://github.com/voku/php-runtime-audit/releases/latest) (on ARM servers, use `arm64` instead of `x86_64`):
 
 ```bash
-curl -fL --remote-name-all \
+curl -fL --fail-early --remote-name-all \
   https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit-linux-x86_64 \
   https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit.licenses.txt \
-  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-mv runtime-audit-linux-x86_64 runtime-audit
-chmod +x runtime-audit
+  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS &&
+  sha256sum --check --ignore-missing SHA256SUMS &&
+  mv runtime-audit-linux-x86_64 runtime-audit &&
+  chmod +x runtime-audit
 ```
 
-The checksum shows that the download is complete. To check also that GitHub built the file from this repository, use the [GitHub CLI](https://cli.github.com/): `gh attestation verify runtime-audit --repo voku/php-runtime-audit`.
+The checksum shows that the download is complete. To check also that GitHub built the file from this repository, use the [GitHub CLI](https://cli.github.com/) (after `gh auth login`): `gh attestation verify runtime-audit --repo voku/php-runtime-audit`.
 
 Copy it to the server and run:
 
@@ -48,7 +48,7 @@ Copy it to the server and run:
 ./runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
-The executable ignores the server's `php.ini` and writes no temporary files. `runtime-audit.licenses.txt` has the license texts of the bundled software; if you pass the executable on, include it. `./runtime-audit --version` shows the version, the commit and the built-in PHP version. The built-in PHP needs security updates too, and only a new build brings them, so use the latest release. To build the executable yourself, run `bash tools/build-standalone.sh`, which pins the PHP version and its checksum. Builds of `main` between releases are artifacts of the [Build standalone executable workflow](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml), kept for 30 days.
+The executable ignores the server's `php.ini` and writes no temporary files. `runtime-audit.licenses.txt` has the license texts of the bundled software; if you pass the executable on, include it. `./runtime-audit --version` shows the version, the commit and the built-in PHP version. Only a new build brings new advisories and security updates of the built-in PHP, so use the latest release. To build the executable yourself, run `bash tools/build-standalone.sh`, which pins the PHP version and its checksum. Builds of `main` between releases are artifacts of the [Build standalone executable workflow](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml), kept for 30 days.
 
 If the shell says "Permission denied" although the file is executable, its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
@@ -88,10 +88,10 @@ Each report includes the OS identity, separate CLI and web-worker versions, pack
 Each release also has a self-contained `php-runtime-audit.phar`:
 
 ```bash
-curl -fL --remote-name-all \
+curl -fL --fail-early --remote-name-all \
   https://github.com/voku/php-runtime-audit/releases/latest/download/php-runtime-audit.phar \
-  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
+  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS &&
+  sha256sum --check --ignore-missing SHA256SUMS
 ```
 
 The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):

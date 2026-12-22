@@ -1,7 +1,9 @@
 name: Release
 
-# Started by hand on main after CHANGELOG.md has a section for the version. It only creates a draft:
-# the maintainer checks and publishes it, and publishing creates the tag.
+# 1. Merge a CHANGELOG.md with a section for the version and the day of the release, and wait until main is green.
+# 2. Start this workflow by hand on main. It only creates a draft. After a failed run, delete an incomplete draft.
+# 3. Check the draft and publish it, which creates the tag. Do not mark it as a pre-release: the README downloads
+#    /releases/latest, and GitHub leaves pre-releases out there.
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +11,11 @@ on:
         description: 'Newest version in CHANGELOG.md, for example 0.1.0'
         required: true
         type: string
-  # Everything except the attestation and the draft, to test changes of this file.
+  # Everything except the attestation and the draft, to test changes of the three workflows.
   pull_request:
     paths:
+      - '.github/workflows/build-phar.yml'
+      - '.github/workflows/build-standalone.yml'
       - '.github/workflows/release.yml'
 
 permissions:
@@ -49,10 +53,15 @@ jobs:
             [ "$status" != 0 ] || fail "The tag v$version already exists."
             # 2 means that there is no such tag; anything else means that the question was not answered.
             [ "$status" = 2 ] || fail 'The existing tags could not be read.'
+            if awk 'index($0, "## ") == 1 { inside = $0 == "## [Unreleased]"; next } inside' CHANGELOG.md | grep '[^[:space:]]'; then
+              fail "Move these entries from Unreleased to a version first, because the release would contain them."
+            fi
           fi
           awk -v heading="## [$version] " \
             'index($0, "## ") == 1 { inside = index($0, heading) == 1; next } inside' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md" || fail "The section $version in CHANGELOG.md is empty."
+          # Files of a pull request must not look like the release.
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || version=0.0.0
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

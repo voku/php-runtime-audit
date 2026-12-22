@@ -11,7 +11,7 @@ for current delivery gates).
 
 ## [0.1.0] - 2026-12-22
 
-The first release, and an early one. It audits Linux servers for the PHP security advisories up to 2026-12-17; what it cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+The first release, and an early one. It checks Linux servers for the 34 PHP security advisories from October to 2026-12-17 that the README lists, not for older ones; what it cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
 
 ### Added
 
@@ -41,7 +41,7 @@ The first release, and an early one. It audits Linux servers for the PHP securit
 
 ### Changed
 
-- The product is now called *Runtime Audit for PHP*. The PHP License suggests this style ("Foo for PHP" instead of "PHP Foo"), and the standalone executable contains PHP. The executable is called `runtime-audit`, its download `runtime-audit-linux-<arch>-<commit>`. The repository, the Composer package, the PHAR and the commands in `bin/` keep their names. Error messages of `inventory`, `report` and `profile` now start with the command to type, for example `./runtime-audit inventory: ` (PRA-8965218938972430116).
+- The product is now called *Runtime Audit for PHP*. The PHP License suggests this style ("Foo for PHP" instead of "PHP Foo"), and the standalone executable contains PHP. The executable is called `runtime-audit`, its download `runtime-audit-linux-<arch>`. The repository, the Composer package, the PHAR and the commands in `bin/` keep their names. Error messages of `inventory`, `report` and `profile` now start with the command to type, for example `./runtime-audit inventory: ` (PRA-8965218938972430116).
 - `profile` rejects unknown arguments, including a lone `-` or `--`, with exit status 2 instead of ignoring them; it still reads the request from stdin (PRA-8965217563303887426).
 
 ### Fixed
