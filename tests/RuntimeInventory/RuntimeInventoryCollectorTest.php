@@ -185,9 +185,36 @@ final class RuntimeInventoryCollectorTest extends TestCase
         $discoveredProbe = DiscoveredPhpCommand::fromPath('/usr/bin/php5.3', 'cli')->argv()[3];
 
         self::assertSame($fixedProbe, $discoveredProbe);
-        self::assertStringContainsString('json_encode(array(', $fixedProbe);
-        self::assertStringNotContainsString('[', $fixedProbe);
-        self::assertStringNotContainsString(']', $fixedProbe);
+        $code = array_column(\PhpToken::tokenize('<?php ' . $fixedProbe), 'text');
+        self::assertNotContains('[', $code, 'short array syntax needs PHP 5.4');
+        self::assertNotContains(']', $code);
+    }
+
+    public function test_the_cli_version_probe_works_without_the_json_extension(): void
+    {
+        $probe = ProcessCommand::PhpUsrBin->argv()[3];
+        $jsonEncode = 'echo json_encode(array("version" => PHP_VERSION, "sapi" => PHP_SAPI, "extensions" => get_loaded_extensions()));';
+        $withoutJson = '-d disable_functions=json_encode';
+
+        self::assertNotSame(0, self::runPhp($withoutJson, $jsonEncode)[0], 'json_encode() is really missing');
+        [$exitCode, $output] = self::runPhp($withoutJson, $probe);
+
+        self::assertSame(0, $exitCode);
+        $data = json_decode($output, true, 8, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertSame(PHP_VERSION, $data['version']);
+        self::assertSame('cli', $data['sapi']);
+        self::assertIsArray($data['extensions']);
+        self::assertContains('Core', $data['extensions']);
+        self::assertSame(self::runPhp('', $jsonEncode), [$exitCode, $output], 'the same bytes as json_encode()');
+    }
+
+    /** @return array{int, string} */
+    private static function runPhp(string $options, string $code): array
+    {
+        exec(escapeshellarg(PHP_BINARY) . ' -n ' . $options . ' -r ' . escapeshellarg($code) . ' 2>/dev/null', $output, $exitCode);
+
+        return [$exitCode, implode("\n", $output)];
     }
 
     public function test_safe_fixed_php_symlink_is_probed_when_no_versioned_command_exists(): void

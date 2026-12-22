@@ -9,8 +9,6 @@ use InvalidArgumentException;
 /** A strict path discovered under one of the collector's bounded runtime directories. */
 final readonly class DiscoveredPhpCommand implements ProcessCommandSpec
 {
-    private const VERSION_PROBE = 'echo json_encode(array("version" => PHP_VERSION, "sapi" => PHP_SAPI, "extensions" => get_loaded_extensions()));';
-
     private function __construct(private string $path, private string $kind) {}
 
     public static function fromPath(string $path, string $kind): self
@@ -63,7 +61,7 @@ final readonly class DiscoveredPhpCommand implements ProcessCommandSpec
     public function argv(): array
     {
         return $this->kind === 'cli'
-            ? [$this->path, '-n', '-r', self::VERSION_PROBE]
+            ? [$this->path, '-n', '-r', ProcessCommand::VERSION_PROBE]
             : [$this->path, '-n', '-v'];
     }
 

@@ -1,0 +1,181 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-21T23:49:33+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965223956398745523",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "41ea9533a9e1e7f64735582aad4874c152d9ab3c49ed79b40cf9af3c66f53eb1",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965223956398745523.md",
+                "sha256": "sha256:41ea9533a9e1e7f64735582aad4874c152d9ab3c49ed79b40cf9af3c66f53eb1"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A unit test runs the real check with json_encode() disabled and gets the correct version, SAPI and extensions; it fails with the old code.",
+                "With json available the output is byte-identical to the old check; output that is not valid JSON still leaves the version unknown.",
+                "The check stays parseable on PHP 5.3 (no short array syntax) and exists once, used by the fixed and the discovered PHP commands.",
+                "In a Debian 11 container the CLI /usr/bin/php7.4 is listed as PHP 7.4.33 and the exit-code-255 warning is gone.",
+                "Dogfood: all 13 targets are unchanged apart from timestamps and process ids; CHANGELOG updated."
+            ],
+            "goal": "The audit reads the version, SAPI and loaded extensions of PHP builds whose json extension is a separate module, such as PHP 7.4 from Debian 11. Today the version check calls json_encode() with the PHP configuration switched off, where such builds do not have it: the check exits 255, the CLI is missing from the report's subjects and a warning says that PHP could not be run. The check prints the same JSON without json_encode() and is defined once instead of twice.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965223956398745523/contract.json",
+                "sha256": "sha256:270624a587f71761cd072769b2a729218ae45fddb4e3334cd7eb0b5377e42dfe"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-21T23:55:29+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/08f8870077424fe4426344c459980c34991a719f4030750cec2adf498d4e1748.json",
+                "sha256": "sha256:6cf89eca65590f8badd54d0d0e6d0c465101e0fee81166b17775580250c4cf26"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:b768d75556259c892d5eaa97739efa8e9b38a9ac88aa7cac78a3f988b9f3598d",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:121cbb9ae2639703a173c74829edacd239242361900951f561522a559bd2fa49"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/RuntimeInventory/DiscoveredPhpCommand.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/ProcessCommand.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 3,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "2f0b60aab546451f7f9802dd555b8242b12223e0f2283841065852a3a8a1b2c7",
+            "compilation_id": "compilation.PRA-8965223956398745523.2026-12-21-234933.bdf29c13",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "cc33d399b8f4490a99a8b5511d954925979eda28f659bb3af69790e17d092f6c",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965223956398745523/meta.json",
+                "sha256": "sha256:37c0cdb9adfa1604f524c316e044c1fedbb6bdff0d094c95190556484afe36fa"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965223956398745523/reviews/PRA-8965223956398745523.blindspots.json",
+                "sha256": "sha256:6547110cb76ee0d0f665600d2a62932ae6f13c2170da747387a9a4d1fdcd92b1"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "68c231e030676d8f6131db1b3e98ec1bcf892b86",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-21-pra-8965223956398745523-r1-434a95b1",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-21-pra-8965223956398745523-r1-434a95b1/session.json",
+                "sha256": "sha256:0470d4e18c90cd49cff0a8c60254b6fc7b9e837eaf23b0013e8d455f79a12557"
+            },
+            "state": "done",
+            "task_id": "PRA-8965223956398745523"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:c8257d1f55e1f89eafa892e919e4db71a5ff332bc8d1eac96815ed956f5fa5df",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965223956398745523/verification.json",
+                "sha256": "sha256:54413982a98638c7dc7d7a276f90e9a70ee13d9e84f5a01f0e406c779a0489d7"
+            },
+            "source_session_id": "2026-12-21-pra-8965223956398745523-r1-434a95b1",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965223956398745523:c105636a64b0d39c",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965223956398745523"
+}
