@@ -1,5 +1,5 @@
 /*
- * The standalone php-runtime-audit executable: a static PHP (embed SAPI) that runs the PHAR it
+ * The standalone runtime-audit executable: a static PHP (embed SAPI) that runs the PHAR it
  * contains. It reads no php.ini and writes no temporary files. Built by tools/build-standalone.sh.
  */
 #include <sapi/embed/php_embed.h>
@@ -8,7 +8,7 @@
 #include <string.h>
 
 /* PHP recognises a PHAR by ".phar" in its path. Nobody can create a file or symlink in /proc. */
-#define EMBEDDED_PHAR_PATH "/proc/php-runtime-audit.phar"
+#define EMBEDDED_PHAR_PATH "/proc/runtime-audit.phar"
 
 __asm__(
     ".pushsection .rodata\n"
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
     php_embed_module.php_ini_ignore = 1;
     php_embed_module.ub_write = write_php_message;
     if (php_embed_init(argc, argv) == FAILURE) {
-        fputs("php-runtime-audit: the built-in PHP could not be started\n", stderr);
+        fputs("runtime-audit: the built-in PHP could not be started\n", stderr);
         return 1;
     }
 
@@ -84,7 +84,7 @@ int main(int argc, char **argv)
             "define('STDERR', @fopen('php://stderr', 'w'));"
             "define('PHP_RUNTIME_AUDIT_STANDALONE', true);",
             NULL,
-            "php-runtime-audit startup"
+            "runtime-audit startup"
         );
         zend_stream_init_filename(&script, EMBEDDED_PHAR_PATH);
         script.primary_script = 1;

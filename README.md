@@ -1,4 +1,4 @@
-# PHP Runtime Audit
+# Runtime Audit for PHP
 
 **Find out which PHP code is *actually* running on your server — not what the package manager says is installed.**
 
@@ -9,7 +9,7 @@
 
 > **Status:** early, local-first CLI. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
 
-A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **PHP Runtime Audit** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
+A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **Runtime Audit for PHP** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
 
 ## Why
 
@@ -24,29 +24,29 @@ See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full ro
 
 ## Quick start
 
-The audited server needs no PHP: `php-runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
+The audited server needs no PHP: `runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
 
 ```bash
 gh run download RUN_ID \
   --repo voku/php-runtime-audit \
-  --name php-runtime-audit-linux-x86_64-COMMIT_SHA \
-  --dir php-runtime-audit-linux
-cd php-runtime-audit-linux
-sha256sum --check php-runtime-audit.sha256
-chmod +x php-runtime-audit
+  --name runtime-audit-linux-x86_64-COMMIT_SHA \
+  --dir runtime-audit-linux
+cd runtime-audit-linux
+sha256sum --check runtime-audit.sha256
+chmod +x runtime-audit
 ```
 
 Copy it to the server and run:
 
 ```bash
 # Collect evidence from the running host (read-only, no network access)
-./php-runtime-audit inventory > runtime-report.json
+./runtime-audit inventory > runtime-report.json
 
 # Turn that report into a reviewable, human-approved remediation plan
-./php-runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
+./runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
-The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, build the executable yourself with `bash tools/build-standalone.sh`, or start the workflow by hand if you have write access to this repository (or your fork).
+The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. If you pass the executable on, include `runtime-audit.licenses.txt`. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, build the executable yourself with `bash tools/build-standalone.sh`, or start the workflow by hand if you have write access to this repository (or your fork).
 
 If the shell says "Permission denied" although the file is executable, its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
@@ -65,16 +65,16 @@ To audit an existing deployment, run the audit as root on its host with util-lin
 
 ```bash
 docker run --rm --network none --security-opt no-new-privileges \
-  -v "$PWD/php-runtime-audit:/opt/php-runtime-audit:ro" IMAGE \
-  /opt/php-runtime-audit inventory > runtime-report.json
+  -v "$PWD/runtime-audit:/opt/runtime-audit:ro" IMAGE \
+  /opt/runtime-audit inventory > runtime-report.json
 ```
 
 To audit the PHP-FPM workers of an image, start FPM in that disposable container before the audit, and add `--cap-add SYS_PTRACE`:
 
 ```bash
 docker run --rm --network none --security-opt no-new-privileges --cap-add SYS_PTRACE \
-  -v "$PWD/php-runtime-audit:/opt/php-runtime-audit:ro" IMAGE \
-  sh -c 'php-fpm -D && sleep 1 && /opt/php-runtime-audit inventory' > runtime-report.json
+  -v "$PWD/runtime-audit:/opt/runtime-audit:ro" IMAGE \
+  sh -c 'php-fpm -D && sleep 1 && /opt/runtime-audit inventory' > runtime-report.json
 ```
 
 Once FPM drops privileges to its pool user, the kernel no longer lets the audit read a pool worker's `/proc` `exe`, `ns/mnt` and `root` links without that capability, so those workers stay `version unknown`, and `REPORT.md` warns about it (`runtime.workers`). The capability also permits tracing every other process in the container; the audit uses it only to read the workers' `/proc` entries. Add it only to such a disposable, network-less audit container, never to a live one that serves requests. If FPM runs on the host itself, running the audit there as root has the same effect; for FPM that runs in a container, audit a disposable copy of its image as above, because from the host its workers are in another mount namespace and stay `version unknown`.

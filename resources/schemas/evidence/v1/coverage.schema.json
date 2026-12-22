@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:voku:php-runtime-audit:evidence:v1:coverage",
-  "title": "PHP Runtime Audit Coverage v1",
+  "title": "Runtime Audit for PHP: Coverage v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["record_type", "schema_version", "record_id", "recorded_at", "entries"],

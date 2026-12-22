@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:voku:php-runtime-audit:evidence:v1:assessment",
-  "title": "PHP Runtime Audit Assessment v1",
+  "title": "Runtime Audit for PHP: Assessment v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["record_type", "schema_version", "record_id", "subject_id", "assessed_at", "verdict", "patch_status", "patch_evidence_ids", "compromise_evidence", "rationale"],

@@ -72,6 +72,6 @@ try {
         }
     }
 } catch (Throwable $exception) {
-    fwrite(STDERR, 'php-runtime-audit-report: ' . $exception->getMessage() . "\n");
+    fwrite(STDERR, CommandLine::command('report') . ': ' . $exception->getMessage() . "\n");
     exit(2);
 }

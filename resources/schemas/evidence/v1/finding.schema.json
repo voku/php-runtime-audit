@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:voku:php-runtime-audit:evidence:v1:finding",
-  "title": "PHP Runtime Audit Finding v1",
+  "title": "Runtime Audit for PHP: Finding v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["record_type", "schema_version", "finding_id", "subject_id", "created_at", "status", "kind", "material", "title", "observed_impact", "evidence_ids", "independent_verification"],

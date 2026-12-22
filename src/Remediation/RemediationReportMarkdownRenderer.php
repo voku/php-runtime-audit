@@ -39,7 +39,7 @@ final class RemediationReportMarkdownRenderer
     public function render(RemediationPlan $plan): string
     {
         $lines = [
-            '# PHP Runtime Audit remediation report',
+            '# Runtime Audit for PHP: remediation report',
             '',
             sprintf('Generated: %s', SafeText::markdown($plan->generatedAt)),
             sprintf('Distribution: %s', $plan->distribution !== null ? SafeText::markdown($plan->distribution) : '_unknown_'),

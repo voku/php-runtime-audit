@@ -38,14 +38,7 @@ final class CommandLineTest extends TestCase
     #[DataProvider('helpProvider')]
     public function test_help_shows_the_command_to_type_without_reading_stdin(string $script, array $arguments, ?string $program, string $usage): void
     {
-        $prepend = tempnam(sys_get_temp_dir(), 'command-line-test-');
-        self::assertIsString($prepend);
-        try {
-            file_put_contents($prepend, $program === null ? '' : "<?php define('PHP_RUNTIME_AUDIT_PROGRAM', '$program');");
-            $result = $this->runWithOpenStdin(['-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, ...$arguments]);
-        } finally {
-            unlink($prepend);
-        }
+        $result = $this->runCommand($script, $arguments, $program);
 
         self::assertSame('', $result['stderr']);
         self::assertSame(0, $result['exit']);
@@ -54,13 +47,45 @@ final class CommandLineTest extends TestCase
         self::assertFileDoesNotExist(dirname(__DIR__) . '/-h');
     }
 
-    public function test_profile_rejects_unknown_arguments_without_reading_stdin(): void
+    /** @return iterable<string, array{string, string|null, non-empty-string}> */
+    public static function unknownArgumentProvider(): iterable
     {
-        $result = $this->runWithOpenStdin(['bin/php-runtime-audit', '--unknown']);
+        yield 'inventory' => ['php-runtime-audit-inventory', null, 'php bin/php-runtime-audit-inventory: '];
+        yield 'report' => ['php-runtime-audit-report', null, 'php bin/php-runtime-audit-report: '];
+        yield 'profile' => ['php-runtime-audit', null, 'php bin/php-runtime-audit: '];
+        yield 'packaged inventory' => ['php-runtime-audit-inventory', './audit', './audit inventory: '];
+        yield 'packaged report' => ['php-runtime-audit-report', './audit', './audit report: '];
+        yield 'packaged profile' => ['php-runtime-audit', './audit', './audit profile: '];
+    }
+
+    /** @param non-empty-string $prefix */
+    #[DataProvider('unknownArgumentProvider')]
+    public function test_unknown_arguments_are_rejected_without_reading_stdin(string $script, ?string $program, string $prefix): void
+    {
+        // PHP 8.5 reports register_argc_argv as off, which stops inventory before it checks its arguments.
+        $result = $this->runCommand($script, ['--unknown'], $program, ['-d', 'register_argc_argv=1']);
 
         self::assertSame(2, $result['exit']);
         self::assertSame('', $result['stdout']);
-        self::assertStringContainsString('Unsupported command-line argument', $result['stderr']);
+        self::assertStringStartsWith($prefix . 'Unsupported ', $result['stderr']);
+    }
+
+    /**
+     * @param list<string> $arguments
+     * @param list<string> $phpOptions
+     * @return array{stdout: string, stderr: string, exit: int}
+     */
+    private function runCommand(string $script, array $arguments, ?string $program, array $phpOptions = []): array
+    {
+        $prepend = tempnam(sys_get_temp_dir(), 'command-line-test-');
+        self::assertIsString($prepend);
+        try {
+            file_put_contents($prepend, $program === null ? '' : "<?php define('PHP_RUNTIME_AUDIT_PROGRAM', '$program');");
+
+            return $this->runWithOpenStdin([...$phpOptions, '-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, ...$arguments]);
+        } finally {
+            unlink($prepend);
+        }
     }
 
     /**
