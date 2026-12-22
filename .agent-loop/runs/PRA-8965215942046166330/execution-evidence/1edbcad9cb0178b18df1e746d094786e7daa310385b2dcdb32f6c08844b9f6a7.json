@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T09:43:37+00:00",
+    "reference": "execution-evidence:sha256:1edbcad9cb0178b18df1e746d094786e7daa310385b2dcdb32f6c08844b9f6a7",
+    "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+    "schema_version": "1.0",
+    "source_digest": "sha256:5e574602cee95921d6d91a7538fbadbeb237a859f5b1073a6a99e8db1adad29f",
+    "source_reference": "workspace-file:.github/workflows/build-phar.yml",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-8965215942046166330"
+}

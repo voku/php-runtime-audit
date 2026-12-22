@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T09:38:43+00:00",
+    "reference": "execution-evidence:sha256:07c4f8d5ee23b3f3c6f252689c38bc62aeb4eadf14d8f15398121750f536ad58",
+    "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+    "schema_version": "1.0",
+    "source_digest": "sha256:aaa7870a9b8428733b57ab6a14cc4939388f97c519be4bb86b9d03c951188f32",
+    "source_reference": "workspace-file:.github/workflows/build-standalone.yml",
+    "stage_id": "build",
+    "task_id": "PRA-8965215942046166330"
+}

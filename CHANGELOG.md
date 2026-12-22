@@ -3,14 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-There are no tagged releases yet — the project is still on its way to the
+Releases before 1.0 are early releases: the project is still on its way to the
 Local MVP (see [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
-for current delivery gates). Entries below track notable merges to `main`.
+for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+The first release, and an early one. It checks Linux servers for the 34 PHP security advisories from October to 2026-12-17 that the README lists, not for older ones; what it cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
+- The first release with permanent downloads: both executables, the PHAR, the license texts and SHA-256 checksums, with a signed GitHub attestation of the commit and workflow they were built from. `--version` shows the version and commit of the PHAR and the executable, and the executable's built-in PHP version (PRA-8965215942046166330).
 - `-h` does the same as `--help` for all four commands, and the PHAR and the standalone executable show their general help also after an unknown first argument (PRA-8965220651749182775).
 - `--help` works in any position for all four commands, also on PHP 8.5: `report --report --help` no longer writes a file named `--help` (PRA-8965217563303887426).
 - `--help` works for all four commands (`inventory`, `report`, `evidence`, `profile`) and shows the command to type for the source, the PHAR or the standalone executable. `evidence --help` used to be a JSON error, and `profile --help` waited for input. `composer test` now also fails on PHP deprecations and notices, and a rebuild of the executable replaces the old files only when it is complete (PRA-8965223908995044811).
@@ -36,7 +41,7 @@ for current delivery gates). Entries below track notable merges to `main`.
 
 ### Changed
 
-- The product is now called *Runtime Audit for PHP*. The PHP License suggests this style ("Foo for PHP" instead of "PHP Foo"), and the standalone executable contains PHP. The executable is called `runtime-audit`, its download `runtime-audit-linux-<arch>-<commit>`. The repository, the Composer package, the PHAR and the commands in `bin/` keep their names. Error messages of `inventory`, `report` and `profile` now start with the command to type, for example `./runtime-audit inventory: ` (PRA-8965218938972430116).
+- The product is now called *Runtime Audit for PHP*. The PHP License suggests this style ("Foo for PHP" instead of "PHP Foo"), and the standalone executable contains PHP. The executable is called `runtime-audit`, its download `runtime-audit-linux-<arch>`. The repository, the Composer package, the PHAR and the commands in `bin/` keep their names. Error messages of `inventory`, `report` and `profile` now start with the command to type, for example `./runtime-audit inventory: ` (PRA-8965218938972430116).
 - `profile` rejects unknown arguments, including a lone `-` or `--`, with exit status 2 instead of ignoring them; it still reads the request from stdin (PRA-8965217563303887426).
 
 ### Fixed

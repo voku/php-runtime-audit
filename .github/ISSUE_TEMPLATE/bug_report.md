@@ -16,8 +16,8 @@ instead of this template — see [`SECURITY.md`](../../SECURITY.md).
 
 ## Environment
 
-- Runtime Audit for PHP version/commit:
-- PHP version used to **run** the tool:
+- Output of `./runtime-audit --version` or `php php-runtime-audit.phar --version` (from source: the commit):
+- PHP version used to **run** the tool (not needed for `./runtime-audit`):
 - Target host's PHP version/SAPI (CLI, FPM, Apache mod_php):
 - Target host's distribution (Debian/Ubuntu/RHEL-family/Alpine/other):
 

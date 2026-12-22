@@ -128,6 +128,15 @@ try {
         buildFailure('The PHAR output path must be a regular file path, not a symlink or directory.');
     }
 
+    $commit = getenv('PHP_RUNTIME_AUDIT_BUILD_SHA') ?: 'local';
+    if (preg_match('/^(?:[0-9a-f]{40}|local)$/D', $commit) !== 1) {
+        buildFailure('PHP_RUNTIME_AUDIT_BUILD_SHA must be a full commit ID.');
+    }
+    $version = getenv('PHP_RUNTIME_AUDIT_VERSION') ?: '(development build)';
+    if (preg_match('/^(?:\d+\.\d+\.\d+|\(development build\))$/D', $version) !== 1) {
+        buildFailure('PHP_RUNTIME_AUDIT_VERSION must look like 0.1.0.');
+    }
+
     $files = [];
     collectDirectory($projectRoot, 'src', 'src', $files);
     collectDirectory($projectRoot, 'resources', 'resources', $files);
@@ -162,7 +171,7 @@ try {
         $phar->startBuffering();
         $phar->setSignatureAlgorithm(Phar::SHA256);
         $phar->setMetadata([
-            'build_commit' => getenv('PHP_RUNTIME_AUDIT_BUILD_SHA') ?: 'local',
+            'build_commit' => $commit,
             'package' => 'voku/php-runtime-audit',
         ]);
 
@@ -200,6 +209,14 @@ if (!is_string($command) || !array_key_exists($command, $commands)) {
     // The commands answer --help and -h themselves; see src/CommandLine.php.
     if (array_intersect(['--help', '-h'], $argv) !== []) {
         fwrite(STDOUT, 'Usage: ' . PHP_RUNTIME_AUDIT_PROGRAM . " [inventory|report|evidence|profile] [arguments]\n");
+        fwrite(STDOUT, '       ' . PHP_RUNTIME_AUDIT_PROGRAM . " --version\n");
+        exit(0);
+    }
+    if ($command === '--version' && $argc === 2) {
+        fwrite(STDOUT, "Runtime Audit for PHP @version@\nCommit: @commit@\n");
+        if (defined('PHP_RUNTIME_AUDIT_STANDALONE')) {
+            fwrite(STDOUT, 'Built-in PHP: ' . PHP_VERSION . "\n");
+        }
         exit(0);
     }
     fwrite(STDERR, "Unknown command. Use --help to list inventory, report, evidence, and profile.\n");
@@ -216,7 +233,7 @@ $GLOBALS['argc'] = $argc;
 require 'phar://php-runtime-audit.phar/' . $argv[0];
 __HALT_COMPILER();
 STUB;
-        $phar->setStub($stub);
+        $phar->setStub(strtr($stub, ['@version@' => $version, '@commit@' => $commit]));
         $phar->stopBuffering();
         unset($phar);
 

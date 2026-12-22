@@ -26,6 +26,11 @@ on:
       - 'README.md'
       - '.github/workflows/build-phar.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version of a release build; empty for a development build'
+        type: string
 
 permissions:
   contents: read
@@ -35,11 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up PHP and Composer
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.2'
           tools: composer:v2
@@ -51,7 +56,15 @@ jobs:
       - name: Build PHAR
         env:
           PHP_RUNTIME_AUDIT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PHP_RUNTIME_AUDIT_VERSION: ${{ inputs.version }}
         run: php -d phar.readonly=0 tools/build-phar.php "$RUNNER_TEMP/php-runtime-audit.phar"
+      - name: Check the version it shows
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          printf 'Runtime Audit for PHP %s\nCommit: %s\n' "${VERSION:-(development build)}" "$COMMIT" > "$RUNNER_TEMP/version.txt"
+          php "$RUNNER_TEMP/php-runtime-audit.phar" --version | diff "$RUNNER_TEMP/version.txt" -
       - name: Smoke-test PHAR commands and bundled resources
         shell: bash
         run: |
@@ -77,7 +90,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: sha256sum php-runtime-audit.phar > php-runtime-audit.phar.sha256
       - name: Upload PHAR workflow artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: php-runtime-audit-phar-${{ github.event.pull_request.head.sha || github.sha }}
           path: |

@@ -1,0 +1,50 @@
+{
+    "acceptance_criteria": [
+        "The workflow release.yml can be started only by hand on main, takes the version, stops if it is not the newest version in CHANGELOG.md or if its tag already exists, and has write permission only in the job that creates the draft.",
+        "The draft contains runtime-audit-linux-x86_64, runtime-audit-linux-arm64, php-runtime-audit.phar, runtime-audit.licenses.txt and SHA256SUMS, all from one commit and after the existing build checks passed; pull requests that change the workflow run everything except the attestation and the draft.",
+        "The option --version prints the product name, the version or the words development build, and the commit, for the PHAR and the executable; the executable also names its built-in PHP version.",
+        "The README download commands use the permanent addresses of the latest release, check the checksum and match the file names in the draft; the README says that 0.1.0 is an early release and how to verify the attestation.",
+        "CHANGELOG.md has a dated section 0.1.0 and an empty Unreleased section, and the issue template asks for the output of --version."
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-22T09:33:08+00:00",
+    "approved_by": "voku",
+    "base_commit": "c5e532302fa007aa1275a3186d5088ab2ff0dd9b",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T09:32:14+00:00",
+    "goal": "Prepare the first official release 0.1.0 of Runtime Audit for PHP. A release workflow that the maintainer starts by hand builds and checks both executables and the PHAR from main and creates a draft release with them, the license texts, SHA-256 checksums, a signed GitHub build attestation and the changelog text. The PHAR and the executable show their version with --version. README and CHANGELOG describe the release and its permanent downloads.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Nothing is published by this task: starting the workflow and publishing the draft, which creates the tag v0.1.0, stay with the maintainer.",
+        "No claim that the Local MVP or Public MVP gates in docs/IMPLEMENTATION_PLAN.md are complete; 0.1.0 is an early release.",
+        "No change to audit results, JSON output or REPORT.md, and no automatic releases."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        ".github/workflows/release.yml",
+        ".github/workflows/build-standalone.yml",
+        ".github/workflows/build-phar.yml",
+        "tools/build-phar.php",
+        "README.md",
+        "CHANGELOG.md",
+        "docs/IMPLEMENTATION_PLAN.md",
+        ".github/ISSUE_TEMPLATE/bug_report.md"
+    ],
+    "status": "approved",
+    "tags": [],
+    "task_id": "PRA-8965215942046166330",
+    "updated_at": "2026-12-22T09:33:08+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tools/build-standalone.sh /tmp/runtime-audit-verify"
+    ]
+}
