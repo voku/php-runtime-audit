@@ -7,7 +7,7 @@
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](composer.json)
 [![Code style](https://img.shields.io/badge/code%20style-PER--CS-blue.svg)](composer.json)
 
-> **Status:** early, local-first CLI. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
+> **Status:** early, local-first CLI; 0.1.0 is an early release. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
 
 A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **Runtime Audit for PHP** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
 
@@ -24,17 +24,19 @@ See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full ro
 
 ## Quick start
 
-The audited server needs no PHP: `runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
+The audited server needs no PHP: `runtime-audit` is one static Linux executable with its own PHP inside. Download it from the [latest release](https://github.com/voku/php-runtime-audit/releases/latest) (on ARM servers, use `arm64` instead of `x86_64`):
 
 ```bash
-gh run download RUN_ID \
-  --repo voku/php-runtime-audit \
-  --name runtime-audit-linux-x86_64-COMMIT_SHA \
-  --dir runtime-audit-linux
-cd runtime-audit-linux
-sha256sum --check runtime-audit.sha256
+curl -fL --remote-name-all \
+  https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit-linux-x86_64 \
+  https://github.com/voku/php-runtime-audit/releases/latest/download/runtime-audit.licenses.txt \
+  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+mv runtime-audit-linux-x86_64 runtime-audit
 chmod +x runtime-audit
 ```
+
+The checksum shows that the download is complete. To check also that GitHub built the file from this repository, use the [GitHub CLI](https://cli.github.com/): `gh attestation verify runtime-audit --repo voku/php-runtime-audit`.
 
 Copy it to the server and run:
 
@@ -46,7 +48,7 @@ Copy it to the server and run:
 ./runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
-The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. If you pass the executable on, include `runtime-audit.licenses.txt`. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, build the executable yourself with `bash tools/build-standalone.sh`, or start the workflow by hand if you have write access to this repository (or your fork).
+The executable ignores the server's `php.ini` and writes no temporary files. `runtime-audit.licenses.txt` has the license texts of the bundled software; if you pass the executable on, include it. `./runtime-audit --version` shows the version, the commit and the built-in PHP version. The built-in PHP needs security updates too, and only a new build brings them, so use the latest release. To build the executable yourself, run `bash tools/build-standalone.sh`, which pins the PHP version and its checksum. Builds of `main` between releases are artifacts of the [Build standalone executable workflow](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml), kept for 30 days.
 
 If the shell says "Permission denied" although the file is executable, its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
@@ -83,18 +85,16 @@ Each report includes the OS identity, separate CLI and web-worker versions, pack
 
 ### Use a prebuilt PHAR
 
-Each successful [Build PHAR workflow](https://github.com/voku/php-runtime-audit/actions/workflows/build-phar.yml) run uploads a self-contained `php-runtime-audit.phar` and its SHA-256 checksum. Choose a successful run for `main` and download its artifact using the run ID and commit SHA shown by GitHub Actions:
+Each release also has a self-contained `php-runtime-audit.phar`:
 
 ```bash
-gh run download RUN_ID \
-  --repo voku/php-runtime-audit \
-  --name php-runtime-audit-phar-COMMIT_SHA \
-  --dir php-runtime-audit-phar
-cd php-runtime-audit-phar
-sha256sum --check php-runtime-audit.phar.sha256
+curl -fL --remote-name-all \
+  https://github.com/voku/php-runtime-audit/releases/latest/download/php-runtime-audit.phar \
+  https://github.com/voku/php-runtime-audit/releases/latest/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-The artifact is retained for 30 days. To get a newer build, download the artifact from a later successful `main` run. The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):
+The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):
 
 ```bash
 # Collect evidence from the running host
@@ -166,7 +166,7 @@ Found a security issue in this tool itself? See [`SECURITY.md`](SECURITY.md) —
 
 ## Delivery milestones
 
-The **Local MVP** requires independently verified runtime/patch evidence and reviewable remediation instructions. The **Public MVP** adds documentation and reproducible, security-reviewed download bundles. Source analysis and incident forensics are separate follow-up slices. See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for current gates — this checkout does not claim a completed public release.
+The **Local MVP** requires independently verified runtime/patch evidence and reviewable remediation instructions. The **Public MVP** adds documentation and reproducible, security-reviewed download bundles. Source analysis and incident forensics are separate follow-up slices. See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for current gates — 0.1.0 is an early release and does not complete either of them.
 
 ## Testing against real disposable PHP workers
 

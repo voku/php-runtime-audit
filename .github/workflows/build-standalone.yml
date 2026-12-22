@@ -24,6 +24,11 @@ on:
       - 'tools/**'
       - '.github/workflows/build-standalone.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version of a release build; empty for a development build'
+        type: string
 
 permissions:
   contents: read
@@ -56,9 +61,19 @@ jobs:
       - name: Build the executable
         env:
           PHP_RUNTIME_AUDIT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PHP_RUNTIME_AUDIT_VERSION: ${{ inputs.version }}
         run: |
           mkdir "$RUNNER_TEMP/standalone"
           bash tools/build-standalone.sh "$RUNNER_TEMP/standalone/runtime-audit"
+      - name: Check the version it shows
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          php_version=$(sed -n 's/^php_version=//p' tools/build-standalone.sh)
+          printf 'Runtime Audit for PHP %s\nCommit: %s\nBuilt-in PHP: %s\n' \
+            "${VERSION:-(development build)}" "$COMMIT" "$php_version" > "$RUNNER_TEMP/version.txt"
+          "$RUNNER_TEMP/standalone/runtime-audit" --version | diff "$RUNNER_TEMP/version.txt" -
       - name: Build the PHAR to compare with
         run: |
           composer install --no-dev --no-interaction --prefer-dist --no-progress

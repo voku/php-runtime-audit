@@ -1,0 +1,144 @@
+name: Release
+
+# Started by hand on main after CHANGELOG.md has a section for the version. It only creates a draft:
+# the maintainer checks and publishes it, and publishing creates the tag.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Newest version in CHANGELOG.md, for example 0.1.0'
+        required: true
+        type: string
+  # Everything except the attestation and the draft, to test changes of this file.
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.pull_request.number || 'draft' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check the version and take its text from the changelog
+        id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+          version=$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$/\1/p' CHANGELOG.md | head -n 1)
+          [ -n "$version" ] || fail 'CHANGELOG.md has no section like "## [0.1.0] - 2026-12-22".'
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] || fail 'Start this workflow on main.'
+            [ "$REQUESTED_VERSION" = "$version" ] || fail "The newest version in CHANGELOG.md is $version."
+            status=0
+            git ls-remote --exit-code origin "refs/tags/v$version" || status=$?
+            [ "$status" != 0 ] || fail "The tag v$version already exists."
+            # 2 means that there is no such tag; anything else means that the question was not answered.
+            [ "$status" = 2 ] || fail 'The existing tags could not be read.'
+          fi
+          awk -v heading="## [$version] " \
+            'index($0, "## ") == 1 { inside = index($0, heading) == 1; next } inside' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md" || fail "The section $version in CHANGELOG.md is empty."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  standalone:
+    needs: check
+    uses: ./.github/workflows/build-standalone.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+
+  phar:
+    needs: check
+    uses: ./.github/workflows/build-phar.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+
+  files:
+    needs: [standalone, phar]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+      - name: Collect the release files
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir release
+          for arch in x86_64 arm64; do
+            (cd "built/runtime-audit-linux-$arch-$COMMIT" && sha256sum --check runtime-audit.sha256)
+            cp "built/runtime-audit-linux-$arch-$COMMIT/runtime-audit" "release/runtime-audit-linux-$arch"
+          done
+          # One license file is enough only as long as both builds bundle the same software.
+          cmp "built/runtime-audit-linux-x86_64-$COMMIT/runtime-audit.licenses.txt" \
+            "built/runtime-audit-linux-arm64-$COMMIT/runtime-audit.licenses.txt"
+          cp "built/runtime-audit-linux-x86_64-$COMMIT/runtime-audit.licenses.txt" release/
+          (cd "built/php-runtime-audit-phar-$COMMIT" && sha256sum --check php-runtime-audit.phar.sha256)
+          cp "built/php-runtime-audit-phar-$COMMIT/php-runtime-audit.phar" release/
+          cd release
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: release
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [check, files]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+      - name: Stop if the version already has a release or a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.check.outputs.version }}
+        run: |
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == env.TAG) | .html_url')
+          if [ -n "$existing" ]; then
+            echo "::error::$TAG already has a release or a draft: $existing. Delete an unpublished draft before a new run."
+            exit 1
+          fi
+      - name: Attest where and from which commit the files were built
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: release-files/SHA256SUMS
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.check.outputs.version }}
+        run: |
+          (cd release-files && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "Runtime Audit for PHP ${TAG#v}" --notes-file release-notes/release-notes.md release-files/*

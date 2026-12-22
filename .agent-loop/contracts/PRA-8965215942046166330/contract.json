@@ -7,8 +7,8 @@
         "CHANGELOG.md has a dated section 0.1.0 and an empty Unreleased section, and the issue template asks for the output of --version."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-22T09:33:08+00:00",
+    "approved_by": "voku",
     "base_commit": "c5e532302fa007aa1275a3186d5088ab2ff0dd9b",
     "behavior_anchors": [],
     "created_at": "2026-12-22T09:32:14+00:00",
@@ -37,10 +37,10 @@
         "docs/IMPLEMENTATION_PLAN.md",
         ".github/ISSUE_TEMPLATE/bug_report.md"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-8965215942046166330",
-    "updated_at": "2026-12-22T09:32:14+00:00",
+    "updated_at": "2026-12-22T09:33:08+00:00",
     "validation": [
         "composer test",
         "composer analyse",
