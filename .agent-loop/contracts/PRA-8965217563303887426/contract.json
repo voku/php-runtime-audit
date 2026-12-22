@@ -1,0 +1,48 @@
+{
+    "acceptance_criteria": [
+        "For inventory, report, evidence and profile, --help in any position prints the usage text on stdout, exits 0, does not read stdin and writes no file, on PHP 8.3 and on PHP 8.5 with its default settings.",
+        "profile with an unknown argument exits 2 with a message on stderr and does not wait for stdin; without arguments it works as before.",
+        "Without --help, wrong arguments keep their exit code 2, evidence keeps its JSON error output, and the register_argc_argv guard and its test are unchanged.",
+        "The help rule is covered by tests; CONTRIBUTING.md and CHANGELOG.md are updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "b8dc5f5d6f1813676203d555a3aa5a5a2ee7418c",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T08:14:29+00:00",
+    "goal": "One simple rule for all four commands: --help anywhere in the command prints the usage text and exits 0, also on PHP 8.5. Today, report --report --help writes a file named --help, inventory --help on PHP 8.5 works only as the first argument, and --bogus --help is an error. The profile command rejects arguments it does not know instead of ignoring them. CONTRIBUTING.md says that deprecations and notices fail the tests too.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No decision or change about the name php-runtime-audit and the PHP license; that stays with the maintainer.",
+        "The security guard in inventory stays as it is: on PHP 8.5 a real inventory with the source or the PHAR still needs -d register_argc_argv=1. The standalone executable does not need it.",
+        "No change to audit results, JSON output, REPORT.md or the build."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/CommandLine.php",
+        "src/Evidence/EvidenceCli.php",
+        "bin/php-runtime-audit",
+        "bin/php-runtime-audit-inventory",
+        "bin/php-runtime-audit-report",
+        "tests/CommandLineTest.php",
+        "CONTRIBUTING.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965217563303887426",
+    "updated_at": "2026-12-22T08:14:29+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check"
+    ]
+}
