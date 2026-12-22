@@ -1,9 +1,9 @@
 {
     "disagreements": [],
     "mode": "governed",
-    "next_action": "perform the approved host-native implementation for PRA-8965215615567257253 before calling agent-loop finish PRA-8965215615567257253",
+    "next_action": "none",
     "next_action_invocation": null,
-    "next_action_kind": "host_work",
+    "next_action_kind": "none",
     "references": {
         "approval": {
             "approved_at": "2026-12-22T07:09:38+00:00",
@@ -77,11 +77,17 @@
             "state": "not_required"
         },
         "learning": {
+            "decided_at": "2026-12-22T07:28:17+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
             "observation_mode": "checked",
             "owner": "agent-learning",
-            "review_observations": [],
             "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/c70467c2981a6007f89988552171c2f960ad3ec541752ae65246bc53a101c60c.json",
+                "sha256": "sha256:18e433084290696b40107ac5f2f0c3d1ee1e2b9d3b02fd4734680a2fdcb56ac8"
+            },
+            "state": "decided"
         },
         "map": {
             "observation_mode": "checked",
@@ -92,7 +98,14 @@
                 "path": ".agent-loop/map/php-symbols.json",
                 "sha256": "sha256:98a9063f240bd083532f33885edfb850dc1c248f6b3ac23dece441a8edbea9b6"
             },
-            "state": "ready"
+            "stale_entries": [
+                {
+                    "path": "tools/build-phar.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 1,
+            "state": "stale"
         },
         "outcome_lineage": {
             "observation_mode": "checked",
@@ -115,14 +128,17 @@
         "review": {
             "observation_mode": "checked",
             "owner": "agent-recall-compiler",
-            "path": ".agent-loop/recall/PRA-8965215615567257253/reviews/PRA-8965215615567257253.blindspots.json",
-            "state": "missing"
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965215615567257253/reviews/PRA-8965215615567257253.blindspots.json",
+                "sha256": "sha256:ac4a6168010a4cd74e39a5472082baf62784885ad2bff42594fd61ee52cba04c"
+            },
+            "state": "warn"
         },
         "search_index": {
             "observation_mode": "checked",
             "owner": "agent-map",
             "path": ".agent-loop/map/search.sqlite",
-            "state": "missing"
+            "state": "unavailable"
         },
         "session": {
             "base_commit": "801a436899f39d21fcaea1a8786c876841bc0351",
@@ -132,37 +148,27 @@
             "session_id": "2026-12-22-pra-8965215615567257253-r2-a7d8fbec",
             "source": {
                 "path": ".agent-loop/sessions/2026-12-22-pra-8965215615567257253-r2-a7d8fbec/session.json",
-                "sha256": "sha256:658d306872ea94b89016f46c4cc1b4fcf605e0de1a78beafe7483d5c0b4b64a4"
+                "sha256": "sha256:a02af6acd560ac5bb610deb2df847d79f3f99aa4275b7762c596a66e5ac17392"
             },
-            "state": "active",
+            "state": "done",
             "task_id": "PRA-8965215615567257253"
         },
         "verification": {
-            "action": "agent-loop workflow status PRA-8965215615567257253 --format=json",
-            "action_invocation": {
-                "arguments": [
-                    "workflow",
-                    "status",
-                    "PRA-8965215615567257253",
-                    "--format=json"
-                ],
-                "executable": "agent-loop",
-                "template": false
-            },
-            "gate": "implementation",
-            "implementation_snapshot": null,
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:429f8d2dc3591af089d01aba9f4184f41cc41a6606f0103aabb24adfdfe0de66",
             "observation_mode": "checked",
             "owner": "agent-loop",
-            "reason": "Implementation snapshot scoped path does not exist yet: tools/build-standalone.sh (a deleted path needs a Contract base_commit that tracks it)",
-            "recall_outcome_draft": null,
-            "repair_action": null,
-            "repair_invocation": null,
-            "state": "blocked",
-            "validation_failed": false
+            "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965215615567257253/verification.json",
+                "sha256": "sha256:460f134368b60bea3681e29d913607b6664cfc3aa999ff147f109a025994c58f"
+            },
+            "source_session_id": "2026-12-22-pra-8965215615567257253-r2-a7d8fbec",
+            "state": "passed"
         }
     },
     "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
     "schema_version": "1.0",
-    "state": "incomplete",
+    "state": "complete",
     "task_id": "PRA-8965215615567257253"
 }

@@ -1,0 +1,46 @@
+{
+    "contract_revision": 2,
+    "contract_sha256": "sha256:daff4786333bd91e4b21b263cf404730800e65d4b73a93b51f1ab93087daf8ea",
+    "implementation_snapshot": "sha256:429f8d2dc3591af089d01aba9f4184f41cc41a6606f0103aabb24adfdfe0de66",
+    "kind": "run_verification_receipt",
+    "obligations": [
+        {
+            "command": "composer test",
+            "duration_ms": 23715,
+            "executed_at": "2026-12-22T07:26:51+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "composer analyse",
+            "duration_ms": 952,
+            "executed_at": "2026-12-22T07:26:52+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "composer format-check",
+            "duration_ms": 6207,
+            "executed_at": "2026-12-22T07:26:58+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        },
+        {
+            "command": "bash tools/build-standalone.sh",
+            "duration_ms": 69824,
+            "executed_at": "2026-12-22T07:28:08+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        }
+    ],
+    "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+    "schema_version": "1.1",
+    "source_session_id": "2026-12-22-pra-8965215615567257253-r2-a7d8fbec",
+    "task_id": "PRA-8965215615567257253",
+    "verdict": "satisfied",
+    "verified_at": "2026-12-22T07:28:17+00:00"
+}
