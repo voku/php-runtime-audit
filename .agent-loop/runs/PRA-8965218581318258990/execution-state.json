@@ -2,8 +2,8 @@
     "attention": null,
     "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
     "contract_revision": 2,
-    "current_attempt": 3,
-    "current_stage_id": "correctness-review",
+    "current_attempt": 0,
+    "current_stage_id": null,
     "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
     "history": [
         {
@@ -232,6 +232,124 @@
                 "summary": "The introduction speaks of updating this tool and names container images; nothing else changed.",
                 "task_id": "PRA-8965218581318258990",
                 "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:01:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:01:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4687d9c2b0d214c86ddf2895a4a7cd915859260298ab9a5c9f0fec7281b47e0e",
+                    "execution-evidence:sha256:1b733362f658b852ce4a9fd393bd1e5f36a50e40db2e35fd4653e8648de0caa4"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4687d9c2b0d214c86ddf2895a4a7cd915859260298ab9a5c9f0fec7281b47e0e",
+                    "execution-evidence:sha256:1b733362f658b852ce4a9fd393bd1e5f36a50e40db2e35fd4653e8648de0caa4"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-correctness-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:f3bf21a0",
+                "summary": "Pass: every sentence of section 0.1.1 is true, the README commands work as written on Ubuntu and in the official images, the release check accepts 0.1.1 only.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:01:24+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:01:24+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:483b05414f286f9e3e44c76d8f32c079bf418f6c426321abd0165f78f7c6c06d",
+                    "execution-evidence:sha256:487c95276d7cac0c8ce0573f858359e00ffeeb7c6e85ad62ceda334de03078e6"
+                ],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:483b05414f286f9e3e44c76d8f32c079bf418f6c426321abd0165f78f7c6c06d",
+                    "execution-evidence:sha256:487c95276d7cac0c8ce0573f858359e00ffeeb7c6e85ad62ceda334de03078e6"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "context_id": "rel-blindspot-3",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:ac46ad13",
+                "summary": "Pass: nothing in the introduction can be read as advice against updating PHP; the date must be corrected if the release is published on a later day.",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T13:02:17+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T13:02:17+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965218581318258990",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:72a44b0fc73085ac49b3d96361eb74cb4531736bc6020ebd7c2ab24128145246",
+                    "execution-evidence:sha256:ea596d9c24432ce986fadacf51badea2f208db3f4b8f347bc65d2a8966007368",
+                    "execution-evidence:sha256:315656e05c10732b94013b1ff684699f959c76a05b8530f17f150af32c0dcc2b"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:afcd8b269c48f9568cb1c55a4065b9e71b85fa01:85620deed642583eea7e6f8a94b9dbb9240decee",
+                "consistency_references": [
+                    "execution-evidence:sha256:9d1771a68cf0e1e8ff9edcdbdcba6a98e6fd5819ae5d8a182c3dc47e07cfd916"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:c0d37f9e9d7a0ea026bb6aabee48dfcb7cd6fb43a61099ff4702730d35bc7b4d",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965218581318258990:7ce12b0aae39460a",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:bec58d89dbfbe967144bb8b293d1fe4f2464f71c221f285841b3ace4816cbf09",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965218581318258990: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965218581318258990 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965218581318258990:7ce12b0aae39460a binds active Session 2026-12-22-pra-8965218581318258990-r2-7d8201b2 to approved Contract revision 2\n[OK] sessions: 2 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965218581318258990 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check",
+                "task_id": "PRA-8965218581318258990",
+                "validation_references": [
+                    "execution-evidence:sha256:72a44b0fc73085ac49b3d96361eb74cb4531736bc6020ebd7c2ab24128145246",
+                    "execution-evidence:sha256:ea596d9c24432ce986fadacf51badea2f208db3f4b8f347bc65d2a8966007368",
+                    "execution-evidence:sha256:315656e05c10732b94013b1ff684699f959c76a05b8530f17f150af32c0dcc2b"
+                ]
             }
         }
     ],
