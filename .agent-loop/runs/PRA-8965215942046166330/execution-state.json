@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:3a3db984d13e83359f024f94df7c67d50f19386f",
+    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
     "history": [
         {
@@ -150,6 +150,56 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:5dc1db29",
                 "summary": "Both independent reviews found no blocking defect. Their optional findings on the public release text, the README download commands, unpinned build actions and unreleased changelog entries are fixed before the release, so the task goes back to build.",
+                "task_id": "PRA-8965215942046166330",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T09:42:33+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T09:42:33+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:aa767e9ea7e5239fe3cbb4200aa2e0a441d6f749dd0a3f5bff2f52d8dab445c5",
+                    "execution-evidence:sha256:1a188f5ec93f2333092f80321df813725f7079aa347a0d46b05e75a2210dfb9d",
+                    "execution-evidence:sha256:0a757bbf7592b6dfd83712a128d0a6e69431f03b85b89fe7478c2b3d813dcd3d",
+                    "execution-evidence:sha256:4475473d4ac3b319de0ba22222f1d3bd6bd14a64c9d84b2d1c701e0cc0288aa9",
+                    "execution-evidence:sha256:5fd0c9ef3c02fca9ab1011680de17e4c78a165ff370592205af06c9ea263d0d3",
+                    "execution-evidence:sha256:62518ac4720521443d884b602220052101d20acfb9053d5a40d81bf074616fda",
+                    "execution-evidence:sha256:e710c13cf979a89227d76720a141b711456cfbb3b3018a7400be41391c5971a9",
+                    "execution-evidence:sha256:fdcfbccd05d085ebe96b5abea4161418eb75ee588e4bbc7212931f825d348026"
+                ],
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215942046166330",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:aa767e9ea7e5239fe3cbb4200aa2e0a441d6f749dd0a3f5bff2f52d8dab445c5",
+                    "execution-evidence:sha256:1a188f5ec93f2333092f80321df813725f7079aa347a0d46b05e75a2210dfb9d",
+                    "execution-evidence:sha256:0a757bbf7592b6dfd83712a128d0a6e69431f03b85b89fe7478c2b3d813dcd3d",
+                    "execution-evidence:sha256:4475473d4ac3b319de0ba22222f1d3bd6bd14a64c9d84b2d1c701e0cc0288aa9",
+                    "execution-evidence:sha256:5fd0c9ef3c02fca9ab1011680de17e4c78a165ff370592205af06c9ea263d0d3",
+                    "execution-evidence:sha256:62518ac4720521443d884b602220052101d20acfb9053d5a40d81bf074616fda",
+                    "execution-evidence:sha256:e710c13cf979a89227d76720a141b711456cfbb3b3018a7400be41391c5971a9",
+                    "execution-evidence:sha256:fdcfbccd05d085ebe96b5abea4161418eb75ee588e4bbc7212931f825d348026"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:05c013ab",
+                "summary": "Fixed the review observations: release text names the 34 advisories and the right download, README commands stop after a failed download or checksum, build actions pinned by commit, release stops on unreleased changelog entries, pull requests build as 0.0.0, release steps written down.",
                 "task_id": "PRA-8965215942046166330",
                 "validation_references": []
             }

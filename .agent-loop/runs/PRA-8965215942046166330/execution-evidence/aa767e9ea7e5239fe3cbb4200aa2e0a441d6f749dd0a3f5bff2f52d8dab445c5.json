@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:c5e532302fa007aa1275a3186d5088ab2ff0dd9b:14d588f18930b7e4804e90e1be237490b020b9d4",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bbe307ff8ceb81ac90b8bf9c14324d271124e128d31701b212404c27c13904e9",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T09:42:33+00:00",
+    "reference": "execution-evidence:sha256:aa767e9ea7e5239fe3cbb4200aa2e0a441d6f749dd0a3f5bff2f52d8dab445c5",
+    "run_id": "run:PRA-8965215942046166330:be876a0821f72bd3",
+    "schema_version": "1.0",
+    "source_digest": "sha256:9d3efa04a6d545bb146ef2531b65b37081a7b3e7d69c2359e6a6641eb3d954c4",
+    "source_reference": "workspace-file:.github/ISSUE_TEMPLATE/bug_report.md",
+    "stage_id": "build",
+    "task_id": "PRA-8965215942046166330"
+}
