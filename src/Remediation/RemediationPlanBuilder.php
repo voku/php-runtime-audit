@@ -47,7 +47,8 @@ final class RemediationPlanBuilder
 
         /** @var array<string, true> $duplicateFactIds */
         $duplicateFactIds = [];
-        $facts = $this->extractFacts($records, $warnings, $duplicateFactIds);
+        $skippedEvidence = false;
+        $facts = $this->extractFacts($records, $warnings, $duplicateFactIds, $skippedEvidence);
         $factsById = [];
         $factsByKey = [];
         /** @var array<string, true> $duplicateAssessmentBasisKeys */
@@ -115,32 +116,31 @@ final class RemediationPlanBuilder
             is_string($distribution) ? SafeText::plain($distribution, 64) : null,
             $actions,
             $warnings,
-            self::advisoriesAsOf($facts, $duplicateFactIds),
+            $skippedEvidence ? null : self::advisoriesAsOf($facts),
         );
     }
 
     /**
      * The date of the advisory list the audit used. It never falls back to the catalog loaded here,
-     * which may be newer. All facts that state the date have to agree, and a repeated fact ID makes
-     * it unknown, because the repeated fact is not among $facts and could state another date.
+     * which may be newer. All facts that state the date have to agree. Do not call it when evidence
+     * was skipped, because that is not among $facts and could state another date.
      *
      * @phpstan-param list<ReportFact> $facts
-     * @param array<string, true> $duplicateFactIds
      */
-    private static function advisoriesAsOf(array $facts, array $duplicateFactIds): ?string
+    private static function advisoriesAsOf(array $facts): ?string
     {
-        if ($duplicateFactIds !== []) {
-            return null;
-        }
         $asOf = null;
         foreach ($facts as $fact) {
             if (!str_starts_with($fact['key'], 'advisory.')) {
                 continue;
             }
+            $value = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
             if (str_ends_with($fact['key'], '.as_of')) {
-                $date = $fact['value'];
-            } elseif (is_array($fact['value']) && array_key_exists('as_of', $fact['value'])) {
-                $date = $fact['value']['as_of'];
+                $date = $value;
+            } elseif (is_array($value) && array_key_exists('as_of', $value)) {
+                $date = $value['as_of'];
+            } elseif ($fact['key'] === 'advisory.catalog') {
+                return null;
             } else {
                 continue;
             }
@@ -160,20 +160,27 @@ final class RemediationPlanBuilder
      * @param list<mixed> $records
      * @param list<string> $warnings
      * @param array<string, true> $duplicateFactIds
+     * @param bool $skippedEvidence set to true when anything that is or could be a fact is not returned
      * @phpstan-return list<ReportFact>
      */
-    private function extractFacts(array $records, array &$warnings, array &$duplicateFactIds): array
+    private function extractFacts(array $records, array &$warnings, array &$duplicateFactIds, bool &$skippedEvidence): array
     {
         $foundObservation = false;
         $facts = [];
         $seenFactIds = [];
         foreach ($records as $record) {
-            if (!is_array($record) || ($record['record_type'] ?? null) !== 'observation') {
+            if (!is_array($record) || !is_string($record['record_type'] ?? null)) {
+                $skippedEvidence = true;
+
+                continue;
+            }
+            if ($record['record_type'] !== 'observation') {
                 continue;
             }
             $foundObservation = true;
             $rawFacts = $record['facts'] ?? null;
             if (!is_array($rawFacts) || !array_is_list($rawFacts)) {
+                $skippedEvidence = true;
                 $warnings[] = 'The observation record has no usable facts list; evidence citations will be incomplete.';
 
                 continue;
@@ -181,15 +188,20 @@ final class RemediationPlanBuilder
             foreach ($rawFacts as $fact) {
                 if (!is_array($fact) || !is_string($fact['fact_id'] ?? null)
                     || !is_string($fact['key'] ?? null) || !is_string($fact['source_id'] ?? null)) {
+                    $skippedEvidence = true;
+
                     continue;
                 }
                 if (isset($seenFactIds[$fact['fact_id']])) {
                     // Duplicate identifiers make citations ambiguous even if the
                     // first observation appears valid. Never silently trust it.
                     $duplicateFactIds[$fact['fact_id']] = true;
+                    $skippedEvidence = true;
+
                     continue;
                 }
                 if (count($facts) >= self::MAX_FACTS) {
+                    $skippedEvidence = true;
                     $warnings[] = 'The report exceeds the supported fact count; evidence citations may be incomplete.';
 
                     return $facts;
