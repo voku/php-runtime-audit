@@ -52,7 +52,7 @@ The executable ignores the server's `php.ini` and writes no temporary files. `ru
 
 If the shell says "Permission denied" although the file is executable, its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
-With PHP 8.2 or newer you can also use the [PHAR](#use-a-prebuilt-phar) or the source: run `composer install --no-dev --no-interaction --prefer-dist`, then `php bin/php-runtime-audit-inventory` and `php bin/php-runtime-audit-report`.
+With PHP 8.2 or newer you can also use the [PHAR](#use-a-prebuilt-phar) or the source: run `composer install --no-dev --no-interaction --prefer-dist`, then `php -d register_argc_argv=1 bin/php-runtime-audit-inventory` and `php bin/php-runtime-audit-report`.
 
 Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Apart from the output files you name, nothing is written to disk, no packages are changed, and no service is restarted.
 
@@ -94,14 +94,14 @@ curl -fL --fail-early --remote-name-all \
   grep phar SHA256SUMS | sha256sum -c
 ```
 
-The PHAR needs PHP 8.2 or newer on the machine that runs it (with the PHP 8.5 packages of Ubuntu 26.04 and 26.10 and in `php:8.5` containers, `inventory` also needs an option: `php -d register_argc_argv=1 php-runtime-audit.phar inventory`):
+The PHAR needs PHP 8.2 or newer on the machine that runs it. With PHP 8.5, for example from Ubuntu 26.04 and 26.10 or in `php:8.5` containers, `inventory` also needs the option `-d register_argc_argv=1`; older versions accept it too:
 
 ```bash
 # Collect evidence from the running host
-php php-runtime-audit.phar inventory > runtime-report.json
+php -d register_argc_argv=1 php-runtime-audit.phar inventory > runtime-report.json
 
 # Generate a reviewable remediation plan
-php php-runtime-audit.phar inventory \
+php -d register_argc_argv=1 php-runtime-audit.phar inventory \
   | php php-runtime-audit.phar report --report REPORT.md \
   > remediation-plan.json
 ```
@@ -139,7 +139,7 @@ Compromise evidence is always reported separately from patch status: a `verified
 ## Generate a reviewable remediation plan
 
 ```bash
-php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report REPORT.md > remediation-plan.json
+php -d register_argc_argv=1 bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report REPORT.md > remediation-plan.json
 ```
 
 `REPORT.md` first says how recent the advisory list of the audit is (`advisories_as_of` in the JSON plan), because an audit does not know advisories published after that date. For newer ones, run the inventory again with the latest release. A summary follows: one row per runtime subject with its counts of upgrade, review, no-verdict and fixed advisories and one recommended action (for example `Upgrade PHP 8.2.35 → 8.2.37`), then one section per subject and action that lists every advisory it covers. The JSON plan keeps one action per advisory and subject; an upstream build below a fix gets an `upgrade_php_release` action with its `upgrade` from/to versions, and an upgrade whose advisory also has a configuration finding carries `configuration_review_required` and the configuration evidence, because upgrading alone does not resolve it. An upgrade for an advisory whose catalog lists a mitigation with effect `required-for-explicit-enable` (today CVE-2026-115560: matching session serializers, or upload progress administratively disabled, even after the update) carries it too, whatever the subject's `configuration_exposure` state, so the summary names the review in the upgrade step (`Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for 1 of the 27 advisories`) instead of leaving it to the re-run after the upgrade. A separate `Review the flagged configuration for N advisories` step counts only the advisories in the Review column, and undecided advisories follow as `; N more advisories have no verdict (see Details)`.

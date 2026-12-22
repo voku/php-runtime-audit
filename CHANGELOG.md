@@ -11,7 +11,7 @@ for current delivery gates).
 
 ## [0.1.1] - 2026-12-22
 
-An early release. If you use 0.1.0 on Ubuntu 24.04, 26.04 or 26.10, update and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. On every other system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used.
+An early release. If you use 0.1.0 on Ubuntu 24.04, 26.04 or 26.10, update and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. On every other system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used, so updating is optional there.
 
 The list has the same 34 advisories as 0.1.0, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
 
@@ -23,7 +23,7 @@ The list has the same 34 advisories as 0.1.0, from October to 2026-12-17, and no
 ### Fixed
 
 - The download commands in the README check only the files they download, so an older file of a release in the same folder no longer stops them (PRA-8965221663919605825).
-- The README says that the PHAR's `inventory` command also needs `php -d register_argc_argv=1` with the PHP 8.5 packages of Ubuntu 26.04 and 26.10, not only in `php:8.5` containers (PRA-8965218581318258990).
+- The README commands for the PHAR and the source now also work with the PHP 8.5 packages of Ubuntu 26.04 and 26.10: they pass `-d register_argc_argv=1` to `inventory`. The executables never needed it (PRA-8965218581318258990).
 
 ## [0.1.0] - 2026-12-22
 
