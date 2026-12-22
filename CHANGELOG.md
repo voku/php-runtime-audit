@@ -11,7 +11,7 @@ for current delivery gates).
 
 ## [0.1.1] - 2026-12-22
 
-An early release. If you use 0.1.0 on Ubuntu 24.04, 26.04 or 26.10, update and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. On every other system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used, so updating is optional there.
+An early release. If you use 0.1.0 to audit Ubuntu 24.04, 26.04 or 26.10, also as a container image, update this tool and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. For every other audited system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used, so updating this tool is optional there.
 
 The list has the same 34 advisories as 0.1.0, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
 
