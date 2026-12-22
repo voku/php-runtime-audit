@@ -43,7 +43,7 @@ final class RemediationReportCliTest extends TestCase
             $markdown = (string) file_get_contents($reportPath);
             self::assertStringStartsWith("# Runtime Audit for PHP: remediation report\n", $markdown);
             self::assertStringContainsString(
-                "\n\n**Advisory list:** as of $asOf. Newer advisories were not checked. A newer release may know them: https://github.com/voku/php-runtime-audit/releases/latest\n\n",
+                "\n\n**Advisory list:** as of $asOf. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: https://github.com/voku/php-runtime-audit/releases/latest\n\n",
                 $markdown,
             );
             self::assertStringContainsString('**WHY**', $markdown);

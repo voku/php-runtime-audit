@@ -11,7 +11,7 @@ for current delivery gates).
 
 ### Added
 
-- `REPORT.md` says how recent the advisory list of the audit is, that newer advisories were not checked, and where to get the latest release. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, the report says that it is unknown (PRA-8965221663919605825).
+- `REPORT.md` says how recent the advisory list of the audit is, that newer advisories and others that are not on the list were not checked, and where to get the latest release for a new inventory. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, the report says that it is unknown (PRA-8965221663919605825).
 
 ### Fixed
 

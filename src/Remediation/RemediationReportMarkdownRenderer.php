@@ -46,7 +46,7 @@ final class RemediationReportMarkdownRenderer
             sprintf('Distribution: %s', $plan->distribution !== null ? SafeText::markdown($plan->distribution) : '_unknown_'),
             '',
             sprintf(
-                '**Advisory list:** %s. Newer advisories were not checked. A newer release may know them: %s',
+                '**Advisory list:** %s. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: %s',
                 $plan->advisoriesAsOf !== null ? 'as of ' . SafeText::markdown($plan->advisoriesAsOf) : 'date unknown',
                 self::LATEST_RELEASE_URL,
             ),

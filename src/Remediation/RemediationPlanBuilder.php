@@ -121,13 +121,17 @@ final class RemediationPlanBuilder
 
     /**
      * The date of the advisory list the audit used. It never falls back to the catalog loaded here,
-     * which may be newer; every place in the report that states the date has to agree.
+     * which may be newer. All facts that state the date have to agree, and a repeated fact ID makes
+     * it unknown, because the repeated fact is not among $facts and could state another date.
      *
      * @phpstan-param list<ReportFact> $facts
      * @param array<string, true> $duplicateFactIds
      */
     private static function advisoriesAsOf(array $facts, array $duplicateFactIds): ?string
     {
+        if ($duplicateFactIds !== []) {
+            return null;
+        }
         $asOf = null;
         foreach ($facts as $fact) {
             if (!str_starts_with($fact['key'], 'advisory.')) {
@@ -143,8 +147,7 @@ final class RemediationPlanBuilder
             if (!is_string($date)
                 || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $date, $parts) !== 1
                 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-                || ($asOf !== null && $date !== $asOf)
-                || isset($duplicateFactIds[$fact['fact_id']])) {
+                || ($asOf !== null && $date !== $asOf)) {
                 return null;
             }
             $asOf = $date;

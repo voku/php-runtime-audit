@@ -460,6 +460,7 @@ final class RemediationSecurityTest extends TestCase
         yield 'not a string' => [[$catalog(['2026-10-25'])], null];
         yield 'null' => [[$catalog(null)], null];
         yield 'fact stated twice' => [[$catalog('2026-10-25'), $catalog('2026-12-17')], null];
+        yield 'second date hidden behind the ID of another fact' => [[['fact_id' => 'c', 'key' => 'os.id', 'value' => 'debian', 'source_id' => 's'], $catalog('2026-12-17'), $advisory('2026-10-25')], null];
     }
 
     /** @param list<array<string, mixed>> $facts */
@@ -471,7 +472,7 @@ final class RemediationSecurityTest extends TestCase
         self::assertSame($expected, $plan->toArray()['advisories_as_of']);
         self::assertStringContainsString(
             "\n**Advisory list:** " . ($expected === null ? 'date unknown' : 'as of ' . $expected)
-                . '. Newer advisories were not checked. A newer release may know them: https://github.com/voku/php-runtime-audit/releases/latest' . "\n",
+                . '. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: https://github.com/voku/php-runtime-audit/releases/latest' . "\n",
             (new RemediationReportMarkdownRenderer())->render($plan),
         );
     }
