@@ -46,7 +46,9 @@ Copy it to the server and run:
 ./php-runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
-The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, start the workflow by hand or build the executable yourself with `bash tools/build-standalone.sh`.
+The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, build the executable yourself with `bash tools/build-standalone.sh`, or start the workflow by hand if you have write access to this repository (or your fork).
+
+If the shell says "Permission denied" although the file is executable, its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
 With PHP 8.2 or newer you can also use the [PHAR](#use-a-prebuilt-phar) or the source: run `composer install --no-dev --no-interaction --prefer-dist`, then `php bin/php-runtime-audit-inventory` and `php bin/php-runtime-audit-report`.
 

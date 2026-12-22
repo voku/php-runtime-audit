@@ -59,8 +59,10 @@ jobs:
           php "$phar" --help
           php "$phar" > "$RUNNER_TEMP/default-inventory.json"
           php -r '$report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); if (!is_array($report["records"] ?? null) || !array_is_list($report["records"])) { fwrite(STDERR, "Default PHAR inventory returned an invalid report.\n"); exit(1); }' "$RUNNER_TEMP/default-inventory.json"
-          php "$phar" inventory --help
-          php "$phar" report --help
+          for command in inventory report evidence profile; do
+            php "$phar" "$command" --help < /dev/null | tee "$RUNNER_TEMP/help.txt"
+            grep -F "php php-runtime-audit.phar $command" "$RUNNER_TEMP/help.txt"
+          done
           php "$phar" evidence validate tests/fixtures/evidence/v1/observation.valid.json
           printf '%s\n' '{"intent":"runtime-patch","facts":{}}' \
             | php "$phar" profile \

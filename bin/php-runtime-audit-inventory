@@ -6,6 +6,7 @@ declare(strict_types=1);
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
+use voku\PhpRuntimeAudit\CommandLine;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
 use voku\PhpRuntimeAudit\RuntimeInventory\SystemProcessRunner;
@@ -14,7 +15,8 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 function usage(): string
 {
-    return "Usage: php bin/php-runtime-audit-inventory [--fixture <offline-fixture-directory>]\n";
+    return 'Usage: ' . CommandLine::command('inventory') . " [--fixture <offline-fixture-directory>]\n"
+        . "Collects runtime evidence from this host and prints a runtime audit report as JSON to stdout.\n";
 }
 
 try {

@@ -1,0 +1,126 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:3107ff18b2d268b117b3d645ea52b1e0bf7883b2:fe42676ff3fff711bc55890988f8d438b00fd948",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "correctness-review",
+    "execution_plan_digest": "sha256:91b0cb85e16bad7ca05f1ef135760b48e48f11c0337cea5b28e034ba9cd65cef",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T07:47:39+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:47:39+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9c59d7261fd97c994eee2f18feb3a89934394b6c151958b63f69ecac6d965784",
+                    "execution-evidence:sha256:09bafe8a8f8565f69052e833b71b89064144a8e0eefb4efef8ec7965b1af3585",
+                    "execution-evidence:sha256:f7019bb969def2a3fa1cb45a17cdef6351d9508fee594abcb28aa65070640bca",
+                    "execution-evidence:sha256:5d1e49fda0bf8e38b92112d14fae3de4007816d7292cf96fbdb5094c5f703ff0",
+                    "execution-evidence:sha256:2c92d2650fd05aa1243f7298ccab9eb6b6361eef4efe319552bf5cfae300be26",
+                    "execution-evidence:sha256:c9856e3694b1747ef869ae7af45f293f01113e8158339985987e08258c60ba6f",
+                    "execution-evidence:sha256:36f03454edcf0cde9069d8f75d1a8872a62c147a75e50de8870dcc2f9f015d0e"
+                ],
+                "candidate_revision": "3107ff18b2d268b117b3d645ea52b1e0bf7883b2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:91b0cb85e16bad7ca05f1ef135760b48e48f11c0337cea5b28e034ba9cd65cef",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965223908995044811:f181cc30a3fd7c94",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965223908995044811",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9c59d7261fd97c994eee2f18feb3a89934394b6c151958b63f69ecac6d965784",
+                    "execution-evidence:sha256:09bafe8a8f8565f69052e833b71b89064144a8e0eefb4efef8ec7965b1af3585",
+                    "execution-evidence:sha256:f7019bb969def2a3fa1cb45a17cdef6351d9508fee594abcb28aa65070640bca",
+                    "execution-evidence:sha256:5d1e49fda0bf8e38b92112d14fae3de4007816d7292cf96fbdb5094c5f703ff0",
+                    "execution-evidence:sha256:2c92d2650fd05aa1243f7298ccab9eb6b6361eef4efe319552bf5cfae300be26",
+                    "execution-evidence:sha256:c9856e3694b1747ef869ae7af45f293f01113e8158339985987e08258c60ba6f",
+                    "execution-evidence:sha256:36f03454edcf0cde9069d8f75d1a8872a62c147a75e50de8870dcc2f9f015d0e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "3107ff18b2d268b117b3d645ea52b1e0bf7883b2",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:91b0cb85e16bad7ca05f1ef135760b48e48f11c0337cea5b28e034ba9cd65cef",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965223908995044811:f181cc30a3fd7c94",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:00d85322",
+                "summary": "Usage texts are fixed strings with php bin/...; profile has no --help and reads stdin, evidence --help is a JSON error with exit 2. composer test fails on warnings only; the suite already passes on 8.3 and 8.5 with deprecations and notices fatal. The build installs executable and license file one after the other.",
+                "task_id": "PRA-8965223908995044811",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:50:44+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:50:44+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:aee28178ef6550ea9ff1d192b63156eba48d24eb17544618bf174046297cbef7",
+                    "execution-evidence:sha256:0dffcc074c56ed9087105e4b8b800306017b8e126f827cd9537c8401d5dd280a",
+                    "execution-evidence:sha256:9b193644fd8b7c0fc2eabc248b3e2e7114deea868892489d1a460ac15d7b1247",
+                    "execution-evidence:sha256:7f477eebb6e09d52761dc475098b4b13a014a1fee9e9c82ec06dd9b273c92670",
+                    "execution-evidence:sha256:4ca98b8b88bd2e4594e8de33161b433d901dea4dbb1c917ff69a1375841873d2",
+                    "execution-evidence:sha256:13137efb28afb944199a3cfef2e6f79a62284462a05a5d31c473cd9b39228dbf",
+                    "execution-evidence:sha256:578db5ca5b7bc13403b2422b168e61a8bcea0ecebc7fa1f608ce68bb4f848a83",
+                    "execution-evidence:sha256:6c92b0953be062a01d758e99454234558e50f67f60c38ce15673cc6a24a0b31b",
+                    "execution-evidence:sha256:b85e902d7a130ef3716effa86c6baa5604dce08ebf6a68c2b5d5417ad580f1bb",
+                    "execution-evidence:sha256:f85586402d53d071b0df7478bd247c21c478d2592eeb30af7d37dfad2d432699",
+                    "execution-evidence:sha256:239bd48b01de9e91e2788954380f8b25d05025d874dafda82122c6f531bb0770",
+                    "execution-evidence:sha256:a7873cc05066933dcc7e807b61cf495467880df9fe22ada0ff434874c9e61c25",
+                    "execution-evidence:sha256:2aaefe5196f8936e8c2d7f92d3544d0a5f41dea9e25cb85a6f7e73fa307657f7",
+                    "execution-evidence:sha256:d608324bb52c1123719c75746224f821dd41f95b051d1be68df54b6bc374e23e"
+                ],
+                "candidate_revision": "git-tree-v1:3107ff18b2d268b117b3d645ea52b1e0bf7883b2:fe42676ff3fff711bc55890988f8d438b00fd948",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:91b0cb85e16bad7ca05f1ef135760b48e48f11c0337cea5b28e034ba9cd65cef",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965223908995044811:f181cc30a3fd7c94",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965223908995044811",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:aee28178ef6550ea9ff1d192b63156eba48d24eb17544618bf174046297cbef7",
+                    "execution-evidence:sha256:0dffcc074c56ed9087105e4b8b800306017b8e126f827cd9537c8401d5dd280a",
+                    "execution-evidence:sha256:9b193644fd8b7c0fc2eabc248b3e2e7114deea868892489d1a460ac15d7b1247",
+                    "execution-evidence:sha256:7f477eebb6e09d52761dc475098b4b13a014a1fee9e9c82ec06dd9b273c92670",
+                    "execution-evidence:sha256:4ca98b8b88bd2e4594e8de33161b433d901dea4dbb1c917ff69a1375841873d2",
+                    "execution-evidence:sha256:13137efb28afb944199a3cfef2e6f79a62284462a05a5d31c473cd9b39228dbf",
+                    "execution-evidence:sha256:578db5ca5b7bc13403b2422b168e61a8bcea0ecebc7fa1f608ce68bb4f848a83",
+                    "execution-evidence:sha256:6c92b0953be062a01d758e99454234558e50f67f60c38ce15673cc6a24a0b31b",
+                    "execution-evidence:sha256:b85e902d7a130ef3716effa86c6baa5604dce08ebf6a68c2b5d5417ad580f1bb",
+                    "execution-evidence:sha256:f85586402d53d071b0df7478bd247c21c478d2592eeb30af7d37dfad2d432699",
+                    "execution-evidence:sha256:239bd48b01de9e91e2788954380f8b25d05025d874dafda82122c6f531bb0770",
+                    "execution-evidence:sha256:a7873cc05066933dcc7e807b61cf495467880df9fe22ada0ff434874c9e61c25",
+                    "execution-evidence:sha256:2aaefe5196f8936e8c2d7f92d3544d0a5f41dea9e25cb85a6f7e73fa307657f7",
+                    "execution-evidence:sha256:d608324bb52c1123719c75746224f821dd41f95b051d1be68df54b6bc374e23e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3107ff18b2d268b117b3d645ea52b1e0bf7883b2:fe42676ff3fff711bc55890988f8d438b00fd948",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:91b0cb85e16bad7ca05f1ef135760b48e48f11c0337cea5b28e034ba9cd65cef",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965223908995044811:f181cc30a3fd7c94",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:b414d401",
+                "summary": "Help texts for all four commands in source, PHAR and executable; composer test strict about deprecations and notices (654 tests pass on 8.3 and 8.5); rebuild replaces files only when complete, a failed build keeps the old ones; README and CHANGELOG. x86_64 rebuilt, 16 targets give the same reports.",
+                "task_id": "PRA-8965223908995044811",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965223908995044811:f181cc30a3fd7c94",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965223908995044811"
+}

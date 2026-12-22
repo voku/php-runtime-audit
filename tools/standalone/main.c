@@ -6,7 +6,6 @@
 #include <main/php_memory_streams.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 /* PHP recognises a PHAR by ".phar" in its path. Nobody can create a file or symlink in /proc. */
 #define EMBEDDED_PHAR_PATH "/proc/php-runtime-audit.phar"

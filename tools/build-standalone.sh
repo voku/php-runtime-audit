@@ -7,6 +7,8 @@
 # Needs: PHP 8.2+ with Composer (to build the PHAR), a C compiler, make, musl-tools, curl and xz.
 #
 # The executable contains this PHP, so raise the version and rebuild when PHP publishes security fixes.
+# Any PHP message, deprecations included, ends a run with exit status 255; composer test and the
+# "Build standalone executable" workflow must pass with the new version.
 # Take the checksum of the .tar.xz file from https://www.php.net/releases/.
 set -euo pipefail
 
@@ -32,7 +34,7 @@ output=$output_directory/$(basename "$output")
 licenses=$output.licenses.txt
 
 build=$(mktemp -d)
-trap 'rm -rf -- "$build"' EXIT
+trap 'rm -rf -- "$build" "$output.new" "$licenses.new"' EXIT
 
 echo "Downloading PHP $php_version..."
 curl --fail --silent --show-error --location --proto '=https' --retry 3 \
@@ -99,6 +101,9 @@ fi
     done
 } >"$build/licenses.txt"
 
-install -m 0755 "$build/php-runtime-audit" "$output"
-install -m 0644 "$build/licenses.txt" "$licenses"
+# Both files are complete before either replaces an older one.
+install -m 0755 "$build/php-runtime-audit" "$output.new"
+install -m 0644 "$build/licenses.txt" "$licenses.new"
+mv -f "$licenses.new" "$licenses"
+mv -f "$output.new" "$output"
 echo "Built $output ($(stat -c %s "$output") bytes, $(uname -m), PHP $php_version) and $licenses."

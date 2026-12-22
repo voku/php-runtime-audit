@@ -71,6 +71,10 @@ jobs:
           cd "$RUNNER_TEMP"
           fixtures="$GITHUB_WORKSPACE/tests/fixtures"
           "$audit" --help | grep -F 'Usage: ./php-runtime-audit '
+          for command in inventory report evidence profile; do
+            "$audit" "$command" --help < /dev/null | tee help.txt
+            grep -F "./php-runtime-audit $command" help.txt
+          done
           "$audit" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-standalone.json
           php "$phar" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-phar.json
           grep -F '"valid": true' evidence-standalone.json

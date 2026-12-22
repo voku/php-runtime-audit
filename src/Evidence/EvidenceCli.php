@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Evidence;
 
+use voku\PhpRuntimeAudit\CommandLine;
+
 final class EvidenceCli
 {
     /** @param list<string> $arguments */
     public function run(array $arguments): int
     {
+        $usage = 'Usage: ' . CommandLine::command('evidence') . ' validate <local-json-file>';
+        if ($arguments === ['--help']) {
+            fwrite(STDOUT, $usage . "\nValidates one evidence record against its JSON schema and prints the result as JSON to stdout.\n");
+
+            return 0;
+        }
         if (count($arguments) !== 2 || $arguments[0] !== 'validate') {
-            return $this->emit(false, null, null, ['Usage: php bin/php-runtime-audit-evidence validate <local-json-file>'], 2);
+            return $this->emit(false, null, null, [$usage], 2);
         }
 
         $path = $arguments[1];
