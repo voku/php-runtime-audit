@@ -1,0 +1,123 @@
+name: Build standalone executable
+
+on:
+  pull_request:
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
+      - 'bin/**'
+      - 'src/**'
+      - 'resources/**'
+      - 'tools/**'
+      - '.github/workflows/build-standalone.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'composer.json'
+      - 'composer.lock'
+      - 'bin/**'
+      - 'src/**'
+      - 'resources/**'
+      - 'tools/**'
+      - '.github/workflows/build-standalone.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    name: standalone (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - name: Install musl
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+      - name: Build the executable
+        env:
+          PHP_RUNTIME_AUDIT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir "$RUNNER_TEMP/standalone"
+          bash tools/build-standalone.sh "$RUNNER_TEMP/standalone/php-runtime-audit"
+      - name: Build the PHAR to compare with
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          php -d phar.readonly=0 tools/build-phar.php "$RUNNER_TEMP/php-runtime-audit.phar"
+      - name: Compare all four commands with the PHAR
+        shell: bash
+        run: |
+          audit="$RUNNER_TEMP/standalone/php-runtime-audit"
+          phar="$RUNNER_TEMP/php-runtime-audit.phar"
+          cd "$RUNNER_TEMP"
+          fixtures="$GITHUB_WORKSPACE/tests/fixtures"
+          "$audit" --help | grep -F 'Usage: ./php-runtime-audit '
+          diff <("$audit" evidence validate "$fixtures/evidence/v1/observation.valid.json") \
+            <(php "$phar" evidence validate "$fixtures/evidence/v1/observation.valid.json")
+          request='{"intent":"runtime-patch","facts":{}}'
+          diff <(printf '%s\n' "$request" | "$audit" profile) <(printf '%s\n' "$request" | php "$phar" profile)
+          for source in host fixture; do
+            arguments=()
+            if [ "$source" = fixture ]; then arguments=(--fixture "$fixtures/runtime/debian-fpm"); fi
+            sudo "$audit" inventory "${arguments[@]}" > "$source-standalone.json"
+            sudo php "$phar" inventory "${arguments[@]}" > "$source-phar.json"
+            "$audit" report --report "$source-standalone.md" < "$source-standalone.json" > "$source-standalone-plan.json"
+            php "$phar" report --report "$source-phar.md" < "$source-phar.json" > "$source-phar-plan.json"
+            test -s "$source-standalone-plan.json"
+            grep -F '| Runtime subject |' "$source-standalone.md"
+            diff <(sed '/^Generated:/d' "$source-standalone.md") <(sed '/^Generated:/d' "$source-phar.md")
+          done
+          grep -F '(PHP 8.2.' host-standalone.md
+          status=0
+          "$audit" no-such-command || status=$?
+          test "$status" = 2
+      - name: Ignore the PHP configuration of the host
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/ini"
+          echo 'auto_prepend_file=/no/such/file.php' | tee "$RUNNER_TEMP/ini/php.ini" "$RUNNER_TEMP/ini/extra.ini"
+          PHPRC="$RUNNER_TEMP/ini" PHP_INI_SCAN_DIR="$RUNNER_TEMP/ini" "$RUNNER_TEMP/standalone/php-runtime-audit" --help
+      - name: Run without PHP and without a writable file system
+        shell: bash
+        run: |
+          for image in \
+            debian:bookworm@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6 \
+            alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f; do
+            run=(docker run --rm --interactive --read-only --network none --security-opt no-new-privileges
+              --volume "$RUNNER_TEMP/standalone/php-runtime-audit:/opt/php-runtime-audit:ro" "$image")
+            if "${run[@]}" sh -c 'command -v php'; then
+              echo "$image has PHP, so this would not test the built-in one." >&2
+              exit 1
+            fi
+            "${run[@]}" /opt/php-runtime-audit inventory > "$RUNNER_TEMP/no-php.json"
+            "${run[@]}" /opt/php-runtime-audit report < "$RUNNER_TEMP/no-php.json" > "$RUNNER_TEMP/no-php-plan.json"
+            php -r '$report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); $plan = json_decode(file_get_contents($argv[2]), true, 512, JSON_THROW_ON_ERROR); exit(($report["summary"]["distribution"] ?? null) === $argv[3] && is_array($plan) && $plan !== [] ? 0 : 1);' \
+              "$RUNNER_TEMP/no-php.json" "$RUNNER_TEMP/no-php-plan.json" "${image%%:*}"
+          done
+      - name: Create SHA-256 checksum
+        working-directory: ${{ runner.temp }}/standalone
+        run: sha256sum php-runtime-audit > php-runtime-audit.sha256
+      - name: Upload the executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: php-runtime-audit-linux-${{ matrix.arch }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/standalone
+          if-no-files-found: error
+          retention-days: 30

@@ -192,7 +192,9 @@ $commands = [
 ];
 $command = $argv[1] ?? 'inventory';
 if ($command === '--help' || $command === '-h') {
-    fwrite(STDOUT, "Usage: php php-runtime-audit.phar [inventory|report|evidence|profile] [arguments]\n");
+    // tools/standalone/main.c defines the constant.
+    $program = defined('PHP_RUNTIME_AUDIT_STANDALONE') ? './php-runtime-audit' : 'php php-runtime-audit.phar';
+    fwrite(STDOUT, "Usage: $program [inventory|report|evidence|profile] [arguments]\n");
     exit(0);
 }
 if (!is_string($command) || !array_key_exists($command, $commands)) {
