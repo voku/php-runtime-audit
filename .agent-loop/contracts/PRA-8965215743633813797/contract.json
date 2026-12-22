@@ -1,0 +1,44 @@
+{
+    "acceptance_criteria": [
+        "Unit tests: 'Zend OPcache' is recorded as 'opcache' and the discovery check has no gap; a similar name such as 'Zend OPcache2' or 'Other Name' is still rejected; both 'opcache' and 'Zend OPcache' in one list give one entry.",
+        "The disposable runtime checks verify for every real container that the PHP CLI has an extension list and the CLI check is not marked incomplete; on the PHP 8.5 containers this fails with the old code.",
+        "The existing test that compares the version check with json_encode() compares the exact bytes, including trailing whitespace.",
+        "Dogfood: REPORT.md of all 13 targets is unchanged apart from timestamps and process ids; CHANGELOG updated."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "87947478bcc7f983b80b304ab03c125cd30a00aa",
+    "behavior_anchors": [],
+    "created_at": "2026-12-22T00:09:10+00:00",
+    "goal": "On PHP 8.5 the audit data lists the extensions of the PHP CLI and no longer says that the PHP check returned malformed data. PHP 8.5 has OPcache built in and reports it as 'Zend OPcache'. The space fails the strict name check, so the whole extension list is dropped, the runtime discovery check counts as blocked and its text blames the PHP check. The collector accepts exactly this name and records it as 'opcache', the name the audit already uses for configured extensions and accepts as input.",
+    "kind": "task_contract",
+    "non_goals": [
+        "The name check stays as strict as today for every other name: another name with a space or special character still drops the list and marks the check as incomplete.",
+        "No change to versions, verdicts, advisory rules, report texts, the JSON format, or the PHP version check itself."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+        "tests/fixtures/runtime/assert-disposable-report.php",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965215743633813797",
+    "updated_at": "2026-12-22T00:09:10+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check",
+        "bash tests/fixtures/runtime/run-disposable-runtime-checks.sh"
+    ]
+}
