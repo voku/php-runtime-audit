@@ -24,17 +24,33 @@ See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full ro
 
 ## Quick start
 
+The audited server needs no PHP: `php-runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
+
 ```bash
-composer install --no-dev --no-interaction --prefer-dist
-
-# Collect evidence from the running host (read-only, no network access)
-php bin/php-runtime-audit-inventory > runtime-report.json
-
-# Turn that report into a reviewable, human-approved remediation plan
-php bin/php-runtime-audit-inventory | php bin/php-runtime-audit-report --report REPORT.md > remediation-plan.json
+gh run download RUN_ID \
+  --repo voku/php-runtime-audit \
+  --name php-runtime-audit-linux-x86_64-COMMIT_SHA \
+  --dir php-runtime-audit-linux
+cd php-runtime-audit-linux
+sha256sum --check php-runtime-audit.sha256
+chmod +x php-runtime-audit
 ```
 
-Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Nothing is written to disk, no packages are changed, and no service is restarted.
+Copy it to the server and run:
+
+```bash
+# Collect evidence from the running host (read-only, no network access)
+./php-runtime-audit inventory > runtime-report.json
+
+# Turn that report into a reviewable, human-approved remediation plan
+./php-runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
+```
+
+The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, start the workflow by hand or build the executable yourself with `bash tools/build-standalone.sh`.
+
+With PHP 8.2 or newer you can also use the [PHAR](#use-a-prebuilt-phar) or the source: run `composer install --no-dev --no-interaction --prefer-dist`, then `php bin/php-runtime-audit-inventory` and `php bin/php-runtime-audit-report`.
+
+Run it as the account that can read the system's process and package information (root or a user with equivalent `/proc` and package-database read access). Apart from the output files you name, nothing is written to disk, no packages are changed, and no service is restarted.
 
 Every command the collector runs (the PHP probes and the package query) runs in a fresh user and network namespace that it creates with `/usr/bin/setpriv` and `/usr/bin/unshare` from util-linux (`--no-new-privs`, then `--user --map-root-user --net`). A process that is already isolated (only a loopback interface, no-new-privileges set, and neither `CAP_NET_ADMIN` nor `CAP_SYS_ADMIN` in any capability set, including the bounding set) runs the commands directly, without that sandbox. Otherwise, if the sandbox cannot be created, no command is run: the report has no runtime or package facts from commands, patch status stays unknown, and `REPORT.md` says why under *Report warnings* (coverage entry `runtime.command_isolation`). It names one of two causes:
 
@@ -43,20 +59,20 @@ Every command the collector runs (the PHP probes and the package query) runs in 
 
 A self-test that times out, is cut off or cannot start is inconclusive and gives no warning: each command still runs in its own sandbox and fails closed. Facts read from `/proc` and from configuration files are collected either way.
 
-To audit an existing deployment, run the audit as root on its host with util-linux installed. The container below is a new one started from `IMAGE` without network access and without privilege escalation, which the collector accepts as isolation of its own. It audits the image's packages and PHP binaries, not the workers of an already running container with network access (on `php:8.5` images also pass `-d register_argc_argv=1` to `php`):
+To audit an existing deployment, run the audit as root on its host with util-linux installed. The container below is a new one started from `IMAGE` without network access and without privilege escalation, which the collector accepts as isolation of its own. It audits the image's packages and PHP binaries, not the workers of an already running container with network access:
 
 ```bash
 docker run --rm --network none --security-opt no-new-privileges \
-  -v "$PWD/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro" IMAGE \
-  php /opt/php-runtime-audit.phar inventory > runtime-report.json
+  -v "$PWD/php-runtime-audit:/opt/php-runtime-audit:ro" IMAGE \
+  /opt/php-runtime-audit inventory > runtime-report.json
 ```
 
 To audit the PHP-FPM workers of an image, start FPM in that disposable container before the audit, and add `--cap-add SYS_PTRACE`:
 
 ```bash
 docker run --rm --network none --security-opt no-new-privileges --cap-add SYS_PTRACE \
-  -v "$PWD/php-runtime-audit.phar:/opt/php-runtime-audit.phar:ro" IMAGE \
-  sh -c 'php-fpm -D && sleep 1 && php /opt/php-runtime-audit.phar inventory' > runtime-report.json
+  -v "$PWD/php-runtime-audit:/opt/php-runtime-audit:ro" IMAGE \
+  sh -c 'php-fpm -D && sleep 1 && /opt/php-runtime-audit inventory' > runtime-report.json
 ```
 
 Once FPM drops privileges to its pool user, the kernel no longer lets the audit read a pool worker's `/proc` `exe`, `ns/mnt` and `root` links without that capability, so those workers stay `version unknown`, and `REPORT.md` warns about it (`runtime.workers`). The capability also permits tracing every other process in the container; the audit uses it only to read the workers' `/proc` entries. Add it only to such a disposable, network-less audit container, never to a live one that serves requests. If FPM runs on the host itself, running the audit there as root has the same effect; for FPM that runs in a container, audit a disposable copy of its image as above, because from the host its workers are in another mount namespace and stay `version unknown`.
@@ -76,7 +92,7 @@ cd php-runtime-audit-phar
 sha256sum --check php-runtime-audit.phar.sha256
 ```
 
-The artifact is retained for 30 days. To get a newer build, download the artifact from a later successful `main` run. The PHAR supports the same PHP 8.2+ runtime as the source install:
+The artifact is retained for 30 days. To get a newer build, download the artifact from a later successful `main` run. The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):
 
 ```bash
 # Collect evidence from the running host
@@ -103,7 +119,7 @@ The PHAR also provides `evidence` and `profile` commands. Use `php php-runtime-a
 
 This version covers Linux process/package inventory for **CLI**, **PHP-FPM**, and **Apache `mod_php`** workers, evaluated against the bundled advisory pack (as of 2026-12-17): the October PHP2Shell advisories `CVE-2026-109618` and `CVE-2026-109619`, and all 17 php-src advisories published on 2026-11-19 (`CVE-2026-115560`, `CVE-2026-126714`, `CVE-2026-129289`, `CVE-2026-129496`, `CVE-2026-129474`, `CVE-2026-129182`, `CVE-2026-129481`, `CVE-2026-129291`, `CVE-2026-127960`, `CVE-2026-128064`, `CVE-2026-128090`, `CVE-2026-15353`, `CVE-2026-129506`, `CVE-2026-129501`, `CVE-2026-129438`, `CVE-2026-129292`, `CVE-2026-129538`), and all 15 php-src advisories fixed in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1, which the php.net announcement of 2026-12-17 released together (the PHP 8 ChangeLog dates its 8.6.1 section 03 Dec 2026) (`CVE-2026-151113`, `CVE-2026-150630`, `CVE-2024-8928`, `CVE-2026-150739`, `CVE-2026-150387`, `CVE-2026-151070`, `CVE-2026-151083`, `CVE-2026-150691`, `CVE-2026-150690`, `CVE-2026-151112`, `CVE-2026-150728`, `CVE-2026-151055`, `CVE-2026-151056`, `CVE-2026-128988`, `CVE-2026-150185`). Fixed releases are taken from each GHSA as published, per branch (for the December advisories, from the PHP 8 ChangeLog, which lists every fix on every branch including 8.6; no mitigations are encoded for them yet, and their only vendor backports are Debian's bookworm and trixie builds); a packaged runtime without a sourced vendor rule keeps patch status `unknown`, because vendors backport fixes without changing the upstream version. A patch verdict comes from one of two bases, recorded as `patch_basis` in the assessment basis: a sourced vendor rule plus verified worker provenance (the exact fixed build counts as fixed; a newer build only when it continues the same vendor build line or is a plain release at or above the upstream fix, otherwise it stays `unknown`; Debian/Ubuntu builds are ordered like `dpkg --compare-versions`), or, for an upstream build, the upstream release itself. A CLI binary at `/usr/bin/phpX.Y` on Debian/Ubuntu counts as provenance-verified when its on-disk file matches the MD5 its `phpX.Y-cli` package's dpkg manifest lists and that package is installed at the inventoried version; a CLI elsewhere (for example the `/usr/bin/php` alternatives link or `/usr/local/bin`) or without that proof stays `unknown`. A vendor rule's package names make package subjects only on that vendor's distribution (Debian/Ubuntu's `php-common` holds shared files, RHEL's carries the runtime). A runtime is an upstream build only when the dpkg or apk package database was read completely and holds no package whose name contains `php` (an rpm query lists only `php*` names, so it never qualifies) and the runtime has no package identity: its plain release version is then compared with the advisory's upstream fix for its branch (`potentially_affected` below it, `verified_fixed` at or above it). An advisory with no fix listed for the branch, or a version label that is not a plain release, stays `unknown`. A locally patched source build is not detected. Session configuration exposure is reported as a separate fact and never folded into patch status. It is derived from PHP configuration files only (upload progress, serializer, `session.save_handler` and `session.save_path`, with credential-bearing save paths redacted). Applications that register their own session save handler, `.user.ini`/`.htaccess` overrides and runtime `ini_set()` calls are not observed, so configuration can raise an investigation but never proves a runtime safe. An unset `session.save_path` is treated as shared between pools of one install and across all Debian/Ubuntu packaged PHP versions and SAPIs (`/var/lib/php/sessions`), but not between other installs. Reports stay within the evidence limits: each observation holds at most 1024 facts and 256 sources (larger evidence is split into several observations), and the whole report holds at most 256 assessments and 1 MiB. At most 128 runtime subjects are selected, and when a host has more subjects than fit, running web workers are assessed first, then CLI runtimes, then packages, then further identical workers; subjects beyond 128 are counted in a `blocked` `advisory.assessment_targets` coverage entry and subjects beyond the assessment or size budget in a `blocked` `advisory.assessment-budget` entry, and the remediation plan warns about both. With the 34 bundled advisories that is at most 7 assessed subjects per report. Only an inventory whose own evidence, together with the catalog's, already exceeds 1 MiB still makes report generation fail. It is not a general security certification — review the evidence and source revisions before making operational decisions.
 
-The audit tool itself requires PHP 8.2 or newer. It can inspect target hosts that contain PHP 5.x, 7.x, or 8.x runtimes; discovering a legacy target does not mean the tool can run on that PHP version.
+The standalone executable needs no PHP on the target; the PHAR and the source install require PHP 8.2 or newer. The tool can inspect hosts that contain PHP 5.x, 7.x, or 8.x runtimes.
 
 Every assessment resolves to one of four verdicts:
 

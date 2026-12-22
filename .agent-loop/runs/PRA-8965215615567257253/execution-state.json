@@ -1,0 +1,322 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+    "contract_revision": 2,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T07:09:39+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:09:39+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:3f5065da55036a0c31d86b189d9ca86ca621e6ec749f84d621485ad37eb8ea21",
+                    "execution-evidence:sha256:cad680cd38898909c5390315c4cef4bd4a38ac58128a28ae63887b22f543a075"
+                ],
+                "candidate_revision": "801a436899f39d21fcaea1a8786c876841bc0351",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:3f5065da55036a0c31d86b189d9ca86ca621e6ec749f84d621485ad37eb8ea21",
+                    "execution-evidence:sha256:cad680cd38898909c5390315c4cef4bd4a38ac58128a28ae63887b22f543a075"
+                ],
+                "attempt": 1,
+                "candidate_revision": "801a436899f39d21fcaea1a8786c876841bc0351",
+                "context_id": "investigate-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:fa6e0eba",
+                "summary": "The PHAR needs PHP 8.2+ on the audited host. A prototype with static PHP 8.4.29 (embed SAPI, musl) that serves the PHAR from memory gives the same reports as the PHAR in six images and runs without PHP.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:14:18+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:14:18+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9b7720e62b8343ab5c877c06b09fea3709ff25da281328157ad9431ea7f1e6c8",
+                    "execution-evidence:sha256:1f14d9fcf751bf032adcb16840a864ad15c9cfd5bcfc9fafb3f9cee98549a1fd",
+                    "execution-evidence:sha256:f6383b5ac44ed1934355c33246bfdaf46408cf8ecc0e12cfa2d0a377d917f044",
+                    "execution-evidence:sha256:76dc67a4ae3419eb01d545d3aff344c390c49f1d7d7ddbe8966a550d9fa9d5d4",
+                    "execution-evidence:sha256:0d68b98c74c48cc8e74120ef488c4b79f873a335539de74661f521c7a735df1c",
+                    "execution-evidence:sha256:a61e1c8bddd51aa00d0ed64e97e7fba8d0408b29b97e764aa13d5347e127f7bc"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9b7720e62b8343ab5c877c06b09fea3709ff25da281328157ad9431ea7f1e6c8",
+                    "execution-evidence:sha256:1f14d9fcf751bf032adcb16840a864ad15c9cfd5bcfc9fafb3f9cee98549a1fd",
+                    "execution-evidence:sha256:f6383b5ac44ed1934355c33246bfdaf46408cf8ecc0e12cfa2d0a377d917f044",
+                    "execution-evidence:sha256:76dc67a4ae3419eb01d545d3aff344c390c49f1d7d7ddbe8966a550d9fa9d5d4",
+                    "execution-evidence:sha256:0d68b98c74c48cc8e74120ef488c4b79f873a335539de74661f521c7a735df1c",
+                    "execution-evidence:sha256:a61e1c8bddd51aa00d0ed64e97e7fba8d0408b29b97e764aa13d5347e127f7bc"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "context_id": "build-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:70bfc92e",
+                "summary": "Build script, C starter, workflow, help text and docs. Built twice here for x86_64; reports equal the PHAR's in ten images plus an FPM container; runs in Debian and Alpine without PHP on a read-only file system; wrong checksum stops the build; tests, analyse and format pass. arm64 is not built here; only the workflow can prove it.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:22:36+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:22:36+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:69d35366dfc2f5f3e30fe4c86ae44591eba13f78d717c84c7d504203e67e76eb",
+                    "execution-evidence:sha256:2143d3bae90aeed2bd58b962ee119b58b379bd59702dc5184ae60e7a1ea43050",
+                    "execution-evidence:sha256:0cbf0a2039487202709cdebdc3a59bc59f6e3bafd1c8dd7f9701273076f1d7a2"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:69d35366dfc2f5f3e30fe4c86ae44591eba13f78d717c84c7d504203e67e76eb",
+                    "execution-evidence:sha256:2143d3bae90aeed2bd58b962ee119b58b379bd59702dc5184ae60e7a1ea43050",
+                    "execution-evidence:sha256:0cbf0a2039487202709cdebdc3a59bc59f6e3bafd1c8dd7f9701273076f1d7a2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:8dbb9af4eace0be892450c84b1f48be0580da660",
+                "context_id": "correctness-1",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "changes_required",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:33f871c2",
+                "summary": "Failed output exited 0 with no message; the build could embed a PHAR from the current directory; the arm64 build failed (asm/hwcap.h); license texts were incomplete; the workflow comparisons ignored exit codes.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:22:37+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:22:37+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8f0367ad64960c03b5135aca95d87103cb7bd45629ea0de0e4071a322e935f8d",
+                    "execution-evidence:sha256:122f68c872dd54bd353c7a6896afd62df356c5fef9e2acfd176d148866d4d364",
+                    "execution-evidence:sha256:267bfdfd3cfc80de599cbbc9b9a24fdee70d75a376bb785d01aacd0f082dc022",
+                    "execution-evidence:sha256:5083871b866203a48390c94ff0bd91dbf90bd2fef6537e4d64c8de4fa514adfe",
+                    "execution-evidence:sha256:023157d45b9245748ba03a7054e18f444dae28f29b6c53adf39fcd9e7eab7bd7",
+                    "execution-evidence:sha256:0081172192ec47de36f7b1f7af1b3624109179f10342abf610c2abee49af6499"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8f0367ad64960c03b5135aca95d87103cb7bd45629ea0de0e4071a322e935f8d",
+                    "execution-evidence:sha256:122f68c872dd54bd353c7a6896afd62df356c5fef9e2acfd176d148866d4d364",
+                    "execution-evidence:sha256:267bfdfd3cfc80de599cbbc9b9a24fdee70d75a376bb785d01aacd0f082dc022",
+                    "execution-evidence:sha256:5083871b866203a48390c94ff0bd91dbf90bd2fef6537e4d64c8de4fa514adfe",
+                    "execution-evidence:sha256:023157d45b9245748ba03a7054e18f444dae28f29b6c53adf39fcd9e7eab7bd7",
+                    "execution-evidence:sha256:0081172192ec47de36f7b1f7af1b3624109179f10342abf610c2abee49af6499"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "context_id": "build-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:6df2b4f7",
+                "summary": "PHP messages go to stderr and never end in exit 0; the exit status is read after shutdown; the PHAR path is in /proc; the build links in its own directory, finds the ARM header and collects all license texts; the workflow checks a full disk and exit codes. x86_64 rebuilt, 16 targets checked; arm64 cross-built and run in an emulator with the same report as the PHAR.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:24:38+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:24:38+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:58ee06bb8d7a24b2bfe604a37e903f91ee6a91d02543e834361dc7d56bbf594f",
+                    "execution-evidence:sha256:05f3bd735815e570f601a5a88d08fbb3767db28ccfcededf43b63c5e1c97a380",
+                    "execution-evidence:sha256:ba8efbb31b69043bd40642f9e57d17580e84c3c61519946d7f8ede843319215b",
+                    "execution-evidence:sha256:2841d218fdf725c3ae5c1efdead75746279e27e39d122b099de12769d43a424d",
+                    "execution-evidence:sha256:4dc7b13d5f122bf7909ac221741f1f0487112f94b4fc7abcfde269f39f4c2841",
+                    "execution-evidence:sha256:483a205e42c78da0d30eb693d3c7d27d92d8c389168065579fca0d1bade65978"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:58ee06bb8d7a24b2bfe604a37e903f91ee6a91d02543e834361dc7d56bbf594f",
+                    "execution-evidence:sha256:05f3bd735815e570f601a5a88d08fbb3767db28ccfcededf43b63c5e1c97a380",
+                    "execution-evidence:sha256:ba8efbb31b69043bd40642f9e57d17580e84c3c61519946d7f8ede843319215b",
+                    "execution-evidence:sha256:2841d218fdf725c3ae5c1efdead75746279e27e39d122b099de12769d43a424d",
+                    "execution-evidence:sha256:4dc7b13d5f122bf7909ac221741f1f0487112f94b4fc7abcfde269f39f4c2841",
+                    "execution-evidence:sha256:483a205e42c78da0d30eb693d3c7d27d92d8c389168065579fca0d1bade65978"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "context_id": "correctness-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:15114045",
+                "summary": "Independent review of the whole change in two passes (5a6d75c, then the fixes in 256102f): all earlier findings fixed. Not blocking: any PHP warning now ends in exit 255, and an unused include in main.c.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:24:46+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:24:46+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a79e93bf39561d201c377280285f6715a3178025ad86a46fcb9714f170acd50b",
+                    "execution-evidence:sha256:5827cee996a8e1a4548251cdaa08446efc26391b66da364c42bf7faff3d0cb91",
+                    "execution-evidence:sha256:15f1a1bc13cd06bd92d8df07e0e168b4e790fa3ffb39d5bbf11741b9c778c9ce",
+                    "execution-evidence:sha256:1cf226be4f2e1cd57c53224876785730dce2ece6179ea5a76e5aee7939253449",
+                    "execution-evidence:sha256:330db233340b34566d5a59b150b25d1f25ac2fc45796112b1f3dd30c448aad58",
+                    "execution-evidence:sha256:a0dbbea0656b6d1a5dda15800250942da4589b64a33a9a6989aac0d24866d82c"
+                ],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a79e93bf39561d201c377280285f6715a3178025ad86a46fcb9714f170acd50b",
+                    "execution-evidence:sha256:5827cee996a8e1a4548251cdaa08446efc26391b66da364c42bf7faff3d0cb91",
+                    "execution-evidence:sha256:15f1a1bc13cd06bd92d8df07e0e168b4e790fa3ffb39d5bbf11741b9c778c9ce",
+                    "execution-evidence:sha256:1cf226be4f2e1cd57c53224876785730dce2ece6179ea5a76e5aee7939253449",
+                    "execution-evidence:sha256:330db233340b34566d5a59b150b25d1f25ac2fc45796112b1f3dd30c448aad58",
+                    "execution-evidence:sha256:a0dbbea0656b6d1a5dda15800250942da4589b64a33a9a6989aac0d24866d82c"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "context_id": "blindspot-2",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:30fa47a3",
+                "summary": "Independent blind-spot review of the whole change in two passes: all findings fixed, no new blocker. Open for the maintainer: PHP License clause 4 and the product name. arm64 must be proven by the workflow.",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T07:26:28+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T07:26:28+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965215615567257253",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:4c9933b01fe89db5f2a58561bb274cd248993a09cc4300cbe6e1659aa2f5d0a6",
+                    "execution-evidence:sha256:657696e62080c795d38ca5ff70a50bb6841ed436a56fe195ea4e3ac261b8f58f",
+                    "execution-evidence:sha256:f2ab92db4de7f9947248fa1d694aa9d0c5bc038dddfaf3bd4063b4e58b3be847",
+                    "execution-evidence:sha256:133828b5a1eb3ee2929d75b30de788d47ba3e49effa6b2a885961f53beba9390"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:801a436899f39d21fcaea1a8786c876841bc0351:f9151d5c9c69ab72154b511e14367ea516e92919",
+                "consistency_references": [
+                    "execution-evidence:sha256:8ab537b04a2ffc65e889a8b4f7624e48bdda10a05d389dc085ea3cf334ec9afa"
+                ],
+                "contract_revision": 2,
+                "execution_plan_digest": "sha256:377f1eab5166127105130e819d103d7fa78eea548a05a498af96e5a3f207fe08",
+                "outcome": "pass",
+                "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:c63dc03361097801e968028bc6a8574db2d598b8a68377d0a88e28eb4d224f57",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-8965215615567257253: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-8965215615567257253 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-8965215615567257253:dfe9b9d357461eec binds active Session 2026-12-22-pra-8965215615567257253-r2-a7d8fbec to approved Contract revision 2\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-8965215615567257253 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[OK] composer test\n\n[OK] composer analyse\n\n[OK] composer format-check\n\n[OK] bash tools/build-standalone.sh",
+                "task_id": "PRA-8965215615567257253",
+                "validation_references": [
+                    "execution-evidence:sha256:4c9933b01fe89db5f2a58561bb274cd248993a09cc4300cbe6e1659aa2f5d0a6",
+                    "execution-evidence:sha256:657696e62080c795d38ca5ff70a50bb6841ed436a56fe195ea4e3ac261b8f58f",
+                    "execution-evidence:sha256:f2ab92db4de7f9947248fa1d694aa9d0c5bc038dddfaf3bd4063b4e58b3be847",
+                    "execution-evidence:sha256:133828b5a1eb3ee2929d75b30de788d47ba3e49effa6b2a885961f53beba9390"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965215615567257253:dfe9b9d357461eec",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965215615567257253"
+}
