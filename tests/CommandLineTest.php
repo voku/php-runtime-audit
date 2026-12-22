@@ -31,7 +31,7 @@ final class CommandLineTest extends TestCase
         try {
             file_put_contents($prepend, $program === null ? '' : "<?php define('PHP_RUNTIME_AUDIT_PROGRAM', '$program');");
             $process = proc_open(
-                [PHP_BINARY, '-d', 'register_argc_argv=1', '-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, '--help'],
+                [PHP_BINARY, '-d', 'auto_prepend_file=' . $prepend, 'bin/' . $script, '--help'],
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
                 $pipes,
                 dirname(__DIR__),

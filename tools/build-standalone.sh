@@ -32,9 +32,13 @@ output_directory=$(cd "$(dirname "$output")" && pwd) || fail 'the output directo
 output=$output_directory/$(basename "$output")
 [ ! -d "$output" ] || fail 'the output path is a directory.'
 licenses=$output.licenses.txt
+[ ! -d "$licenses" ] || fail 'the path of the license file is a directory.'
 
 build=$(mktemp -d)
-trap 'rm -rf -- "$build" "$output.new" "$licenses.new"' EXIT
+trap 'rm -rf -- "$build"' EXIT
+# On the file system of the output, so that finished files can be moved into place.
+staging=$(mktemp -d "$output_directory/.php-runtime-audit.XXXXXX") || fail 'the output directory is not writable.'
+trap 'rm -rf -- "$build" "$staging"' EXIT
 
 echo "Downloading PHP $php_version..."
 curl --fail --silent --show-error --location --proto '=https' --retry 3 \
@@ -102,8 +106,8 @@ fi
 } >"$build/licenses.txt"
 
 # Both files are complete before either replaces an older one.
-install -m 0755 "$build/php-runtime-audit" "$output.new"
-install -m 0644 "$build/licenses.txt" "$licenses.new"
-mv -f "$licenses.new" "$licenses"
-mv -f "$output.new" "$output"
+install -m 0755 "$build/php-runtime-audit" "$staging/executable"
+install -m 0644 "$build/licenses.txt" "$staging/licenses"
+mv -f "$staging/licenses" "$licenses"
+mv -f "$staging/executable" "$output"
 echo "Built $output ($(stat -c %s "$output") bytes, $(uname -m), PHP $php_version) and $licenses."

@@ -19,6 +19,12 @@ function usage(): string
         . "Collects runtime evidence from this host and prints a runtime audit report as JSON to stdout.\n";
 }
 
+// Help also works where PHP 8.5 reports register_argc_argv as off, which stops the audit below.
+if (is_array($_SERVER['argv'] ?? null) && ($_SERVER['argv'][1] ?? null) === '--help') {
+    fwrite(STDOUT, usage());
+    exit(0);
+}
+
 try {
     if (PHP_SAPI !== 'cli'
         || ini_get('register_argc_argv') !== '1'
