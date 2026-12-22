@@ -19,7 +19,7 @@ Requires PHP 8.2+ and Composer.
 Run the full local check suite — all of these also run in CI, so catching problems locally saves a review round:
 
 ```bash
-composer test            # PHPUnit, with warnings treated as failures
+composer test            # PHPUnit; PHP warnings, notices and deprecations are failures
 composer analyse          # PHPStan at --level=max
 composer format-check     # PHP-CS-Fixer, @PER-CS rules, dry-run
 ```

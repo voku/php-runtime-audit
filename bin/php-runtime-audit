@@ -74,8 +74,8 @@ function assertJsonObjectKeysAreUnique(string $json): void
     }
 }
 
-$arguments = $_SERVER['argv'] ?? [];
-if (is_array($arguments) && in_array('--help', $arguments, true)) {
+$arguments = CommandLine::arguments();
+if (CommandLine::asksForHelp($arguments)) {
     fwrite(STDOUT, 'Usage: ' . CommandLine::command('profile') . " < request.json\n"
         . "Reads a JSON object with an intent (runtime-patch, configuration, incident-triage, or source-review)\n"
         . "and optional facts on stdin, and prints the audit profiles to read next as JSON to stdout.\n");
@@ -83,6 +83,10 @@ if (is_array($arguments) && in_array('--help', $arguments, true)) {
 }
 
 try {
+    if ($arguments !== []) {
+        throw new RuntimeException('Unsupported command-line argument; the request is read from stdin. Use --help for the usage.');
+    }
+
     $input = stream_get_contents(STDIN, MAX_INPUT_BYTES + 1);
     if (!is_string($input) || strlen($input) > MAX_INPUT_BYTES) {
         throw new RuntimeException(sprintf('Input must not exceed %d bytes.', MAX_INPUT_BYTES));

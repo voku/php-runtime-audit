@@ -20,7 +20,7 @@ function usage(): string
 }
 
 // Help also works where PHP 8.5 reports register_argc_argv as off, which stops the audit below.
-if (is_array($_SERVER['argv'] ?? null) && ($_SERVER['argv'][1] ?? null) === '--help') {
+if (CommandLine::asksForHelp(CommandLine::arguments())) {
     fwrite(STDOUT, usage());
     exit(0);
 }
@@ -34,10 +34,6 @@ try {
     }
     $fixture = null;
     for ($index = 1; $index < $argc; ++$index) {
-        if ($argv[$index] === '--help') {
-            fwrite(STDOUT, usage());
-            exit(0);
-        }
         if ($argv[$index] === '--fixture' && isset($argv[$index + 1]) && $fixture === null) {
             $fixture = $argv[++$index];
             continue;
