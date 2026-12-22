@@ -12,7 +12,7 @@ final class EvidenceCli
     public function run(array $arguments): int
     {
         $usage = 'Usage: ' . CommandLine::command('evidence') . ' validate <local-json-file>';
-        if ($arguments === ['--help']) {
+        if (CommandLine::asksForHelp($arguments)) {
             fwrite(STDOUT, $usage . "\nValidates one evidence record against its JSON schema and prints the result as JSON to stdout.\n");
 
             return 0;

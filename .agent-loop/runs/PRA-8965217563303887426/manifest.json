@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965217563303887426 before calling agent-loop finish PRA-8965217563303887426",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-22T08:17:29+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217563303887426/contract.json",
+                "sha256": "sha256:cad651648072053f645edf5c2deb08fb37971fc6d05f929ae3cc4e9b1d451a66"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965217563303887426",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "90eb1419693f660f2208e41a91fee21fdb44bee5588539e69bcc73da47e3bd98",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965217563303887426.md",
+                "sha256": "sha256:90eb1419693f660f2208e41a91fee21fdb44bee5588539e69bcc73da47e3bd98"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "For inventory, report, evidence and profile, --help in any position prints the usage text on stdout, exits 0, does not read stdin and writes no file, on PHP 8.3 and on PHP 8.5 with its default settings.",
+                "profile with an unknown argument exits 2 with a message on stderr and does not wait for stdin; without arguments it works as before.",
+                "Without --help, wrong arguments keep their exit code 2, evidence keeps its JSON error output, and the register_argc_argv guard and its test are unchanged.",
+                "The help rule is covered by tests; CONTRIBUTING.md and CHANGELOG.md are updated."
+            ],
+            "goal": "One simple rule for all four commands: --help anywhere in the command prints the usage text and exits 0, also on PHP 8.5. Today, report --report --help writes a file named --help, inventory --help on PHP 8.5 works only as the first argument, and --bogus --help is an error. The profile command rejects arguments it does not know instead of ignoring them. CONTRIBUTING.md says that deprecations and notices fail the tests too.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217563303887426/contract.json",
+                "sha256": "sha256:cad651648072053f645edf5c2deb08fb37971fc6d05f929ae3cc4e9b1d451a66"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965217563303887426/contract.json",
+                "sha256": "sha256:cad651648072053f645edf5c2deb08fb37971fc6d05f929ae3cc4e9b1d451a66"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965217563303887426:95a3dae20010492f",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:3d8152d3c10919fb23cbc13a81a1219efe5f836547a1ad1fea1fe4ba4e2f1dd2",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:c1e0db277c7ce333dcf44aebcecbe8e18be93fb8ab7d2dd665a2a2c934f99bb8"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217563303887426:95a3dae20010492f",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "13cea935cb8b78f9a0b029113cf91460e6ea1cca4b1f9c607f6c1fe9ce40c73d",
+            "compilation_id": "compilation.PRA-8965217563303887426.2026-12-22-081729.f68499fa",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "7a000c5d1818e1aeb09ea4eb2cedd000ac491d44ae0d490d978941ce0a838ff9",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217563303887426/meta.json",
+                "sha256": "sha256:85bc82fbb909001576eb3bbe1a65c64d49f9c2ea6fa037db3721e3e9f20e79df"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965217563303887426/reviews/PRA-8965217563303887426.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "b8dc5f5d6f1813676203d555a3aa5a5a2ee7418c",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-22-pra-8965217563303887426-r1-9b9857dd",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-22-pra-8965217563303887426-r1-9b9857dd/session.json",
+                "sha256": "sha256:4e25b79b2ef3811d2ae14b574664b0f561a403e6376a9aa901a48d65fbd8abdb"
+            },
+            "state": "active",
+            "task_id": "PRA-8965217563303887426"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965217563303887426 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965217563303887426",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:2a359ecc14771ddf9fbcce2413294718fe7d11a4e131a1c5d8933466f59bb462",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965217563303887426:95a3dae20010492f",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965217563303887426"
+}
