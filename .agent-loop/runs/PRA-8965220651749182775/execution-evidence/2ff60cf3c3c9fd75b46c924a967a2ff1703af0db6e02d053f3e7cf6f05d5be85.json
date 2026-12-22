@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:97346c3e02912144046fa0839b335033843c6fc0:78ed6f9fbb7a580579865f9ad8f7ec7e5a1f138f",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T08:45:31+00:00",
+    "reference": "execution-evidence:sha256:2ff60cf3c3c9fd75b46c924a967a2ff1703af0db6e02d053f3e7cf6f05d5be85",
+    "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+    "schema_version": "1.0",
+    "source_digest": "sha256:9be793344ac4a75e850b517671825ad6b066e9ffd7a04904eb4ab699bb64440d",
+    "source_reference": "workspace-file:tools/build-phar.php",
+    "stage_id": "build",
+    "task_id": "PRA-8965220651749182775"
+}

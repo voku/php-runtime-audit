@@ -1,0 +1,110 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:97346c3e02912144046fa0839b335033843c6fc0:78ed6f9fbb7a580579865f9ad8f7ec7e5a1f138f",
+    "contract_revision": 1,
+    "current_attempt": 1,
+    "current_stage_id": "correctness-review",
+    "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+    "history": [
+        {
+            "accepted_at": "2026-12-22T08:43:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T08:43:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:6dc0f7d27aa181253a106f4702d44f99c5fab0677ec6e45e16951523d67ffdb7",
+                    "execution-evidence:sha256:b585331dd3f5770866d7e0ad0fa995ae77c340907cde670f0d6d9a709057f12e",
+                    "execution-evidence:sha256:f0e826f6b21387da1f453b0d85872c094df675ccb4c2c7e8b3fdfaa1ac13e2d6",
+                    "execution-evidence:sha256:1615805b9a6f8c2fd3aa8abedb11bd4fdc8805be53ed303c55cda8447f5f05c7",
+                    "execution-evidence:sha256:9c7f0b483e80c807f73d7c1b2eed33592ef4305c4914b9e1461fcfb952af6dd5",
+                    "execution-evidence:sha256:324016b3ea764c73d9783ac48c3b4c7ea336cf31933502b7c2395cd61242af56"
+                ],
+                "candidate_revision": "97346c3e02912144046fa0839b335033843c6fc0",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220651749182775",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:6dc0f7d27aa181253a106f4702d44f99c5fab0677ec6e45e16951523d67ffdb7",
+                    "execution-evidence:sha256:b585331dd3f5770866d7e0ad0fa995ae77c340907cde670f0d6d9a709057f12e",
+                    "execution-evidence:sha256:f0e826f6b21387da1f453b0d85872c094df675ccb4c2c7e8b3fdfaa1ac13e2d6",
+                    "execution-evidence:sha256:1615805b9a6f8c2fd3aa8abedb11bd4fdc8805be53ed303c55cda8447f5f05c7",
+                    "execution-evidence:sha256:9c7f0b483e80c807f73d7c1b2eed33592ef4305c4914b9e1461fcfb952af6dd5",
+                    "execution-evidence:sha256:324016b3ea764c73d9783ac48c3b4c7ea336cf31933502b7c2395cd61242af56"
+                ],
+                "attempt": 1,
+                "candidate_revision": "97346c3e02912144046fa0839b335033843c6fc0",
+                "context_id": "investigate-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:9b965a35",
+                "summary": "The PHAR stub accepts --help and -h only as the first word; CommandLine::asksForHelp knows only --help; bin/php-runtime-audit-evidence has its own argument filter; CommandLineTest always puts --help last.",
+                "task_id": "PRA-8965220651749182775",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T08:45:31+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T08:45:31+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7d7b798dd95b07ba000231b3d04788c3377402b08169d7855a0143e76fee1d40",
+                    "execution-evidence:sha256:265349839807b11e869c095b8f735cde0c164ea8d0329609670d2181368db7ea",
+                    "execution-evidence:sha256:2ff60cf3c3c9fd75b46c924a967a2ff1703af0db6e02d053f3e7cf6f05d5be85",
+                    "execution-evidence:sha256:ecd88a07a2e740bbc6dc83b8a562e24558757c0721f13218b00951e904f0f6c9",
+                    "execution-evidence:sha256:47d7497742e32ca1998e9956ade28036b663fec1603e212b6e9019fff9b4560b",
+                    "execution-evidence:sha256:cf0d4c067c398f8193abed2fee79487ca7de0ae3398894164196892e85c46889",
+                    "execution-evidence:sha256:155680b5d272b7881b31a1880b936d82616d6b5b55aa5065c65220775bb3c55a"
+                ],
+                "candidate_revision": "git-tree-v1:97346c3e02912144046fa0839b335033843c6fc0:78ed6f9fbb7a580579865f9ad8f7ec7e5a1f138f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965220651749182775",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7d7b798dd95b07ba000231b3d04788c3377402b08169d7855a0143e76fee1d40",
+                    "execution-evidence:sha256:265349839807b11e869c095b8f735cde0c164ea8d0329609670d2181368db7ea",
+                    "execution-evidence:sha256:2ff60cf3c3c9fd75b46c924a967a2ff1703af0db6e02d053f3e7cf6f05d5be85",
+                    "execution-evidence:sha256:ecd88a07a2e740bbc6dc83b8a562e24558757c0721f13218b00951e904f0f6c9",
+                    "execution-evidence:sha256:47d7497742e32ca1998e9956ade28036b663fec1603e212b6e9019fff9b4560b",
+                    "execution-evidence:sha256:cf0d4c067c398f8193abed2fee79487ca7de0ae3398894164196892e85c46889",
+                    "execution-evidence:sha256:155680b5d272b7881b31a1880b936d82616d6b5b55aa5065c65220775bb3c55a"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:97346c3e02912144046fa0839b335033843c6fc0:78ed6f9fbb7a580579865f9ad8f7ec7e5a1f138f",
+                "context_id": "build-1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:f4247475",
+                "summary": "-h equals --help in CommandLine; the PHAR stub shows the general help for either option after an unknown first word; evidence uses CommandLine::arguments(); tests and workflow checks added; changelog corrected. Tests green on PHP 8.3 and 8.5 (664), analyse and format-check OK; executable and PHAR tried with stdin held open.",
+                "task_id": "PRA-8965220651749182775",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+    "schema_version": "1.0",
+    "task_id": "PRA-8965220651749182775"
+}

@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "97346c3e02912144046fa0839b335033843c6fc0",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d0cb4fd676812e5a52e574633e47c969c9cac941c2cff5c4773c90a1520770f1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-22T08:43:49+00:00",
+    "reference": "execution-evidence:sha256:324016b3ea764c73d9783ac48c3b4c7ea336cf31933502b7c2395cd61242af56",
+    "run_id": "run:PRA-8965220651749182775:4bb51048e4a2d233",
+    "schema_version": "1.0",
+    "source_digest": "sha256:c9332cc548bd0a9d072653a0011fbe5f5e18b8c64fbfd22499a36b01f3cdfd2c",
+    "source_reference": "workspace-file:.github/workflows/build-standalone.yml",
+    "stage_id": "investigate",
+    "task_id": "PRA-8965220651749182775"
+}
