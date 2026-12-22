@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "git-tree-v1:7981bcffed1f93aa851129e530c625c6ac66b6d3:12ef9066813771dd3c922d0967c2757c386bd41a",
+    "candidate_revision": "git-tree-v1:7981bcffed1f93aa851129e530c625c6ac66b6d3:d5b534ac6eeaca108c9ea046174582d05db07e1e",
     "contract_revision": 1,
     "current_attempt": 2,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:cbd0f2018883bd984a37f4dfe582447a1f3ec0c4f9e9c4eaa4020788cc141e49",
     "history": [
         {
@@ -158,6 +158,58 @@
                 "stage_id": "correctness-review",
                 "submission_id": "submission:correctness-review:1:0b09e5b8",
                 "summary": "Both independent reviews found no blocking defect. Fixed before the pull request: the report line now says to repeat the inventory and that the list is not complete, repeated fact IDs make the date unknown, two README sentences are more precise.",
+                "task_id": "PRA-8965221663919605825",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-22T11:29:45+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-22T11:29:45+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:27fc491aa33fd0ddf9006ae654f5360b1052726bea0fbf9d28ad3b31c9c3faf2",
+                    "execution-evidence:sha256:b9593f34e46e65a9d700d86f7481870ceb20ba1a4aaca8492149b251eca5346f",
+                    "execution-evidence:sha256:a5720dfe8941d2a7a1d9756c23010ee5f7554ae896e0879acd8afadb194f88ba",
+                    "execution-evidence:sha256:6e8e5fec0bf62464fef080fa1a917c87986c8906d17942d9310f2361ac71e407",
+                    "execution-evidence:sha256:9303780e0bfea621fdfe79d8f6894cfde8b53bf9e1d218041a5fb8679a431459",
+                    "execution-evidence:sha256:5c2d2416a30153411cca12c072a3549e9864fc93c24fc1a677a3f7c4334a818f",
+                    "execution-evidence:sha256:901ab8949748f28c53f27b7acbe35f654fdcae9d07cae77cb6ad8eb3ddb1c0ed",
+                    "execution-evidence:sha256:66974eab0e57b54775308b41acf3ce8ad66a896fc2dd5556e432546e7666db27",
+                    "execution-evidence:sha256:f393eb6bd07cf75895b7c49496c3e31bdbef484c28acac85c0a009fa43d00e07"
+                ],
+                "candidate_revision": "git-tree-v1:7981bcffed1f93aa851129e530c625c6ac66b6d3:d5b534ac6eeaca108c9ea046174582d05db07e1e",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:cbd0f2018883bd984a37f4dfe582447a1f3ec0c4f9e9c4eaa4020788cc141e49",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965221663919605825:4b39277eac941901",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965221663919605825",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:27fc491aa33fd0ddf9006ae654f5360b1052726bea0fbf9d28ad3b31c9c3faf2",
+                    "execution-evidence:sha256:b9593f34e46e65a9d700d86f7481870ceb20ba1a4aaca8492149b251eca5346f",
+                    "execution-evidence:sha256:a5720dfe8941d2a7a1d9756c23010ee5f7554ae896e0879acd8afadb194f88ba",
+                    "execution-evidence:sha256:6e8e5fec0bf62464fef080fa1a917c87986c8906d17942d9310f2361ac71e407",
+                    "execution-evidence:sha256:9303780e0bfea621fdfe79d8f6894cfde8b53bf9e1d218041a5fb8679a431459",
+                    "execution-evidence:sha256:5c2d2416a30153411cca12c072a3549e9864fc93c24fc1a677a3f7c4334a818f",
+                    "execution-evidence:sha256:901ab8949748f28c53f27b7acbe35f654fdcae9d07cae77cb6ad8eb3ddb1c0ed",
+                    "execution-evidence:sha256:66974eab0e57b54775308b41acf3ce8ad66a896fc2dd5556e432546e7666db27",
+                    "execution-evidence:sha256:f393eb6bd07cf75895b7c49496c3e31bdbef484c28acac85c0a009fa43d00e07"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:7981bcffed1f93aa851129e530c625c6ac66b6d3:d5b534ac6eeaca108c9ea046174582d05db07e1e",
+                "context_id": "build-2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:cbd0f2018883bd984a37f4dfe582447a1f3ec0c4f9e9c4eaa4020788cc141e49",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965221663919605825:4b39277eac941901",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:e4377c34",
+                "summary": "Review observations fixed: clearer line in REPORT.md, unknown date on repeated fact IDs, two README sentences. 682 tests, PHPStan and formatter pass; 32 real reports differ only by the new line.",
                 "task_id": "PRA-8965221663919605825",
                 "validation_references": []
             }
