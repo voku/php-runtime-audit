@@ -7,6 +7,7 @@ namespace voku\PhpRuntimeAudit\Tests\Remediation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
+use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationActionKind;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
@@ -443,7 +444,7 @@ final class RemediationSecurityTest extends TestCase
         self::assertFalse(SafeText::isSafeIdentifier(''));
     }
 
-    /** @return iterable<string, array{list<array<string, mixed>>, ?string}> */
+    /** @return iterable<string, array{list<mixed>, ?string}> */
     public static function advisoryListDates(): iterable
     {
         $catalog = static fn(mixed $asOf): array => ['fact_id' => 'c', 'key' => 'advisory.catalog', 'value' => ['as_of' => $asOf], 'source_id' => 's'];
@@ -461,9 +462,59 @@ final class RemediationSecurityTest extends TestCase
         yield 'null' => [[$catalog(null)], null];
         yield 'fact stated twice' => [[$catalog('2026-10-25'), $catalog('2026-12-17')], null];
         yield 'second date hidden behind the ID of another fact' => [[['fact_id' => 'c', 'key' => 'os.id', 'value' => 'debian', 'source_id' => 's'], $catalog('2026-12-17'), $advisory('2026-10-25')], null];
+        $object = static fn(string $asOf): array => ['value' => (object) ['as_of' => $asOf]] + $catalog($asOf);
+        yield 'object instead of array' => [[$object('2026-10-25')], '2026-10-25'];
+        yield 'contradictory date in an object' => [[$catalog('2026-10-25'), ['fact_id' => 'b', 'key' => 'advisory.CVE-2026-109618.cli-aaaa.assessment_basis'] + $object('2026-12-17')], null];
+        yield 'catalog without a date' => [[['value' => ['digest' => 'x']] + $catalog(null), $advisory('2026-10-25')], null];
+        foreach (['fact_id', 'key', 'source_id'] as $field) {
+            $unreadable = $catalog('2026-12-17');
+            unset($unreadable[$field]);
+            yield 'skipped fact without ' . $field => [[$advisory('2026-10-25'), $unreadable], null];
+        }
+        yield 'fact that is no record' => [[$advisory('2026-10-25'), 'as_of 2026-12-17'], null];
     }
 
-    /** @param list<array<string, mixed>> $facts */
+    public function test_the_advisory_list_date_is_unknown_when_the_report_has_more_facts_than_are_read(): void
+    {
+        $facts = [['fact_id' => 'a', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-10-25'], 'source_id' => 's']];
+        for ($index = 1; $index < RuntimeAuditReportBuilder::MAX_REPORT_FACTS; ++$index) {
+            $facts[] = ['fact_id' => 'f' . $index, 'key' => 'other', 'value' => 1, 'source_id' => 's'];
+        }
+        self::assertSame('2026-10-25', (new RemediationPlanBuilder())->build($this->baseReport($facts, []))->advisoriesAsOf);
+
+        $facts[] = ['fact_id' => 'last', 'key' => 'other', 'value' => 1, 'source_id' => 's'];
+        self::assertNull((new RemediationPlanBuilder())->build($this->baseReport($facts, []))->advisoriesAsOf);
+    }
+
+    public function test_a_record_type_of_a_later_version_keeps_the_advisory_list_date(): void
+    {
+        $report = $this->baseReport([['fact_id' => 'a', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-10-25'], 'source_id' => 's']], [['record_type' => 'later_type']]);
+
+        self::assertSame('2026-10-25', (new RemediationPlanBuilder())->build($report)->advisoriesAsOf);
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function unreadableRecords(): iterable
+    {
+        $fact = ['fact_id' => 'other', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-12-17'], 'source_id' => 's'];
+        yield 'facts are no list' => [['record_type' => 'observation', 'facts' => ['x' => $fact]]];
+        yield 'facts are missing' => [['record_type' => 'observation']];
+        yield 'record without a type' => [['facts' => [$fact]]];
+        yield 'record is no object' => ['observation'];
+    }
+
+    #[DataProvider('unreadableRecords')]
+    public function test_the_advisory_list_date_is_unknown_when_a_record_cannot_be_read(mixed $record): void
+    {
+        $report = $this->baseReport([['fact_id' => 'a', 'key' => 'advisory.catalog', 'value' => ['as_of' => '2026-10-25'], 'source_id' => 's']], []);
+        self::assertSame('2026-10-25', (new RemediationPlanBuilder())->build($report)->advisoriesAsOf);
+
+        self::assertIsArray($report['records']);
+        $report['records'][] = $record;
+        self::assertNull((new RemediationPlanBuilder())->build($report)->advisoriesAsOf);
+    }
+
+    /** @param list<mixed> $facts */
     #[DataProvider('advisoryListDates')]
     public function test_the_advisory_list_date_is_unknown_unless_the_report_states_one_valid_date(array $facts, ?string $expected): void
     {
@@ -483,7 +534,7 @@ final class RemediationSecurityTest extends TestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $facts
+     * @param list<mixed> $facts
      * @param list<array<string, mixed>> $assessments
      * @return array<string, mixed>
      */

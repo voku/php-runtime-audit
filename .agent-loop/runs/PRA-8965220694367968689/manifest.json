@@ -1,0 +1,176 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-22T11:55:10+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965220694367968689/contract.json",
+                "sha256": "sha256:9f457d13b11f28bd030b24bac37d1348d6df4c157b7ea7fed53e3b2cc5f39a99"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965220694367968689",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "e18ffb3443eb0b17338c121f94ea41c2774f97c5514b5ba87a315d06d19a9f69",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965220694367968689.md",
+                "sha256": "sha256:e18ffb3443eb0b17338c121f94ea41c2774f97c5514b5ba87a315d06d19a9f69"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "If the inventory has a fact or an observation that cannot be read, or more facts than the report reads, the date is unknown in REPORT.md and null in the JSON plan; actions and warnings stay the same as before.",
+                "A date inside an object counts the same as one inside an array, so a contradiction makes the date unknown in both cases.",
+                "Inventories written by the tool still show their date; the 32 saved ones of release 0.1.0 give the same reports and plans as before this change.",
+                "Tests cover both gaps and fail without the change."
+            ],
+            "goal": "Close two gaps in reading the date of the advisory list. The report says that the date is unknown when a part of the inventory that could state another date was skipped as unreadable, and it finds the date also when PHP code passes the values as objects instead of arrays.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965220694367968689/contract.json",
+                "sha256": "sha256:9f457d13b11f28bd030b24bac37d1348d6df4c157b7ea7fed53e3b2cc5f39a99"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965220694367968689/contract.json",
+                "sha256": "sha256:9f457d13b11f28bd030b24bac37d1348d6df4c157b7ea7fed53e3b2cc5f39a99"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-22T12:03:15+00:00",
+            "decided_by": "claude",
+            "decision": "no_durable_learning",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/9462c6a65c45cbcfe453f2970605ad4674fc41b0244d0ad3f15466e2a55a5b76.json",
+                "sha256": "sha256:131f3769367c799395e9734dc05d3fbd2a76412c49a67cbfe04b137a97818ef9"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:2b3866658e6d2ae347ce5db949f8726164a5d0586155d1d99809a79aae79be12",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:4a135a1129aa8bbbb39c528e509b863b4dfb3e4b91011770c3a4fdd43fc1abf9"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationSecurityTest.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 2,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "3b0cb66d8e3db02636c801d1695a70d66ffd71676416aad9678156652bfb58b6",
+            "compilation_id": "compilation.PRA-8965220694367968689.2026-12-22-115510.23500d67",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "33d9a4246bf7137b6bc20ed75d094d5566f032084a8b21067eb4fe7898bc5fb4",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965220694367968689/meta.json",
+                "sha256": "sha256:8afe82c33bb23fc22ce91777a2cfcb887485a27ed22a9c2334ce3063d6b11f7a"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965220694367968689/reviews/PRA-8965220694367968689.blindspots.json",
+                "sha256": "sha256:03c7f105ff41494979ddeac5fe20d8bd58c480f27b985b44f26100be09fa5660"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "7b820504b467b24dab4c618d80568f94a0201c57",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-22-pra-8965220694367968689-r1-fa0b02de",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-22-pra-8965220694367968689-r1-fa0b02de/session.json",
+                "sha256": "sha256:49e1ae1193971e2df4d63da7e9ef593b1934b34931c2ad431476c0fd3f3b56e3"
+            },
+            "state": "done",
+            "task_id": "PRA-8965220694367968689"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:c56fc7dd6b5d8b136976d45d662d31be13a862fb01d363b9d0129217eb05950b",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965220694367968689/verification.json",
+                "sha256": "sha256:5220fc551e157c64eba89ced9e2fdfb90828598de6595279b8692abea003f0ba"
+            },
+            "source_session_id": "2026-12-22-pra-8965220694367968689-r1-fa0b02de",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965220694367968689:cb4b9d797f7d9aa5",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965220694367968689"
+}
