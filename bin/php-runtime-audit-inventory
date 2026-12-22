@@ -59,7 +59,7 @@ try {
     $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
     fwrite(STDOUT, json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 } catch (Throwable $error) {
-    fwrite(STDERR, 'php-runtime-audit-inventory: ' . $error->getMessage() . "\n");
+    fwrite(STDERR, CommandLine::command('inventory') . ': ' . $error->getMessage() . "\n");
     exit(2);
 }
 

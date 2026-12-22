@@ -27,7 +27,7 @@ for tool in php composer curl sha256sum tar xz make musl-gcc strip readelf; do
 done
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-output=${1:-${TMPDIR:-/tmp}/php-runtime-audit}
+output=${1:-${TMPDIR:-/tmp}/runtime-audit}
 output_directory=$(cd "$(dirname "$output")" && pwd) || fail 'the output directory must already exist.'
 output=$output_directory/$(basename "$output")
 [ ! -d "$output" ] || fail 'the output path is a directory.'
@@ -37,7 +37,7 @@ licenses=$output.licenses.txt
 build=$(mktemp -d)
 trap 'rm -rf -- "$build"' EXIT
 # On the file system of the output, so that finished files can be moved into place.
-staging=$(mktemp -d "$output_directory/.php-runtime-audit.XXXXXX") || fail 'the output directory is not writable.'
+staging=$(mktemp -d "$output_directory/.runtime-audit.XXXXXX") || fail 'the output directory is not writable.'
 trap 'rm -rf -- "$build" "$staging"' EXIT
 
 echo "Downloading PHP $php_version..."
@@ -78,17 +78,17 @@ fi
     cd "$build"
     musl-gcc -Os -Wall -fPIE -static-pie -Wl,-z,relro,-z,now,-z,noexecstack \
         -isystem php -isystem php/main -isystem php/Zend -isystem php/TSRM \
-        -o php-runtime-audit "$root/tools/standalone/main.c" php/libs/libphp.a -lm
+        -o runtime-audit "$root/tools/standalone/main.c" php/libs/libphp.a -lm
 )
-strip "$build/php-runtime-audit"
+strip "$build/runtime-audit"
 
-if readelf --program-headers --dynamic "$build/php-runtime-audit" | grep -E 'INTERP|NEEDED'; then
+if readelf --program-headers --dynamic "$build/runtime-audit" | grep -E 'INTERP|NEEDED'; then
     fail 'the executable is not static.'
 fi
-"$build/php-runtime-audit" --help >/dev/null || fail 'the executable does not run.'
+"$build/runtime-audit" --help >/dev/null || fail 'the executable does not run.'
 
 {
-    echo "php-runtime-audit contains PHP $php_version and the other software below."
+    echo "Runtime Audit for PHP (runtime-audit) contains PHP $php_version and the other software below."
     echo 'This product includes PHP software, freely available from <http://www.php.net/software/>.'
     for file in "$build/project/LICENSE" "$build/php/LICENSE" "$build/php/Zend/LICENSE" "$build/php/README.REDIST.BINS" \
         "$build/php/ext/date/lib/LICENSE.rst" "$build/php/ext/standard/libavifinfo/LICENSE" \
@@ -106,7 +106,7 @@ fi
 } >"$build/licenses.txt"
 
 # Both files are complete before either replaces an older one.
-install -m 0755 "$build/php-runtime-audit" "$staging/executable"
+install -m 0755 "$build/runtime-audit" "$staging/executable"
 install -m 0644 "$build/licenses.txt" "$staging/licenses"
 mv -f "$staging/licenses" "$licenses"
 mv -f "$staging/executable" "$output"

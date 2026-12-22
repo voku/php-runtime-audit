@@ -1,4 +1,4 @@
-# PHP Runtime Audit
+# Runtime Audit for PHP
 
 **Find out which PHP code is *actually* running on your server — not what the package manager says is installed.**
 
@@ -9,7 +9,7 @@
 
 > **Status:** early, local-first CLI. It gathers real Linux PHP runtime evidence and evaluates it against a versioned PHP2Shell advisory pack. When the running SAPI, package provenance, or configuration can't be established with confidence, the tool says `unknown` — it never guesses.
 
-A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **PHP Runtime Audit** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
+A patched `php -v` or a 200 OK from a health-check endpoint tells you nothing about which binary is actually loaded into the Apache or FPM process serving traffic right now. **Runtime Audit for PHP** closes that gap: it inspects the live `/proc` state of your PHP workers, cross-checks it against your distro's package database, and gives you an evidence-backed verdict instead of a guess.
 
 ## Why
 
@@ -24,26 +24,26 @@ See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the full ro
 
 ## Quick start
 
-The audited server needs no PHP: `php-runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
+The audited server needs no PHP: `runtime-audit` is one static Linux executable with its own PHP inside. Pick a successful [Build standalone executable run](https://github.com/voku/php-runtime-audit/actions/workflows/build-standalone.yml) for `main`, then download its artifact with the run ID and full commit SHA (use `arm64` instead of `x86_64` on ARM servers):
 
 ```bash
 gh run download RUN_ID \
   --repo voku/php-runtime-audit \
-  --name php-runtime-audit-linux-x86_64-COMMIT_SHA \
-  --dir php-runtime-audit-linux
-cd php-runtime-audit-linux
-sha256sum --check php-runtime-audit.sha256
-chmod +x php-runtime-audit
+  --name runtime-audit-linux-x86_64-COMMIT_SHA \
+  --dir runtime-audit-linux
+cd runtime-audit-linux
+sha256sum --check runtime-audit.sha256
+chmod +x runtime-audit
 ```
 
 Copy it to the server and run:
 
 ```bash
 # Collect evidence from the running host (read-only, no network access)
-./php-runtime-audit inventory > runtime-report.json
+./runtime-audit inventory > runtime-report.json
 
 # Turn that report into a reviewable, human-approved remediation plan
-./php-runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
+./runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
 The executable ignores the server's `php.ini` and writes no temporary files. The artifact is kept for 30 days and includes the license texts of the bundled software. The built-in PHP needs security updates too, and only a new build brings them: `tools/build-standalone.sh` pins the PHP version and its checksum, and the first line of the license file names the version. If there is no recent artifact, build the executable yourself with `bash tools/build-standalone.sh`, or start the workflow by hand if you have write access to this repository (or your fork).

@@ -58,7 +58,7 @@ jobs:
           PHP_RUNTIME_AUDIT_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir "$RUNNER_TEMP/standalone"
-          bash tools/build-standalone.sh "$RUNNER_TEMP/standalone/php-runtime-audit"
+          bash tools/build-standalone.sh "$RUNNER_TEMP/standalone/runtime-audit"
       - name: Build the PHAR to compare with
         run: |
           composer install --no-dev --no-interaction --prefer-dist --no-progress
@@ -66,15 +66,15 @@ jobs:
       - name: Compare all four commands with the PHAR
         shell: bash
         run: |
-          audit="$RUNNER_TEMP/standalone/php-runtime-audit"
+          audit="$RUNNER_TEMP/standalone/runtime-audit"
           phar="$RUNNER_TEMP/php-runtime-audit.phar"
           cd "$RUNNER_TEMP"
           fixtures="$GITHUB_WORKSPACE/tests/fixtures"
-          "$audit" --help | grep -F 'Usage: ./php-runtime-audit '
-          "$audit" --unknown -h | grep -F 'Usage: ./php-runtime-audit [inventory'
+          "$audit" --help | grep -F 'Usage: ./runtime-audit '
+          "$audit" --unknown -h | grep -F 'Usage: ./runtime-audit [inventory'
           for command in inventory report evidence profile; do
             "$audit" "$command" --help < /dev/null | tee help.txt
-            grep -F "./php-runtime-audit $command" help.txt
+            grep -F "./runtime-audit $command" help.txt
           done
           "$audit" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-standalone.json
           php "$phar" evidence validate "$fixtures/evidence/v1/observation.valid.json" > evidence-phar.json
@@ -109,7 +109,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/ini"
           echo 'auto_prepend_file=/no/such/file.php' | tee "$RUNNER_TEMP/ini/php.ini" "$RUNNER_TEMP/ini/extra.ini"
-          PHPRC="$RUNNER_TEMP/ini" PHP_INI_SCAN_DIR="$RUNNER_TEMP/ini" "$RUNNER_TEMP/standalone/php-runtime-audit" --help
+          PHPRC="$RUNNER_TEMP/ini" PHP_INI_SCAN_DIR="$RUNNER_TEMP/ini" "$RUNNER_TEMP/standalone/runtime-audit" --help
       - name: Run without PHP and without a writable file system
         shell: bash
         run: |
@@ -117,23 +117,23 @@ jobs:
             debian:bookworm@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6 \
             alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f; do
             run=(docker run --rm --interactive --read-only --network none --security-opt no-new-privileges
-              --volume "$RUNNER_TEMP/standalone/php-runtime-audit:/opt/php-runtime-audit:ro" "$image")
+              --volume "$RUNNER_TEMP/standalone/runtime-audit:/opt/runtime-audit:ro" "$image")
             if "${run[@]}" sh -c 'command -v php'; then
               echo "$image has PHP, so this would not test the built-in one." >&2
               exit 1
             fi
-            "${run[@]}" /opt/php-runtime-audit inventory > "$RUNNER_TEMP/no-php.json"
-            "${run[@]}" /opt/php-runtime-audit report < "$RUNNER_TEMP/no-php.json" > "$RUNNER_TEMP/no-php-plan.json"
+            "${run[@]}" /opt/runtime-audit inventory > "$RUNNER_TEMP/no-php.json"
+            "${run[@]}" /opt/runtime-audit report < "$RUNNER_TEMP/no-php.json" > "$RUNNER_TEMP/no-php-plan.json"
             php -r '$report = json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR); $plan = json_decode(file_get_contents($argv[2]), true, 512, JSON_THROW_ON_ERROR); exit(($report["summary"]["distribution"] ?? null) === $argv[3] && is_array($plan) && $plan !== [] ? 0 : 1);' \
               "$RUNNER_TEMP/no-php.json" "$RUNNER_TEMP/no-php-plan.json" "${image%%:*}"
           done
       - name: Create SHA-256 checksum
         working-directory: ${{ runner.temp }}/standalone
-        run: sha256sum php-runtime-audit > php-runtime-audit.sha256
+        run: sha256sum runtime-audit > runtime-audit.sha256
       - name: Upload the executable
         uses: actions/upload-artifact@v7
         with:
-          name: php-runtime-audit-linux-${{ matrix.arch }}-${{ github.event.pull_request.head.sha || github.sha }}
+          name: runtime-audit-linux-${{ matrix.arch }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/standalone
           if-no-files-found: error
           retention-days: 30

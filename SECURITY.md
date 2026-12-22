@@ -1,6 +1,6 @@
 # Security Policy
 
-PHP Runtime Audit is a security-focused tool, so we take vulnerabilities in it itself seriously — including in its advisory catalog, its remediation-plan generator, and the collector's handling of hostile or malformed local input.
+Runtime Audit for PHP is a security-focused tool, so we take vulnerabilities in it itself seriously — including in its advisory catalog, its remediation-plan generator, and the collector's handling of hostile or malformed local input.
 
 ## Reporting a vulnerability
 

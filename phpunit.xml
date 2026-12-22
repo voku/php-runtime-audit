@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit bootstrap="vendor/autoload.php" colors="true" cacheDirectory="/tmp/phpunit-cache-php-runtime-audit">
     <testsuites>
-        <testsuite name="PHP Runtime Audit">
+        <testsuite name="Runtime Audit for PHP">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

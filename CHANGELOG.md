@@ -36,6 +36,7 @@ for current delivery gates). Entries below track notable merges to `main`.
 
 ### Changed
 
+- The product is now called *Runtime Audit for PHP*, a name style that the PHP License allows for software that contains PHP. The standalone executable is called `runtime-audit`, its download `runtime-audit-linux-<arch>-<commit>`. The repository, the Composer package, the PHAR and the commands in `bin/` keep their names. Error messages now start with the command to type, for example `./runtime-audit inventory: ` (PRA-8965218938972430116).
 - `profile` rejects unknown arguments, including a lone `-` or `--`, with exit status 2 instead of ignoring them; it still reads the request from stdin (PRA-8965217563303887426).
 
 ### Fixed

@@ -1,4 +1,4 @@
-# PHP Runtime Audit: governed implementation plan
+# Runtime Audit for PHP: governed implementation plan
 
 ## Current delivery status
 
@@ -79,7 +79,7 @@ Windows and NativePHP remain isolated, separately scoped work. No Linux applicab
 
 ### PRA-7A: Public documentation and discoverability
 
-Publish accurate PHP Runtime Audit, PHP2Shell and vendor-backport guidance. Documentation may ship before the checker, provided it explicitly states which functionality is available. Explain that separate unserialize()/var_destroy() bugs have their own causes and fixes; their existence does not invalidate fixes for the two reported PHP2Shell CVEs.
+Publish accurate Runtime Audit for PHP, PHP2Shell and vendor-backport guidance. Documentation may ship before the checker, provided it explicitly states which functionality is available. Explain that separate unserialize()/var_destroy() bugs have their own causes and fixes; their existence does not invalidate fixes for the two reported PHP2Shell CVEs.
 
 ### PRA-7B: Reproducible audit bundles (Public MVP gate)
 

@@ -1,0 +1,167 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965218938972430116 before calling agent-loop finish PRA-8965218938972430116",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-22T09:07:33+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218938972430116/contract.json",
+                "sha256": "sha256:686257320b80ed0cf8761dd83bd50927b8c13701e3a38b225d4040ef9cf24e02"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965218938972430116",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "929fec3e9ea222f5ebdbd73c73b91c43cced3b6848bd6ff43a065e415b0a7431",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965218938972430116.md",
+                "sha256": "sha256:929fec3e9ea222f5ebdbd73c73b91c43cced3b6848bd6ff43a065e415b0a7431"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "tools/build-standalone.sh builds runtime-audit and runtime-audit.licenses.txt by default, and the workflow uploads runtime-audit with its checksum and license file as runtime-audit-linux-<arch>-<commit>.",
+                "Usage and error messages of the executable say ./runtime-audit <command> and do not call the program php-runtime-audit; usage texts of the source and the PHAR are unchanged.",
+                "REPORT.md starts with Runtime Audit for PHP; apart from this heading, reports and JSON output are the same as before.",
+                "Error messages of inventory, report and profile start with the command to type; exit codes stay the same.",
+                "README, CONTRIBUTING, SECURITY, the issue template, the implementation plan, the schema titles and CHANGELOG use the new product name, and the README commands for the executable work as written; tests cover the report heading and the error prefix."
+            ],
+            "goal": "Rename the product to Runtime Audit for PHP, the name style that the PHP License 3.01 allows in clause 4. The standalone executable, which contains PHP, is called runtime-audit, also in its help and error messages, its license and checksum files and the download names. The heading of REPORT.md, the README and the other project documents use the new product name.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218938972430116/contract.json",
+                "sha256": "sha256:686257320b80ed0cf8761dd83bd50927b8c13701e3a38b225d4040ef9cf24e02"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965218938972430116/contract.json",
+                "sha256": "sha256:686257320b80ed0cf8761dd83bd50927b8c13701e3a38b225d4040ef9cf24e02"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965218938972430116:99d157136063c487",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:b906e5c10f51d67d38ebbc019b5313850580aad5e81f03c7f12cd265eedcca8b",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:680e0a05e66b8759d3851b3323cfe9689e62e64763161b54918ed78872c9018b"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965218938972430116:99d157136063c487",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "6da5cb87e27b7170ef49fcd445b90783248e29a741067d18c9ec46198c5f0bde",
+            "compilation_id": "compilation.PRA-8965218938972430116.2026-12-22-090733.6fd6a888",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "8298511741dc8f637027f91a85198d73330f4559cd8f8d510c5cc90fb214a2a7",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965218938972430116/meta.json",
+                "sha256": "sha256:a41f2d78ff1d288a454dbe410a8de23aab0cc00bf105e69cc538d84eb5452e93"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965218938972430116/reviews/PRA-8965218938972430116.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "52f21513e16e7c68dc9eed53df437963ee3b0199",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-22-pra-8965218938972430116-r1-9e943d67",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-22-pra-8965218938972430116-r1-9e943d67/session.json",
+                "sha256": "sha256:b419098a24ea21cc4e7a72806ace4205d33cd778521058c9a2cb5f4178dae592"
+            },
+            "state": "active",
+            "task_id": "PRA-8965218938972430116"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965218938972430116 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965218938972430116",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:19ed206dac4497d319230bf10b8aaf23e8456b432d161f96f5ee1711f1cf605d",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965218938972430116:99d157136063c487",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965218938972430116"
+}

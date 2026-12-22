@@ -136,6 +136,6 @@ try {
         JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
     ) . "\n");
 } catch (Throwable $exception) {
-    fwrite(STDERR, 'php-runtime-audit: ' . $exception->getMessage() . "\n");
+    fwrite(STDERR, CommandLine::command('profile') . ': ' . $exception->getMessage() . "\n");
     exit(2);
 }

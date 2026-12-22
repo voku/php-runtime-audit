@@ -187,7 +187,7 @@ if (!isset($argv, $argc) || !is_array($argv) || $argc !== count($argv)) {
 // tools/standalone/main.c defines PHP_RUNTIME_AUDIT_STANDALONE.
 define(
     'PHP_RUNTIME_AUDIT_PROGRAM',
-    defined('PHP_RUNTIME_AUDIT_STANDALONE') ? './php-runtime-audit' : 'php php-runtime-audit.phar',
+    defined('PHP_RUNTIME_AUDIT_STANDALONE') ? './runtime-audit' : 'php php-runtime-audit.phar',
 );
 $commands = [
     'inventory' => 'php-runtime-audit-inventory',

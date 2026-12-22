@@ -38,7 +38,7 @@ final class RemediationReportCliTest extends TestCase
 
             self::assertFileExists($reportPath);
             $markdown = (string) file_get_contents($reportPath);
-            self::assertStringContainsString('remediation report', $markdown);
+            self::assertStringStartsWith("# Runtime Audit for PHP: remediation report\n", $markdown);
             self::assertStringContainsString('**WHY**', $markdown);
             self::assertStringContainsString('**ROLLBACK**', $markdown);
         } finally {

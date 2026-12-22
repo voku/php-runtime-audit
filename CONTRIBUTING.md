@@ -1,4 +1,4 @@
-# Contributing to PHP Runtime Audit
+# Contributing to Runtime Audit for PHP
 
 Thanks for considering a contribution. This is a security-focused tool, so correctness and conservative defaults matter more than speed of delivery — a fail-closed `unknown` is always preferable to a wrong `verified_fixed`.
 

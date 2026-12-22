@@ -7,8 +7,8 @@
         "README, CONTRIBUTING, SECURITY, the issue template, the implementation plan, the schema titles and CHANGELOG use the new product name, and the README commands for the executable work as written; tests cover the report heading and the error prefix."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-22T09:07:33+00:00",
+    "approved_by": "voku",
     "base_commit": "52f21513e16e7c68dc9eed53df437963ee3b0199",
     "behavior_anchors": [],
     "created_at": "2026-12-22T09:02:48+00:00",
@@ -51,10 +51,10 @@
         "tests/CommandLineTest.php",
         "tests/Remediation/RemediationReportCliTest.php"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-8965218938972430116",
-    "updated_at": "2026-12-22T09:02:48+00:00",
+    "updated_at": "2026-12-22T09:07:33+00:00",
     "validation": [
         "composer test",
         "composer analyse",
