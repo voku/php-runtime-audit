@@ -1,0 +1,166 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965218581318258990 before calling agent-loop finish PRA-8965218581318258990",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-22T12:24:39+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218581318258990/contract.json",
+                "sha256": "sha256:53abeecda04021fc47e7d874005082dfae921d31c1edd6927b8932c09bcb836a"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965218581318258990",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "0792d99bab68b4b4795f5685a4c259381268f2e8e1d051d80ab396482c48b099",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965218581318258990.md",
+                "sha256": "sha256:0792d99bab68b4b4795f5685a4c259381268f2e8e1d051d80ab396482c48b099"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "CHANGELOG.md has a section 0.1.1 with a date directly below an empty Unreleased section; it contains every entry that was under Unreleased.",
+                "The introduction of 0.1.1 says in plain words what is new for users, which advisories the release covers and that it is still an early release.",
+                "The version check of the Release workflow accepts 0.1.1, refuses 0.1.0 and takes exactly the text of section 0.1.1 as release notes.",
+                "Both executables and the PHAR, built from this commit as version 0.1.1, show this version with --version, and a dogfood run with both executables gives the expected reports."
+            ],
+            "goal": "Prepare release 0.1.1 of Runtime Audit for PHP. CHANGELOG.md gets a dated section 0.1.1 with a short introduction and the entries that are now under Unreleased, so that the maintainer can start the Release workflow for this version. The release brings the date of the advisory list in REPORT.md and in the JSON plan to users.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218581318258990/contract.json",
+                "sha256": "sha256:53abeecda04021fc47e7d874005082dfae921d31c1edd6927b8932c09bcb836a"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965218581318258990/contract.json",
+                "sha256": "sha256:53abeecda04021fc47e7d874005082dfae921d31c1edd6927b8932c09bcb836a"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:06b827ab7be575f52ed5502e6f7999af261482502b61156cfc71ac72e1f9472d",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:b551127f4200ad2a750908f813d1b7aa35a8eb177e6af58a9741a97534c590d1"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "00864cdd997bdc158af7ea8def02ae978832b350ef62f22087f65b8d361cbc8a",
+            "compilation_id": "compilation.PRA-8965218581318258990.2026-12-22-122439.0f81e9bb",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "47aaa579bd7e6f2fcee19da9b577926a2ce9850a0a63e191c94ac9f7cb511589",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965218581318258990/meta.json",
+                "sha256": "sha256:698aa424442f15c73aaaadadb3362bedd7f391c9b09bb7adb3e697f5d3a3720a"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965218581318258990/reviews/PRA-8965218581318258990.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "e75e6e5f5f3ffc4d84767dd6ac9eda7106512af1",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-22-pra-8965218581318258990-r1-d201740f",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-22-pra-8965218581318258990-r1-d201740f/session.json",
+                "sha256": "sha256:814961a49fa11fc2564973270c94f36f90daf558be021bd4ecabd372b7e4a114"
+            },
+            "state": "active",
+            "task_id": "PRA-8965218581318258990"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965218581318258990 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965218581318258990",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:f1441f1d89722f3d54fd5f7aae7c00e647973ec2f5bdf419b59735cb805c1512",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965218581318258990:1f1781b39db5f00f",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965218581318258990"
+}

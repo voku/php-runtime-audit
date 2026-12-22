@@ -18,11 +18,12 @@ The list has the same 34 advisories as 0.1.0, from October to 2026-12-17, and no
 ### Added
 
 - `REPORT.md` says how recent the advisory list of the audit is, that newer advisories and others that are not on the list were not checked, and where to get the latest release for a new inventory. The JSON plan has the date in the new field `advisories_as_of`. The date comes from the inventory; if it is missing, invalid or contradictory, or if a fact or an observation cannot be read, the report says that it is unknown (PRA-8965221663919605825, PRA-8965220694367968689).
-- Ubuntu's fixed builds for the 15 advisories of 2026-12-17 (USN-9888-1): php8.3 `8.3.6-0ubuntu0.24.04.15` for 24.04 (noble), php8.5 `8.5.4-0ubuntu1.9` for 26.04 (resolute) and php8.5 `8.5.9-0ubuntu2.5` for 26.10 (stonking), each from the changelog of that build. Ubuntu 22.04 has a fixed package too (php8.1 `8.1.2-1ubuntu2.30`), but the audit has no rule for that release yet and gives no verdict there (PRA-8965217333040466530).
+- Ubuntu's fixed builds for the 15 advisories of 2026-12-17 (USN-9888-1): php8.3 `8.3.6-0ubuntu0.24.04.15` for 24.04 (noble), php8.5 `8.5.4-0ubuntu1.9` for 26.04 (resolute) and php8.5 `8.5.9-0ubuntu2.5` for 26.10 (stonking), each from the changelog of that build. Ubuntu 22.04 has a fixed package too (php8.1 `8.1.2-1ubuntu2.30`), but the audit has no rule for that release yet, so Ubuntu's own PHP package gets no verdict there (PRA-8965217333040466530).
 
 ### Fixed
 
 - The download commands in the README check only the files they download, so an older file of a release in the same folder no longer stops them (PRA-8965221663919605825).
+- The README says that the PHAR's `inventory` command also needs `php -d register_argc_argv=1` with the PHP 8.5 packages of Ubuntu 26.04 and 26.10, not only in `php:8.5` containers (PRA-8965218581318258990).
 
 ## [0.1.0] - 2026-12-22
 

@@ -94,7 +94,7 @@ curl -fL --fail-early --remote-name-all \
   grep phar SHA256SUMS | sha256sum -c
 ```
 
-The PHAR needs PHP 8.2 or newer on the machine that runs it (in `php:8.5` containers also pass `-d register_argc_argv=1` to `php`):
+The PHAR needs PHP 8.2 or newer on the machine that runs it (with the PHP 8.5 packages of Ubuntu 26.04 and 26.10 and in `php:8.5` containers, `inventory` also needs an option: `php -d register_argc_argv=1 php-runtime-audit.phar inventory`):
 
 ```bash
 # Collect evidence from the running host
