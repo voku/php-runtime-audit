@@ -1,0 +1,167 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "perform the approved host-native implementation for PRA-8965223258851290440 before calling agent-loop finish PRA-8965223258851290440",
+    "next_action_invocation": null,
+    "next_action_kind": "host_work",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-23T15:25:33+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223258851290440/contract.json",
+                "sha256": "sha256:9a5e1d495e8552ec61d2c8917411bb91f328cb6007a7e802eb0f227db5e8e7c4"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965223258851290440",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "62b3703c604a1775ae5685d8d86416dc0162baa0f8f72dcd9b7e39f0ae5fc6c6",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965223258851290440.md",
+                "sha256": "sha256:62b3703c604a1775ae5685d8d86416dc0162baa0f8f72dcd9b7e39f0ae5fc6c6"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "The PHP-FPM version is read from the 8.6 form of the version lines, for a release and a release candidate; the old forms still work, and unknown, repeated or mixed-in lines are still rejected. Tests cover each case.",
+                "All 17 advisories of 2026-11-19 list 8.6.0 as the fix for 8.6, each checked against the 8.6.0 section of the php.net ChangeLog; the CHANGELOG says that the ChangeLog, not the GHSA pages, is the source.",
+                "Tests prove for an upstream build: 8.6.0 is fixed for the 17 and below the fix for the 15 of 2026-12-17, 8.6.1 is fixed for all 32, 8.6.0RC1 and 8.6.1RC1 stay unknown for all, and the two October advisories stay unknown on 8.6.",
+                "The container checks also run the official PHP 8.6 FPM image, pinned by digest, and require its version and verdicts.",
+                "New container scenarios cover different CLI and FPM settings, and php_admin_value against php_value in one pool: neither runtime takes over the other's settings, and an unresolved conflict is never reported as harmless."
+            ],
+            "goal": "PHP 8.6 gets real verdicts: the version of PHP-FPM 8.6 is read, and the 17 advisories of 2026-11-19 name 8.6.0 as their fix as the php.net ChangeLog does. The scenarios of issue 38 that exist only as unit tests also run in real containers.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965223258851290440/contract.json",
+                "sha256": "sha256:9a5e1d495e8552ec61d2c8917411bb91f328cb6007a7e802eb0f227db5e8e7c4"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965223258851290440/contract.json",
+                "sha256": "sha256:9a5e1d495e8552ec61d2c8917411bb91f328cb6007a7e802eb0f227db5e8e7c4"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-8965223258851290440:2c52508cbedeb406",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:db505865b38e66e1d7465ab784e29537b0f010e7e1c8cd0c61dcc2a4412aea95",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:e0b4e1612589a6902fe3d38ccc4c4598f9d498480aef1433983ae3925a396e71"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965223258851290440:2c52508cbedeb406",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "f9b3f7dbc52496dd1febd9ab4cbe576c29944b409ec3c7275547c392a4399ff5",
+            "compilation_id": "compilation.PRA-8965223258851290440.2026-12-23-152533.723200bc",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "e4e93bb8029d8206b1005e14885118642e91a130c47c8fbc6058fb2dd82d6861",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965223258851290440/meta.json",
+                "sha256": "sha256:1221bced662e36a2184e2e92c7dc7b8dd36e13d3e330a01b8410f0b79fc2f82f"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-8965223258851290440/reviews/PRA-8965223258851290440.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "4ab6d77ed0d4981501dec77af23fe8392b71cfe2",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-23-pra-8965223258851290440-r1-ef7587b7",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-23-pra-8965223258851290440-r1-ef7587b7/session.json",
+                "sha256": "sha256:b84a16ca80acf7e49d38f5c7b46cf359eb8c5a8f10843d828d8a7844b986fc94"
+            },
+            "state": "active",
+            "task_id": "PRA-8965223258851290440"
+        },
+        "verification": {
+            "action": "agent-loop workflow status PRA-8965223258851290440 --format=json",
+            "action_invocation": {
+                "arguments": [
+                    "workflow",
+                    "status",
+                    "PRA-8965223258851290440",
+                    "--format=json"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:1f0441125f6f2bbe8fc08a97d19b7b2d5fb88eba70d1f6e639ed5f1ae6c855a5",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-8965223258851290440:2c52508cbedeb406",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-8965223258851290440"
+}

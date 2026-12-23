@@ -136,6 +136,8 @@ run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a34905247
 run_fixture apache 'php:8.4-apache@sha256:c6527b06c772a2c3cae648ce58c23a2a12ed2fed41cdfb0619ea64be008cc601' apache2 apache-8.4 '8.4.'
 run_fixture fpm 'php:8.5-fpm@sha256:f49965c6e6a237eb3b27a6fc565e167839dc8abc65ee0652af0078f6ecdf4bbd' php-fpm fpm-8.5 '8.5.'
 run_fixture apache 'php:8.5-apache@sha256:7cd25eb48f9763dfeabe8fda3939897aca2001802fadeafa1b602f26c735ef96' apache2 apache-8.5 '8.5.'
+# PHP 8.6 words the version output of FPM differently, so its real binary is audited as well.
+run_fixture fpm 'php:8.6-fpm@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7' php-fpm fpm-8.6 '8.6.'
 # The same image as the first run, but with every command in the audit's own sandbox, as on a normal host.
 run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a349052472e7640d402ef998754b3' php-fpm fpm-8.2-sandboxed '8.2.' sandboxed
 
@@ -202,6 +204,18 @@ run_session_fixture() {
         fi
         validate_session_ground_truth "$container" "$scenario_dir/pools.conf" "$label"
         ground_truth_validated+=("$scenario")
+    elif [ "${#pools[@]}" -eq 1 ]; then
+        # The settings that the CLI and the image's own www pool (port 9000) really use.
+        docker_local exec "$container" php -r '
+            $settings = ini_get_all("session");
+            echo json_encode([
+                "serializer" => $settings["session.serialize_handler"]["local_value"],
+                "upload_progress" => $settings["session.upload_progress.enabled"]["local_value"],
+            ], JSON_THROW_ON_ERROR);' >"$fixture_dir/$label.cli.json"
+        docker_local exec "$container" php /opt/pra-probe/fastcgi-request.php 9000 /opt/pra-probe/www/session.php \
+            "op=info" >"$fixture_dir/$label.fpm.json"
+        php "$session_probe/assert-live-settings.php" \
+            "$fixture_dir/$label.json" "$scenario" "$fixture_dir/$label.cli.json" "$fixture_dir/$label.fpm.json"
     fi
 }
 
@@ -275,6 +289,8 @@ run_session_fixture fpm "$session_fpm_image" php-fpm fpm-no-session-config
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-upload-progress-disabled
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-files-backend
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-redis-dsn
+run_session_fixture fpm "$session_fpm_image" php-fpm fpm-cli-settings-differ
+run_session_fixture fpm "$session_fpm_image" php-fpm fpm-admin-and-plain-directives
 run_session_fixture apache "$session_apache_image" apache2 apache-files-backend-redacted-dsn
 
 # Every two-pool scenario must really have been validated against ground truth; a renamed,

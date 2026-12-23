@@ -58,6 +58,14 @@ final class RuntimeInventoryCollectorTest extends TestCase
     {
         yield 'unrecognized output' => ['unrecognized successful FPM output'];
         yield 'valid banner followed by unexpected output' => ["PHP 8.2.35 (fpm-fcgi) (built: fixture)\nunexpected FPM output\n"];
+        $php86 = "PHP 8.6.1 (fpm-fcgi) (built: fixture) (NTS)\n";
+        $group86 = "Copyright \u{A9} The PHP Group and Contributors\n";
+        $engine86 = "Zend Engine v4.6.1, Copyright \u{A9} Zend by Perforce\n";
+        yield 'PHP 8.6 banner followed by unexpected output' => [$php86 . $group86 . $engine86 . "unexpected FPM output\n"];
+        yield 'PHP 8.6 banner with a repeated line' => [$php86 . $group86 . $group86 . $engine86];
+        yield 'PHP 8.6 banner with text after a known line' => [$php86 . $group86 . "Zend Engine v4.6.1, Copyright \u{A9} Zend by Perforce and others\n"];
+        yield 'PHP 8.6 banner with a line of the older wording' => [$php86 . $group86 . "Zend Engine v4.6.1, Copyright (c) Zend Technologies\n"];
+        yield 'PHP 8.6 banner with a control character' => [$php86 . "Copyright \u{A9} The PHP Group\x1B and Contributors\n" . $engine86];
     }
 
     #[DataProvider('malformedSuccessfulFpmProbeOutputs')]
@@ -111,6 +119,14 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'PHP 8.5' => [
             "PHP 8.5.12 (fpm-fcgi) (built: Oct 21 2026 15:49:51) (NTS)\nCopyright (c) The PHP Group\nBuilt by https://github.com/php/php-src\nZend Engine v4.5.12, Copyright (c) Zend Technologies\n    with Zend OPcache v8.5.12, Copyright (c), by Zend Technologies\n",
             '8.5.12',
+        ];
+        yield 'PHP 8.6' => [
+            "PHP 8.6.1 (fpm-fcgi) (built: Dec 19 2026 02:20:30) (ZTS)\nCopyright \u{A9} The PHP Group and Contributors\nBuilt by https://github.com/docker-library/php\nZend Engine v4.6.1, Copyright \u{A9} Zend by Perforce\n    with Zend OPcache v8.6.1, Copyright \u{A9}, by Zend by Perforce\n",
+            '8.6.1',
+        ];
+        yield 'PHP 8.6 release candidate' => [
+            "PHP 8.6.1RC1 (fpm-fcgi) (built: Dec 19 2026 02:20:30) (ZTS)\nCopyright \u{A9} The PHP Group and Contributors\nBuilt by https://github.com/docker-library/php\nZend Engine v4.6.1RC1, Copyright \u{A9} Zend by Perforce\n    with Zend OPcache v8.6.1RC1, Copyright \u{A9}, by Zend by Perforce\n",
+            '8.6.1RC1',
         ];
     }
 

@@ -18,7 +18,7 @@ final class AdvisoryCatalogTest extends TestCase
     {
         $catalog = AdvisoryCatalog::load();
         $advisories = $this->byCve($catalog);
-        $expected = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'];
+        $expected = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13', '8.6' => '8.6.0'];
 
         self::assertSame('2026-12-17', $catalog->asOf);
         foreach (['CVE-2026-115560', 'CVE-2026-126714'] as $cve) {
@@ -71,7 +71,7 @@ final class AdvisoryCatalogTest extends TestCase
     /** @return iterable<string, array{string, string, array<string, string>, array<string, string>, array<string, array{string, string}>, array<string, array{string, string}>}> */
     public static function novemberAdvisories(): iterable
     {
-        $all = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'];
+        $all = ['8.2' => '8.2.36', '8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13', '8.6' => '8.6.0'];
         $ubuntu = self::UBUNTU_NOVEMBER;
         // Advisories without an 8.3 fix do not affect noble's php8.3, and its changelog does not list them.
         $ubuntuPhp85 = array_diff_key($ubuntu, ['noble' => true]);
@@ -84,18 +84,18 @@ final class AdvisoryCatalogTest extends TestCase
         $debianNone = [];
         yield 'CVE-2026-129289' => ['CVE-2026-129289', 'qc49-hpvq-g2w6', $all, ['nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse' => 'blocks-described-vector'], $ubuntu, $debian];
         yield 'CVE-2026-129496' => ['CVE-2026-129496', 'gr4f-wgx5-jpfv', $all, ['error_log' => 'partial'], $ubuntu, $debian];
-        yield 'CVE-2026-129474' => ['CVE-2026-129474', '8mjj-2r7p-4hg2', ['8.5' => '8.5.13'], ['zend.exception_ignore_args' => 'blocks-described-vector', 'fatal_error_backtraces' => 'blocks-described-vector'], $ubuntuPhp85, $debianNone];
+        yield 'CVE-2026-129474' => ['CVE-2026-129474', '8mjj-2r7p-4hg2', ['8.5' => '8.5.13', '8.6' => '8.6.0'], ['zend.exception_ignore_args' => 'blocks-described-vector', 'fatal_error_backtraces' => 'blocks-described-vector'], $ubuntuPhp85, $debianNone];
         // GHSA-2fjv offers fatal_error_backtraces=0 only as a temporary workaround, so it stays partial.
-        yield 'CVE-2026-129182' => ['CVE-2026-129182', '2fjv-p558-g82m', ['8.5' => '8.5.13'], ['fatal_error_backtraces' => 'partial'], $ubuntuPhp85, $debianNone];
-        yield 'CVE-2026-129481' => ['CVE-2026-129481', 'g3vh-838c-65v7', ['8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13'], ['pm.max_requests' => 'partial'], $ubuntu, $debianPhp84];
+        yield 'CVE-2026-129182' => ['CVE-2026-129182', '2fjv-p558-g82m', ['8.5' => '8.5.13', '8.6' => '8.6.0'], ['fatal_error_backtraces' => 'partial'], $ubuntuPhp85, $debianNone];
+        yield 'CVE-2026-129481' => ['CVE-2026-129481', 'g3vh-838c-65v7', ['8.3' => '8.3.37', '8.4' => '8.4.28', '8.5' => '8.5.13', '8.6' => '8.6.0'], ['pm.max_requests' => 'partial'], $ubuntu, $debianPhp84];
         yield 'CVE-2026-129291' => ['CVE-2026-129291', 'jm4m-qfqx-967m', $all, ['catch_workers_output' => 'blocks-described-vector'], $ubuntu129291, $debian];
         yield 'CVE-2026-127960' => ['CVE-2026-127960', 'mmf9-xm3v-hg2x', $all, ['request_terminate_timeout' => 'partial'], $ubuntu, $debian];
         yield 'CVE-2026-128064' => ['CVE-2026-128064', 'f6gg-rchx-xw8j', $all, [], $ubuntu, $debian];
         yield 'CVE-2026-128090' => ['CVE-2026-128090', '68fq-fh7h-f8gr', $all, [], $ubuntu, $debian];
         yield 'CVE-2026-15353' => ['CVE-2026-15353', 'q23r-hr55-xmpg', $all, [], $ubuntu, $debian];
         yield 'CVE-2026-129506' => ['CVE-2026-129506', '4646-p932-gw34', $all, [], $ubuntu, $debian];
-        yield 'CVE-2026-129501' => ['CVE-2026-129501', 'x8r7-mg3g-74hg', ['8.4' => '8.4.28', '8.5' => '8.5.13'], [], $ubuntuPhp85, $debianPhp84];
-        yield 'CVE-2026-129438' => ['CVE-2026-129438', 'mg3p-mxj9-g2mm', ['8.5' => '8.5.13'], [], $ubuntuPhp85, $debianNone];
+        yield 'CVE-2026-129501' => ['CVE-2026-129501', 'x8r7-mg3g-74hg', ['8.4' => '8.4.28', '8.5' => '8.5.13', '8.6' => '8.6.0'], [], $ubuntuPhp85, $debianPhp84];
+        yield 'CVE-2026-129438' => ['CVE-2026-129438', 'mg3p-mxj9-g2mm', ['8.5' => '8.5.13', '8.6' => '8.6.0'], [], $ubuntuPhp85, $debianNone];
         yield 'CVE-2026-129292' => ['CVE-2026-129292', '3mg3-cr28-46gc', $all, ['pm.status_path' => 'blocks-described-vector'], $ubuntu, $debian];
         yield 'CVE-2026-129538' => ['CVE-2026-129538', '5j3f-64r7-f564', $all, ['cgi.fix_pathinfo' => 'blocks-described-vector'], $ubuntu, $debian];
     }
@@ -115,7 +115,8 @@ final class AdvisoryCatalogTest extends TestCase
         $advisory = $advisories[$cve];
         self::assertSame('https://github.com/php/php-src/security/advisories/GHSA-' . $ghsa, $advisory['source_url']);
         self::assertSame('2026-11-19', $advisory['revision']);
-        // Exactly the branches the GHSA lists: no 8.6, no unfixed 8.1, branch-limited where stated.
+        // 8.2 to 8.5 exactly as the GHSA lists them, without an unfixed 8.1 and branch-limited where stated;
+        // 8.6 from the ChangeLog section of 8.6.0, which names all 17 GHSAs.
         self::assertSame($expectedFixed, $advisory['fixed_upstream']);
         // Vendor backports are sourced individually: Ubuntu's from each build's changelog, Debian's from the tracker.
         self::assertVendorRules($expectedUbuntu, $expectedDebian, $advisory);

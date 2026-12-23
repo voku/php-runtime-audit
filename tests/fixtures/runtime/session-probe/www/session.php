@@ -24,6 +24,7 @@ $result = [
     'operation' => $operation,
     'save_path' => $live('session.save_path'),
     'serializer' => $live('session.serialize_handler'),
+    'upload_progress' => $live('session.upload_progress.enabled'),
 ];
 if ($operation === 'write' || $operation === 'read') {
     $requestedId = is_string($_GET['id'] ?? null) ? $_GET['id'] : 'praprobe';

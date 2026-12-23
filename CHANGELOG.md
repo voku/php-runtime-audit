@@ -9,6 +9,15 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Added
+
+- PHP 8.6.0 as the fixed release of the 17 advisories of 2026-11-19 for upstream builds, such as the official `php:8.6` images; before, these advisories had no verdict on PHP 8.6. The source is the 8.6.0 section of the PHP 8 ChangeLog, which names each of them by GHSA and CVE id, not the GHSA pages. The two October advisories have no 8.6 entry there and stay `unknown` on PHP 8.6, and so does every advisory for a pre-release such as 8.6.1RC1 (#38, PRA-8965223258851290440).
+- The container checks audit the official PHP 8.6 FPM image, and compare the audit's configuration evidence with the values that PHP really uses when the command line and FPM have different settings, and when one FPM pool sets a directive as both `php_admin_value` and `php_value` (#38, PRA-8965223258851290440).
+
+### Fixed
+
+- The version of PHP-FPM 8.6 is read. PHP 8.6 words its version output differently (`Copyright © The PHP Group and Contributors`), which the audit rejected, so every advisory stayed `unknown` for PHP-FPM 8.6 (PRA-8965223258851290440).
+
 ## [0.1.1] - 2026-12-22
 
 An early release. If you use 0.1.0 to audit Ubuntu 24.04, 26.04 or 26.10, also as a container image, update this tool and run the inventory again: this version knows Ubuntu's fixed packages for the 15 PHP advisories of 2026-12-17; before, Ubuntu's packages had no verdict for them. For every other audited system only one thing changes: each report now says how recent the list of PHP security advisories is that the audit used, so updating this tool is optional there.

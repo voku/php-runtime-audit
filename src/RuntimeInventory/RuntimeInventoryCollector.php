@@ -1902,8 +1902,13 @@ final class RuntimeInventoryCollector
             return null;
         }
 
-        /** @var array<string, non-empty-string> $recognizedLines */
-        $recognizedLines = [
+        // PHP 8.6 words these lines differently. Output that mixes both wordings matches neither.
+        $recognizedLines = str_contains($stdout, "\u{A9}") ? [
+            'php_group_copyright' => '/\ACopyright \x{A9} The PHP Group and Contributors\z/u',
+            'built_by' => '/\ABuilt by [\x20-\x7E]{1,160}\z/',
+            'zend_engine' => '/\AZend Engine v[0-9]+\.[0-9]+\.[0-9]+(?:[A-Za-z][A-Za-z0-9.+-]{0,31})?, Copyright \x{A9} Zend by Perforce\z/u',
+            'zend_opcache' => '/\A {4}with Zend OPcache v[0-9]+\.[0-9]+\.[0-9]+(?:[A-Za-z][A-Za-z0-9.+-]{0,31})?, Copyright \x{A9}, by Zend by Perforce\z/u',
+        ] : [
             'php_group_copyright' => '/\ACopyright \(c\) (?:(?:19|20)[0-9]{2}(?:-(?:19|20)[0-9]{2})? )?The PHP Group\z/',
             'built_by' => '/\ABuilt by [\x20-\x7E]{1,160}\z/',
             'zend_engine' => '/\AZend Engine v[0-9]+\.[0-9]+\.[0-9]+, Copyright \(c\) (?:(?:19|20)[0-9]{2}(?:-(?:19|20)[0-9]{2})? )?Zend Technologies\z/',
