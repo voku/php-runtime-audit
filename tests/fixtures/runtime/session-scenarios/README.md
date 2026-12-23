@@ -9,6 +9,16 @@ The scenarios contain no exploit payloads. Only the ground-truth probe below
 creates and reads one plain-string session, inside the disposable container. The
 redis DSN credential is a fixture marker that must never appear in any report.
 
+Two scenarios have settings that differ or conflict inside one container:
+
+- `fpm-cli-settings-differ`: `session.ini`, which both the command line and FPM read, is harmless;
+  only the FPM pool sets the risky values.
+- `fpm-admin-and-plain-directives`: one pool sets the same directive as `php_admin_value` and as
+  `php_value`. The audit does not resolve which one wins, so it reports a conflict.
+
+For these, `session-probe/assert-live-settings.php` compares the audit's evidence with the values
+that the CLI binary and a request to the FPM pool really use.
+
 ## Validation against ground truth
 
 For the two-pool scenarios (`writer` and `reader`), the script does not stop at checking

@@ -1002,12 +1002,55 @@ final class AdvisoryEvaluatorTest extends TestCase
         $otherBranch = $this->assessmentForSubject($evaluation, 'CVE-2026-129474', $worker);
         self::assertNotNull($otherBranch);
         self::assertSame('unknown', $otherBranch['patch_status']);
-        self::assertStringStartsWith('This advisory revision lists upstream fixes only for PHP 8.5, not for the 8.3 branch', $otherBranch['rationale']);
+        self::assertStringStartsWith('This advisory revision lists upstream fixes only for PHP 8.5, 8.6, not for the 8.3 branch', $otherBranch['rationale']);
         self::assertSame([], $otherBranch['patch_evidence_ids']);
 
         $facts = $this->factMap($evaluation);
         self::assertSame('true', $facts['advisory.CVE-2024-8928.' . $worker . '.applicability'] ?? null);
         self::assertSame('false', $facts['advisory.CVE-2026-109618.' . $worker . '.applicability'] ?? null);
+    }
+
+    /** @return iterable<string, array{string, array<string, string>}> revision => patch status */
+    public static function upstreamBuildsOfPhp86(): iterable
+    {
+        yield 'the first release' => ['8.6.0', ['2026-10-21' => 'unknown', '2026-11-19' => 'verified_fixed', '2026-12-17' => 'potentially_affected']];
+        yield 'the December release' => ['8.6.1', ['2026-10-21' => 'unknown', '2026-11-19' => 'verified_fixed', '2026-12-17' => 'verified_fixed']];
+        yield 'a release candidate of the first release' => ['8.6.0RC1', ['2026-10-21' => 'unknown', '2026-11-19' => 'unknown', '2026-12-17' => 'unknown']];
+        yield 'a release candidate of the December release' => ['8.6.1RC1', ['2026-10-21' => 'unknown', '2026-11-19' => 'unknown', '2026-12-17' => 'unknown']];
+    }
+
+    /** @param array<string, string> $expected */
+    #[DataProvider('upstreamBuildsOfPhp86')]
+    public function test_upstream_builds_of_php_8_6_are_compared_with_its_first_releases(string $version, array $expected): void
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+        foreach ($inventory['facts'] as $index => $fact) {
+            if ($fact['value'] === '8.3.36') {
+                $inventory['facts'][$index]['value'] = $version;
+            }
+        }
+        foreach ($inventory['workers'] as $index => $worker) {
+            $inventory['workers'][$index]['version'] = $version;
+        }
+        foreach ($inventory['runtimes'] as $index => $runtime) {
+            $inventory['runtimes'][$index]['version'] = $version;
+        }
+        foreach ($inventory['fpm_executables'] as $index => $executable) {
+            $inventory['fpm_executables'][$index]['version'] = $version;
+        }
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        $revisions = array_column(AdvisoryCatalog::load()->advisories, 'revision', 'cve');
+        $seen = [];
+        foreach ($evaluation['assessments'] as $assessment) {
+            $cve = explode(':', $assessment['record_id'])[1];
+            self::assertSame($expected[$revisions[$cve]], $assessment['patch_status'], $assessment['record_id']);
+            $seen[$assessment['subject_id']][$cve] = true;
+        }
+        self::assertNotSame([], array_filter(array_keys($seen), static fn(string $subject): bool => str_starts_with($subject, 'worker-')));
+        foreach ($seen as $cves) {
+            self::assertCount(34, $cves);
+        }
     }
 
     /** @return iterable<string, array{string}> */

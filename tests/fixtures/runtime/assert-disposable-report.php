@@ -106,6 +106,17 @@ try {
         $setting = $facts['configuration.fpm.session.serialize_handler'] ?? null;
         $poolSeen = is_array($setting) && is_array($setting['files'] ?? null)
             && in_array('/usr/local/etc/php-fpm.d/zz-pra-fixture.conf', $setting['files'], true);
+        // One advisory of each 2026 release round from November on, with a fix listed for every branch
+        // audited here: without its catalog entry the verdict would silently fall back to unknown.
+        foreach (['CVE-2026-129496', 'CVE-2026-150739'] as $cve) {
+            $decided = array_filter($assessments, static fn(array $assessment): bool => is_string($assessment['record_id'] ?? null)
+                && str_starts_with($assessment['record_id'], 'assessment:' . $cve . ':')
+                && is_string($assessment['subject_id'] ?? null) && str_starts_with($assessment['subject_id'], 'worker-')
+                && in_array($assessment['patch_status'] ?? null, ['verified_fixed', 'potentially_affected'], true));
+            if ($decided === []) {
+                throw new RuntimeException('Expected a patch verdict for an FPM worker on ' . $cve . '.');
+            }
+        }
         $investigationSeen = false;
         foreach ($assessments as $assessment) {
             if (!is_string($assessment['record_id'] ?? null) || !str_contains($assessment['record_id'], 'CVE-2026-115560')

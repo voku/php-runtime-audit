@@ -41,6 +41,11 @@ const SCENARIOS = [
     // A non-files backend can never rule CVE-2026-126714 out (applications may register their
     // own handler), and the credential-bearing DSN is only kept as a redacted store identity.
     'fpm-redis-dsn' => ['fpm', 'unknown', 'unknown', 'unknown', null, 'tcp'],
+    // The ini file read by both runtimes is harmless; only the FPM pool sets the risky values.
+    'fpm-cli-settings-differ' => ['fpm', 'needs_investigation', 'needs_investigation', 'unknown', null, null],
+    // One pool sets the same directive twice, once as php_admin_value and once as php_value. The
+    // audit does not resolve which one wins, so "disabled" must not count as observed.
+    'fpm-admin-and-plain-directives' => ['fpm', 'unknown', 'unknown', 'unknown', null, null],
     // The official Apache image loads an unversioned libphp.so without package provenance, so
     // the loaded module cannot be tied to a configuration root: exposure stays unknown even with
     // the files backend configured, and the DSN is still redacted.

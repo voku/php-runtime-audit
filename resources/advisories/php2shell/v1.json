@@ -51,7 +51,7 @@
       "title": "PHP session upload progress and serialization handler interaction",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "session.upload_progress.enabled", "value": "0 administratively in every configuration that can write to the session store (ini_set() is too late)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx"},
         {"setting": "session.serialize_handler", "value": "identical for every reader and writer of a shared session store while upload progress is enabled, even after the update", "effect": "required-for-explicit-enable", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-658j-r8rw-q6mx"},
@@ -70,7 +70,7 @@
       "title": "PHP partially overwritten session files",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "session.upload_progress.enabled", "value": "0 administratively if the feature is not needed", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp"},
         {"setting": "session.save_handler", "value": "a backend that replaces records atomically instead of files; the built-in files handler still needs the PHP update", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp"}
@@ -88,7 +88,7 @@
       "title": "PHP-FPM request smuggling through an unread HTTP request body",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse", "value": "off (the front end closes its backend connection after every request)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6"}
       ],
@@ -105,7 +105,7 @@
       "title": "PHP timezone cache use-after-free",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-gr4f-wgx5-jpfv",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "error_log", "value": "a non-file destination such as syslog, with startup diagnostics (e.g. an invalid date.timezone) corrected and all workers restarted", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-gr4f-wgx5-jpfv"}
       ],
@@ -122,7 +122,7 @@
       "title": "PHP use-after-free in magic method backtraces",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.5": "8.5.13"},
+      "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "zend.exception_ignore_args", "value": "1 in the configuration used by the affected workers", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"},
         {"setting": "fatal_error_backtraces", "value": "0 on PHP 8.5", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"}
@@ -137,7 +137,7 @@
       "title": "PHP use-after-free via last_fatal_error_backtrace after shutdown",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.5": "8.5.13"},
+      "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "fatal_error_backtraces", "value": "0, and request-specific configuration must not re-enable it", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m"}
       ],
@@ -151,7 +151,7 @@
       "title": "PHP use-after-free after interrupted session shutdown",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "pm.max_requests", "value": "1 for PHP-FPM pools (performance cost)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7"}
       ],
@@ -167,7 +167,7 @@
       "title": "PHP-FPM epoll use-after-free (local privilege escalation)",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jm4m-qfqx-967m",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "catch_workers_output", "value": "no in affected pools", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jm4m-qfqx-967m"}
       ],
@@ -184,7 +184,7 @@
       "title": "PHP denial of service through folded HTTP response headers",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mmf9-xm3v-hg2x",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "request_terminate_timeout", "value": "a bounded PHP-FPM request timeout (limits exposure, does not remove the parsing behaviour)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mmf9-xm3v-hg2x"}
       ],
@@ -201,7 +201,7 @@
       "title": "PHP mixed-case HTTPS and FTPS URLs can expose data in plaintext",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-f6gg-rchx-xw8j",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128064", "revision": "2026-11-19"},
@@ -216,7 +216,7 @@
       "title": "PHP PHAR OpenSSL signature bypass via algorithm downgrade",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-68fq-fh7h-f8gr",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128090", "revision": "2026-11-19"},
@@ -231,7 +231,7 @@
       "title": "PHP SOAP information disclosure through malformed array dimensions",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-q23r-hr55-xmpg",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-15353", "revision": "2026-11-19"},
@@ -246,7 +246,7 @@
       "title": "PHP SOAP use-after-free when processing DTD entity references",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-4646-p932-gw34",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129506", "revision": "2026-11-19"},
@@ -261,7 +261,7 @@
       "title": "PHP double free during DOM XML serialization",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-x8r7-mg3g-74hg",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129501", "revision": "2026-11-19"},
@@ -274,7 +274,7 @@
       "title": "PHP incorrect RFC 3986 URI serialization for oversized input",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mg3p-mxj9-g2mm",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.5": "8.5.13"},
+      "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
@@ -286,7 +286,7 @@
       "title": "PHP-FPM status endpoint XSS via unescaped user and script fields",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-3mg3-cr28-46gc",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "pm.status_path", "value": "disabled, or its full HTML output not used", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-3mg3-cr28-46gc"}
       ],
@@ -303,7 +303,7 @@
       "title": "PHP-CGI out-of-bounds read and write during PATH_INFO correction",
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-5j3f-64r7-f564",
       "revision": "2026-11-19",
-      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13"},
+      "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
         {"setting": "cgi.fix_pathinfo", "value": "0 for php-cgi (PHP-FPM and Apache mod_php are not affected)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-5j3f-64r7-f564"}
       ],

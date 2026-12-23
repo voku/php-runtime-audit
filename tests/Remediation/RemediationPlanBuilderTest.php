@@ -1402,15 +1402,17 @@ final class RemediationPlanBuilderTest extends TestCase
         ))->collect();
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{0: string, 1: string, 2?: string}> version, summary row, catalog text to leave out */
     public static function upstreamBranchGaps(): iterable
     {
         yield 'a branch no advisory covers' => ['7.4.33', '| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |'];
-        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |'];
+        // The state before the November advisories had their 8.6 entries, as for the next new branch.
+        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |', ', "8.6": "8.6.0"'];
+        yield 'PHP 8.6 with the bundled entries' => ['8.6.1', '| 0 | 1 | 2 | 31 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |'];
     }
 
     #[DataProvider('upstreamBranchGaps')]
-    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(string $version, string $row): void
+    public function test_an_upstream_build_on_a_branch_without_listed_fixes_names_the_branch_gap_as_the_cause(string $version, string $row, string $leaveOut = ''): void
     {
         $root = dirname(__DIR__) . '/fixtures/runtime/container-fpm-upstream';
         $commands = file_get_contents($root . '/commands.json');
@@ -1425,7 +1427,20 @@ final class RemediationPlanBuilderTest extends TestCase
             unlink($runnerRoot . '/commands.json');
             rmdir($runnerRoot);
         }
-        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load());
+        $catalog = AdvisoryCatalog::load();
+        if ($leaveOut !== '') {
+            $bundled = file_get_contents(dirname(__DIR__, 2) . '/resources/advisories/php2shell/v1.json');
+            self::assertIsString($bundled);
+            self::assertStringContainsString($leaveOut, $bundled);
+            $catalogPath = sys_get_temp_dir() . '/pra-catalog-' . bin2hex(random_bytes(8)) . '.json';
+            file_put_contents($catalogPath, str_replace($leaveOut, '', $bundled));
+            try {
+                $catalog = AdvisoryCatalog::load($catalogPath);
+            } finally {
+                unlink($catalogPath);
+            }
+        }
+        $evaluation = (new AdvisoryEvaluator())->evaluate($inventory, $catalog);
         $plan = (new RemediationPlanBuilder())->build((new RuntimeAuditReportBuilder())->build($inventory, $evaluation));
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
