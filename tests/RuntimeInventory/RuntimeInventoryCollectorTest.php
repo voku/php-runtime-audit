@@ -63,7 +63,9 @@ final class RuntimeInventoryCollectorTest extends TestCase
         $engine86 = "Zend Engine v4.6.1, Copyright \u{A9} Zend by Perforce\n";
         yield 'PHP 8.6 banner followed by unexpected output' => [$php86 . $group86 . $engine86 . "unexpected FPM output\n"];
         yield 'PHP 8.6 banner with a repeated line' => [$php86 . $group86 . $group86 . $engine86];
-        yield 'PHP 8.6 banner with text after a known line' => [$php86 . $group86 . "Zend Engine v4.6.1, Copyright \u{A9} Zend by Perforce and others\n"];
+        yield 'PHP 8.6 banner with text after the copyright line' => [$php86 . "Copyright \u{A9} The PHP Group and Contributors and others\n" . $engine86];
+        yield 'PHP 8.6 banner with text after the OPcache line' => [$php86 . $group86 . $engine86 . "    with Zend OPcache v8.6.1, Copyright \u{A9}, by Zend by Perforce and others\n"];
+        yield 'PHP 8.6 banner with text after the engine line' => [$php86 . $group86 . "Zend Engine v4.6.1, Copyright \u{A9} Zend by Perforce and others\n"];
         yield 'PHP 8.6 banner with a line of the older wording' => [$php86 . $group86 . "Zend Engine v4.6.1, Copyright (c) Zend Technologies\n"];
         yield 'PHP 8.6 banner with a control character' => [$php86 . "Copyright \u{A9} The PHP Group\x1B and Contributors\n" . $engine86];
     }

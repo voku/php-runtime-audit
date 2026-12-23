@@ -126,7 +126,7 @@ run_fixture() {
 # matrix version); audited-runtime-version is the pinned image version below, verified against
 # the inventory's own worker/CLI facts by assert-disposable-report.php's expected-prefix check.
 # This covers FPM and Apache real workers on both the previously-verified 8.2/8.4 pair and on
-# PHP 8.5, so a passing run cannot be mistaken for a fixture-only or same-version-coincidence result.
+# PHP 8.5 and 8.6 (FPM only), so a passing run cannot be mistaken for a fixture-only or same-version-coincidence result.
 # FPM's full dotted version (e.g. "8.2.35") comes from invoking its own binary directly, so it is
 # checked against worker.N.version. A live Apache process can't be probed that way, and current
 # official PHP images load an unversioned libphp.so with no version in the module path at all, so
@@ -151,6 +151,7 @@ session_assert="$project_root/tests/fixtures/runtime/assert-disposable-session-r
 ground_truth_assert="$project_root/tests/fixtures/runtime/assert-session-ground-truth.php"
 session_probe="$project_root/tests/fixtures/runtime/session-probe"
 ground_truth_validated=()
+live_settings_validated=()
 
 # The same production copy, packaged as the PHAR users download, so one scenario also proves the
 # PHAR reaches the same verdicts as the source tree.
@@ -216,6 +217,7 @@ run_session_fixture() {
             "op=info" >"$fixture_dir/$label.fpm.json"
         php "$session_probe/assert-live-settings.php" \
             "$fixture_dir/$label.json" "$scenario" "$fixture_dir/$label.cli.json" "$fixture_dir/$label.fpm.json"
+        live_settings_validated+=("$scenario")
     fi
 }
 
@@ -308,3 +310,7 @@ for expected in fpm-shared-store-mismatch fpm-isolated-stores fpm-shared-store-s
     fi
 done
 echo "ground truth validated for ${#ground_truth_validated[@]} two-pool runs."
+if [ "${live_settings_validated[*]}" != 'fpm-cli-settings-differ fpm-admin-and-plain-directives' ]; then
+    echo "The live settings were compared only for: ${live_settings_validated[*]:-no scenario}." >&2
+    exit 1
+fi
