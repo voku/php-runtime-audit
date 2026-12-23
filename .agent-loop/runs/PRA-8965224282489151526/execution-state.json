@@ -3,9 +3,46 @@
     "candidate_revision": "5219a2760a37993fd6025216099e2a6872ae52da",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "investigate",
+    "current_stage_id": "build",
     "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
-    "history": [],
+    "history": [
+        {
+            "accepted_at": "2026-12-23T18:39:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-23T18:39:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:e00ca6ccd2e2f61ccf734e21918769f2f8a168c10e36e5fae2d8a0645cf649ae"
+                ],
+                "candidate_revision": "5219a2760a37993fd6025216099e2a6872ae52da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965224282489151526:be5038ac12099cae",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965224282489151526",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:e00ca6ccd2e2f61ccf734e21918769f2f8a168c10e36e5fae2d8a0645cf649ae"
+                ],
+                "attempt": 1,
+                "candidate_revision": "5219a2760a37993fd6025216099e2a6872ae52da",
+                "context_id": "claude-investigate-12",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965224282489151526:be5038ac12099cae",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:1e5713d0",
+                "summary": "php.net, Debian and Ubuntu list nothing newer than the bundled rules; README needs no change; changelog entries of #83 and #84 collected.",
+                "task_id": "PRA-8965224282489151526",
+                "validation_references": []
+            }
+        }
+    ],
     "kind": "governed_execution_state",
     "last_attention_id": null,
     "recovery_history": [],
