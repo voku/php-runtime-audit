@@ -152,6 +152,7 @@ ground_truth_assert="$project_root/tests/fixtures/runtime/assert-session-ground-
 session_probe="$project_root/tests/fixtures/runtime/session-probe"
 ground_truth_validated=()
 live_settings_validated=()
+per_pool_validated=()
 
 # The same production copy, packaged as the PHAR users download, so one scenario also proves the
 # PHAR reaches the same verdicts as the source tree.
@@ -173,8 +174,16 @@ run_session_fixture() {
     if [ -f "$scenario_dir/session.ini" ]; then
         mounts+=(-v "$scenario_dir/session.ini:/usr/local/etc/php/conf.d/zz-pra-session.ini:ro")
     fi
+    capabilities=()
+    if [ "$mode" = ptrace ]; then
+        capabilities=(--cap-add SYS_PTRACE)
+        # The image's own www pool starts no idle workers, so the report has room for the workers of
+        # the two scenario pools also when the catalog grows.
+        printf '[www]\npm = ondemand\n' >"$fixture_dir/www-ondemand.conf"
+        mounts+=(-v "$fixture_dir/www-ondemand.conf:/usr/local/etc/php-fpm.d/zz-pra-www.conf:ro")
+    fi
     container=$(docker_local run --detach --network none --security-opt no-new-privileges \
-        "${mounts[@]}" "$image")
+        "${capabilities[@]}" "${mounts[@]}" "$image")
     containers+=("$container")
     pools=()
     if [ -f "$scenario_dir/pools.conf" ]; then
@@ -203,8 +212,15 @@ run_session_fixture() {
             echo "Two-pool scenario $scenario must name its pools [writer] then [reader] for ground-truth validation." >&2
             exit 1
         fi
-        validate_session_ground_truth "$container" "$scenario_dir/pools.conf" "$label"
+        ground_truth_args=()
+        if [ "$mode" = ptrace ]; then
+            ground_truth_args=(per-pool)
+        fi
+        validate_session_ground_truth "$container" "$scenario_dir/pools.conf" "$label" "${ground_truth_args[@]}"
         ground_truth_validated+=("$scenario")
+        if [ "$(grep -c ' worker matched to pool:' "$fixture_dir/$label.ground-truth.txt")" = 2 ]; then
+            per_pool_validated+=("$scenario")
+        fi
     elif [ "${#pools[@]}" -eq 1 ]; then
         # The settings that the CLI and the image's own www pool (port 9000) really use.
         docker_local exec "$container" php -r '
@@ -229,6 +245,7 @@ validate_session_ground_truth() {
     container=$1
     pools_file=$2
     label=$3
+    shift 3
     probe=(docker_local exec "$container" php /opt/pra-probe/fastcgi-request.php)
     script=/opt/pra-probe/www/session.php
     pool_port() {
@@ -280,11 +297,15 @@ validate_session_ground_truth() {
             "writer_serializer" => $writer["serializer"] ?? null,
             "reader_serializer" => $reader["serializer"] ?? null,
         ], JSON_THROW_ON_ERROR);' "$writer_result" "$reader_result" "$shared" "$persisted" >"$fixture_dir/$label.ground-truth.json"
-    php "$ground_truth_assert" "$fixture_dir/$label.json" "$fixture_dir/$label.ground-truth.json"
+    php "$ground_truth_assert" "$fixture_dir/$label.json" "$fixture_dir/$label.ground-truth.json" "$@" \
+        | tee "$fixture_dir/$label.ground-truth.txt"
 }
 
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-shared-store-mismatch remediation
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-shared-store-mismatch phar
+# The audit may read every worker here, so each worker is assessed with its own pool's settings;
+# without the capability only the FPM master can be tied to the configuration.
+run_session_fixture fpm "$session_fpm_image" php-fpm fpm-shared-store-mismatch ptrace
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-isolated-stores
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-shared-store-same-serializer
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-no-session-config
@@ -310,6 +331,10 @@ for expected in fpm-shared-store-mismatch fpm-isolated-stores fpm-shared-store-s
     fi
 done
 echo "ground truth validated for ${#ground_truth_validated[@]} two-pool runs."
+if [ "${per_pool_validated[*]}" != fpm-shared-store-mismatch ]; then
+    echo "No run with SYS_PTRACE matched the workers to their pools." >&2
+    exit 1
+fi
 if [ "${live_settings_validated[*]}" != 'fpm-cli-settings-differ fpm-admin-and-plain-directives' ]; then
     echo "The live settings were compared only for: ${live_settings_validated[*]:-no scenario}." >&2
     exit 1

@@ -5,20 +5,24 @@ declare(strict_types=1);
 /*
  * Validates the audit against ground truth for one disposable two-pool FPM scenario (issue #38).
  *
- * Usage: php assert-session-ground-truth.php <report.json> <ground-truth.json>
+ * Usage: php assert-session-ground-truth.php <report.json> <ground-truth.json> [per-pool]
  *
  * The ground truth comes from real requests to the scenario's writer and reader pools: whether
  * the writer's session file appeared in the reader's live save_path before the reader touched it
  * (a genuinely shared store), and whether the reader could decode it. The audit's CVE-2026-115560
  * shared-store finding must be raised exactly when the store is shared and the reader cannot
  * decode the writer's data -- no more (false alarm) and no less (missed exposure).
+ *
+ * With "per-pool", for an audit that may read every worker (CAP_SYS_PTRACE), the writer and the
+ * reader worker must each be matched to their own pool and to the serializer that pool really uses.
  */
 
 /** @return array<mixed> */
 function readJson(string $path): array
 {
-    $json = file_get_contents($path, false, null, 0, 1_048_577);
-    if (!is_string($json) || strlen($json) > 1_048_576) {
+    // The inventory ends its bounded JSON body with one line feed, which does not count.
+    $json = file_get_contents($path, false, null, 0, 1_048_578);
+    if (!is_string($json) || strlen($json) - (int) str_ends_with($json, "\n") > 1_048_576) {
         throw new RuntimeException('Unreadable or oversized JSON: ' . $path);
     }
     $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
@@ -32,8 +36,8 @@ function readJson(string $path): array
 const SHARED_STORE_PHRASES = ['configure the same session store', 'appear to share one default session location'];
 
 try {
-    if (!isset($argv[1], $argv[2])) {
-        throw new RuntimeException('Expected a report path and a ground-truth path.');
+    if (!isset($argv[1], $argv[2]) || !in_array($argv[3] ?? 'per-pool', ['per-pool'], true)) {
+        throw new RuntimeException('Expected a report path, a ground-truth path and optionally "per-pool".');
     }
     $report = readJson($argv[1]);
     $truth = readJson($argv[2]);
@@ -60,6 +64,7 @@ try {
     }
 
     $facts = [];
+    $factsById = [];
     $assessments = [];
     foreach (is_array($report['records'] ?? null) ? $report['records'] : [] as $record) {
         if (!is_array($record)) {
@@ -68,6 +73,9 @@ try {
         foreach (is_array($record['facts'] ?? null) ? $record['facts'] : [] as $fact) {
             if (is_array($fact) && is_string($fact['key'] ?? null)) {
                 $facts[$fact['key']] = $fact['value'] ?? null;
+                if (is_string($fact['fact_id'] ?? null)) {
+                    $factsById[$fact['fact_id']] = $fact['value'] ?? null;
+                }
             }
         }
         if (($record['record_type'] ?? null) === 'assessment') {
@@ -106,6 +114,44 @@ try {
             $truth['shared_store'] ? 'shared' : 'not shared',
             $truth['reader_decodes'] ? 'decodes' : 'cannot decode',
         ));
+    }
+
+    if (($argv[3] ?? null) === 'per-pool') {
+        foreach (['writer', 'reader'] as $pool) {
+            $workers = [];
+            foreach ($facts as $key => $value) {
+                if ($value === $pool && preg_match('/^worker\.([0-9]+)\.fpm_pool_name$/D', $key, $matches) === 1) {
+                    $workers[] = $facts['worker.' . $matches[1] . '.id'] ?? null;
+                }
+            }
+            if (count($workers) !== 1 || !is_string($workers[0])) {
+                throw new RuntimeException('Expected exactly one worker of the ' . $pool . ' pool.');
+            }
+            $basis = $facts['advisory.CVE-2026-115560.' . $workers[0] . '.assessment_basis'] ?? null;
+            if (!is_array($basis)) {
+                // Identical workers are the first to go when the catalog leaves room for fewer subjects.
+                throw new RuntimeException('The ' . $pool . ' worker was not assessed; check summary.omitted_subject_count.');
+            }
+            $settings = [];
+            foreach (is_array($basis['configuration_fact_ids'] ?? null) ? $basis['configuration_fact_ids'] : [] as $factId) {
+                if (is_string($factId) && str_ends_with($factId, '.session.serialize_handler')) {
+                    $settings[] = $factsById[$factId] ?? null;
+                }
+            }
+            $setting = $settings[0] ?? null;
+            $contexts = is_array($setting) && is_array($setting['observations'] ?? null) ? array_column($setting['observations'], 'context') : [];
+            $live = $truth[$pool . '_serializer'] ?? null;
+            if (count($settings) !== 1 || !is_array($setting) || $contexts !== ['pool:' . $pool]
+                || !is_string($live) || ($setting['state'] ?? null) !== 'observed' || ($setting['value'] ?? null) !== $live) {
+                throw new RuntimeException(sprintf(
+                    'The %s worker is not matched to its own pool: the pool really uses %s, the audit cites %s.',
+                    $pool,
+                    json_encode($live),
+                    json_encode($settings),
+                ));
+            }
+            printf("ground truth: %s worker matched to pool:%s with serializer %s.\n", $pool, $pool, $live);
+        }
     }
 
     printf(

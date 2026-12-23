@@ -1,0 +1,186 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approved_at": "2026-12-23T17:52:27+00:00",
+            "approved_by": "voku",
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217550841941985/contract.json",
+                "sha256": "sha256:0438668ba33ff04b0c7b366ab235d5fc0ad546b25c1ef990498ea958483a0f73"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965217550841941985",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "READY",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "8eb1223ad9a737b418d389705192ab283aa90c82d44d8bc31acefecb87e19712",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-8965217550841941985.md",
+                "sha256": "sha256:8eb1223ad9a737b418d389705192ab283aa90c82d44d8bc31acefecb87e19712"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "summary.omitted_subject_count counts every subject that was not assessed: those cut by the 128-subject limit and those cut by the assessment budget, each once. Tests cover each limit alone and both together; without a cut it stays 0.",
+                "Sources that no fact names no longer make a report fail when all observations are full: they go into a further valid observation. No fact and no source is lost or stored twice because of it, and the report still passes the evidence validator. Tests cover 256+1 and 512+64 sources.",
+                "tools/host-dogfood/summarize.php names advisory.assessment-budget as a blocked check and adds the omitted subject count and the inventory size in bytes next to the limit. It still prints no paths, versions, process data or free text; tests cover both.",
+                "The container checks run fpm-shared-store-mismatch also with SYS_PTRACE, validated against ground truth: the writer and the reader worker are each matched to their own pool and serializer. The script fails if this run is skipped.",
+                "bootstrap.yml starts for all files in bin, resources and tools; first-host-dogfood.yml also starts when src, bin or resources change, still never for forks. Its texts and docs/IMPLEMENTATION_PLAN.md name PHP 8.6.",
+                "The fixture asserters accept a report of exactly 1048576 bytes plus the terminal newline, and still reject one byte more."
+            ],
+            "goal": "A report says how many runtime subjects were not assessed, whatever limit cut them; it no longer fails because of sources that no fact names; and CI runs the checks for the files they cover, including a session scenario in which the audit may read every worker.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965217550841941985/contract.json",
+                "sha256": "sha256:0438668ba33ff04b0c7b366ab235d5fc0ad546b25c1ef990498ea958483a0f73"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965217550841941985/contract.json",
+                "sha256": "sha256:0438668ba33ff04b0c7b366ab235d5fc0ad546b25c1ef990498ea958483a0f73"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "learning": {
+            "decided_at": "2026-12-23T18:23:14+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217550841941985:3d8e9e76e266c6eb",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/abf0bb8867e081f5b691a62903a3f6eaa07f2be8bbadb3e881757221e9b6e4da.json",
+                "sha256": "sha256:b578cff91c894a1a3651675c5a7ee6127f2a537465171a8ba94728575b4f83b9"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:5e574be059bc8d8012e6a978b1c131beb14f9e8a9c43daea3030920bbf7db455",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:5f8c3eee3d7a68db1a096174b1db2e3a7d32159d7361419c88417a3781894a9f"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Advisories/AdvisoryEvaluator.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Advisories/AdvisoryEvaluatorTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/fixtures/runtime/assert-disposable-report.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tools/host-dogfood/summarize.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 4,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965217550841941985:3d8e9e76e266c6eb",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "c133e0b7438452f0bb5a2c202a779cf6a8a54e20a033826f59366cbe14bbd042",
+            "compilation_id": "compilation.PRA-8965217550841941985.2026-12-23-175228.993be08c",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "2c6783b786dff4af0e43bddc1f9f039603db6af56fc2e5bf7004705c326b2214",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217550841941985/meta.json",
+                "sha256": "sha256:c25dd79ba60dad5036d4596a477b7ba8bb796ec886f35ad14925ecd14f7f1a53"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965217550841941985/reviews/PRA-8965217550841941985.blindspots.json",
+                "sha256": "sha256:14095f1ed347f3bc3cfa4c6d11ad4ae73750d18eaa7b78475a26fd0adf0cf67e"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "4bbfc44d534e355433e7bc13d35bacdf3cd5bb49",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-23-pra-8965217550841941985-r1-f9dc251f",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-23-pra-8965217550841941985-r1-f9dc251f/session.json",
+                "sha256": "sha256:aa773a2a45bbaa7c3b49a3c462b92ec55719e9d35f06ad51e1cd13dee34c8a5c"
+            },
+            "state": "done",
+            "task_id": "PRA-8965217550841941985"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:d57a4ca5bef0bd800c212a8bf2f7726b2d8231af0bb40978617c64a89f3930ee",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965217550841941985:3d8e9e76e266c6eb",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965217550841941985/verification.json",
+                "sha256": "sha256:73085e6efd44d55c4e1fd2f42f5d7b89bbfe3eb250f2966baef6bdb96512b1e3"
+            },
+            "source_session_id": "2026-12-23-pra-8965217550841941985-r1-f9dc251f",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965217550841941985:3d8e9e76e266c6eb",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965217550841941985"
+}

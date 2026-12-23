@@ -8,8 +8,8 @@ against the runner's **actual** `/proc`, package database and configuration.
 
 Raw inventory, remediation JSON and Markdown stay under the private
 `RUNNER_TEMP` directory and are never uploaded or printed. Only aggregate
-verdict/coverage counts and safety invariants are kept as a short-lived
-artifact. There is no exploit, network target probe or automatic remediation.
+verdict/coverage counts, the number of subjects that were not assessed, the
+inventory size and safety invariants are kept as a short-lived artifact. There is no exploit, network target probe or automatic remediation.
 FPM uses its Ubuntu package's default local Unix-domain socket.
 
 The collector may fail closed if Linux user/network namespaces are disabled

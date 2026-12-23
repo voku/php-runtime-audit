@@ -32,3 +32,7 @@ file really lands in the reader's live `save_path` and the reader really cannot 
 The probe reads settings with `ini_get_all()`, not `ini_get()`: the official images enable
 an OPcache shared by all pools of one master, and it folds `ini_get('session.*')` at
 compile time, so a script first compiled in one pool reports that pool's value in another.
+
+`fpm-shared-store-mismatch` also runs in a container with `--cap-add SYS_PTRACE`, as the README
+recommends for real container audits. There the audit may read every worker, so the writer and the
+reader worker must each be matched to their own pool and to the serializer that pool really uses.

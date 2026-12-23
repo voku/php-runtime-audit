@@ -166,7 +166,8 @@ final readonly class RuntimeAuditReportBuilder
             'web_worker_count' => count($inventory['workers']),
             'coverage_count' => count($coverageEntries),
             'assessment_count' => count($assessments),
-            'omitted_subject_count' => count($omitted),
+            // Two disjoint groups: subjects beyond the target limit were never candidates for the budget.
+            'omitted_subject_count' => ($evaluation['target_limit_omitted_count'] ?? 0) + count($omitted),
             'verdict_counts' => self::verdictCounts($assessments),
             'compromise_evidence' => 'unknown',
         ];
@@ -268,11 +269,76 @@ final readonly class RuntimeAuditReportBuilder
             unset($chunk);
 
             if (!$placed) {
-                throw new RuntimeException('Generated local evidence sources exceed the bounded report capacity.');
+                $observation = self::splitOffObservation($chunks, $sourceIdsByLocator, $sourcesById);
+                $observation['sources'][] = $source;
+                $chunks[] = $observation;
             }
         }
 
         return $chunks;
+    }
+
+    /**
+     * Makes room when every observation is full. An observation needs at least one fact, so facts
+     * move, together with their sources, out of an existing observation into the returned one.
+     * Preferred is a group of facts that shares no source with the facts left behind, so nothing is
+     * stored twice. If all facts of every observation are linked through their sources, one fact
+     * moves and the sources it shares are repeated, as in any split.
+     *
+     * @phpstan-param non-empty-list<ObservationChunk> $chunks
+     * @phpstan-param array<string, string> $sourceIdsByLocator
+     * @phpstan-param array<string, ReportSource> $sourcesById
+     * @phpstan-param-out non-empty-list<ObservationChunk> $chunks
+     * @phpstan-return ObservationChunk
+     */
+    private static function splitOffObservation(array &$chunks, array $sourceIdsByLocator, array $sourcesById): array
+    {
+        foreach ([true, false] as $wholeGroup) {
+            for ($index = count($chunks) - 1; $index >= 0; --$index) {
+                $facts = $chunks[$index]['facts'];
+                $factSourceIds = array_map(
+                    static fn(array $fact): array => self::sourceIdsForFact($fact, $sourceIdsByLocator, $sourcesById),
+                    $facts,
+                );
+                // The fact with the fewest sources leaves the most room for the sources to be placed.
+                $first = 0;
+                foreach ($factSourceIds as $position => $sourceIds) {
+                    $first = count($sourceIds) < count($factSourceIds[$first]) ? $position : $first;
+                }
+                $moved = [$first => true];
+                $movedSourceIds = array_fill_keys($factSourceIds[$first], true);
+                do {
+                    $grown = false;
+                    foreach ($wholeGroup ? $factSourceIds : [] as $position => $sourceIds) {
+                        if (!isset($moved[$position]) && array_intersect_key($movedSourceIds, array_flip($sourceIds)) !== []) {
+                            $moved[$position] = true;
+                            $movedSourceIds += array_fill_keys($sourceIds, true);
+                            $grown = true;
+                        }
+                    }
+                } while ($grown);
+                if (count($moved) === count($facts) || count($movedSourceIds) >= self::MAX_SOURCES_PER_OBSERVATION) {
+                    continue;
+                }
+
+                $keptSourceIds = array_fill_keys(array_merge(...array_values(array_diff_key($factSourceIds, $moved))), true);
+                $chunks[$index] = [
+                    // Sources that no fact names stay where they are.
+                    'sources' => array_values(array_filter(
+                        $chunks[$index]['sources'],
+                        static fn(array $source): bool => isset($keptSourceIds[$source['source_id']]) || !isset($movedSourceIds[$source['source_id']]),
+                    )),
+                    'facts' => array_values(array_diff_key($facts, $moved)),
+                ];
+
+                return [
+                    'sources' => array_values(array_intersect_key($sourcesById, $movedSourceIds)),
+                    'facts' => array_values(array_intersect_key($facts, $moved)),
+                ];
+            }
+        }
+
+        throw new RuntimeException('Generated local evidence sources exceed the bounded report capacity.');
     }
 
     /**
