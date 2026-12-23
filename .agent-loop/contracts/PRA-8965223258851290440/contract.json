@@ -1,0 +1,50 @@
+{
+    "acceptance_criteria": [
+        "The PHP-FPM version is read from the 8.6 form of the version lines, for a release and a release candidate; the old forms still work, and unknown, repeated or mixed-in lines are still rejected. Tests cover each case.",
+        "All 17 advisories of 2026-11-19 list 8.6.0 as the fix for 8.6, each checked against the 8.6.0 section of the php.net ChangeLog; the CHANGELOG says that the ChangeLog, not the GHSA pages, is the source.",
+        "Tests prove for an upstream build: 8.6.0 is fixed for the 17 and below the fix for the 15 of 2026-12-17, 8.6.1 is fixed for all 32, 8.6.0RC1 and 8.6.1RC1 stay unknown for all, and the two October advisories stay unknown on 8.6.",
+        "The container checks also run the official PHP 8.6 FPM image, pinned by digest, and require its version and verdicts.",
+        "New container scenarios cover different CLI and FPM settings, and php_admin_value against php_value in one pool: neither runtime takes over the other's settings, and an unresolved conflict is never reported as harmless."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "4ab6d77ed0d4981501dec77af23fe8392b71cfe2",
+    "behavior_anchors": [],
+    "created_at": "2026-12-23T15:03:48+00:00",
+    "goal": "PHP 8.6 gets real verdicts: the version of PHP-FPM 8.6 is read, and the 17 advisories of 2026-11-19 name 8.6.0 as their fix as the php.net ChangeLog does. The scenarios of issue 38 that exist only as unit tests also run in real containers.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Accept arbitrary text after the PHP-FPM version line: every line must still match a known form exactly.",
+        "Add 8.6 entries for the two October advisories; the 8.6.0 ChangeLog does not list them, so they stay unknown on 8.6.",
+        "Give pre-releases such as 8.6.1RC1 a patch verdict, read a version from Apache's unversioned libphp.so, or add vendor builds for PHP 8.6.",
+        "Change the assessment budget, the CI gaps of issue 50, or the 0.1.1 release and its draft."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "resources/advisories/php2shell/v1.json",
+        "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php",
+        "tests/Advisories",
+        "tests/Remediation/RemediationPlanBuilderTest.php",
+        "tests/fixtures/runtime",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965223258851290440",
+    "updated_at": "2026-12-23T15:03:48+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check"
+    ]
+}
