@@ -9,17 +9,30 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+An early release. If you use PHP 8.6, update this tool and run the inventory again: before, the audit could not say for any advisory whether PHP-FPM 8.6 has the fix, and for the command line of PHP 8.6 it could not say so for the 17 PHP advisories of 2026-11-19. This applies to PHP 8.6 as released by php.net, on Debian, Ubuntu or Alpine without PHP packages of the distribution, such as in the official `php:8.6` images. PHP 8.6.0 does not have the fixes of 2026-12-17; 8.6.1 has them.
+
+Still without a verdict are, on PHP 8.6, the two October advisories and all packages of Linux distributions and other package repositories, and, whatever its PHP version, the PHP module of the official Apache images.
+
+If you still use 0.1.0 to audit Ubuntu 24.04, 26.04 or 26.10, update too: 0.1.1 added Ubuntu's fixed packages for the advisories of 2026-12-17. For every other PHP version the verdicts are the same as in 0.1.1; only the reason for some `unknown` results now also names 8.6. Updating from 0.1.1 is optional there, unless a report failed with the error named below or you use `summary.omitted_subject_count`.
+
+The list has the same 34 advisories as 0.1.1, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
-- PHP 8.6.0 as the fixed release of the 17 advisories of 2026-11-19 for upstream builds, such as the official `php:8.6` images; before, these advisories had no verdict on PHP 8.6. The source is the 8.6.0 section of the PHP 8 ChangeLog, which names each of them by GHSA and CVE id, not the GHSA pages. The two October advisories have no 8.6 entry there and stay `unknown` on PHP 8.6, and so does every advisory for a pre-release such as 8.6.1RC1 (#38, PRA-8965223258851290440).
-- The container checks audit the official PHP 8.6 FPM image, and compare the audit's configuration evidence with the values that PHP really uses when the command line and FPM have different settings, and when one FPM pool sets a directive as both `php_admin_value` and `php_value` (#38, PRA-8965223258851290440).
-- The container checks audit two PHP-FPM pools with different session serializers also with `SYS_PTRACE`, and require that each worker is matched to its own pool and to the serializer that pool really uses (#50, PRA-8965217550841941985).
+- PHP 8.6.0 as the fixed release of the 17 advisories of 2026-11-19 for upstream builds. The source is the 8.6.0 section of the PHP 8 ChangeLog, which names each of them by GHSA and CVE id, not the GHSA pages. The two October advisories have no 8.6 entry there and stay `unknown` on PHP 8.6, and so does every advisory for a pre-release such as 8.6.1RC1 (#38, PRA-8965223258851290440).
 
 ### Fixed
 
-- The version of PHP-FPM 8.6 is read. PHP 8.6 words its version output differently (`Copyright © The PHP Group and Contributors`), which the audit rejected, so every advisory stayed `unknown` for PHP-FPM 8.6 (PRA-8965223258851290440).
-- `summary.omitted_subject_count` counts every subject of the inventory that was not assessed, whether the limit of 128 subjects or the assessment budget cut it. Before, it left out those beyond the limit, so it could say 0 although subjects were missing. It does not count workers beyond the 16 that an inventory reads; the `runtime.workers` coverage entry names that limit (#50, PRA-8965217550841941985).
-- A report no longer fails with "sources exceed the bounded report capacity" when all its observations are full and a source is left that no fact names; that source goes into a further observation (#50, PRA-8965217550841941985).
+- The version of PHP-FPM 8.6 is read. PHP 8.6 words its version output differently (`Copyright © The PHP Group and Contributors`), which the audit rejected (PRA-8965223258851290440).
+- `summary.omitted_subject_count` counts every subject of the inventory that was not assessed, whether the limit of 128 subjects or the assessment budget cut it. Before, it left out those beyond the limit, so the number was too low for an inventory with more than 128 subjects. It does not count workers beyond the 16 that an inventory reads; for those, the `runtime.workers` coverage entry says that a limit was reached and some workers may be omitted (#50, PRA-8965217550841941985).
+- A report no longer fails with "sources exceed the bounded report capacity" when all its observations are full and a source is left that no fact names; that source goes into a further observation. The error remains only if every observation has a single fact, or only facts that each name 256 sources; an inventory collected by this tool does not get there (#50, PRA-8965217550841941985).
+
+### Project tests only
+
+- The container checks audit the official PHP 8.6 FPM image. They compare the audit's configuration evidence with the values that PHP really uses when the command line and FPM have different settings, and when one FPM pool sets a directive as both `php_admin_value` and `php_value` (#38, PRA-8965223258851290440).
+- They also audit two PHP-FPM pools with different session serializers with `SYS_PTRACE`, and require that each worker is matched to its own pool and to the serializer that pool really uses (#50, PRA-8965217550841941985).
 
 ## [0.1.1] - 2026-12-22
 
