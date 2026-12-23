@@ -23,7 +23,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * @phpstan-type AdvisoryAssessment array{record_type: 'assessment', schema_version: '1.0', record_id: string, subject_id: string, assessed_at: string, verdict: string, patch_status: string, patch_evidence_ids: list<string>, compromise_evidence: array{status: 'unknown', evidence_ids: list<string>}, rationale: string}
  * @phpstan-type AdvisoryCoverage array{check_id: string, status: 'attempted'|'blocked', evidence_ids: list<string>, gap: string|null}
  * @phpstan-type AssessmentBasis array{verdict: string, patch_status: string, reason: string, configuration_exposure: array{state: string, reason: string, derived_from_fact_ids: list<string>, observed_files: list<string>}|null}
- * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, omitted_subject_ids?: list<string>}
+ * @phpstan-type AdvisoryEvaluation array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, target_limit_omitted_count?: int, omitted_subject_ids?: list<string>}
  */
 final class AdvisoryEvaluator
 {
@@ -77,7 +77,7 @@ final class AdvisoryEvaluator
      *
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<RuntimeTarget> $targets
-     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>}
+     * @phpstan-return array{sources: list<AdvisorySource>, facts: list<AdvisoryFact>, assessments: list<AdvisoryAssessment>, coverage: list<AdvisoryCoverage>, target_limit_omitted_count: int}
      */
     private function evaluateTargets(array $inventory, AdvisoryCatalog $catalog, array $targets, int $observedTargetCount): array
     {
@@ -270,7 +270,7 @@ final class AdvisoryEvaluator
             }
         }
 
-        return ['sources' => $sources, 'facts' => $facts, 'assessments' => $assessments, 'coverage' => $coverage];
+        return ['sources' => $sources, 'facts' => $facts, 'assessments' => $assessments, 'coverage' => $coverage, 'target_limit_omitted_count' => $omittedTargetCount];
     }
 
     /**

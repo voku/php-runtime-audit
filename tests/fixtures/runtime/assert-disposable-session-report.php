@@ -55,8 +55,9 @@ const SCENARIOS = [
 /** @return array<mixed> */
 function readJsonFile(string $path): array
 {
-    $json = file_get_contents($path, false, null, 0, 1_048_577);
-    if (!is_string($json) || strlen($json) > 1_048_576) {
+    // The inventory ends its bounded JSON body with one line feed, which does not count.
+    $json = file_get_contents($path, false, null, 0, 1_048_578);
+    if (!is_string($json) || strlen($json) - (int) str_ends_with($json, "\n") > 1_048_576) {
         throw new RuntimeException('Disposable JSON output is unreadable or oversized: ' . $path);
     }
     foreach (FIXTURE_SECRETS as $secret) {

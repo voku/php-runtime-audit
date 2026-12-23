@@ -140,12 +140,14 @@ final class EvidenceValidatorTest extends TestCase
         self::assertSame([], get_object_vars($decoded->facts[0]->value));
     }
 
-    public function test_schema_and_evidence_cli_changes_are_in_the_pull_request_ci_path_filter(): void
+    public function test_schema_cli_and_tool_changes_are_in_the_pull_request_ci_path_filter(): void
     {
         $workflow = file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/bootstrap.yml');
         self::assertIsString($workflow);
-        self::assertStringContainsString("'resources/schemas/**'", $workflow);
-        self::assertStringContainsString("'bin/php-runtime-audit-evidence'", $workflow);
+        // Whole folders, so that a new schema, command or build tool is covered without a new entry.
+        foreach (['bin/**', 'resources/**', 'src/**', 'tests/**', 'tools/**'] as $path) {
+            self::assertStringContainsString("      - '" . $path . "'\n", $workflow);
+        }
     }
 
     public function test_unsupported_record_types_and_schema_versions_fail_closed(): void

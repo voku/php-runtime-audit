@@ -9,7 +9,8 @@ if (count($argv) !== 3) {
     exit(2);
 }
 
-$inventory = json_decode((string) file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
+$inventoryJson = (string) file_get_contents($argv[1]);
+$inventory = json_decode($inventoryJson, true, 512, JSON_THROW_ON_ERROR);
 $plan = json_decode((string) file_get_contents($argv[2]), true, 512, JSON_THROW_ON_ERROR);
 if (!is_array($inventory) || !is_array($plan)
     || !array_is_list($inventory['records'] ?? null)
@@ -39,7 +40,7 @@ foreach ($inventory['records'] as $record) {
             if (is_string($checkId) && in_array($checkId, [
                 'runtime.cli', 'runtime.packages', 'runtime.workers',
                 'runtime.configuration', 'runtime.discovery', 'runtime.command_isolation',
-                'advisory.assessment_targets',
+                'advisory.assessment_targets', 'advisory.assessment-budget',
             ], true)) {
                 $blockedChecks[] = $checkId;
             }
@@ -50,6 +51,10 @@ foreach ($inventory['records'] as $record) {
 $summary = $inventory['summary'] ?? null;
 if (!is_array($summary) || ($inventory['report_schema_version'] ?? null) !== '1.0') {
     throw new RuntimeException('Missing expected versioned inventory summary.');
+}
+$omittedSubjects = $summary['omitted_subject_count'] ?? null;
+if (!is_int($omittedSubjects)) {
+    throw new RuntimeException('Missing omitted subject count.');
 }
 $counts = $summary['verdict_counts'] ?? null;
 if (!is_array($counts)) {
@@ -71,6 +76,10 @@ $result = [
     'record_count' => count($inventory['records']),
     'web_worker_count' => $summary['web_worker_count'] ?? null,
     'assessment_count' => $summary['assessment_count'] ?? null,
+    'omitted_subject_count' => $omittedSubjects,
+    // The report limit covers the JSON body, not the line feed the inventory ends with.
+    'inventory_bytes' => strlen($inventoryJson) - (int) str_ends_with($inventoryJson, "\n"),
+    'inventory_byte_limit' => 1_048_576,
     'coverage_attempted' => $attempted,
     'coverage_blocked' => $blocked,
     'blocked_check_ids' => array_values(array_unique($blockedChecks)),

@@ -538,6 +538,8 @@ final class AdvisoryEvaluatorTest extends TestCase
             self::assertSame(count($inventory['facts']) + count($evaluation['facts']), $includedFactCount);
             self::assertSame(128, $report['summary']['assessment_count']);
             self::assertSame(6, $report['summary']['coverage_count']);
+            self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
+            self::assertSame(127, $report['summary']['omitted_subject_count']);
 
             $coverageRecords = array_values(array_filter(
                 $report['records'],
@@ -595,9 +597,9 @@ final class AdvisoryEvaluatorTest extends TestCase
 
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         // The 128 selected targets are then admitted within the 256-assessment report budget:
-        // 256 / 34 bundled advisories = 7 targets, so both omissions are reported.
+        // 256 / 34 bundled advisories = 7 targets, so both omissions are reported and added up.
         self::assertSame(7 * 34, $report['summary']['assessment_count']);
-        self::assertSame(128 - 7, $report['summary']['omitted_subject_count']);
+        self::assertSame(201 - 7, $report['summary']['omitted_subject_count']);
         self::assertCount(128 - 7, $evaluation['omitted_subject_ids'] ?? []);
         $coverageGaps = [];
         foreach ($report['records'] as $record) {
@@ -2119,6 +2121,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
 
         self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
+        self::assertSame(0, $report['summary']['omitted_subject_count']);
         foreach ($report['records'] as $record) {
             foreach (is_array($record['entries'] ?? null) ? $record['entries'] : [] as $entry) {
                 self::assertIsArray($entry);
@@ -2179,8 +2182,10 @@ final class AdvisoryEvaluatorTest extends TestCase
                 self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION, count($record['facts']));
             }
         }
-        self::assertGreaterThan(0, $report['summary']['omitted_subject_count']);
-        self::assertSame(count($evaluation['omitted_subject_ids'] ?? []), $report['summary']['omitted_subject_count']);
+        // 400 packages plus the fixture's 5 subjects: 128 are selected, and 13 of them fit the budget.
+        self::assertCount(13, array_unique(array_column($evaluation['assessments'], 'subject_id')));
+        self::assertCount(128 - 13, $evaluation['omitted_subject_ids'] ?? []);
+        self::assertSame(405 - 13, $report['summary']['omitted_subject_count']);
         // The running web worker is always among the assessed subjects.
         self::assertNotSame([], array_filter(
             array_column($evaluation['assessments'], 'subject_id'),

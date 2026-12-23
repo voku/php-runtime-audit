@@ -109,7 +109,7 @@ ACD421 remains attributed research input, with no copied unlicensed implementati
 
 ## Current runtime validation boundaries
 
-The disposable harness uses pinned PHP 8.2 FPM, PHP 8.4 Apache, PHP 8.5 FPM and PHP 8.5 Apache images, no network or exposed ports, production-only dependencies, real worker identity and local pool overrides. It verifies reported runtime versions against each pinned image; PHP 8.5 checks pass in Actions run `40534732472`. Source-built image provenance stays unknown. Offline distro fixtures supplement these real runtimes; they are not claims of real distro-container coverage. Child commands require an observed isolated namespace or a fixed namespace wrapper and fail closed if unavailable. Successful wrapper creation still needs platform-specific validation; failure cannot trigger an unrestricted fallback.
+The disposable harness uses pinned PHP 8.2 FPM, PHP 8.4 Apache, PHP 8.5 FPM, PHP 8.5 Apache and PHP 8.6 FPM images, no network or exposed ports, production-only dependencies, real worker identity and local pool overrides. It verifies reported runtime versions against each pinned image; PHP 8.5 checks pass in Actions run `40534732472`. Source-built image provenance stays unknown. Offline distro fixtures supplement these real runtimes; they are not claims of real distro-container coverage. Child commands require an observed isolated namespace or a fixed namespace wrapper and fail closed if unavailable. Successful wrapper creation still needs platform-specific validation; failure cannot trigger an unrestricted fallback.
 
 ### Runtime integrity gate
 

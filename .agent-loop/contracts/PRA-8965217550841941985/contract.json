@@ -8,8 +8,8 @@
         "The fixture asserters accept a report of exactly 1048576 bytes plus the terminal newline, and still reject one byte more."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-23T17:52:27+00:00",
+    "approved_by": "voku",
     "base_commit": "4bbfc44d534e355433e7bc13d35bacdf3cd5bb49",
     "behavior_anchors": [],
     "created_at": "2026-12-23T17:26:42+00:00",
@@ -37,10 +37,10 @@
         "README.md",
         "CHANGELOG.md"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-8965217550841941985",
-    "updated_at": "2026-12-23T17:26:42+00:00",
+    "updated_at": "2026-12-23T17:52:27+00:00",
     "validation": [
         "composer test",
         "composer analyse",

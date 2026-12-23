@@ -13,10 +13,13 @@ for current delivery gates).
 
 - PHP 8.6.0 as the fixed release of the 17 advisories of 2026-11-19 for upstream builds, such as the official `php:8.6` images; before, these advisories had no verdict on PHP 8.6. The source is the 8.6.0 section of the PHP 8 ChangeLog, which names each of them by GHSA and CVE id, not the GHSA pages. The two October advisories have no 8.6 entry there and stay `unknown` on PHP 8.6, and so does every advisory for a pre-release such as 8.6.1RC1 (#38, PRA-8965223258851290440).
 - The container checks audit the official PHP 8.6 FPM image, and compare the audit's configuration evidence with the values that PHP really uses when the command line and FPM have different settings, and when one FPM pool sets a directive as both `php_admin_value` and `php_value` (#38, PRA-8965223258851290440).
+- The container checks audit two PHP-FPM pools with different session serializers also with `SYS_PTRACE`, and require that each worker is matched to its own pool and to the serializer that pool really uses (#50, PRA-8965217550841941985).
 
 ### Fixed
 
 - The version of PHP-FPM 8.6 is read. PHP 8.6 words its version output differently (`Copyright © The PHP Group and Contributors`), which the audit rejected, so every advisory stayed `unknown` for PHP-FPM 8.6 (PRA-8965223258851290440).
+- `summary.omitted_subject_count` counts every runtime subject that was not assessed. Before, it left out the subjects beyond the limit of 128, so it could say 0 although subjects were missing (#50, PRA-8965217550841941985).
+- A report no longer fails with "sources exceed the bounded report capacity" when all its observations are full and a source is left that no fact names; that source goes into a further observation (#50, PRA-8965217550841941985).
 
 ## [0.1.1] - 2026-12-22
 
