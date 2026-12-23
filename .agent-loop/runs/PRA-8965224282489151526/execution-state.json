@@ -1,9 +1,9 @@
 {
     "attention": null,
-    "candidate_revision": "5219a2760a37993fd6025216099e2a6872ae52da",
+    "candidate_revision": "git-tree-v1:5219a2760a37993fd6025216099e2a6872ae52da:f61e53b0eb73d77bbea92f3d30fa74dfadb39e96",
     "contract_revision": 1,
     "current_attempt": 1,
-    "current_stage_id": "build",
+    "current_stage_id": "correctness-review",
     "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
     "history": [
         {
@@ -38,6 +38,42 @@
                 "stage_id": "investigate",
                 "submission_id": "submission:investigate:1:1e5713d0",
                 "summary": "php.net, Debian and Ubuntu list nothing newer than the bundled rules; README needs no change; changelog entries of #83 and #84 collected.",
+                "task_id": "PRA-8965224282489151526",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-23T18:45:12+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-23T18:45:12+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:47197f9bf72ae55a46ab8b105095bd80ed473d4d0e5be28aac5069a3d52bc5b3"
+                ],
+                "candidate_revision": "git-tree-v1:5219a2760a37993fd6025216099e2a6872ae52da:f61e53b0eb73d77bbea92f3d30fa74dfadb39e96",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-8965224282489151526:be5038ac12099cae",
+                "schema_version": "1.0",
+                "task_id": "PRA-8965224282489151526",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:47197f9bf72ae55a46ab8b105095bd80ed473d4d0e5be28aac5069a3d52bc5b3"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:5219a2760a37993fd6025216099e2a6872ae52da:f61e53b0eb73d77bbea92f3d30fa74dfadb39e96",
+                "context_id": "claude-build-12",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c7b8b07e7c345e206173a702826e31eb89e252ec7bf6a4f2f04efe055e50a75e",
+                "outcome": "completed",
+                "run_id": "run:PRA-8965224282489151526:be5038ac12099cae",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:eedbb845",
+                "summary": "CHANGELOG section 0.1.2 written; README needs no change. Workflow version check accepts 0.1.2 and refuses 0.1.1; executables and PHAR built as 0.1.2 and dogfooded.",
                 "task_id": "PRA-8965224282489151526",
                 "validation_references": []
             }

@@ -11,7 +11,7 @@ for current delivery gates).
 
 ## [0.1.2] - 2026-12-23
 
-An early release. If you use PHP 8.6, update this tool and run the inventory again: before, every advisory stayed `unknown` for PHP-FPM 8.6, and the 17 PHP advisories of 2026-11-19 stayed `unknown` for the command line of PHP 8.6. This applies to PHP 8.6 as released by php.net, such as the official `php:8.6` images; fixed packages of Linux distributions for PHP 8.6 are not known yet, and Apache's PHP 8.6 module still has no verdict there. For every other PHP version the verdicts are the same as in 0.1.1, so updating is optional.
+An early release. If you use PHP 8.6, update this tool and run the inventory again: before, every advisory stayed `unknown` for PHP-FPM 8.6, and the 17 PHP advisories of 2026-11-19 stayed `unknown` for the command line of PHP 8.6. This applies to PHP 8.6 as released by php.net, such as the official `php:8.6` images; the audit knows no fixed packages of Linux distributions for PHP 8.6 yet. The PHP module of the official Apache images still has no verdict, whatever its PHP version. For every other PHP version the verdicts are the same as in 0.1.1, so updating is optional.
 
 The list has the same 34 advisories as 0.1.1, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
 
