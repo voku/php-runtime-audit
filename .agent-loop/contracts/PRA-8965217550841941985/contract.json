@@ -1,0 +1,49 @@
+{
+    "acceptance_criteria": [
+        "summary.omitted_subject_count counts every subject that was not assessed: those cut by the 128-subject limit and those cut by the assessment budget, each once. Tests cover each limit alone and both together; without a cut it stays 0.",
+        "Sources that no fact names no longer make a report fail when all observations are full: they go into a further valid observation. No fact and no source is lost or stored twice because of it, and the report still passes the evidence validator. Tests cover 256+1 and 512+64 sources.",
+        "tools/host-dogfood/summarize.php names advisory.assessment-budget as a blocked check and adds the omitted subject count and the inventory size in bytes next to the limit. It still prints no paths, versions, process data or free text; tests cover both.",
+        "The container checks run fpm-shared-store-mismatch also with SYS_PTRACE, validated against ground truth: the writer and the reader worker are each matched to their own pool and serializer. The script fails if this run is skipped.",
+        "bootstrap.yml starts for all files in bin, resources and tools; first-host-dogfood.yml also starts when src, bin or resources change, still never for forks. Its texts and docs/IMPLEMENTATION_PLAN.md name PHP 8.6.",
+        "The fixture asserters accept a report of exactly 1048576 bytes plus the terminal newline, and still reject one byte more."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "4bbfc44d534e355433e7bc13d35bacdf3cd5bb49",
+    "behavior_anchors": [],
+    "created_at": "2026-12-23T17:26:42+00:00",
+    "goal": "A report says how many runtime subjects were not assessed, whatever limit cut them; it no longer fails because of sources that no fact names; and CI runs the checks for the files they cover, including a session scenario in which the audit may read every worker.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Renaming the check ids advisory.assessment_targets and advisory.assessment-budget: tools that read existing reports would break.",
+        "Raising the limits of 256 assessments, 128 subjects or 1 MiB, changing verdicts, or changing the evidence schema.",
+        "The root-wide over-reporting for pools without own session settings, the JsonException path (the report fails either way), and changelog lines for behaviour already released with 0.1.0."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Advisories",
+        "tests",
+        "tools/host-dogfood",
+        ".github/workflows",
+        "docs",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-8965217550841941985",
+    "updated_at": "2026-12-23T17:26:42+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check"
+    ]
+}
