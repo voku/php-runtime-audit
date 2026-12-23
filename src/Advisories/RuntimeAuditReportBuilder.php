@@ -300,9 +300,13 @@ final readonly class RuntimeAuditReportBuilder
                     static fn(array $fact): array => self::sourceIdsForFact($fact, $sourceIdsByLocator, $sourcesById),
                     $facts,
                 );
-                $last = count($facts) - 1;
-                $moved = [$last => true];
-                $movedSourceIds = array_fill_keys($factSourceIds[$last], true);
+                // The fact with the fewest sources leaves the most room for the sources to be placed.
+                $first = 0;
+                foreach ($factSourceIds as $position => $sourceIds) {
+                    $first = count($sourceIds) < count($factSourceIds[$first]) ? $position : $first;
+                }
+                $moved = [$first => true];
+                $movedSourceIds = array_fill_keys($factSourceIds[$first], true);
                 do {
                     $grown = false;
                     foreach ($wholeGroup ? $factSourceIds : [] as $position => $sourceIds) {

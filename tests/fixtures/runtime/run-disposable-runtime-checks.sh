@@ -177,6 +177,10 @@ run_session_fixture() {
     capabilities=()
     if [ "$mode" = ptrace ]; then
         capabilities=(--cap-add SYS_PTRACE)
+        # The image's own www pool starts no idle workers, so the report has room for the workers of
+        # the two scenario pools also when the catalog grows.
+        printf '[www]\npm = ondemand\n' >"$fixture_dir/www-ondemand.conf"
+        mounts+=(-v "$fixture_dir/www-ondemand.conf:/usr/local/etc/php-fpm.d/zz-pra-www.conf:ro")
     fi
     container=$(docker_local run --detach --network none --security-opt no-new-privileges \
         "${capabilities[@]}" "${mounts[@]}" "$image")
@@ -214,7 +218,7 @@ run_session_fixture() {
         fi
         validate_session_ground_truth "$container" "$scenario_dir/pools.conf" "$label" "${ground_truth_args[@]}"
         ground_truth_validated+=("$scenario")
-        if [ "$mode" = ptrace ]; then
+        if [ "$(grep -c ' worker matched to pool:' "$fixture_dir/$label.ground-truth.txt")" = 2 ]; then
             per_pool_validated+=("$scenario")
         fi
     elif [ "${#pools[@]}" -eq 1 ]; then
@@ -293,7 +297,8 @@ validate_session_ground_truth() {
             "writer_serializer" => $writer["serializer"] ?? null,
             "reader_serializer" => $reader["serializer"] ?? null,
         ], JSON_THROW_ON_ERROR);' "$writer_result" "$reader_result" "$shared" "$persisted" >"$fixture_dir/$label.ground-truth.json"
-    php "$ground_truth_assert" "$fixture_dir/$label.json" "$fixture_dir/$label.ground-truth.json" "$@"
+    php "$ground_truth_assert" "$fixture_dir/$label.json" "$fixture_dir/$label.ground-truth.json" "$@" \
+        | tee "$fixture_dir/$label.ground-truth.txt"
 }
 
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-shared-store-mismatch remediation

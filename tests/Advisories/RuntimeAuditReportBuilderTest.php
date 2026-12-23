@@ -67,6 +67,27 @@ final class RuntimeAuditReportBuilderTest extends TestCase
         self::assertSame(['source.test-0'], array_keys(array_filter(array_count_values($sourceIds), static fn(int $times): bool => $times > 1)));
     }
 
+    public function test_a_fact_that_fills_an_observation_stays_and_a_smaller_one_moves(): void
+    {
+        $all = array_map(static fn(int $index): array => ['source_id' => 'source.test-' . $index], range(0, 255));
+
+        [$sourceIds, $factIds, $count] = $this->build(257, [self::fact(0, 0, null), self::fact(1, 0, $all)]);
+
+        self::assertSame(2, $count);
+        self::assertSame(['fact.test-1', 'fact.test-0'], $factIds);
+        self::assertCount(257, array_unique($sourceIds));
+        self::assertCount(258, $sourceIds);
+    }
+
+    public function test_a_single_fact_that_needs_a_whole_observation_leaves_no_room(): void
+    {
+        $all = array_map(static fn(int $index): array => ['source_id' => 'source.test-' . $index], range(0, 255));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('sources exceed the bounded report capacity');
+        $this->build(257, [self::fact(0, 0, $all), self::fact(1, 0, $all)]);
+    }
+
     public function test_a_real_inventory_with_64_unnamed_sources_is_assessed_and_reported(): void
     {
         $inventory = $this->inventory();

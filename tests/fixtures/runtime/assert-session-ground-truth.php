@@ -36,8 +36,8 @@ function readJson(string $path): array
 const SHARED_STORE_PHRASES = ['configure the same session store', 'appear to share one default session location'];
 
 try {
-    if (!isset($argv[1], $argv[2])) {
-        throw new RuntimeException('Expected a report path and a ground-truth path.');
+    if (!isset($argv[1], $argv[2]) || !in_array($argv[3] ?? 'per-pool', ['per-pool'], true)) {
+        throw new RuntimeException('Expected a report path, a ground-truth path and optionally "per-pool".');
     }
     $report = readJson($argv[1]);
     $truth = readJson($argv[2]);

@@ -150,6 +150,21 @@ final class EvidenceValidatorTest extends TestCase
         }
     }
 
+    public function test_the_real_host_check_starts_for_the_audit_but_never_for_forks(): void
+    {
+        $workflow = file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/first-host-dogfood.yml');
+        self::assertIsString($workflow);
+        foreach (['bin/**', 'resources/**', 'src/**', 'tools/host-dogfood/**'] as $path) {
+            self::assertStringContainsString("      - '" . $path . "'\n", $workflow);
+        }
+        self::assertSame(1, substr_count($workflow, '    runs-on:'));
+        self::assertStringContainsString(
+            "    if: >-\n      github.event_name == 'workflow_dispatch' ||\n      github.event.pull_request.head.repo.full_name == github.repository\n    runs-on:",
+            $workflow,
+        );
+        self::assertStringNotContainsString('pull_request_target', $workflow);
+    }
+
     public function test_unsupported_record_types_and_schema_versions_fail_closed(): void
     {
         $validator = new EvidenceValidator();

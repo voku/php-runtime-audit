@@ -18,7 +18,7 @@ for current delivery gates).
 ### Fixed
 
 - The version of PHP-FPM 8.6 is read. PHP 8.6 words its version output differently (`Copyright © The PHP Group and Contributors`), which the audit rejected, so every advisory stayed `unknown` for PHP-FPM 8.6 (PRA-8965223258851290440).
-- `summary.omitted_subject_count` counts every runtime subject that was not assessed. Before, it left out the subjects beyond the limit of 128, so it could say 0 although subjects were missing (#50, PRA-8965217550841941985).
+- `summary.omitted_subject_count` counts every subject of the inventory that was not assessed, whether the limit of 128 subjects or the assessment budget cut it. Before, it left out those beyond the limit, so it could say 0 although subjects were missing. It does not count workers beyond the 16 that an inventory reads; the `runtime.workers` coverage entry names that limit (#50, PRA-8965217550841941985).
 - A report no longer fails with "sources exceed the bounded report capacity" when all its observations are full and a source is left that no fact names; that source goes into a further observation (#50, PRA-8965217550841941985).
 
 ## [0.1.1] - 2026-12-22
