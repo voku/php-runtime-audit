@@ -1,0 +1,48 @@
+{
+    "acceptance_criteria": [
+        "With php.ini and php-fpm-fcgi.ini in one folder, the settings reported for PHP-FPM come from php-fpm-fcgi.ini and not from php.ini, also when php-fpm-fcgi.ini does not contain a setting. The same holds for php-cli.ini and the command line, and for php-apache2handler.ini and the Apache module. Runtimes without a special file still get php.ini, and conf.d and pool files count as before.",
+        "CVE-2026-115560: a risky setting that only php-fpm-fcgi.ini has leads to a configuration finding for PHP-FPM; a risky setting that only the replaced php.ini has does not.",
+        "If a special file exists but the audit cannot read it, for example because it is a symlink, too large or not readable, no php.ini value is presented for that runtime; the setting stays unknown and the coverage entry says that the configuration is incomplete.",
+        "A container check with the official PHP 8.6 FPM image compares the result with the values PHP itself reports, for the special file with a risky setting and for the replaced php.ini with one.",
+        "Reports for systems without such files are the same as with 0.1.2, on x86_64 and arm64. README.md and CHANGELOG.md say which settings files are read, and which places are not covered."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "bc78f502a6c0d747eb0d70c4ce61d6cf16a0fa00",
+    "behavior_anchors": [],
+    "created_at": "2026-12-24T23:01:57+00:00",
+    "goal": "The audit uses the main settings file that PHP really loads: php-fpm-fcgi.ini for PHP-FPM, php-cli.ini for the command line and php-apache2handler.ini for the Apache module replace php.ini when they lie in the same folder, so that a report no longer shows a php.ini value that PHP does not use.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No change to the advisory list, to patch verdicts, or to the way settings are turned into findings.",
+        "Settings files that PHP takes from other places stay out: the options -c and -n, the variables PHPRC and PHP_INI_SCAN_DIR, the working directory and the folder of the PHP binary.",
+        "The other points of the follow-up card PRA-8965224099204869003 and the open Renovate pull requests are not part of this task.",
+        "No release: the change goes under Unreleased in CHANGELOG.md."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "tests/RuntimeInventory",
+        "tests/Advisories",
+        "tests/fixtures/runtime",
+        "CHANGELOG.md",
+        "README.md"
+    ],
+    "status": "superseded",
+    "tags": [],
+    "task_id": "PRA-8965218728947930134",
+    "updated_at": "2026-12-24T23:02:54+00:00",
+    "validation": [
+        "composer test",
+        "composer analyse",
+        "composer format-check"
+    ]
+}

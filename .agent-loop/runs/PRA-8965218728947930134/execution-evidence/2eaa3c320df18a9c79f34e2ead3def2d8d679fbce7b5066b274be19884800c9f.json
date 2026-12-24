@@ -1,0 +1,16 @@
+{
+    "attempt": 3,
+    "candidate_revision": "git-tree-v1:c0c88dcad3b5db99c21aa7603a63764e5859e463:c24b813a978f522e7403935917f0e47922c299cb",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d8e3e0a4b42c6da3b31278513e2241f98f0a9b171493b596abc81bcbb9703ed6",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-24T23:31:09+00:00",
+    "reference": "execution-evidence:sha256:2eaa3c320df18a9c79f34e2ead3def2d8d679fbce7b5066b274be19884800c9f",
+    "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+    "schema_version": "1.0",
+    "source_digest": "sha256:11412de0f78ca7b213ed1e98fb304b0211228d81542e6c7d8913981980fa3cfe",
+    "source_reference": "workspace-file:tests/fixtures/runtime/session-scenarios/fpm-own-ini-harmless/php.ini",
+    "stage_id": "build",
+    "task_id": "PRA-8965218728947930134"
+}

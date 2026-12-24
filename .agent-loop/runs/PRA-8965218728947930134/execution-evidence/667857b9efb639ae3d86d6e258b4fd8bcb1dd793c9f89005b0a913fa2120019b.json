@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:c0c88dcad3b5db99c21aa7603a63764e5859e463:301a6d9ef4f44966db240121f798cf3ee6b1b6f3",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d8e3e0a4b42c6da3b31278513e2241f98f0a9b171493b596abc81bcbb9703ed6",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-24T23:31:08+00:00",
+    "reference": "execution-evidence:sha256:667857b9efb639ae3d86d6e258b4fd8bcb1dd793c9f89005b0a913fa2120019b",
+    "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+    "schema_version": "1.0",
+    "source_digest": "sha256:8f63b87c6e58bd2364cedf3ba7992cd442e5e34d97e49fc960ffcebd665d0488",
+    "source_reference": "workspace-file:src/RuntimeInventory/RuntimeInventoryCollector.php",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-8965218728947930134"
+}

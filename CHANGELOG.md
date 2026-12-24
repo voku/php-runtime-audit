@@ -9,6 +9,14 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings are read from `php-fpm-fcgi.ini`, `php-cli.ini` and `php-apache2handler.ini` beside a `php.ini`. PHP loads such a file instead of the `php.ini` for that one runtime, but the audit read only the `php.ini`: it could miss a risky session setting, or report one that PHP does not use. If such a file exists but the audit cannot read it, nothing is taken from the `php.ini` for that runtime, and the report says that the configuration is incomplete. If FPM runs with its own file and no Apache with PHP runs, the settings in that folder no longer count for Apache, so FPM is not compared with it. Not covered are the options `-c` and `-n`, `PHPRC`, `PHP_INI_SCAN_DIR`, Apache's `PHPIniDir`, and an ini file in the current directory or beside the PHP executable. Patch verdicts were not affected, and nothing changes on systems without such files (PRA-8965218728947930134).
+
+### Project tests only
+
+- The container checks audit PHP-FPM 8.6 with a `php-fpm-fcgi.ini` beside a `php.ini`, and compare the audit's evidence with the values that FPM and the command line really use (PRA-8965218728947930134).
+
 ## [0.1.2] - 2026-12-23
 
 An early release. If you use PHP 8.6, update this tool and run the inventory again: before, the audit could not say for any advisory whether PHP-FPM 8.6 has the fix, and for the command line of PHP 8.6 it could not say so for the 17 PHP advisories of 2026-11-19. This applies to PHP 8.6 as released by php.net, on Debian, Ubuntu or Alpine without PHP packages of the distribution, such as in the official `php:8.6` images. PHP 8.6.0 does not have the fixes of 2026-12-17; 8.6.1 has them.

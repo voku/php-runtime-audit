@@ -145,6 +145,7 @@ run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a34905247
 # tests/fixtures/runtime/session-scenarios, mounted read-only into the same pinned, network-less
 # images. Only the two-pool scenarios send requests, to validate against ground truth below.
 session_fpm_image='php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a349052472e7640d402ef998754b3'
+session_fpm86_image='php:8.6-fpm@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7'
 session_apache_image='php:8.4-apache@sha256:c6527b06c772a2c3cae648ce58c23a2a12ed2fed41cdfb0619ea64be008cc601'
 scenario_root="$project_root/tests/fixtures/runtime/session-scenarios"
 session_assert="$project_root/tests/fixtures/runtime/assert-disposable-session-report.php"
@@ -174,6 +175,11 @@ run_session_fixture() {
     if [ -f "$scenario_dir/session.ini" ]; then
         mounts+=(-v "$scenario_dir/session.ini:/usr/local/etc/php/conf.d/zz-pra-session.ini:ro")
     fi
+    for main_ini in php.ini php-fpm-fcgi.ini; do
+        if [ -f "$scenario_dir/$main_ini" ]; then
+            mounts+=(-v "$scenario_dir/$main_ini:/usr/local/etc/php/$main_ini:ro")
+        fi
+    done
     capabilities=()
     if [ "$mode" = ptrace ]; then
         capabilities=(--cap-add SYS_PTRACE)
@@ -221,7 +227,7 @@ run_session_fixture() {
         if [ "$(grep -c ' worker matched to pool:' "$fixture_dir/$label.ground-truth.txt")" = 2 ]; then
             per_pool_validated+=("$scenario")
         fi
-    elif [ "${#pools[@]}" -eq 1 ]; then
+    elif [ "${#pools[@]}" -eq 1 ] || [ -f "$scenario_dir/php-fpm-fcgi.ini" ]; then
         # The settings that the CLI and the image's own www pool (port 9000) really use.
         docker_local exec "$container" php -r '
             $settings = ini_get_all("session");
@@ -314,6 +320,9 @@ run_session_fixture fpm "$session_fpm_image" php-fpm fpm-files-backend
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-redis-dsn
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-cli-settings-differ
 run_session_fixture fpm "$session_fpm_image" php-fpm fpm-admin-and-plain-directives
+# FPM loads its own ini file instead of the php.ini beside it; the command line keeps the php.ini.
+run_session_fixture fpm "$session_fpm86_image" php-fpm fpm-own-ini-risky
+run_session_fixture fpm "$session_fpm86_image" php-fpm fpm-own-ini-harmless
 run_session_fixture apache "$session_apache_image" apache2 apache-files-backend-redacted-dsn
 
 # Every two-pool scenario must really have been validated against ground truth; a renamed,
@@ -335,7 +344,7 @@ if [ "${per_pool_validated[*]}" != fpm-shared-store-mismatch ]; then
     echo "No run with SYS_PTRACE matched the workers to their pools." >&2
     exit 1
 fi
-if [ "${live_settings_validated[*]}" != 'fpm-cli-settings-differ fpm-admin-and-plain-directives' ]; then
+if [ "${live_settings_validated[*]}" != 'fpm-cli-settings-differ fpm-admin-and-plain-directives fpm-own-ini-risky fpm-own-ini-harmless' ]; then
     echo "The live settings were compared only for: ${live_settings_validated[*]:-no scenario}." >&2
     exit 1
 fi

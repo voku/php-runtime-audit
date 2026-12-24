@@ -596,6 +596,232 @@ final class RuntimeWorkerEvidenceTest extends TestCase
         self::fail('Missing configuration advisory assessment.');
     }
 
+    /** @return iterable<string, array{string, 'cli'|'fpm'|'apache2'}> */
+    public static function sapiConfigurationFiles(): iterable
+    {
+        yield 'command line' => ['php-cli.ini', 'cli'];
+        yield 'FPM' => ['php-fpm-fcgi.ini', 'fpm'];
+        yield 'Apache module' => ['php-apache2handler.ini', 'apache2'];
+    }
+
+    /** @param 'cli'|'fpm'|'apache2' $sapi */
+    #[DataProvider('sapiConfigurationFiles')]
+    public function test_a_sapi_configuration_file_replaces_the_shared_php_ini_for_its_sapi_only(string $file, string $sapi): void
+    {
+        $directory = $this->sharedConfigurationDirectory("session.upload_progress.enabled=0\nsession.serialize_handler=php\n");
+        file_put_contents($directory . '/' . $file, "session.upload_progress.enabled=1\n");
+        file_put_contents($directory . '/conf.d/99-store.ini', "session.save_handler=redis\n");
+        $this->addApacheWorker();
+
+        $inventory = $this->collect();
+
+        self::assertSame('attempted', $inventory['coverage'][3]['status']);
+        foreach ($inventory['configuration_by_sapi'] as $candidate => $settings) {
+            $loaded = $candidate === $sapi ? $file : 'php.ini';
+            self::assertSame($candidate === $sapi ? '1' : '0', $settings['session.upload_progress.enabled']['value']);
+            self::assertSame(['/usr/local/etc/php/' . $loaded], $settings['session.upload_progress.enabled']['files']);
+            // PHP reads one of the two files, never both: a setting that is missing from its own file stays unknown.
+            self::assertSame($candidate === $sapi ? 'unknown' : 'observed', $settings['session.serialize_handler']['state']);
+            self::assertSame($candidate === $sapi ? [] : ['/usr/local/etc/php/php.ini'], $settings['session.serialize_handler']['files']);
+            self::assertSame('redis', $settings['session.save_handler']['value']);
+        }
+    }
+
+    public function test_a_sapi_configuration_file_is_read_without_a_php_ini_beside_it(): void
+    {
+        unlink($this->sharedConfigurationDirectory('') . '/php.ini');
+        // Not in a folder that the audit searches, only beside a place where it looks for a php.ini.
+        file_put_contents($this->root . '/etc/php-fpm-fcgi.ini', "session.upload_progress.enabled=1\n");
+
+        $inventory = $this->collect();
+
+        self::assertSame(['/etc/php-fpm-fcgi.ini'], $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled']['files']);
+        self::assertSame('unknown', $inventory['configuration_by_sapi']['cli']['session.upload_progress.enabled']['state']);
+    }
+
+    public function test_the_php_ini_of_another_folder_or_sapi_is_not_replaced(): void
+    {
+        $directory = $this->sharedConfigurationDirectory("session.upload_progress.enabled=0\n");
+        // PHP reads every .ini file in conf.d for every SAPI, whatever its name.
+        file_put_contents($directory . '/conf.d/php-cli.ini', "session.serialize_handler=igbinary\n");
+        mkdir($this->root . '/etc/php/8.2/fpm', 0777, true);
+        file_put_contents($this->root . '/etc/php/8.2/fpm/php.ini', "session.save_handler=files\n");
+        file_put_contents($this->root . '/etc/php/8.2/fpm/php-cli.ini', "session.save_handler=redis\n");
+
+        $inventory = $this->collect();
+
+        self::assertSame('attempted', $inventory['coverage'][3]['status']);
+        foreach ($inventory['configuration_by_sapi'] as $settings) {
+            self::assertSame('0', $settings['session.upload_progress.enabled']['value']);
+            self::assertSame('igbinary', $settings['session.serialize_handler']['value']);
+        }
+        self::assertSame('files', $inventory['configuration_by_sapi']['fpm']['session.save_handler']['value']);
+        self::assertSame('unknown', $inventory['configuration_by_sapi']['cli']['session.save_handler']['state']);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unusableSapiConfigurationFiles(): iterable
+    {
+        yield 'symlink' => ['symlink'];
+        yield 'dangling symlink' => ['dangling'];
+        yield 'too large' => ['large'];
+        yield 'not a file' => ['directory'];
+    }
+
+    #[DataProvider('unusableSapiConfigurationFiles')]
+    public function test_an_unusable_sapi_configuration_file_never_falls_back_to_the_php_ini(string $case): void
+    {
+        $directory = $this->sharedConfigurationDirectory("session.upload_progress.enabled=0\n");
+        $file = $directory . '/php-fpm-fcgi.ini';
+        file_put_contents($this->root . '/elsewhere.ini', "session.upload_progress.enabled=1\n");
+        match ($case) {
+            'symlink' => symlink($this->root . '/elsewhere.ini', $file),
+            'dangling' => symlink($this->root . '/missing.ini', $file),
+            'large' => file_put_contents($file, "session.upload_progress.enabled=1\n" . str_repeat(';', 262_145)),
+            default => mkdir($file),
+        };
+
+        $inventory = $this->collect();
+
+        $setting = $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled'];
+        self::assertSame('unknown', $setting['state']);
+        self::assertSame([], $setting['files']);
+        self::assertSame([], $setting['observations']);
+        self::assertSame(['/usr/local/etc/php/php.ini'], $inventory['configuration_by_sapi']['cli']['session.upload_progress.enabled']['files']);
+        self::assertSame('blocked', $inventory['coverage'][3]['status']);
+        self::assertStringContainsString('bounded or incomplete', (string) $inventory['coverage'][3]['gap']);
+    }
+
+    public function test_an_unreadable_sapi_configuration_file_never_falls_back_to_the_php_ini(): void
+    {
+        $directory = $this->sharedConfigurationDirectory("session.upload_progress.enabled=0\n");
+        file_put_contents($directory . '/php-fpm-fcgi.ini', "session.upload_progress.enabled=1\n");
+        chmod($directory . '/php-fpm-fcgi.ini', 0);
+        if (is_readable($directory . '/php-fpm-fcgi.ini')) {
+            self::markTestSkipped('This user can read every file.');
+        }
+
+        $inventory = $this->collect();
+
+        self::assertSame([], $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled']['observations']);
+        self::assertSame('blocked', $inventory['coverage'][3]['status']);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function riskyFpmConfigurationFiles(): iterable
+    {
+        yield 'only the loaded file is risky' => ['0', '1', 'needs_investigation'];
+        yield 'only the replaced php.ini is risky' => ['1', '0', 'not_observed'];
+    }
+
+    #[DataProvider('riskyFpmConfigurationFiles')]
+    public function test_the_exposure_follows_the_file_that_fpm_loads(string $phpIni, string $fpmIni, string $expected): void
+    {
+        foreach (['php.ini' => $phpIni, 'php-fpm-fcgi.ini' => $fpmIni] as $file => $risky) {
+            file_put_contents(
+                $this->root . '/etc/php/8.2/fpm/' . $file,
+                'session.upload_progress.enabled=' . $risky . "\nsession.serialize_handler=" . ($risky === '1' ? 'php_serialize' : 'php') . "\n",
+            );
+        }
+
+        $states = [];
+        foreach ((new AdvisoryEvaluator())->evaluate($this->collect(), AdvisoryCatalog::load())['facts'] as $fact) {
+            if (str_starts_with($fact['key'], 'advisory.CVE-2026-115560.worker-') && str_ends_with($fact['key'], '.configuration_exposure')
+                && is_array($fact['value'])) {
+                $states[] = $fact['value']['state'];
+            }
+        }
+        self::assertSame([$expected], $states);
+    }
+
+    /** @return iterable<string, array{array<string, string>, 'none'|'without-php'|'php'|'alpine'|'unknown', string}> */
+    public static function sharedStoresInOneFolder(): iterable
+    {
+        $store = "session.save_path=/var/sessions\n";
+        $replacedRisk = [
+            'php.ini' => "session.upload_progress.enabled=1\nsession.serialize_handler=php_serialize\n" . $store,
+            'php-fpm-fcgi.ini' => "session.upload_progress.enabled=0\nsession.serialize_handler=php\n" . $store,
+        ];
+        yield 'only the replaced php.ini is risky' => [$replacedRisk, 'none', 'not_observed'];
+        yield 'the same beside an Apache without PHP' => [$replacedRisk, 'without-php', 'not_observed'];
+        yield 'the same beside an Apache with PHP' => [$replacedRisk, 'php', 'needs_investigation'];
+        yield 'the same beside an Apache with the module name of Alpine' => [$replacedRisk, 'alpine', 'needs_investigation'];
+        yield 'the same with a process that could be Apache' => [$replacedRisk, 'unknown', 'needs_investigation'];
+        yield 'unusable FPM file' => [[
+            'php.ini' => "session.serialize_handler=php_serialize\n",
+            'php-fpm-fcgi.ini' => '',
+            'conf.d/99-store.ini' => "session.upload_progress.enabled=1\n" . $store,
+        ], 'none', 'unknown'];
+        yield 'FPM file without a php.ini' => [[
+            'php-fpm-fcgi.ini' => "session.serialize_handler=igbinary\n",
+            'conf.d/99-store.ini' => "session.upload_progress.enabled=1\n" . $store,
+        ], 'none', 'unknown'];
+    }
+
+    /**
+     * @param array<string, string> $files
+     * @param 'none'|'without-php'|'php'|'alpine'|'unknown' $apache
+     */
+    #[DataProvider('sharedStoresInOneFolder')]
+    public function test_fpm_is_compared_with_the_shared_folder_only_if_an_apache_may_use_it(array $files, string $apache, string $expected): void
+    {
+        $this->removeDirectory($this->root);
+        $this->copyDirectory(dirname(__DIR__) . '/fixtures/runtime/container-fpm', $this->root);
+        $directory = $this->root . '/usr/local/etc/php';
+        mkdir($directory . '/conf.d', 0777, true);
+        foreach ($files as $file => $contents) {
+            if ($contents === '') {
+                symlink($this->root . '/missing.ini', $directory . '/' . $file);
+            } else {
+                file_put_contents($directory . '/' . $file, $contents);
+            }
+        }
+        if ($apache === 'unknown') {
+            mkdir($this->root . '/proc/456');
+        } elseif ($apache !== 'none') {
+            $this->addApacheWorker();
+            if ($apache !== 'php') {
+                $module = $apache === 'alpine' ? '/usr/lib/apache2/mod_php83.so' : '/usr/lib/apache2/mod_proxy_fcgi.so';
+                file_put_contents($this->root . '/proc/456/maps', '00400000-00410000 r-xp 00000000 00:00 1 ' . $module . "\n");
+            }
+        }
+        // More processes than the inventory lists as workers, on both sides of the Apache.
+        foreach ([...range(802, 818), ...range(100, 116)] as $child) {
+            $this->copyDirectory($this->root . '/proc/801', $this->root . '/proc/' . $child);
+            file_put_contents($this->root . '/proc/' . $child . '/stat', str_replace('801 (', $child . ' (', (string) file_get_contents($this->root . '/proc/801/stat')));
+        }
+
+        $inventory = $this->collect();
+        self::assertCount(16, $inventory['workers']);
+        $exposures = 0;
+        foreach ((new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load())['facts'] as $fact) {
+            if (str_starts_with($fact['key'], 'advisory.CVE-2026-115560.worker-') && str_ends_with($fact['key'], '.configuration_exposure')
+                && is_array($fact['value'])) {
+                ++$exposures;
+                self::assertSame($expected, $fact['value']['state']);
+                self::assertIsString($fact['value']['reason']);
+                self::assertSame($expected === 'needs_investigation', str_contains($fact['value']['reason'], 'apache2:/usr/local/etc'));
+            }
+        }
+        self::assertGreaterThan(0, $exposures);
+    }
+
+    public function test_the_own_file_of_apache_takes_no_setting_from_an_fpm_that_does_not_run(): void
+    {
+        $directory = $this->sharedConfigurationDirectory("session.upload_progress.enabled=0\n");
+        file_put_contents($directory . '/php-apache2handler.ini', "session.upload_progress.enabled=1\n");
+        mkdir($this->root . '/usr/local/etc/php-fpm.d', 0777, true);
+        file_put_contents($this->root . '/usr/local/etc/php-fpm.d/www.conf', "[www]\nphp_admin_value[session.serialize_handler]=igbinary\n");
+        $this->removeDirectory($this->root . '/proc/123');
+        $this->addApacheWorker();
+
+        $inventory = $this->collect();
+
+        self::assertSame('1', $inventory['configuration_by_sapi']['apache2']['session.upload_progress.enabled']['value']);
+        self::assertSame('0', $inventory['configuration_by_sapi']['fpm']['session.upload_progress.enabled']['value']);
+        self::assertSame('igbinary', $inventory['configuration_by_sapi']['fpm']['session.serialize_handler']['value']);
+    }
+
     /** @return iterable<string, array{string}> */
     public static function debianSessionPathSpellings(): iterable
     {
@@ -1246,6 +1472,22 @@ final class RuntimeWorkerEvidenceTest extends TestCase
     private function collect(): array
     {
         return (new RuntimeInventoryCollector(new FixtureProcessRunner($this->root), $this->root, '2026-10-25T00:00:00Z'))->collect();
+    }
+
+    /** One folder for every SAPI, as in the official PHP images. */
+    private function sharedConfigurationDirectory(string $phpIni): string
+    {
+        $this->removeDirectory($this->root . '/etc/php');
+        $directory = $this->root . '/usr/local/etc/php';
+        mkdir($directory . '/conf.d', 0777, true);
+        file_put_contents($directory . '/php.ini', $phpIni);
+
+        return $directory;
+    }
+
+    private function addApacheWorker(): void
+    {
+        $this->copyDirectory(dirname(__DIR__) . '/fixtures/runtime/ubuntu-apache/proc/456', $this->root . '/proc/456');
     }
 
     private function addFpmPoolWorker(int $masterPid, int $workerPid, int $startTicks, string $poolName): string
