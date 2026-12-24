@@ -2,19 +2,22 @@
 
 Configuration-only inputs for `tests/fixtures/runtime/run-disposable-runtime-checks.sh`
 (issue #38, slice 4). Each directory is mounted read-only into a pinned, network-less
-official PHP container: `pools.conf` as an extra PHP-FPM pool file and `session.ini` as a
-`conf.d` fragment. Expected results live in `assert-disposable-session-report.php`.
+official PHP container: `pools.conf` as an extra PHP-FPM pool file, `session.ini` as a
+`conf.d` fragment, and `php.ini` and `php-fpm-fcgi.ini` as the main configuration files. Expected results live in `assert-disposable-session-report.php`.
 
 The scenarios contain no exploit payloads. Only the ground-truth probe below
 creates and reads one plain-string session, inside the disposable container. The
 redis DSN credential is a fixture marker that must never appear in any report.
 
-Two scenarios have settings that differ or conflict inside one container:
+Four scenarios have settings that differ or conflict inside one container:
 
 - `fpm-cli-settings-differ`: `session.ini`, which both the command line and FPM read, is harmless;
   only the FPM pool sets the risky values.
 - `fpm-admin-and-plain-directives`: one pool sets the same directive as `php_admin_value` and as
   `php_value`. The audit does not resolve which one wins, so it reports a conflict.
+- `fpm-own-ini-risky` and `fpm-own-ini-harmless`: FPM loads `php-fpm-fcgi.ini` instead of the
+  `php.ini` beside it, and the command line loads the `php.ini`; only one of the two files is risky.
+  Both name the same store, which must not lead to a comparison with an Apache that does not run.
 
 For these, `session-probe/assert-live-settings.php` compares the audit's evidence with the values
 that the CLI binary and a request to the FPM pool really use.

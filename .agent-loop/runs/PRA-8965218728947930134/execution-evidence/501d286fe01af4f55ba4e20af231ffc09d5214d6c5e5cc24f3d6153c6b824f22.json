@@ -1,0 +1,16 @@
+{
+    "attempt": 3,
+    "candidate_revision": "git-tree-v1:c0c88dcad3b5db99c21aa7603a63764e5859e463:c24b813a978f522e7403935917f0e47922c299cb",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d8e3e0a4b42c6da3b31278513e2241f98f0a9b171493b596abc81bcbb9703ed6",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-24T23:37:01+00:00",
+    "reference": "execution-evidence:sha256:501d286fe01af4f55ba4e20af231ffc09d5214d6c5e5cc24f3d6153c6b824f22",
+    "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+    "schema_version": "1.0",
+    "source_digest": "sha256:55bb78927937ae7c2c6102fc31c463c694ff1085593f549b70043b3862749fa4",
+    "source_reference": "workspace-file:tests/fixtures/runtime/session-scenarios/fpm-own-ini-harmless/php-fpm-fcgi.ini",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-8965218728947930134"
+}

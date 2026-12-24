@@ -55,6 +55,13 @@ final class RuntimeInventoryCollector
     private const MAX_RUNTIME_COMMANDS = 128;
     private const MAX_PATH_ENTRIES = 64;
     private const MAX_PATH_BYTES = 8192;
+    /** PHP loads such a file instead of a php.ini in the same folder, for this one SAPI. */
+    private const SAPI_CONFIGURATION_FILES = [
+        'php-cli.ini' => 'cli',
+        'php-fpm-fcgi.ini' => 'fpm',
+        'php-apache2handler.ini' => 'apache2',
+    ];
+
     private const CONFIG_KEYS = [
         'session.upload_progress.enabled',
         'session.serialize_handler',
@@ -100,6 +107,8 @@ final class RuntimeInventoryCollector
     private int $configurationFilesFound = 0;
     /** @var list<string> */
     private array $fpmConfigurationSymlinkRoots = [];
+    /** @var array<string, true> configuration roots with a php-fpm-fcgi.ini, usable or not */
+    private array $fpmFileRoots = [];
 
     public function __construct(
         private readonly ProcessRunner $processRunner,
@@ -142,6 +151,7 @@ final class RuntimeInventoryCollector
         $this->configurationDiscoveryIncomplete = false;
         $this->configurationFilesFound = 0;
         $this->fpmConfigurationSymlinkRoots = [];
+        $this->fpmFileRoots = [];
 
         $osRelease = $this->readFile('/etc/os-release', 65_536);
         $osSource = $this->addSource('file', '/etc/os-release', $osRelease);
@@ -1343,6 +1353,7 @@ final class RuntimeInventoryCollector
         $extensions = [];
         $extensionKeys = [];
         $readableFiles = 0;
+        $apacheIsAbsent = $this->fpmRunsWithItsOwnFileAndWithoutApache();
         foreach ($files as $file) {
             $contents = $this->readFile($file, self::MAX_CONFIG_FILE_BYTES);
             if ($contents === null) {
@@ -1350,8 +1361,16 @@ final class RuntimeInventoryCollector
                 continue;
             }
             ++$readableFiles;
+            $sapis = $this->sapisLoadingConfigurationFile($file, $files);
+            if ($apacheIsAbsent && isset($this->fpmFileRoots[$this->configurationRoot($file)])) {
+                // This folder no longer means the same for FPM and Apache. Without this, FPM would be
+                // compared with the settings of an Apache that does not run.
+                $sapis = array_values(array_diff($sapis, ['apache2']));
+            }
+            if ($sapis === []) {
+                continue;
+            }
             $source = $this->addSource('file', $file, $contents);
-            $sapis = $this->configurationSapisForFile($file);
             $configurationRoot = in_array('fpm', $sapis, true) || in_array('apache2', $sapis, true)
                 ? $this->configurationRoot($file)
                 : null;
@@ -1468,6 +1487,52 @@ final class RuntimeInventoryCollector
         return ['configuration' => $result, 'by_sapi' => $bySapi];
     }
 
+    /**
+     * Whether FPM runs, has its own file, and certainly no process is an Apache with PHP. Unlike the
+     * list of workers, this covers every process.
+     */
+    private function fpmRunsWithItsOwnFileAndWithoutApache(): bool
+    {
+        if ($this->fpmFileRoots === []) {
+            return false;
+        }
+        $fpm = false;
+        $processes = 0;
+        try {
+            foreach (new \DirectoryIterator($this->path('/proc')) as $process) {
+                $pid = $process->getFilename();
+                if (preg_match('/\A[0-9]{1,10}\z/', $pid) !== 1) {
+                    continue;
+                }
+                if (++$processes > self::MAX_PROCESSES) {
+                    return false;
+                }
+                $name = $this->readFile('/proc/' . $pid . '/comm', 4096);
+                if ($name === null) {
+                    clearstatcache();
+                    if (is_dir($this->path('/proc/' . $pid))) {
+                        return false;
+                    }
+                    continue; // The process has ended.
+                }
+                if (str_starts_with($name, 'php-fpm')) {
+                    $fpm = true;
+                } elseif (preg_match('/\A(?:apache2|httpd)/', $name) === 1) {
+                    // The PHP module has several names (libphp.so, mod_php83.so). An Apache whose
+                    // mappings cannot be read may have it loaded.
+                    $maps = $this->readFile('/proc/' . $pid . '/maps', self::MAX_FILE_BYTES);
+                    if ($maps === null || trim($maps) === '' || stripos($maps, 'php') !== false) {
+                        return false;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $fpm;
+    }
+
     /** @return list<'cli'|'fpm'|'apache2'> */
     private function configurationSapisForFile(string $file): array
     {
@@ -1487,6 +1552,76 @@ final class RuntimeInventoryCollector
         }
 
         return ['cli', 'fpm', 'apache2'];
+    }
+
+    /**
+     * The SAPIs that load this file. A php.ini is not loaded by a SAPI that has its own file beside
+     * it, even if that file cannot be read here or does not contain a setting.
+     *
+     * @param list<string> $files
+     *
+     * @return list<'cli'|'fpm'|'apache2'>
+     */
+    private function sapisLoadingConfigurationFile(string $file, array $files): array
+    {
+        $sapis = $this->configurationSapisForFile($file);
+        $entry = basename($file);
+        if ($this->isConfigurationFragment($file, $entry)) {
+            return $sapis;
+        }
+        if (isset(self::SAPI_CONFIGURATION_FILES[$entry])) {
+            return array_values(array_intersect($sapis, [self::SAPI_CONFIGURATION_FILES[$entry]]));
+        }
+        if ($entry !== 'php.ini') {
+            return $sapis;
+        }
+        foreach ($this->sapiConfigurationFilesBeside($file) as $sapi => $sapiFile) {
+            $sapis = array_values(array_diff($sapis, [$sapi]));
+            if (!in_array($sapiFile, $files, true)) {
+                $this->configurationDiscoveryIncomplete = true;
+            }
+        }
+
+        return $sapis;
+    }
+
+    /** @return array<'cli'|'fpm'|'apache2', string> */
+    private function sapiConfigurationFilesBeside(string $phpIni): array
+    {
+        $found = [];
+        foreach (self::SAPI_CONFIGURATION_FILES as $entry => $sapi) {
+            $file = rtrim(dirname($phpIni), '/') . '/' . $entry;
+            $path = $this->path($file);
+            if ((is_link($path) || file_exists($path)) && in_array($sapi, $this->configurationSapisForFile($file), true)) {
+                $found[$sapi] = $file;
+            }
+        }
+
+        return $found;
+    }
+
+    private function isMainConfigurationFile(string $file): bool
+    {
+        $entry = basename($file);
+
+        return $entry === 'php.ini'
+            || (isset(self::SAPI_CONFIGURATION_FILES[$entry])
+                && in_array(self::SAPI_CONFIGURATION_FILES[$entry], $this->configurationSapisForFile($file), true));
+    }
+
+    private function recordFpmConfigurationFile(string $file): void
+    {
+        $entry = basename($file);
+        if ((self::SAPI_CONFIGURATION_FILES[$entry] ?? null) === 'fpm'
+            && $this->isMainConfigurationFile($file)
+            && !$this->isConfigurationFragment($file, $entry)) {
+            $this->fpmFileRoots[$this->configurationRoot($file)] = true;
+        }
+    }
+
+    private function pathInRoot(string $path): string
+    {
+        return '/' . ltrim(str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($this->rootRealPath))), '/');
     }
 
     /** @return RuntimeConfigSettings */
@@ -1554,13 +1689,14 @@ final class RuntimeInventoryCollector
                             break 2;
                         }
                         $path = $fileInfo->getPathname();
+                        $this->recordFpmConfigurationFile($this->pathInRoot($path));
                         if ($fileInfo->isLink()) {
                             $entry = $fileInfo->getFilename();
                             if ($entry === 'php-fpm.conf') {
                                 $this->recordSymlinkedFpmEntrypoint($path);
                             }
                             if ($fileInfo->isDir()
-                                || $entry === 'php.ini'
+                                || $this->isMainConfigurationFile($this->pathInRoot($path))
                                 || $entry === 'php-fpm.conf'
                                 || $this->isConfigurationFragment($path, $entry)) {
                                 $this->configurationDiscoveryIncomplete = true;
@@ -1575,7 +1711,7 @@ final class RuntimeInventoryCollector
                             continue;
                         }
                         $entry = $fileInfo->getFilename();
-                        $isConfig = $entry === 'php.ini' || $this->isConfigurationFragment($path, $entry);
+                        $isConfig = $this->isMainConfigurationFile($this->pathInRoot($path)) || $this->isConfigurationFragment($path, $entry);
                         if ($fileInfo->getSize() > self::MAX_CONFIG_FILE_BYTES) {
                             if ($isConfig) {
                                 $this->configurationDiscoveryIncomplete = true;
@@ -1583,8 +1719,7 @@ final class RuntimeInventoryCollector
                             continue;
                         }
                         if ($isConfig) {
-                            $relative = substr($path, strlen($this->rootRealPath));
-                            $candidates[] = '/' . ltrim(str_replace(DIRECTORY_SEPARATOR, '/', $relative), '/');
+                            $candidates[] = $this->pathInRoot($path);
                             if (count($candidates) >= self::MAX_CONFIG_FILES) {
                                 $this->configurationDiscoveryIncomplete = true;
                                 break 2;
@@ -1599,6 +1734,15 @@ final class RuntimeInventoryCollector
         foreach (['/etc/php', '/usr/local/etc/php', '/etc/opt/remi'] as $base) {
             foreach (['cli/php.ini', 'fpm/php.ini', 'apache2/php.ini', 'php.ini'] as $suffix) {
                 $candidates[] = rtrim($base, '/') . '/' . $suffix;
+            }
+        }
+        foreach ($candidates as $candidate) {
+            if (basename($candidate) === 'php.ini') {
+                // Only existing files, so that the limit below counts nothing new on other systems.
+                foreach ($this->sapiConfigurationFilesBeside($candidate) as $sapiFile) {
+                    $this->recordFpmConfigurationFile($sapiFile);
+                    $candidates[] = $sapiFile;
+                }
             }
         }
         $candidates = array_values(array_unique($candidates));
@@ -1628,9 +1772,7 @@ final class RuntimeInventoryCollector
 
     private function recordSymlinkedFpmEntrypoint(string $path): void
     {
-        $relative = substr($path, strlen($this->rootRealPath));
-        $configurationPath = '/' . ltrim(str_replace(DIRECTORY_SEPARATOR, '/', $relative), '/');
-        $this->fpmConfigurationSymlinkRoots[] = dirname($configurationPath);
+        $this->fpmConfigurationSymlinkRoots[] = dirname($this->pathInRoot($path));
     }
 
     private function isConfigurationFragment(string $path, string $entry): bool

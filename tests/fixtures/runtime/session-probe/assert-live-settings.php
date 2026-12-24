@@ -23,6 +23,14 @@ const EXPECTED_SETTINGS = [
         'cli' => ['upload_progress' => ['unknown', '1'], 'serializer' => ['unknown', 'php']],
         'fpm' => ['upload_progress' => ['conflict', '1'], 'serializer' => ['observed', 'php']],
     ],
+    'fpm-own-ini-risky' => [
+        'cli' => ['upload_progress' => ['observed', '0'], 'serializer' => ['observed', 'php']],
+        'fpm' => ['upload_progress' => ['observed', '1'], 'serializer' => ['observed', 'php_serialize']],
+    ],
+    'fpm-own-ini-harmless' => [
+        'cli' => ['upload_progress' => ['observed', '1'], 'serializer' => ['observed', 'php_serialize']],
+        'fpm' => ['upload_progress' => ['observed', '0'], 'serializer' => ['observed', 'php']],
+    ],
 ];
 const DIRECTIVES = ['upload_progress' => 'session.upload_progress.enabled', 'serializer' => 'session.serialize_handler'];
 

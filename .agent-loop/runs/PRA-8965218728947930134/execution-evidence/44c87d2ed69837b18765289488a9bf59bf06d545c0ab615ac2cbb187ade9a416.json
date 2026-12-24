@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:c0c88dcad3b5db99c21aa7603a63764e5859e463:d1b3ea1a41ac7e9c12c50be9d7edf7db9d1a8383",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:d8e3e0a4b42c6da3b31278513e2241f98f0a9b171493b596abc81bcbb9703ed6",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-24T23:24:18+00:00",
+    "reference": "execution-evidence:sha256:44c87d2ed69837b18765289488a9bf59bf06d545c0ab615ac2cbb187ade9a416",
+    "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+    "schema_version": "1.0",
+    "source_digest": "sha256:bcd12566926d986833ee68bee7802a83cb00dada83cc9757163686334201a56f",
+    "source_reference": "workspace-file:tests/fixtures/runtime/session-scenarios/fpm-own-ini-risky/php-fpm-fcgi.ini",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-8965218728947930134"
+}

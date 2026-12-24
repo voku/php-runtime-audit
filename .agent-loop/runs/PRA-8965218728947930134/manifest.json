@@ -1,0 +1,210 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-24T23:04:52+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:4a1b2b7b53e317bb6f1dc825ea18a0f2bb0fe0aac709617ff8aba8837009cf2c",
+                "status": "verified"
+            },
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218728947930134/contract.json",
+                "sha256": "sha256:efb477dc448a2066dccf2a6738f89cdcc8c28557305c9d968415a70f09e0c7ec"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-8965218728947930134",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "closure": {
+            "amendment_action": "agent-loop workflow plan PRA-8965218728947930134 --by <planner> --file <task-context-file> --goal <goal> --validation <command> --supersede",
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:d17fa69b4abd36bb2debdbd5eaa69fdcc129de3c754c34b0e9f2b808a635f1ad",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965218728947930134/verification.json",
+                "sha256": "sha256:9eefe78c4321312738ef4f8682ecf6fb680b04bb231279f72662a72cc780026e"
+            },
+            "state": "closed"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "With php.ini and php-fpm-fcgi.ini in one folder, the settings reported for PHP-FPM come from php-fpm-fcgi.ini and not from php.ini, also when php-fpm-fcgi.ini does not contain a setting. The same holds for php-cli.ini and the command line, and for php-apache2handler.ini and the Apache module. Runtimes without a special file still get php.ini, and conf.d and pool files count as before.",
+                "CVE-2026-115560: a risky setting that only php-fpm-fcgi.ini has leads to a configuration finding for PHP-FPM; a risky setting that only the replaced php.ini has does not.",
+                "If a special file exists but the audit cannot read it, for example because it is a symlink, too large or not readable, no php.ini value is presented for that runtime; the setting stays unknown and the coverage entry says that the configuration is incomplete.",
+                "A container check with the official PHP 8.6 FPM image compares the result with the values PHP itself reports, for the special file with a risky setting and for the replaced php.ini with one.",
+                "Reports for systems without such files are the same as with 0.1.2, on x86_64 and arm64. README.md and CHANGELOG.md say which settings files are read, and which places are not covered."
+            ],
+            "content_sha256": "sha256:4a1b2b7b53e317bb6f1dc825ea18a0f2bb0fe0aac709617ff8aba8837009cf2c",
+            "goal": "The audit uses the main settings file that PHP really loads: php-fpm-fcgi.ini for PHP-FPM, php-cli.ini for the command line and php-apache2handler.ini for the Apache module replace php.ini when they lie in the same folder, so that a report no longer shows a php.ini value that PHP does not use.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-8965218728947930134/contract.json",
+                "sha256": "sha256:efb477dc448a2066dccf2a6738f89cdcc8c28557305c9d968415a70f09e0c7ec"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-8965218728947930134/contract.json",
+                "sha256": "sha256:efb477dc448a2066dccf2a6738f89cdcc8c28557305c9d968415a70f09e0c7ec"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:d8e3e0a4b42c6da3b31278513e2241f98f0a9b171493b596abc81bcbb9703ed6",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/PRA-8965218728947930134/execution-plan.json",
+            "pipeline": {
+                "state": "complete"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "decided_at": "2026-12-24T23:37:29+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/66bdd08191f91939075ea99f19d385f5ef0d1e5d2dccf080774d4c8ff3acc246.json",
+                "sha256": "sha256:f53ff1fc21fccb71ca30706dc9b81648142629db477981ae649710c0b9cedbe6"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:f9d70b8b575804936972f6c4768566e8bfd03a1faf4feebb909a3711f0a2c467",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:2d2c8ce83a6c31c7859f9bec4638e1df71c5ea0bd1a493307e27000cc1a678fa"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 1,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "31e0c6505588a7058c278021f6dcb86d1c166344be9d543136d809c04572e1c8",
+            "compilation_id": "compilation.PRA-8965218728947930134.2026-12-24-230453.7e24e658",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "66cae32f26174743b44c9f4774061a94eed86a215fefe194bf0a64acd41836b9",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965218728947930134/meta.json",
+                "sha256": "sha256:82dc139b5562450b077ae7a2f2732163a5d647499f066d17276d7628ba1f421a"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-8965218728947930134/reviews/PRA-8965218728947930134.blindspots.json",
+                "sha256": "sha256:c330609061f682eb8ef008c2ddf6a2e9fc0a2da9050c465546e7f6cd3d65aed4"
+            },
+            "state": "ok"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "c0c88dcad3b5db99c21aa7603a63764e5859e463",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-24-pra-8965218728947930134-r2-dd3d3d11",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-24-pra-8965218728947930134-r2-dd3d3d11/session.json",
+                "sha256": "sha256:ea3d69db8fbdfd357b8e9634f9806bd25b8cbd08179a4f843d6a58437eb5da21"
+            },
+            "state": "done",
+            "task_id": "PRA-8965218728947930134"
+        },
+        "verification": {
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:d17fa69b4abd36bb2debdbd5eaa69fdcc129de3c754c34b0e9f2b808a635f1ad",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+            "source": {
+                "path": ".agent-loop/runs/PRA-8965218728947930134/verification.json",
+                "sha256": "sha256:9eefe78c4321312738ef4f8682ecf6fb680b04bb231279f72662a72cc780026e"
+            },
+            "source_session_id": "2026-12-24-pra-8965218728947930134-r2-dd3d3d11",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-8965218728947930134:87abfba40be7548c",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-8965218728947930134"
+}

@@ -19,7 +19,7 @@ const FIXTURE_SECRETS = ['PRA-FIXTURE-SECRET', '10.9.8.7', 'auth='];
 
 /**
  * scenario => [runtime kind, CVE-2026-115560 verdict while its patch axis is not potentially_affected
- * (an unpatched runtime keeps potentially_affected, and the exposure column still applies),
+ * or verified_fixed (such a runtime has its own fixed verdict; the exposure column still applies),
  * 115560 exposure, 126714 exposure, rationale needle|null, redacted save_path scheme|null]
  *
  * @var array<string, array{string, string, string, string, string|null, string|null}>
@@ -46,6 +46,10 @@ const SCENARIOS = [
     // One pool sets the same directive twice, once as php_admin_value and once as php_value. The
     // audit does not resolve which one wins, so "disabled" must not count as observed.
     'fpm-admin-and-plain-directives' => ['fpm', 'unknown', 'unknown', 'unknown', null, null],
+    // Only the ini file that FPM loads instead of the php.ini sets the risky values.
+    'fpm-own-ini-risky' => ['fpm', 'needs_investigation', 'needs_investigation', 'unknown', null, null],
+    // Only the php.ini sets them, which FPM does not load here.
+    'fpm-own-ini-harmless' => ['fpm', 'unknown', 'not_observed', 'unknown', null, null],
     // The official Apache image loads an unversioned libphp.so without package provenance, so
     // the loaded module cannot be tied to a configuration root: exposure stays unknown even with
     // the files backend configured, and the DSN is still redacted.
@@ -168,6 +172,11 @@ try {
     if (($assessment['patch_status'] ?? null) === 'potentially_affected') {
         $expectedVerdict = 'potentially_affected';
     }
+    // A patched runtime always asks for a check of the session settings; the exposure below tells
+    // whether the configuration itself is the reason.
+    if (($assessment['patch_status'] ?? null) === 'verified_fixed') {
+        $expectedVerdict = 'needs_investigation';
+    }
     if (($assessment['verdict'] ?? null) !== $expectedVerdict) {
         throw new RuntimeException(sprintf('CVE-2026-115560 verdict for %s: expected %s, got %s.', $argv[2], $expectedVerdict, json_encode($assessment['verdict'] ?? null)));
     }
@@ -188,8 +197,13 @@ try {
     }
     // Mixed CLI/web settings: the CLI subject never inherits a web pool's configuration risk.
     foreach ($assessments as $candidate) {
-        if (is_string($candidate['subject_id'] ?? null) && str_starts_with($candidate['subject_id'], 'cli-')
-            && ($candidate['verdict'] ?? null) === 'needs_investigation') {
+        if (!is_string($candidate['subject_id'] ?? null) || !str_starts_with($candidate['subject_id'], 'cli-')) {
+            continue;
+        }
+        $patchedSessionAdvisory = ($candidate['patch_status'] ?? null) === 'verified_fixed'
+            && is_string($candidate['record_id'] ?? null) && str_starts_with($candidate['record_id'], 'assessment:CVE-2026-115560:');
+        if ((($candidate['verdict'] ?? null) === 'needs_investigation' && !$patchedSessionAdvisory)
+            || ($patchedSessionAdvisory && exposureState($exposureFor('CVE-2026-115560', $candidate['subject_id'])) !== 'unknown')) {
             throw new RuntimeException('A CLI subject inherited web configuration risk in ' . $argv[2] . '.');
         }
     }
