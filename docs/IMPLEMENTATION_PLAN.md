@@ -22,7 +22,7 @@ PRA-1 bootstrap assets are present, but PRA-1 remains `legacy_inferred` and inco
 ### PRA-1: Repository workflow bootstrap (assets present; workflow incomplete)
 
 1. Declare `voku/agent-loop` as a Composer dev dependency, and establish a repeatable CI bootstrap.
-2. Run official `init scaffold --prefix=PRA --agent=codex`, `init doctor`, `init host-status --format=json` on a clean installed consumer.
+2. Run official `setup scaffold --prefix=PRA --agent=codex`, `setup doctor`, `setup host-status --format=json` on a clean installed consumer.
 3. Review and commit generated `.agent-loop/`, managed `AGENTS.md`, and projected host assets; create the first durable PRA task through `enter` rather than hand-authoring governance state.
 4. Commit the resolved `composer.lock` once Composer has run successfully.
 
@@ -32,7 +32,7 @@ PRA-1 bootstrap assets are present, but PRA-1 remains `legacy_inferred` and inco
 
 Define `resources/skills/php-runtime-audit/SKILL.md` as a thin selector over **typed audit profiles**, not a monolithic prompt. Provide profiles by task intent (`runtime-patch`, `configuration`, `incident-triage`, `source-review`) and applicability (`apache-mod-php`, `fpm`, `cli`, `container`, distribution family, enabled extensions).
 
-Read-only facts drive profile selection. Missing facts retain `unknown`. Project the skill using `agent-loop init sync-skills --agent=codex --skills-root=resources/skills` after dry-run inspection. The skill asks for owner authorization before requesting anything that accesses live infrastructure. Source/code auditing is separate from production runtime forensics.
+Read-only facts drive profile selection. Missing facts retain `unknown`. Project the skill using `agent-loop setup install-assets --agent=codex`, which includes `resources/skills`, after inspecting it with `--dry-run`. The skill asks for owner authorization before requesting anything that accesses live infrastructure. Source/code auditing is separate from production runtime forensics.
 
 **Exit:** Complete. Unit tests cover stable selection, unsupported SAPI handling, no cross-profile leakage, zero unapproved mutations, and bounded agent context. Agent-loop records verification passed and review `ok`. No replay of PHP2Shell exploit payloads.
 
