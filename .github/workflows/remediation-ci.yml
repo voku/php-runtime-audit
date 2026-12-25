@@ -68,6 +68,9 @@ jobs:
         run: composer validate --no-check-publish
       - name: Install development dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Use the newest PHPUnit (it needs a newer PHP than the lock file)
+        if: matrix.php == '8.5'
+        run: composer update phpunit/phpunit --with-all-dependencies --no-interaction --prefer-dist --no-progress
       - name: Run PHPUnit security and integration tests
         run: composer test
       - name: Run maximum-level PHPStan
