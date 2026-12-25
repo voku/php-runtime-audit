@@ -66,7 +66,6 @@ final class RemediationPlanBuilderTest extends TestCase
         }
         self::assertNotNull($targetIndex, 'The fixture must contain a verified fixed package assessment.');
         self::assertIsString($targetId);
-        self::assertIsString($subjectId);
 
         $factsById = [];
         foreach ($report['records'] as $record) {
@@ -586,12 +585,14 @@ final class RemediationPlanBuilderTest extends TestCase
     {
         $inventory = $this->collectInventory('debian-fpm');
         $master = $inventory['workers'][0];
+        $copies = [];
         for ($child = 1; $child <= 130; ++$child) {
             $copy = $master;
             $copy['id'] = 'worker-' . (1000 + $child) . '-1';
             $copy['pid'] = 1000 + $child;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
 
         $warnings = (new RemediationPlanBuilder())->build($report)->warnings;

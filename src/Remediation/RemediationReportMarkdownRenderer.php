@@ -180,7 +180,7 @@ final class RemediationReportMarkdownRenderer
         }
         // A configuration review that comes with an upgrade belongs to advisories the Upgrade column
         // already counts, so it is named in that upgrade step; the Review step counts only the Review column.
-        if ($upgradeFrom !== null && $upgradeTo !== null) {
+        if ($upgradeFrom !== null) {
             $steps[] = sprintf('Upgrade PHP %s → %s', $upgradeFrom, $upgradeTo) . self::configurationReviewClause($releaseReviews, $releaseUpgrades);
         }
         if ($packageUpgrades > 0) {

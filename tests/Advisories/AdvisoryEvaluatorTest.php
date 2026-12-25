@@ -572,7 +572,9 @@ final class AdvisoryEvaluatorTest extends TestCase
         for ($moduleIndex = 0; $moduleIndex < 200; ++$moduleIndex) {
             $modulePaths[] = '/usr/lib/apache2/modules/libphp8.2-' . $moduleIndex . '.so';
         }
-        $inventory['workers'][0]['apache_php_modules'] = $modulePaths;
+        $worker = $inventory['workers'][0];
+        $worker['apache_php_modules'] = $modulePaths;
+        $inventory['workers'][0] = $worker;
         foreach ($inventory['facts'] as &$fact) {
             if ($fact['key'] === 'worker.1.apache_php_modules') {
                 $fact['value'] = $modulePaths;
@@ -763,12 +765,16 @@ final class AdvisoryEvaluatorTest extends TestCase
         $fpmPath = '/opt/remi/php74/root/usr/sbin/php-fpm';
         $workerId = $inventory['workers'][0]['id'];
 
-        $inventory['runtimes'][0]['id'] = $cliId;
-        $inventory['runtimes'][0]['binary_path'] = $cliPath;
-        $inventory['runtimes'][0]['version'] = '7.4.33';
-        $inventory['workers'][0]['executable_path'] = $fpmPath;
-        $inventory['workers'][0]['version'] = '7.4.33';
-        $inventory['workers'][0]['package_provenance'] = \voku\PhpRuntimeAudit\RuntimeInventory\RuntimePackageProvenance::unknown('unsupported_package_integrity');
+        $runtime = $inventory['runtimes'][0];
+        $runtime['id'] = $cliId;
+        $runtime['binary_path'] = $cliPath;
+        $runtime['version'] = '7.4.33';
+        $inventory['runtimes'][0] = $runtime;
+        $worker = $inventory['workers'][0];
+        $worker['executable_path'] = $fpmPath;
+        $worker['version'] = '7.4.33';
+        $worker['package_provenance'] = \voku\PhpRuntimeAudit\RuntimeInventory\RuntimePackageProvenance::unknown('unsupported_package_integrity');
+        $inventory['workers'][0] = $worker;
         $inventory['packages'] = [
             ['name' => 'php74-php-cli', 'version' => '7.4.33-1.el9.remi'],
             ['name' => 'php74-php-fpm', 'version' => '7.4.33-1.el9.remi'],
@@ -1289,14 +1295,12 @@ final class AdvisoryEvaluatorTest extends TestCase
         $modulePath = '/usr/lib/apache2/modules/libphp8.2.so';
         self::assertFalse($inventory['workers'][0]['apache_namespace_verified'] ?? true);
         $apacheUploadSetting = $inventory['configuration_by_sapi']['apache2']['session.upload_progress.enabled'];
-        self::assertIsArray($apacheUploadSetting);
-        $apacheUploadObservations = $apacheUploadSetting['observations'] ?? null;
-        self::assertIsArray($apacheUploadObservations);
+        $apacheUploadObservations = $apacheUploadSetting['observations'];
         self::assertNotEmpty($apacheUploadObservations);
 
         $inventory['workers'][0]['apache_php_modules'] = [$modulePath];
         foreach ($inventory['facts'] as &$fact) {
-            if (!is_array($fact) || ($fact['key'] ?? null) !== 'worker.1.apache_php_modules') {
+            if ($fact['key'] !== 'worker.1.apache_php_modules') {
                 continue;
             }
             $fact['value'] = [$modulePath];
@@ -1913,15 +1917,14 @@ final class AdvisoryEvaluatorTest extends TestCase
             $rawConfigurationSourceLocator = null;
             $rawConfigurationSourceDigest = 'sha256:' . hash('sha256', $contents);
             foreach ($inventory['sources'] as $source) {
-                if (($source['kind'] ?? null) === 'file'
+                if ($source['kind'] === 'file'
                     && ($source['captured_digest'] ?? null) === $rawConfigurationSourceDigest) {
-                    $rawConfigurationSourceId = $source['source_id'] ?? null;
-                    $rawConfigurationSourceLocator = $source['locator'] ?? null;
+                    $rawConfigurationSourceId = $source['source_id'];
+                    $rawConfigurationSourceLocator = $source['locator'];
                     break;
                 }
             }
             self::assertIsString($rawConfigurationSourceId);
-            self::assertIsString($rawConfigurationSourceLocator);
             self::assertContains($rawConfigurationSourceId, $sourceIds);
             self::assertSame(substr($configurationPath, 0, 256), $rawConfigurationSourceLocator);
 
@@ -2198,12 +2201,14 @@ final class AdvisoryEvaluatorTest extends TestCase
         $catalog = self::syntheticCatalogWithAdvisoryCount(19);
         $inventory = $this->collectInventory('debian-fpm');
         $master = $inventory['workers'][0];
+        $copies = [];
         for ($child = 1; $child <= 15; ++$child) {
             $copy = $master;
             $copy['id'] = 'worker-' . (500 + $child) . '-1';
             $copy['pid'] = 500 + $child;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
@@ -2222,12 +2227,14 @@ final class AdvisoryEvaluatorTest extends TestCase
     {
         $inventory = $this->collectInventory('debian-fpm');
         $master = $inventory['workers'][0];
+        $copies = [];
         for ($child = 1; $child <= 140; ++$child) {
             $copy = $master;
             $copy['id'] = 'worker-' . (1000 + $child) . '-1';
             $copy['pid'] = 1000 + $child;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
 
         // One advisory keeps every selected target inside the report budget.
         [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogFromTemplate(1, static fn(int $index): array => []));
@@ -2247,13 +2254,15 @@ final class AdvisoryEvaluatorTest extends TestCase
         $inventory = $this->collectInventory('ubuntu-apache');
         $template = $inventory['workers'][0];
         self::assertSame('apache', $template['kind']);
+        $copies = [];
         for ($child = 1; $child <= 14; ++$child) {
             $copy = $template;
             $copy['pid'] = 700 + $child;
             $copy['id'] = 'apache-' . (700 + $child);
             $copy['process_start_ticks_since_boot'] = 1;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
         $stale = $template;
         $stale['pid'] = 799;
         $stale['id'] = 'apache-799';
@@ -2364,13 +2373,15 @@ final class AdvisoryEvaluatorTest extends TestCase
         $template = $inventory['workers'][0];
         self::assertSame('apache', $template['kind']);
         self::assertFalse($template['apache_php_module_deleted']);
+        $copies = [];
         for ($child = 1; $child <= 14; ++$child) {
             $copy = $template;
             $copy['pid'] = 700 + $child;
             $copy['id'] = 'apache-' . (700 + $child);
             $copy['process_start_ticks_since_boot'] = 1;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
         $unknown = $template;
         $unknown['pid'] = 799;
         $unknown['id'] = 'apache-799';
@@ -2475,12 +2486,14 @@ final class AdvisoryEvaluatorTest extends TestCase
         $master = $inventory['workers'][0];
         self::assertSame('fpm', $master['kind']);
         self::assertIsString($master['executable_path']);
+        $copies = [];
         for ($child = 1; $child <= 15; ++$child) {
             $copy = $master;
             $copy['id'] = 'worker-' . (500 + $child) . '-1';
             $copy['pid'] = 500 + $child;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
         // Another FPM binary on the same host is a distinct runtime, not an identical child.
         $other = $master;
         $other['id'] = 'worker-600-1';
@@ -2505,12 +2518,14 @@ final class AdvisoryEvaluatorTest extends TestCase
     {
         $inventory = $this->collectInventory('container-fpm');
         $master = $inventory['workers'][0];
+        $copies = [];
         for ($child = 1; $child <= 15; ++$child) {
             $copy = $master;
             $copy['id'] = 'worker-' . (500 + $child) . '-1';
             $copy['pid'] = 500 + $child;
-            $inventory['workers'][] = $copy;
+            $copies[] = $copy;
         }
+        $inventory['workers'] = array_merge($inventory['workers'], $copies);
         $stale = $master;
         $stale['id'] = 'worker-599-1';
         $stale['pid'] = 599;

@@ -129,10 +129,11 @@ final class RuntimeAuditReportBuilderTest extends TestCase
     {
         $inventory = $this->inventory();
         $template = $inventory['sources'][0];
-        $inventory['sources'] = [];
+        $sources = [];
         for ($index = 0; $index < $sourceCount; ++$index) {
-            $inventory['sources'][] = ['source_id' => 'source.test-' . $index, 'locator' => 'test:' . $index] + $template;
+            $sources[] = ['source_id' => 'source.test-' . $index, 'locator' => 'test:' . $index] + $template;
         }
+        $inventory['sources'] = $sources;
         $inventory['facts'] = $facts;
         $inventory['coverage'] = array_map(static fn(array $entry): array => ['evidence_ids' => [$facts[0]['fact_id']]] + $entry, $inventory['coverage']);
 

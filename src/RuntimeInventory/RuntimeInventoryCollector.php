@@ -979,32 +979,30 @@ final class RuntimeInventoryCollector
             }
             $executableCandidate = is_string($exeLink) ? self::safeExecutablePath($exeLink) : null;
             $deletedCandidate = is_string($exeLink) ? str_ends_with($exeLink, ' (deleted)') : null;
-            $processExecutableMatches = $kind !== 'fpm'
-                || $this->fpmProcessNameMatchesExecutable($name, $executableCandidate);
-            $cmdline = $kind === 'fpm' ? $this->readFile($base . '/cmdline', 4096) : null;
-            $commandIdentity = $kind === 'fpm'
-                ? $this->fpmCommandIdentity($cmdline, $executableCandidate)
-                : 'unavailable';
-            $fpmConfiguration = $kind === 'fpm'
-                ? $this->fpmConfigurationEvidence($cmdline)
-                : ['path' => null, 'state' => 'unavailable', 'pool_name' => null];
-            $poolTitleWithoutExecutable = $kind === 'fpm'
-                && $executableCandidate === null
-                && $commandIdentity === 'unavailable'
-                && $fpmConfiguration['state'] === 'pool'
-                && $fpmConfiguration['pool_name'] !== null;
+            // An FPM worker is identified by its command line, an Apache process by its memory maps.
+            $processExecutableMatches = true;
+            $commandIdentity = 'unavailable';
+            $fpmConfiguration = ['path' => null, 'state' => 'unavailable', 'pool_name' => null];
             $commandSource = null;
+            $maps = null;
             if ($kind === 'fpm') {
-                $commandSource = $this->addSource('other', $base . '/cmdline', $cmdline);
-                $this->addFact('worker.' . (count($workers) + 1) . '.command_identity', $commandIdentity, $commandSource);
-            }
-            $processExecutableMatches = $processExecutableMatches && $commandIdentity !== 'conflict';
-            if ($poolTitleWithoutExecutable) {
+                $executableMatches = $this->fpmProcessNameMatchesExecutable($name, $executableCandidate);
+                $cmdline = $this->readFile($base . '/cmdline', 4096);
+                $commandIdentity = $this->fpmCommandIdentity($cmdline, $executableCandidate);
+                $fpmConfiguration = $this->fpmConfigurationEvidence($cmdline);
                 // The kernel can deny access to a worker's exe link after FPM drops privileges.
                 // Its pool title remains usable only when the evaluator can bind it to a captured master.
-                $processExecutableMatches = true;
+                $poolTitleWithoutExecutable = $executableCandidate === null
+                    && $commandIdentity === 'unavailable'
+                    && $fpmConfiguration['state'] === 'pool'
+                    && $fpmConfiguration['pool_name'] !== null;
+                $commandSource = $this->addSource('other', $base . '/cmdline', $cmdline);
+                $this->addFact('worker.' . (count($workers) + 1) . '.command_identity', $commandIdentity, $commandSource);
+                $processExecutableMatches = $poolTitleWithoutExecutable
+                    || ($executableMatches && $commandIdentity !== 'conflict');
+            } else {
+                $maps = $this->readFile($base . '/maps', self::MAX_FILE_BYTES);
             }
-            $maps = $kind === 'apache' ? $this->readFile($base . '/maps', self::MAX_FILE_BYTES) : null;
             $moduleEvidence = $maps === null ? ['paths' => null, 'deleted' => null, 'deleted_paths' => null] : $this->apachePhpModules($maps);
             $namespaceEvidence = $this->workerNamespaceEvidence($base);
             $versionCandidate = $identityBeforeMatches && $processExecutableMatches && $kind === 'fpm'

@@ -68,7 +68,7 @@ final class CliPackageProvenanceTest extends TestCase
         $factId = 'fact.runtime.cli.' . ($index + 1) . '.package_provenance';
         $factIds = [];
         foreach ($inventory['facts'] as $fact) {
-            $factIds[] = $fact['fact_id'] ?? null;
+            $factIds[] = $fact['fact_id'];
         }
         self::assertContains($factId, $factIds);
 
@@ -172,6 +172,7 @@ final class CliPackageProvenanceTest extends TestCase
         yield 'another executable' => ['executable_path', '/usr/sbin/php-fpm8.2'];
     }
 
+    /** @param 'package_name'|'package_version'|'executable_path' $field */
     #[DataProvider('proofsThatDoNotDescribeTheCliBinary')]
     public function test_the_evaluator_accepts_only_a_proof_naming_the_cli_binarys_own_package_and_path(string $field, string $value): void
     {
@@ -181,7 +182,9 @@ final class CliPackageProvenanceTest extends TestCase
         self::assertIsArray($proof);
         self::assertTrue($proof['verified']);
         $proof[$field] = $value;
-        $inventory['runtimes'][$index]['package_provenance'] = $proof;
+        $runtime = $inventory['runtimes'][$index];
+        $runtime['package_provenance'] = $proof;
+        $inventory['runtimes'][$index] = $runtime;
 
         self::assertSame('unknown', $this->cliAssessment($inventory, 'CVE-2026-109618')['patch_status']);
     }
