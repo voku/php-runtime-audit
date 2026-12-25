@@ -50,14 +50,15 @@ if (!is_int($packageCount) || $packageCount < 1 || $packageCount > 256) {
 }
 
 $fpmMetadataSeen = false;
+$fpmPackage = 'php' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '-fpm';
 for ($index = 0; $index < $packageCount; ++$index) {
-    if (($facts['packages.file_observation.' . $index . '.name'] ?? null) === 'php8.3-fpm'
+    if (($facts['packages.file_observation.' . $index . '.name'] ?? null) === $fpmPackage
         && is_string($facts['packages.file_observation.' . $index . '.version'] ?? null)) {
         $fpmMetadataSeen = true;
     }
 }
 if (!$fpmMetadataSeen) {
-    throw new RuntimeException('Real php8.3-fpm package is absent from the bounded file-only observation.');
+    throw new RuntimeException('Real ' . $fpmPackage . ' package is absent from the bounded file-only observation.');
 }
 
 $packageCoverageBlocked = false;

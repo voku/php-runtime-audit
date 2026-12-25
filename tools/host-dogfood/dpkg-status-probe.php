@@ -10,7 +10,8 @@ declare(strict_types=1);
  * are printed; the caller provides an independently observed comparison value.
  */
 const MAX_DPKG_STATUS_BYTES = 8_388_608;
-const TARGET_PACKAGE = 'php8.3-fpm';
+// The distro package of the PHP version that runs the probe, e.g. "php8.3-fpm" on Ubuntu 24.04.
+const TARGET_PACKAGE = 'php' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '-fpm';
 
 /** @return non-empty-string */
 function boundedRead(string $path): string
@@ -104,7 +105,7 @@ function findExactPackage(string $data, string $package): ?array
 
 function selfTest(): void
 {
-    $valid = "Package: php8.3-fpm\nStatus: install ok installed\nArchitecture: amd64\nConffiles:\n /etc/php/fpm.ini 0abc\nVersion: 8.3.6-0ubuntu0.24.04.13\nDescription: php-fpm\n extra folded description\n\n";
+    $valid = "Package: " . TARGET_PACKAGE . "\nStatus: install ok installed\nArchitecture: amd64\nConffiles:\n /etc/php/fpm.ini 0abc\nVersion: 8.3.6-0ubuntu0.24.04.13\nDescription: php-fpm\n extra folded description\n\n";
     $match = findExactPackage($valid, TARGET_PACKAGE);
     if ($match !== ['version' => '8.3.6-0ubuntu0.24.04.13', 'installed' => true]
         || findExactPackage($valid, 'not-a-package') !== null) {
@@ -113,7 +114,7 @@ function selfTest(): void
     $bad = [
         $valid . $valid, // duplicate record
         str_replace("Version: 8.3.6-0ubuntu0.24.04.13\n", '', $valid),
-        str_replace('Package: php8.3-fpm', "Package: php8.3-fpm\nPackage: php8.3-fpm", $valid),
+        str_replace('Package: ' . TARGET_PACKAGE, 'Package: ' . TARGET_PACKAGE . "\nPackage: " . TARGET_PACKAGE, $valid),
         str_replace('Version: 8.3.6-0ubuntu0.24.04.13', 'Version: /invalid-path', $valid),
         str_replace("Description: php-fpm", "Invalid unparsed line", $valid),
         $valid . "\0",

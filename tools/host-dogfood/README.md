@@ -1,8 +1,8 @@
 # First-host dogfood: separate CI experiment
 
 This is a **non-product** experiment based on the current PRA-4 PR #13 head.
-It uses a real ephemeral `ubuntu-24.04` GitHub-hosted Linux runner,
-installs a distribution `php8.3-fpm` package, starts its FPM master and
+It uses real ephemeral `ubuntu-24.04` and `ubuntu-26.04` GitHub-hosted Linux runners,
+installs a distribution `php8.3-fpm` (Ubuntu 24.04) or `php8.5-fpm` (Ubuntu 26.04) package, starts its FPM master and
 workers, builds the repo's PHAR and runs inventory -> remediation directly
 against the runner's **actual** `/proc`, package database and configuration.
 
