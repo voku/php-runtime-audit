@@ -9,6 +9,14 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-25
+
+An early release. If your server has a `php-fpm-fcgi.ini`, `php-cli.ini` or `php-apache2handler.ini` beside a `php.ini`, update this tool and run the inventory again: before, the audit read only the `php.ini`, so it could miss a risky session setting, or report one that PHP does not use. The verdicts on missing security updates were not affected.
+
+For everyone else, updating from 0.1.2 is optional. If you still use 0.1.1 or 0.1.0, see also 0.1.2 for PHP 8.6 and 0.1.1 for Ubuntu 24.04, 26.04 and 26.10.
+
+The list has the same 34 advisories as 0.1.2, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Fixed
 
 - Settings are read from `php-fpm-fcgi.ini`, `php-cli.ini` and `php-apache2handler.ini` beside a `php.ini`. PHP loads such a file instead of the `php.ini` for that one runtime, but the audit read only the `php.ini`: it could miss a risky session setting, or report one that PHP does not use. If such a file exists but the audit cannot read it, nothing is taken from the `php.ini` for that runtime, and the report says that the configuration is incomplete. If FPM runs with its own file and no Apache with PHP runs, the settings in that folder no longer count for Apache, so FPM is not compared with it. Not covered are the options `-c` and `-n`, `PHPRC`, `PHP_INI_SCAN_DIR`, Apache's `PHPIniDir`, and an ini file in the current directory or beside the PHP executable. Patch verdicts were not affected, and nothing changes on systems without such files (PRA-8965218728947930134).
