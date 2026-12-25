@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71946eed0736a2b605c821adb98f4913",
+    "content-hash": "92503ff4c94ad3767a1a95e12f31c18f",
     "packages": [
         {
             "name": "opis/json-schema",
@@ -5538,16 +5538,16 @@
         },
         {
             "name": "voku/agent-loop",
-            "version": "0.23.3",
+            "version": "0.23.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/voku/agent-loop.git",
-                "reference": "e8a10b75728ab1834902cc6c8719883b91b3653e"
+                "reference": "bddfebea425c8d86a7450411b1b265ecc5e80729"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/voku/agent-loop/zipball/e8a10b75728ab1834902cc6c8719883b91b3653e",
-                "reference": "e8a10b75728ab1834902cc6c8719883b91b3653e",
+                "url": "https://api.github.com/repos/voku/agent-loop/zipball/bddfebea425c8d86a7450411b1b265ecc5e80729",
+                "reference": "bddfebea425c8d86a7450411b1b265ecc5e80729",
                 "shasum": ""
             },
             "require": {
@@ -5570,7 +5570,7 @@
                 "phpunit/phpunit": "^12.0.1",
                 "symfony/yaml": "^7.4",
                 "voku/itp-context": "^0.4.0",
-                "voku/phpstan-agent-format": "^0.3.1 || ^0.4.0 || ^0.6.0 || ^0.7.0"
+                "voku/phpstan-agent-format": "^0.3.1 || ^0.4.0 || ^0.6.0 || ^0.7.0 || ^0.8.0"
             },
             "suggest": {
                 "ext-curl": "Reads Jira issues and downloads issue attachments for `agent-loop board card context`.",
@@ -5625,7 +5625,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-24T12:13:59+00:00"
+            "time": "2026-12-25T01:41:08+00:00"
         },
         {
             "name": "voku/agent-map",
