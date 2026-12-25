@@ -95,7 +95,7 @@ jobs:
         run: sudo service php${{ matrix.php }}-fpm stop || true
       - name: Upload summary (never raw inventory, PIDs, paths, config or remediation)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: first-host-dogfood-${{ matrix.runner }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
