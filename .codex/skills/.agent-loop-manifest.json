@@ -330,7 +330,7 @@
             "target": "php-runtime-audit",
             "source_id": "project:skill:php-runtime-audit",
             "semantic_owner": "project",
-            "source_path": "/home/user/php-runtime-audit/resources/skills/php-runtime-audit",
+            "source_path": "../../resources/skills/php-runtime-audit",
             "source_reference": null,
             "source_sha256": "sha256:23bc7c286c3cc95027c392e3bb1d9d532498b50ae726a815b516f991b842d891",
             "representation_sha256": "sha256:23bc7c286c3cc95027c392e3bb1d9d532498b50ae726a815b516f991b842d891",
