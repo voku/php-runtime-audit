@@ -18,6 +18,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +28,6 @@ jobs:
             php: '8.3'
           - runner: ubuntu-26.04
             php: '8.5'
-    runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     steps:
       - name: Checkout exact experiment head, no stored credentials
@@ -74,8 +74,9 @@ jobs:
           umask 077
           mkdir -p "$RUNNER_TEMP/pra-private" host-dogfood-results
           # These raw reports are private to this ephemeral runner and never uploaded.
-          timeout 75s php "$RUNNER_TEMP/php-runtime-audit.phar" inventory > "$RUNNER_TEMP/pra-private/inventory.json"
-          timeout 45s php "$RUNNER_TEMP/php-runtime-audit.phar" report --report "$RUNNER_TEMP/pra-private/report.md" \
+          # PHP 8.5 from Ubuntu needs register_argc_argv for the inventory command, older versions accept it.
+          timeout 75s php -d register_argc_argv=1 "$RUNNER_TEMP/php-runtime-audit.phar" inventory > "$RUNNER_TEMP/pra-private/inventory.json"
+          timeout 45s php -d register_argc_argv=1 "$RUNNER_TEMP/php-runtime-audit.phar" report --report "$RUNNER_TEMP/pra-private/report.md" \
             < "$RUNNER_TEMP/pra-private/inventory.json" > "$RUNNER_TEMP/pra-private/plan.json"
           # Run the exact no-new-privileges, user+network namespace preflight.
           # This is a capability check only, with no network or payload.

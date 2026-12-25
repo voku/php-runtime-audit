@@ -18,6 +18,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +28,6 @@ jobs:
             php: '8.3'
           - runner: ubuntu-26.04
             php: '8.5'
-    runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     steps:
       - name: Checkout exact PR head without stored credentials
