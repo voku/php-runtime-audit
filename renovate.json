@@ -5,5 +5,14 @@
   ],
   "automerge": false,
   "prConcurrentLimit": 3,
-  "minimumReleaseAge": "3 days"
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "PHPStan 2.4.0 and 2.4.1 read a value that can be 'fpm' or 'apache' as only 'fpm' in this code base. Skip those two; later releases are tested again.",
+      "matchPackageNames": [
+        "phpstan/phpstan"
+      ],
+      "allowedVersions": "!/^2\\.4\\.[01]$/"
+    }
+  ]
 }
