@@ -591,7 +591,7 @@ final class AdvisoryEvaluator
         }
 
         /** @var list<array{id: string, binary_path: string, version: string|null}> $fpmExecutables */
-        $fpmExecutables = $inventory['fpm_executables'] ?? [];
+        $fpmExecutables = $inventory['fpm_executables'];
         foreach ($fpmExecutables as $index => $executable) {
             $packageName = $this->fpmPackageName($executable['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
@@ -620,11 +620,6 @@ final class AdvisoryEvaluator
         $runtimeIndex = 0;
         foreach ($inventory['runtimes'] as $runtime) {
             ++$runtimeIndex;
-            if (!is_string($runtime['id'] ?? null)
-                || !is_string($runtime['binary_path'] ?? null)
-                || !is_string($runtime['version'] ?? null)) {
-                continue;
-            }
             $packageName = $this->cliPackageName($runtime['binary_path'], $inventory['distribution'] ?? '');
             $package = $this->findPackage($packages, $packageName);
             $targets[] = [
@@ -644,7 +639,7 @@ final class AdvisoryEvaluator
                 // for this exact binary; anything else leaves the CLI's patch status unknown.
                 'provenance_verified' => $package !== null
                     && is_array($cliProvenance = $runtime['package_provenance'] ?? null)
-                    && ($cliProvenance['verified'] ?? false) === true
+                    && $cliProvenance['verified'] === true
                     && ($cliProvenance['package_name'] ?? null) === $packageName
                     && ($cliProvenance['package_version'] ?? null) === $package['version']
                     && ($cliProvenance['executable_path'] ?? null) === $runtime['binary_path'],

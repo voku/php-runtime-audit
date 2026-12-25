@@ -146,7 +146,7 @@ try {
             break;
         }
     }
-    if ($targetId === null || $subjectPrefix === null) {
+    if ($targetId === null) {
         throw new RuntimeException('No audited ' . $kind . ' web target was found in the report.');
     }
 
