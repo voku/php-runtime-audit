@@ -1,0 +1,16 @@
+{
+    "attempt": 5,
+    "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-30T17:07:18+00:00",
+    "reference": "execution-evidence:sha256:5d55568fe1030f4faf4e9fd1435c8c9db6a2da3f3733533a39c00a1de972217a",
+    "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+    "schema_version": "1.0",
+    "source_digest": "sha256:19ede821a4a7a560653e271fbcb0a02158498f2ffddf2d6e06aa6eaaad9b7528",
+    "source_reference": "workspace-file:tests/RuntimeInventory/HostTextTest.php",
+    "stage_id": "build",
+    "task_id": "PRA-6392944935233624769"
+}
