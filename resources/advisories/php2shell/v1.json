@@ -354,7 +354,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "ignore_user_abort", "value": "1 (removes only the trigger where the client closes the connection)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"},
@@ -369,7 +371,12 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "file_uploads", "value": "0 where uploads are not needed", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"},
+        {"setting": "post_max_size", "value": "well below memory_limit, and the request body limit of the web server too (reduces the exposure to the memory exhaustion trigger)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"},
+        {"setting": "upload_tmp_dir", "value": "dedicated storage (limits the effect on other services)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"},
+        {"setting": "sys_temp_dir", "value": "dedicated storage where appropriate (limits the effect on other services)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-626f-5vcj-8h2p"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-8928", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-8928", "revision": "2026-12-17"},
@@ -384,7 +391,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "max_execution_time", "value": "more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems; php.ini does not change it for the PHP command line)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"},
@@ -444,7 +453,11 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "opcache.jit", "value": "disable", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
+        {"setting": "opcache.jit_buffer_size", "value": "0", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
+        {"setting": "emergency_restart_threshold", "value": "set together with emergency_restart_interval, so PHP-FPM restarts by itself once workers crash (clears the stale data only then)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"},
@@ -459,7 +472,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "opcache.enable", "value": "0 in the server configuration", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-846w-7xwm-8x7c"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150690", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150690", "revision": "2026-12-17"},
@@ -534,7 +549,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp",
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
-      "mitigations": [],
+      "mitigations": [
+        {"setting": "mail.force_extra_parameters", "value": "a fixed value set by the administrator (covers only the fifth argument of mail())", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp"}
+      ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128988", "revision": "2026-12-17"},
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128988", "revision": "2026-12-17"},

@@ -79,7 +79,7 @@ $result = [
     'omitted_subject_count' => $omittedSubjects,
     // The report limit covers the JSON body, not the line feed the inventory ends with.
     'inventory_bytes' => strlen($inventoryJson) - (int) str_ends_with($inventoryJson, "\n"),
-    'inventory_byte_limit' => 1_048_576,
+    'inventory_byte_limit' => 4_194_304,
     'coverage_attempted' => $attempted,
     'coverage_blocked' => $blocked,
     'blocked_check_ids' => array_values(array_unique($blockedChecks)),

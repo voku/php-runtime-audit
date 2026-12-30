@@ -1,0 +1,212 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-30T19:30:38+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:4c9e0c56b509c914cbb9345b9a45206adb9ac667eaf08e22334bac9880589049",
+                "status": "verified"
+            },
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392946829144094298/contract.json",
+                "sha256": "sha256:93109fb38f4fee71e2562cfb4dff34e4db76ceab08b5e3b3ce23ab6232336fdc"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-6392946829144094298",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "closure": {
+            "amendment_action": "agent-loop workflow plan PRA-6392946829144094298 --by <planner> --file <task-context-file> --goal <goal> --validation <command> --supersede",
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:10f96726839e253e4d84c5893c1aeb13819cac5b776b9668f707d0f2dacce703",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+            "source": {
+                "path": ".agent-loop/runs/PRA-6392946829144094298/verification.json",
+                "sha256": "sha256:9aa8b05e019e9846356b48995f4c006ea4ebd422bb09527e7db974ccee6c8526"
+            },
+            "state": "closed"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "REPORT.md of a test host with 42 runtime subjects has at most 250 lines (3,065 before), and of each existing runtime fixture at most 200 lines (170 to 599 before). A test covers both limits.",
+                "REPORT.md names every assessed runtime subject with its id in the details, and every advisory once with title, source and the fixed version that the proposals name. Subjects share an action only when action, prerequisites, risk, rollback, check and unknowns are the same, and share an entry below it only when advisories and reasons are the same too; tests cover a pair that differs in one of them.",
+                "REPORT.md has a table of the catalogued mitigations (setting, value, effect, advisory) of every advisory that is not fixed for all assessed subjects, the settings that remove the described problem first. It says that they do not replace the update and that the table does not show what is already set. The values come from the bundled catalog, never from the report that is read. The JSON plan has the same data in a new key mitigations; its other keys keep their names and meaning.",
+                "When the inventory reached its limit of 16 PHP-FPM and Apache processes or of its process scan, REPORT.md and the JSON plan warn about it; without that they do not. The JSON plan no longer cuts a rationale of the inventory report, which has at most 2,000 characters. The advice max_execution_time for CVE-2026-150739 says that php.ini does not change it for the PHP command line.",
+                "Untrusted text from the report still cannot change the structure of REPORT.md, also inside the new tables; tests cover hostile labels and reasons there. The verdicts, actions and their number in the JSON plan stay the same for the existing runtime fixtures.",
+                "README.md has at most 200 lines and no paragraph, list item or table cell over 600 characters. It shows in this order what the tool answers, how to download and run it, an excerpt of a real REPORT.md and what the four verdicts mean. Installation details, containers, reading the report and the exact coverage move to pages below docs/ that README.md links; a test checks that the relative links of README.md and these pages resolve and that the page on coverage lists exactly the CVE ids of the bundled catalog.",
+                "CHANGELOG.md describes the new REPORT.md layout, the mitigations key, the new warning and the new documentation pages under Unreleased."
+            ],
+            "content_sha256": "sha256:4c9e0c56b509c914cbb9345b9a45206adb9ac667eaf08e22334bac9880589049",
+            "goal": "Make REPORT.md short enough to read and show in it the settings that help until the update, and turn README.md into a short entry page. Today REPORT.md repeats the list of all 34 advisories and the same advice for every runtime subject (465 lines for a normal server, about 3,000 for one with 42 subjects) and does not contain the mitigations; README.md has paragraphs of up to 6,000 characters before a reader learns what the result looks like.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392946829144094298/contract.json",
+                "sha256": "sha256:93109fb38f4fee71e2562cfb4dff34e4db76ceab08b5e3b3ce23ab6232336fdc"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-6392946829144094298/contract.json",
+                "sha256": "sha256:93109fb38f4fee71e2562cfb4dff34e4db76ceab08b5e3b3ce23ab6232336fdc"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:0f06a20a3be2f75a41a17fbc311ffde6581bb7187b2215d033bd997b7d9043a3",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/PRA-6392946829144094298/execution-plan.json",
+            "pipeline": {
+                "state": "complete"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "decided_at": "2026-12-30T20:11:44+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/e50aeb82c2fbb4116a48a79a2dc1d5a8f0c467cc776ebded4e3d0e1cd790b44a.json",
+                "sha256": "sha256:117dc218f2465975c4647f88d781d4ac3b99a3bc46d598530df556ace7bf033f"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:ab6897156c8fbfef7d8e71209dc09569887836f879cefe1d3fc47041f959f8be",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:33d29757312c69780b1d6754d6c2b3501e99b1442976af58e8051baad73c5d0b"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 1,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "b482b26557ef5614f31eb89d84007f649d85f6daf56a106bf1226762a84be349",
+            "compilation_id": "compilation.PRA-6392946829144094298.2026-12-30-193039.82310544",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "6c0e54fa1b4f9d264bbbb01a0a3fe2f9d09f8a92206c0c7047677ba07d45af58",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392946829144094298/meta.json",
+                "sha256": "sha256:faaab4264b5cce760aebfe6de89d70088dd29a13376b22283ed19b1268cb2838"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392946829144094298/reviews/PRA-6392946829144094298.blindspots.json",
+                "sha256": "sha256:8ad75ac4a2cfd6c2d2e86b2c5ff10a872e5e67a6f77bddc07a68f40b06c99544"
+            },
+            "state": "ok"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "ad60d44d2c64e1660fdc749d72c13c5a088d92b1",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-30-pra-6392946829144094298-r1-86825591",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-30-pra-6392946829144094298-r1-86825591/session.json",
+                "sha256": "sha256:56e4438c0c6f6df24c282270d981823dede6353f851005f9349e4b711b53515e"
+            },
+            "state": "done",
+            "task_id": "PRA-6392946829144094298"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:10f96726839e253e4d84c5893c1aeb13819cac5b776b9668f707d0f2dacce703",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+            "source": {
+                "path": ".agent-loop/runs/PRA-6392946829144094298/verification.json",
+                "sha256": "sha256:9aa8b05e019e9846356b48995f4c006ea4ebd422bb09527e7db974ccee6c8526"
+            },
+            "source_session_id": "2026-12-30-pra-6392946829144094298-r1-86825591",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-6392946829144094298"
+}

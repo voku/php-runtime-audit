@@ -142,31 +142,53 @@ final class AdvisoryCatalogTest extends TestCase
         self::assertCount(17, array_unique(array_column($november, 'source_url')));
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{0: string, 1: string, 2?: array<string, array{string, string}>}> */
     public static function decemberAdvisories(): iterable
     {
         // In the order of the PHP 8 ChangeLog sections for 8.2.37 and 8.3.38; the same 15 fixes are listed for
-        // 8.4.29, 8.5.14 and 8.6.1, released together per the php.net announcement of 2026-12-17.
+        // 8.4.29, 8.5.14 and 8.6.1, released together per the php.net announcement of 2026-12-17. The GHSA pages,
+        // read on 2026-12-30, name the same CVE ids and releases. Mitigations: the PHP settings that a page names.
         yield 'CVE-2026-151113' => ['CVE-2026-151113', '6mvj-rw88-vq2q'];
-        yield 'CVE-2026-150630' => ['CVE-2026-150630', 'q3c8-9r63-7m6r'];
+        yield 'CVE-2026-150630' => ['CVE-2026-150630', 'q3c8-9r63-7m6r', [
+            'ignore_user_abort' => ['partial', '1 (removes only the trigger where the client closes the connection)'],
+        ]];
         // Recorded as upstream published it, although the id carries a 2024 prefix.
-        yield 'CVE-2024-8928' => ['CVE-2024-8928', '626f-5vcj-8h2p'];
-        yield 'CVE-2026-150739' => ['CVE-2026-150739', '2cjx-4p9f-p5vq'];
+        yield 'CVE-2024-8928' => ['CVE-2024-8928', '626f-5vcj-8h2p', [
+            'file_uploads' => ['partial', '0 where uploads are not needed'],
+            'post_max_size' => ['partial', 'well below memory_limit, and the request body limit of the web server too (reduces the exposure to the memory exhaustion trigger)'],
+            'upload_tmp_dir' => ['partial', 'dedicated storage (limits the effect on other services)'],
+            'sys_temp_dir' => ['partial', 'dedicated storage where appropriate (limits the effect on other services)'],
+        ]];
+        yield 'CVE-2026-150739' => ['CVE-2026-150739', '2cjx-4p9f-p5vq', [
+            'max_execution_time' => ['partial', 'more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems; php.ini does not change it for the PHP command line)'],
+        ]];
         yield 'CVE-2026-150387' => ['CVE-2026-150387', 'q8fm-p8fx-h6r6'];
         yield 'CVE-2026-151070' => ['CVE-2026-151070', '2pc2-jj6q-5rph'];
         yield 'CVE-2026-151083' => ['CVE-2026-151083', '588p-2r25-9crr'];
-        yield 'CVE-2026-150691' => ['CVE-2026-150691', '72xx-jh52-448m'];
-        yield 'CVE-2026-150690' => ['CVE-2026-150690', '846w-7xwm-8x7c'];
+        // "removes the issue": either of the two JIT settings alone is enough.
+        yield 'CVE-2026-150691' => ['CVE-2026-150691', '72xx-jh52-448m', [
+            'opcache.jit' => ['blocks-described-vector', 'disable'],
+            'opcache.jit_buffer_size' => ['blocks-described-vector', '0'],
+            'emergency_restart_threshold' => ['partial', 'set together with emergency_restart_interval, so PHP-FPM restarts by itself once workers crash (clears the stale data only then)'],
+        ]];
+        // "avoids the affected shared-cache path".
+        yield 'CVE-2026-150690' => ['CVE-2026-150690', '846w-7xwm-8x7c', [
+            'opcache.enable' => ['blocks-described-vector', '0 in the server configuration'],
+        ]];
         yield 'CVE-2026-151112' => ['CVE-2026-151112', 'jh9v-8282-q3w8'];
+        // session.use_strict_mode=0 is left out: the page itself does not recommend it as a general workaround.
         yield 'CVE-2026-150728' => ['CVE-2026-150728', '8mvj-9vcm-2r68'];
         yield 'CVE-2026-151055' => ['CVE-2026-151055', 'm3cq-rxj5-32q9'];
         yield 'CVE-2026-151056' => ['CVE-2026-151056', '2j6r-mvv5-p6pf'];
-        yield 'CVE-2026-128988' => ['CVE-2026-128988', '8w5p-3fr7-83xp'];
+        yield 'CVE-2026-128988' => ['CVE-2026-128988', '8w5p-3fr7-83xp', [
+            'mail.force_extra_parameters' => ['partial', 'a fixed value set by the administrator (covers only the fifth argument of mail())'],
+        ]];
         yield 'CVE-2026-150185' => ['CVE-2026-150185', 'm3cg-vcm6-v2vc'];
     }
 
+    /** @param array<string, array{string, string}> $expectedMitigations setting => [effect, value] */
     #[DataProvider('decemberAdvisories')]
-    public function test_bundled_catalog_carries_the_december_advisory(string $cve, string $ghsa): void
+    public function test_bundled_catalog_carries_the_december_advisory(string $cve, string $ghsa, array $expectedMitigations = []): void
     {
         $advisories = $this->byCve(AdvisoryCatalog::load());
 
@@ -174,10 +196,16 @@ final class AdvisoryCatalogTest extends TestCase
         $advisory = $advisories[$cve];
         self::assertSame('https://github.com/php/php-src/security/advisories/GHSA-' . $ghsa, $advisory['source_url']);
         self::assertSame('2026-12-17', $advisory['revision']);
-        // Every supported branch, 8.6 included: the ChangeLog lists the fix in each release.
+        // Every supported branch, 8.6 included.
         self::assertSame(['8.2' => '8.2.37', '8.3' => '8.3.38', '8.4' => '8.4.29', '8.5' => '8.5.14', '8.6' => '8.6.1'], $advisory['fixed_upstream']);
-        // No mitigation is sourced for the December advisories yet.
-        self::assertSame([], $advisory['mitigations']);
+        self::assertSame($expectedMitigations, array_map(
+            static fn(array $mitigation): array => [$mitigation['effect'], $mitigation['value']],
+            array_column($advisory['mitigations'], null, 'setting'),
+        ));
+        self::assertSame(
+            array_fill(0, count($expectedMitigations), $advisory['source_url']),
+            array_column($advisory['mitigations'], 'source_url'),
+        );
         self::assertVendorRules(self::UBUNTU_DECEMBER, self::DEBIAN_DECEMBER, $advisory);
     }
 

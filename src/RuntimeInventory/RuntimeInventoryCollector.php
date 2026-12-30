@@ -38,6 +38,9 @@ final class RuntimeInventoryCollector
     /** /usr/bin/setpriv or /usr/bin/unshare is not installed (or not executable), so no sandbox was attempted. */
     public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv in /bin (busybox or its setpriv package), not at /usr/bin/setpriv unless /usr is merged, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
 
+    /** The scan stopped at MAX_PROCESSES processes or MAX_WORKERS PHP-FPM and Apache processes. */
+    public const WORKER_LIMIT_GAP = 'The process or worker scan reached its configured limit; some workers may be omitted.';
+
     /**
      * The collector could read its own /proc links but not those of a PHP-FPM worker whose version
      * stayed unresolved: after FPM drops privileges the kernel denies them to an unprivileged reader.
@@ -54,8 +57,8 @@ final class RuntimeInventoryCollector
     private const UNREAD_SESSION_STORE = '/\A\s*+(?!;)(?:\[\s*(?:PATH|HOST)\s*=|.*session\.save_(?:handler|path))/i';
     /** A line that gives PHP another temporary folder than /tmp. */
     private const MOVED_TEMPORARY_FOLDER = '/^\s*+(?!;)(?![^=\n]*=\h*"?\/tmp"?\s*$).*(?:env\[TMPDIR\]|sys_temp_dir)/mi';
-    private const MAX_PROCESSES = 4096;
-    private const MAX_WORKERS = 16;
+    public const MAX_PROCESSES = 4096;
+    public const MAX_WORKERS = 16;
     private const MAX_RUNTIME_DIRECTORY_ENTRIES = 2048;
     private const MAX_RUNTIME_COMMANDS = 128;
     private const MAX_PATH_ENTRIES = 64;
@@ -1175,7 +1178,7 @@ final class RuntimeInventoryCollector
             $workerGaps[] = 'The local /proc process table could not be read completely; worker absence is unverified.';
         }
         if ($this->workerDiscoveryTruncated) {
-            $workerGaps[] = 'The process or worker scan reached its configured limit; some workers may be omitted.';
+            $workerGaps[] = self::WORKER_LIMIT_GAP;
         }
         if ($this->workerDiscoveryState === 'partial') {
             $workerGaps[] = 'Some process or worker details were inaccessible or incomplete; unobserved runtimes remain unknown.';

@@ -1,0 +1,215 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-30T18:33:42+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:0845cb12cdfc33445c8b2020c849096fdd8e714a0c733d1583541f5ac973acac",
+                "status": "verified"
+            },
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392944800663543520/contract.json",
+                "sha256": "sha256:f32e59d1ba7c73f54305e8d7b1d8f7f521c13230cc968e49d733039e9b808341"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-6392944800663543520",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "closure": {
+            "amendment_action": "agent-loop workflow plan PRA-6392944800663543520 --by <planner> --file <task-context-file> --goal <goal> --validation <command> --supersede",
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:a07140bb8ad6bc10a748f0f8eaf4a9628bbfdf3f7a5e80f1509ad8401818637c",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+            "source": {
+                "path": ".agent-loop/runs/PRA-6392944800663543520/verification.json",
+                "sha256": "sha256:10512845819c4916063596104ab8b8c554e0e35178b1858b71e7eb10cd5ebc34"
+            },
+            "state": "closed"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "A host with 40 runtime subjects gets an assessment for each of them and all 34 advisories, and no subject is omitted; a test covers this. Today 33 of these 40 are omitted.",
+                "A report may have up to 4 MiB instead of 1 MiB. When a host still does not fit, the least relevant subjects are omitted in the same order as today and named in advisory.assessment-budget. The report command reads a report of exactly this size, rejects a larger one with a clear message, and stays below 128 MiB of memory with it.",
+                "A host whose subjects fit today gets the same report as before: the reports of the existing test fixtures differ only in random ids and in the advisory data of the next point. The disposable container checks pass without a change to their expectations apart from the size limit.",
+                "Tests pin for each of the 15 December advisories the CVE id, the fixed releases and the mitigations as published in its GHSA. A setting counts as blocking the described path only where the GHSA says that it removes the problem (opcache.jit or opcache.jit_buffer_size for CVE-2026-150691, opcache.enable for CVE-2026-150690); every other setting is partial. An advisory without a named PHP setting has no mitigation.",
+                "The setting session.use_strict_mode=0 is not offered for CVE-2026-150728, because its GHSA does not recommend it as a general workaround.",
+                "README.md and CHANGELOG.md describe the new limit and the source of the December data."
+            ],
+            "content_sha256": "sha256:0845cb12cdfc33445c8b2020c849096fdd8e714a0c733d1583541f5ac973acac",
+            "goal": "Close two open points of issue 53. One report assesses every PHP runtime of a normal server: today it stops after 7 runtime subjects (running workers, CLI binaries, packages), and a server with two PHP versions can have more, so the rest is only listed as not assessed. The 15 advisories of 2026-12-17 are checked against their GHSA pages and carry the PHP settings that those pages name.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392944800663543520/contract.json",
+                "sha256": "sha256:f32e59d1ba7c73f54305e8d7b1d8f7f521c13230cc968e49d733039e9b808341"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-6392944800663543520/contract.json",
+                "sha256": "sha256:f32e59d1ba7c73f54305e8d7b1d8f7f521c13230cc968e49d733039e9b808341"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/PRA-6392944800663543520/execution-plan.json",
+            "pipeline": {
+                "state": "complete"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "decided_at": "2026-12-30T19:09:21+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/f79bd55167b37cb1db211e6cd9859f8330db885f9d9b260e7fae16a71b038386.json",
+                "sha256": "sha256:0c42c1e2c41f1bc1243213e96b0a9d9f800f8f72f435f590d1aa547912f928e1"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:ff7a13880c61e3b487958f70546b30525ca3b30661495d309e80d953809b9dcb",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:74932967ea9e3680de8e3077e107145c2b03a5daa33f973a7f5e96d88f3b9456"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Advisories/AdvisoryCatalog.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/Advisories/AdvisoryEvaluator.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 2,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "0585fd396409bdefea2fa0677d25d99423da75bd817e918804f1621021808442",
+            "compilation_id": "compilation.PRA-6392944800663543520.2026-12-30-183342.2199ba26",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "7fe9df458217b1a1f8b1d40b4a54aa3662fd52f61d3ddf85e3da7236204b2bc3",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392944800663543520/meta.json",
+                "sha256": "sha256:ed8b843d41c734649ed0e213a912849e53ed0079bfb3380061270d5c78ae522c"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392944800663543520/reviews/PRA-6392944800663543520.blindspots.json",
+                "sha256": "sha256:7e47d8065ec0d0ff9cea5a3c4775f2f0ab990a326c97366419163e3af7d8d48a"
+            },
+            "state": "ok"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "1e3aa785c25ab2a88a83f382451d12b037ea7441",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-30-pra-6392944800663543520-r1-d83e2282",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-30-pra-6392944800663543520-r1-d83e2282/session.json",
+                "sha256": "sha256:50c3678ef621c0a4a09dcfa034ddb009d719a4e264c58c4b4b5babe0dc7a1f89"
+            },
+            "state": "done",
+            "task_id": "PRA-6392944800663543520"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:a07140bb8ad6bc10a748f0f8eaf4a9628bbfdf3f7a5e80f1509ad8401818637c",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+            "source": {
+                "path": ".agent-loop/runs/PRA-6392944800663543520/verification.json",
+                "sha256": "sha256:10512845819c4916063596104ab8b8c554e0e35178b1858b71e7eb10cd5ebc34"
+            },
+            "source_session_id": "2026-12-30-pra-6392944800663543520-r1-d83e2282",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "PRA-6392944800663543520"
+}

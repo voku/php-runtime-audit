@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:ad60d44d2c64e1660fdc749d72c13c5a088d92b1:0316f3e7b27215fe45d55ce333ad92ec46674127",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0f06a20a3be2f75a41a17fbc311ffde6581bb7187b2215d033bd997b7d9043a3",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-30T20:00:04+00:00",
+    "reference": "execution-evidence:sha256:1779557d85b7cb46280e086cfb511ff508d73d27b0d2cd36eb81f88d69f53dc3",
+    "run_id": "run:PRA-6392946829144094298:a1a1ad4a21fd6b29",
+    "schema_version": "1.0",
+    "source_digest": "sha256:89f105c69b05ab62e8334ceb35f5bf46467a5b95ca1be5244bed9c7bd707e83e",
+    "source_reference": "workspace-file:resources/advisories/php2shell/v1.json",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-6392946829144094298"
+}

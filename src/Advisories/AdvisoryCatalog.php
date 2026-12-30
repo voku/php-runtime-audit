@@ -17,9 +17,9 @@ final readonly class AdvisoryCatalog
 {
     /**
      * Catalog-level output must fit one observation's 256-source and 1024-fact limits with room
-     * left for the inventory and some runtime targets in the 1 MiB report: every distinct source URL (advisory,
-     * mitigation and vendor rule) can become one report source, and every advisory adds its
-     * as_of and fixed_upstream facts plus one fact per mitigation, whether or not any runtime
+     * left for the inventory and some runtime targets in the 4 MiB report: every distinct source URL
+     * (advisory, mitigation and vendor rule) can become one report source, and every advisory adds
+     * its as_of and fixed_upstream facts plus one fact per mitigation, whether or not any runtime
      * target is assessed.
      */
     public const MAX_DISTINCT_SOURCE_URLS = 96;

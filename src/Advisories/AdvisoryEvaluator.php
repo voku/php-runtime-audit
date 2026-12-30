@@ -38,12 +38,6 @@ final class AdvisoryEvaluator
     private const INI_TRUE_VALUES = ['1', 'on', 'true', 'yes'];
     private const INI_FALSE_VALUES = ['0', 'off', 'false', 'no', 'none', ''];
     private const WEB_SAPIS = ['fpm', 'apache2'];
-    /**
-     * Report budget: one assessment per advisory and runtime target. Each costs roughly 2.7 KiB of
-     * output including its facts, so 256 keeps a full report well inside the 1 MiB report limit.
-     * Facts and sources need no budget of their own: the report splits them across observations.
-     */
-    public const MAX_ASSESSMENTS = 256;
 
     /**
      * @phpstan-param RuntimeInventory $inventory
@@ -294,11 +288,11 @@ final class AdvisoryEvaluator
      * Keep the report inside its limits instead of failing it. Targets are admitted in relevance
      * order (running web workers, then CLI runtimes, then installed packages, then further
      * identical workers of an already admitted runtime) while the catalog plus every admitted
-     * target stays within the assessment budget and the report byte limit. The first target that
-     * does not fit and every later one are returned as omitted, so the report can state what was
-     * not assessed rather than imply it was. When the catalog leaves no room for one target, every
-     * target is omitted. Inventory and catalog-level evidence is always emitted; if it alone
-     * exceeds the byte limit, the report builder still rejects the report.
+     * target stays within the report byte limit. The first target that does not fit and every later
+     * one are returned as omitted, so the report can state what was not assessed rather than imply
+     * it was. When the catalog leaves no room for one target, every target is omitted. Inventory and
+     * catalog-level evidence is always emitted; if it alone exceeds the byte limit, the report
+     * builder still rejects the report.
      *
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-param list<RuntimeTarget> $targets
@@ -311,7 +305,6 @@ final class AdvisoryEvaluator
         $catalogFactIds = array_fill_keys(array_column($catalogOnly['facts'], 'fact_id'), true);
         $sourceIds = array_fill_keys(array_column($inventory['sources'], 'source_id'), true)
             + array_fill_keys(array_column($catalogOnly['sources'], 'source_id'), true);
-        $assessmentCount = 0;
         // Without room for the inventory and catalog evidence alone, nothing is admitted.
         $bytes = $this->reportBytes($inventory, $catalogOnly) ?? RuntimeAuditReportBuilder::MAX_REPORT_BYTES + 1;
 
@@ -337,12 +330,10 @@ final class AdvisoryEvaluator
             $targetBytes = $this->encodedLength($newSources) + $this->encodedLength($targetFacts)
                 + $this->encodedLength($single['assessments'])
                 + count($newSources) + count($targetFacts) + count($single['assessments']);
-            if ($assessmentCount + count($single['assessments']) > self::MAX_ASSESSMENTS
-                || $bytes + $targetBytes > RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
+            if ($bytes + $targetBytes > RuntimeAuditReportBuilder::MAX_REPORT_BYTES) {
                 $omitted[] = $target['subject_id'];
                 continue;
             }
-            $assessmentCount += count($single['assessments']);
             $bytes += $targetBytes;
             foreach ($newSources as $source) {
                 $sourceIds[$source['source_id']] = true;

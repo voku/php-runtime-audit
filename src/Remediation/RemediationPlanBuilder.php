@@ -92,6 +92,15 @@ final class RemediationPlanBuilder
                     && str_contains($entry['gap'], RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP)) {
                     $warnings[] = 'PHP-FPM worker version unknown: /proc links denied. Host FPM: audit as root there. Container FPM: audit a disposable copy run with --network none --security-opt no-new-privileges --cap-add SYS_PTRACE, never the live one (runtime.workers).';
                 }
+                if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.workers'
+                    && is_string($entry['gap'] ?? null)
+                    && str_contains($entry['gap'], RuntimeInventoryCollector::WORKER_LIMIT_GAP)) {
+                    $warnings[] = sprintf(
+                        'Not every process was read: the audit reads at most %d PHP-FPM and Apache processes and stops looking after %d processes in total. Further ones are neither assessed nor counted, so another PHP version may run unseen (runtime.workers).',
+                        RuntimeInventoryCollector::MAX_WORKERS,
+                        RuntimeInventoryCollector::MAX_PROCESSES,
+                    );
+                }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';
                 }
@@ -132,7 +141,32 @@ final class RemediationPlanBuilder
             $warnings,
             $skippedEvidence ? null : self::advisoriesAsOf($facts),
             $branchSupport,
+            $this->openMitigations($actions),
         );
+    }
+
+    /**
+     * The settings that the catalog names for every advisory that is still open for at least one subject.
+     *
+     * @param list<RemediationAction> $actions
+     * @return list<array{cve: string, setting: string, value: string, effect: string, source_url: string}>
+     */
+    private function openMitigations(array $actions): array
+    {
+        $open = [];
+        foreach ($actions as $action) {
+            if ($action->kind !== RemediationActionKind::NoActionRequired) {
+                $open[$action->cve] = true;
+            }
+        }
+        $mitigations = [];
+        foreach ($this->catalog->advisories as $advisory) {
+            foreach (isset($open[$advisory['cve']]) ? $advisory['mitigations'] : [] as $mitigation) {
+                $mitigations[] = ['cve' => $advisory['cve'], ...$mitigation];
+            }
+        }
+
+        return $mitigations;
     }
 
     /**
@@ -436,7 +470,8 @@ final class RemediationPlanBuilder
         $sourceNote = $advisory !== null ? sprintf(' See the advisory source for the authoritative fixed version: %s', $advisory['source_url']) : '';
 
         $actionId = 'remediation.' . $cve . '.' . substr(hash('sha256', $subjectId), 0, 12);
-        $safeRationale = SafeText::plain($rationale, 1024);
+        // The evidence schema allows 2000 characters, each of up to 4 bytes.
+        $safeRationale = SafeText::plain($rationale, 8000);
 
         $verifiedFixedUnknowns = [
             'A matched package version is not proof the running worker process was restarted since patching.',

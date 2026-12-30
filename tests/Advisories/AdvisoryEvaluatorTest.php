@@ -468,7 +468,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         [, $evaluation] = $this->evaluateInventory($inventory, $this->catalogFromTemplate(4, static fn(int $index): array => []));
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
 
-        // 43 runtime targets x 4 advisories, within the 256-assessment report budget.
+        // 43 runtime targets x 4 advisories.
         self::assertSame(172, $report['summary']['assessment_count']);
         self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
         self::assertLessThan(1_048_576, strlen(json_encode($report, JSON_THROW_ON_ERROR)));
@@ -581,6 +581,7 @@ final class AdvisoryEvaluatorTest extends TestCase
             }
         }
         unset($fact);
+        $inventory = $this->withRoomForSubjects($inventory, AdvisoryCatalog::load(), 7);
 
         [, $evaluation] = $this->evaluateInventory($inventory);
         $selectionFacts = array_values(array_filter(
@@ -598,8 +599,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
 
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
-        // The 128 selected targets are then admitted within the 256-assessment report budget:
-        // 256 / 34 bundled advisories = 7 targets, so both omissions are reported and added up.
+        // Of the 128 selected targets, 7 fit into the report, so both omissions are reported and added up.
         self::assertSame(7 * 34, $report['summary']['assessment_count']);
         self::assertSame(201 - 7, $report['summary']['omitted_subject_count']);
         self::assertCount(128 - 7, $evaluation['omitted_subject_ids'] ?? []);
@@ -649,10 +649,9 @@ final class AdvisoryEvaluatorTest extends TestCase
             }
 
             [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
-            // 128 targets x 63 advisories would exceed 1 MiB: the report budget admits what fits.
+            // 128 targets x 63 advisories would exceed 4 MiB: the report budget admits what fits.
             $assessmentCount = count($evaluation['assessments']);
             self::assertGreaterThan(0, $assessmentCount);
-            self::assertLessThanOrEqual(AdvisoryEvaluator::MAX_ASSESSMENTS, $assessmentCount);
             self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
 
             $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
@@ -672,8 +671,10 @@ final class AdvisoryEvaluatorTest extends TestCase
             $reportJson = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
             $jsonBytes = strlen($reportJson) - 1;
             self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_REPORT_BYTES, $jsonBytes);
+            // The report is nearly full, and PHP's default memory limit is enough to read it.
+            self::assertGreaterThan(0.95 * RuntimeAuditReportBuilder::MAX_REPORT_BYTES, $jsonBytes);
             $cliResult = $this->runCli(
-                [PHP_BINARY, dirname(__DIR__, 2) . '/bin/php-runtime-audit-report'],
+                [PHP_BINARY, '-d', 'memory_limit=128M', dirname(__DIR__, 2) . '/bin/php-runtime-audit-report'],
                 $reportJson,
             );
             self::assertSame(0, $cliResult['exit'], $cliResult['stderr']);
@@ -1980,6 +1981,7 @@ final class AdvisoryEvaluatorTest extends TestCase
             $workers[] = [...$poolWorker, 'id' => 'worker-' . $pid . '-9', 'pid' => $pid];
         }
         $inventory['workers'] = [...$workers, $master];
+        $inventory = $this->withRoomForSubjects($inventory, AdvisoryCatalog::load(), 7);
 
         [, $evaluation] = $this->evaluateInventory($inventory);
         self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
@@ -2442,18 +2444,86 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
     }
 
-    public function test_large_catalog_on_a_multi_version_host_reports_omitted_subjects_instead_of_failing(): void
+    public function test_bundled_catalog_assesses_a_host_with_40_subjects_completely(): void
     {
-        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
-        $inventory = $this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 12);
+        // The fixture has 5 subjects.
+        $inventory = $this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 35);
+        $catalog = AdvisoryCatalog::load();
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
 
-        // 256 / 19 advisories = 13 targets assessed; the 17-target host (16 plus the inactive FPM
-        // executable) loses 4, packages first.
+        self::assertArrayNotHasKey('omitted_subject_ids', $evaluation);
+        self::assertSame(0, $report['summary']['omitted_subject_count']);
+        self::assertNull($this->budgetEntry($report));
+        self::assertSame(40 * count($catalog->advisories), $report['summary']['assessment_count']);
+        self::assertCount(40, array_unique(array_column($evaluation['assessments'], 'subject_id')));
+        self::assertGreaterThan(1_048_576, RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation));
+    }
+
+    /**
+     * The validator takes at most 1 MiB for one record, also when the whole report is larger. The facts are sized so
+     * that an observation is full by size just before its 1024 facts; every size leaves another remainder.
+     */
+    #[DataProvider('factSizes')]
+    public function test_an_observation_is_split_by_size_before_the_validator_rejects_it(int $valueBytes): void
+    {
+        $facts = [];
+        for ($index = 0; $index < 2500; ++$index) {
+            $facts[] = ['source.' . $index % 10, $valueBytes];
+        }
+
+        $report = $this->reportOfEvidence(array_fill_keys(array_map(static fn(int $index): string => 'source.' . $index, range(0, 9)), 20), $facts);
+
+        // Two full observations and the rest: none is split earlier than needed.
+        self::assertSame(3, $this->observationCount($report));
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function factSizes(): iterable
+    {
+        foreach ([950, 957, 964, 971] as $valueBytes) {
+            yield $valueBytes . ' bytes' => [$valueBytes];
+        }
+    }
+
+    public function test_sources_that_no_fact_names_never_push_an_observation_over_its_size(): void
+    {
+        $facts = static fn(int $bytes): array => [['source.0', $bytes], ['source.0', $bytes], ['source.1', 0]];
+        $named = ['source.0' => 20, 'source.1' => 20];
+        $used = self::jsonLength($this->reportOfEvidence($named, $facts(0))['records'][0] ?? []);
+        $large = self::jsonLength($this->reportOfEvidence([...$named, 'source.a' => 256], $facts(0))['records'][0] ?? []) - $used;
+        $full = intdiv(EvidenceValidator::MAX_INPUT_BYTES - $used, 2);
+
+        // Room for one of the three sources: a fact moves into a second observation, which takes the other two.
+        $report = $this->reportOfEvidence([...$named, 'source.a' => 256, 'source.b' => 256, 'source.c' => 256], $facts($full - intdiv($large, 2) - 10));
+        self::assertSame(2, $this->observationCount($report));
+
+        // No room, and the two facts of source.0 leave none either when they move together: only one of them moves.
+        self::assertSame(1, $this->observationCount($this->reportOfEvidence($named, $facts($full - 5))));
+        $report = $this->reportOfEvidence([...$named, 'source.a' => 256], $facts($full - 5));
+        self::assertSame(2, $this->observationCount($report));
+        self::assertIsArray($report['records'][1]['facts'] ?? null);
+        self::assertSame(['source.0'], array_column($report['records'][1]['facts'], 'source_id'));
+    }
+
+    public function test_a_single_fact_over_the_record_limit_fails_with_a_clear_error(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Input exceeds the 1 MiB size limit.');
+        $this->reportOfEvidence(['source.0' => 20], [['source.0', EvidenceValidator::MAX_INPUT_BYTES]]);
+    }
+
+    public function test_large_catalog_on_a_multi_version_host_reports_omitted_subjects_instead_of_failing(): void
+    {
+        $catalog = self::syntheticCatalogWithAdvisoryCount(19);
+        $inventory = $this->withRoomForSubjects($this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 12), $catalog, 13);
+
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
+
+        // 13 targets fit; the 17-target host (16 plus the inactive FPM executable) loses 4, packages first.
         self::assertSame(13 * 19, $report['summary']['assessment_count']);
-        self::assertLessThanOrEqual(AdvisoryEvaluator::MAX_ASSESSMENTS, $report['summary']['assessment_count']);
         $omitted = $evaluation['omitted_subject_ids'] ?? [];
         self::assertCount(4, $omitted);
         self::assertSame(4, $report['summary']['omitted_subject_count']);
@@ -2476,7 +2546,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertIsArray($budgetEntry);
         self::assertSame('blocked', $budgetEntry['status']);
         self::assertIsString($budgetEntry['gap']);
-        self::assertStringContainsString('4 runtime subject(s) were not assessed', $budgetEntry['gap']);
+        self::assertStringContainsString('The report budget of 4194304 bytes was reached, so 4 runtime subject(s) were not assessed.', $budgetEntry['gap']);
         self::assertStringContainsString('further identical workers', $budgetEntry['gap']);
         self::assertStringContainsString($omitted[0], $budgetEntry['gap']);
     }
@@ -2494,10 +2564,12 @@ final class AdvisoryEvaluatorTest extends TestCase
                 self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION, count($record['facts']));
             }
         }
-        // 400 packages plus the fixture's 5 subjects: 128 are selected, and 13 of them fit the budget.
-        self::assertCount(13, array_unique(array_column($evaluation['assessments'], 'subject_id')));
-        self::assertCount(128 - 13, $evaluation['omitted_subject_ids'] ?? []);
-        self::assertSame(405 - 13, $report['summary']['omitted_subject_count']);
+        // 400 packages plus the fixture's 5 subjects: 128 are selected, and not all of them fit the budget.
+        $assessed = count(array_unique(array_column($evaluation['assessments'], 'subject_id')));
+        self::assertGreaterThan(40, $assessed);
+        self::assertLessThan(128, $assessed);
+        self::assertCount(128 - $assessed, $evaluation['omitted_subject_ids'] ?? []);
+        self::assertSame(405 - $assessed, $report['summary']['omitted_subject_count']);
         // The running web worker is always among the assessed subjects.
         self::assertNotSame([], array_filter(
             array_column($evaluation['assessments'], 'subject_id'),
@@ -2518,6 +2590,7 @@ final class AdvisoryEvaluatorTest extends TestCase
             $copies[] = $copy;
         }
         $inventory['workers'] = array_merge($inventory['workers'], $copies);
+        $inventory = $this->withRoomForSubjects($inventory, $catalog, 13);
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
@@ -2578,6 +2651,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $stale['process_start_ticks_since_boot'] = 1;
         $stale['apache_php_module_deleted'] = true;
         $inventory['workers'][] = $stale;
+        $inventory = $this->withRoomForSubjects($inventory, $catalog, 13);
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
@@ -2597,14 +2671,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $inventory = $this->collectInventory('debian-fpm');
         [, $unbudgeted] = $this->evaluateInventory($inventory, $catalog);
         $subjects = array_values(array_unique(array_column($unbudgeted['assessments'], 'subject_id')));
-        // The least padding at which no target fits in the 1 MiB report any more.
-        [$low, $high] = [count($inventory['facts']), 20_000];
-        while ($low < $high) {
-            $middle = intdiv($low + $high, 2);
-            [, $probe] = $this->evaluateInventory($this->withPaddingFacts($inventory, $middle), $catalog);
-            [$low, $high] = $probe['assessments'] === [] ? [$low, $middle] : [$middle + 1, $high];
-        }
-        $inventory = $this->withPaddingFacts($inventory, $low);
+        $inventory = $this->withRoomForSubjects($inventory, $catalog, 0);
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
@@ -2620,8 +2687,8 @@ final class AdvisoryEvaluatorTest extends TestCase
 
     public function test_long_source_urls_cannot_push_the_report_over_its_byte_limit(): void
     {
-        // 64 advisories x 4 targets pass the assessment and fact limits, but maximal titles,
-        // source URLs and mitigation text in every assessment would push the report past 1 MiB.
+        // 64 advisories x 17 targets pass the fact limit, but maximal titles, source URLs and
+        // mitigation text in every assessment would push the report past 4 MiB.
         $catalog = $this->catalogFromTemplate(64, static function (int $index): array {
             $url = 'https://example.invalid/' . str_repeat('a', 226) . sprintf('/%05d', $index);
             self::assertSame(256, strlen($url));
@@ -2633,13 +2700,13 @@ final class AdvisoryEvaluatorTest extends TestCase
                 'vendor_rules' => [],
             ];
         });
-        $inventory = $this->collectInventory('debian-fpm');
+        $inventory = $this->withExtraPhpPackages($this->collectInventory('debian-fpm'), 12);
 
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
 
         $json = json_encode($report, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        self::assertLessThanOrEqual(EvidenceValidator::MAX_INPUT_BYTES, strlen($json));
+        self::assertLessThanOrEqual(RuntimeAuditReportBuilder::MAX_REPORT_BYTES, strlen($json));
         self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
         self::assertGreaterThan(0, $report['summary']['assessment_count']);
         // The running web worker is admitted first.
@@ -2697,6 +2764,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $unknown['process_start_ticks_since_boot'] = 1;
         $unknown['apache_php_module_deleted'] = null;
         $inventory['workers'][] = $unknown;
+        $inventory = $this->withRoomForSubjects($inventory, AdvisoryCatalog::load(), 7);
 
         [, $evaluation] = $this->evaluateInventory($inventory);
 
@@ -2712,22 +2780,23 @@ final class AdvisoryEvaluatorTest extends TestCase
         foreach ($catalog->advisories as $advisory) {
             $catalogFacts += 2 + count($advisory['mitigations']);
         }
-        // Past one observation's fact limit, but inside 1 MiB: a valid chunked report.
+        // Past one observation's fact limit, but inside 4 MiB: a valid chunked report.
         $inventory = $this->withPaddingFacts($this->collectInventory('debian-fpm'), RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION - $catalogFacts + 1);
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         self::assertGreaterThan(1, $this->observationCount($report));
         self::assertNotSame([], $evaluation['assessments']);
 
-        // Past 1 MiB: nothing is assessed, and the overflow is inventory plus catalog evidence alone.
-        $inventory = $this->withPaddingFacts($inventory, 20_000);
+        // Past 4 MiB: nothing is assessed, and the overflow is inventory plus catalog evidence alone.
+        $inventory = $this->withPaddingBytes($inventory, RuntimeAuditReportBuilder::MAX_REPORT_BYTES);
         [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
         self::assertSame([], $evaluation['assessments']);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage(sprintf(
-            'exceeds the 1048576-byte report limit (%d bytes): inventory evidence (20000 facts, %d sources, ',
+            'exceeds the 4194304-byte report limit (%d bytes): inventory evidence (%d facts, %d sources, ',
             RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation),
+            count($inventory['facts']),
             count($inventory['sources']),
         ));
         (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
@@ -2746,20 +2815,20 @@ final class AdvisoryEvaluatorTest extends TestCase
             }
         }
         $catalogSources = 1 + count($urls);
-        // Past one observation's source limit, but inside 1 MiB: a valid chunked report.
+        // Past one observation's source limit, but inside 4 MiB: a valid chunked report.
         $inventory = $this->withPaddingSources($inventory, RuntimeAuditReportBuilder::MAX_SOURCES_PER_OBSERVATION - count($inventory['sources']) - $catalogSources + 1);
         [, $evaluation] = $this->evaluateInventory($inventory);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
         self::assertGreaterThan(1, $this->observationCount($report));
         self::assertNotSame([], $evaluation['assessments']);
 
-        // Past 1 MiB: nothing is assessed and the report fails with the inventory part named.
-        $inventory = $this->withPaddingSources($inventory, 5_000);
+        // Past 4 MiB: nothing is assessed and the report fails with the inventory part named.
+        $inventory = $this->withPaddingSources($inventory, 12_000);
         [, $evaluation] = $this->evaluateInventory($inventory);
         self::assertSame([], $evaluation['assessments']);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage(sprintf('exceeds the 1048576-byte report limit (%d bytes): inventory evidence (%d facts, %d sources, ', RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation), count($inventory['facts']), count($inventory['sources'])));
+        $this->expectExceptionMessage(sprintf('exceeds the 4194304-byte report limit (%d bytes): inventory evidence (%d facts, %d sources, ', RuntimeAuditReportBuilder::reportBytes($inventory, $evaluation), count($inventory['facts']), count($inventory['sources'])));
         (new RuntimeAuditReportBuilder())->build($inventory, $evaluation);
     }
 
@@ -2809,6 +2878,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $other['pid'] = 600;
         $other['executable_path'] = '/opt/other/sbin/php-fpm';
         $inventory['workers'][] = $other;
+        $inventory = $this->withRoomForSubjects($inventory, AdvisoryCatalog::load(), 7);
 
         [, $evaluation] = $this->evaluateInventory($inventory);
         $assessed = array_values(array_unique(array_column($evaluation['assessments'], 'subject_id')));
@@ -2840,9 +2910,11 @@ final class AdvisoryEvaluatorTest extends TestCase
         $stale['pid'] = 599;
         $stale['executable_deleted'] = true;
         $inventory['workers'][] = $stale;
+        $inventory = $this->withRoomForSubjects($inventory, AdvisoryCatalog::load(), 7);
 
         [, $evaluation] = $this->evaluateInventory($inventory);
 
+        self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
         self::assertContains('worker-599-1', array_column($evaluation['assessments'], 'subject_id'));
         self::assertNotContains('worker-599-1', $evaluation['omitted_subject_ids'] ?? []);
     }
@@ -2866,6 +2938,43 @@ final class AdvisoryEvaluatorTest extends TestCase
      * @phpstan-param RuntimeInventory $inventory
      * @phpstan-return RuntimeInventory
      */
+    private function withPaddingBytes(array $inventory, int $bytes): array
+    {
+        $sourceId = $inventory['facts'][0]['source_id'];
+        for ($index = 0; $bytes > 0; ++$index, $bytes -= 65_536) {
+            $inventory['facts'][] = ['fact_id' => 'fact.padding-bytes.' . $index, 'key' => 'padding_bytes.' . $index, 'value' => str_repeat('x', min($bytes, 65_536)), 'source_id' => $sourceId];
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * Pads the inventory with the fewest KiB that leave room in the report for so many subjects only.
+     *
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withRoomForSubjects(array $inventory, AdvisoryCatalog $catalog, int $subjects): array
+    {
+        $assessed = fn(int $kibibytes): int => count(array_unique(array_column(
+            $this->evaluateInventory($this->withPaddingBytes($inventory, $kibibytes * 1024), $catalog)[1]['assessments'],
+            'subject_id',
+        )));
+        [$low, $high] = [0, intdiv(RuntimeAuditReportBuilder::MAX_REPORT_BYTES, 1024)];
+        while ($low < $high) {
+            $middle = intdiv($low + $high, 2);
+            [$low, $high] = $assessed($middle) <= $subjects ? [$low, $middle] : [$middle + 1, $high];
+        }
+        self::assertGreaterThan(0, $low, 'Every subject fits without padding.');
+        self::assertSame($subjects, $assessed($low));
+
+        return $this->withPaddingBytes($inventory, $low * 1024);
+    }
+
+    /**
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
     private function withPaddingSources(array $inventory, int $count): array
     {
         $template = $inventory['sources'][0];
@@ -2880,6 +2989,42 @@ final class AdvisoryEvaluatorTest extends TestCase
         }
 
         return $inventory;
+    }
+
+    /**
+     * The report of an inventory with exactly this evidence. Every record is within the validator's limit, and
+     * nothing is lost.
+     *
+     * @param array<string, int> $sources source id => length of its locator
+     * @param list<array{string, int}> $facts source id and length of the value
+     * @return array{records: list<array<string, mixed>>}
+     */
+    private function reportOfEvidence(array $sources, array $facts): array
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $inventory['sources'] = array_map(static fn(string $id, int $length): array => [
+            ...$inventory['sources'][0], 'source_id' => $id, 'locator' => str_pad($id, $length, '-'),
+        ], array_keys($sources), $sources);
+        $inventory['facts'] = array_map(static fn(int $index, array $fact): array => [
+            'fact_id' => 'fact.' . $index, 'key' => 'key.' . $index, 'value' => str_repeat('x', $fact[1]), 'source_id' => $fact[0],
+        ], array_keys($facts), $facts);
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, ['sources' => [], 'facts' => [], 'assessments' => [], 'coverage' => []]);
+
+        $missing = $sources;
+        foreach ($report['records'] as $record) {
+            self::assertLessThanOrEqual(EvidenceValidator::MAX_INPUT_BYTES, self::jsonLength($record));
+            $missing = array_diff_key($missing, array_column(is_array($record['sources'] ?? null) ? $record['sources'] : [], null, 'source_id'));
+        }
+        self::assertSame([], $missing);
+        self::assertSame(count($facts), $this->observationFactCount($report));
+
+        return $report;
+    }
+
+    /** @param array<string, mixed> $record */
+    private static function jsonLength(array $record): int
+    {
+        return strlen(json_encode($record, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     /** @param array<string, mixed> $report */

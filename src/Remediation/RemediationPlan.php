@@ -15,6 +15,7 @@ final readonly class RemediationPlan
      * @param list<string> $warnings explicit record of malformed or unresolvable input, never hidden
      * @param ?string $advisoriesAsOf date (YYYY-MM-DD) of the advisory list the audit used, null if unknown
      * @param list<PhpBranchSupport> $branchSupport one entry per subject that has an action
+     * @param list<array{cve: string, setting: string, value: string, effect: string, source_url: string}> $mitigations the catalogued settings for each advisory that is not fixed for every subject; never read from the report
      */
     public function __construct(
         public string $generatedAt,
@@ -23,6 +24,7 @@ final readonly class RemediationPlan
         public array $warnings,
         public ?string $advisoriesAsOf = null,
         public array $branchSupport = [],
+        public array $mitigations = [],
     ) {}
 
     /** @return array<string, mixed> */
@@ -36,6 +38,7 @@ final readonly class RemediationPlan
             'advisories_as_of' => $this->advisoriesAsOf,
             'php_branch_support' => array_map(static fn(PhpBranchSupport $support): array => $support->toArray(), $this->branchSupport),
             'automatic_apply' => false,
+            'mitigations' => $this->mitigations,
             'actions' => array_map(static fn(RemediationAction $action): array => $action->toArray(), $this->actions),
             'warnings' => $this->warnings,
         ];
