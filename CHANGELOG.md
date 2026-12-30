@@ -9,6 +9,14 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-30
+
+An early release. If you audit servers with PHP 8.2 or older, update this tool and create the report again: php.net fixes security problems in PHP 8.2 only until 2026-12-31, and before, the report did not say so. An inventory that you already have is enough to see this; a new one shows the current state of the server. The verdicts on missing security updates are the same as in 0.1.3.
+
+For everyone else, updating from 0.1.3 is optional. If you still use an older version, see also 0.1.3 for ini files of a single runtime, 0.1.2 for PHP 8.6 and 0.1.1 for Ubuntu 24.04, 26.04 and 26.10.
+
+The list has the same 34 advisories as 0.1.3, from October to 2026-12-17, and not older ones; the README lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
 - `REPORT.md` says directly below the bottom line when php.net has ended security support for the PHP branch of an audited runtime, or ends it within 90 days. Before, PHP 8.2.37 was reported with `no upgrade is proposed` and no word about 8.2, which php.net supports until 2026-12-31. For an upstream build, the line says to move to a supported PHP branch; for every other runtime or package, it asks to confirm the support of the distribution or package source. Subjects without a clear PHP version or a date for their branch are counted as `support status unknown`. The JSON plan has the new list `php_branch_support` with one entry per subject. Verdicts, counts and proposed actions are unchanged (PRA-6392939283874916061).
