@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
 
-/** The container checks accept every report that the audit may write: 1 MiB plus its line feed. */
+/** The container checks accept every report that the audit may write: 4 MiB plus its line feed. */
 final class DisposableReportSizeTest extends TestCase
 {
     /** @return iterable<string, array{list<string>}> */

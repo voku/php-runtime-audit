@@ -1,0 +1,855 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+    "history": [
+        {
+            "accepted_at": "2026-12-30T18:34:55+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:34:55+00:00",
+                "artifact_references": [],
+                "candidate_revision": "1e3aa785c25ab2a88a83f382451d12b037ea7441",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "1e3aa785c25ab2a88a83f382451d12b037ea7441",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:21e37774",
+                "summary": "Raising the limit alone is not safe: one observation could then exceed the 1 MiB that the validator accepts for a single record, so observations must also be split by size. The byte limit decides in every measured case, so the separate count limit can go.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:48:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:48:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f954d6cc04965304d221036d65f3cda85d9f9e68ac0072185113408db10dc602",
+                    "execution-evidence:sha256:0e1c1bf27e9581f955d9dd69eda7b57452adeb59cec58cf76b1869353710b2cd",
+                    "execution-evidence:sha256:cb5a5560d9d15d8a4669d19a805afbc39d3af3cd3632e052da0e9160c867f84c",
+                    "execution-evidence:sha256:ab1fb69c3eac8fd4a8d88653c17625aff7e36381d5085f061997d319a87bde63",
+                    "execution-evidence:sha256:37fb16d5b032f92d6079a05ccd81ef3781285757dcb7e146c8e4501c14710aaf",
+                    "execution-evidence:sha256:2dc9e9dc7dcdc41c0b4ff8b12ee763502e73e925ee8c9717474b7867d357e910",
+                    "execution-evidence:sha256:2914e756a093a4469907111ad9da9ae0f7efc573c1fee49ad83b3c98bd4234de",
+                    "execution-evidence:sha256:fc4191818a6091fb774374538e52ae1fe57626bdb6caef8931bd7e9609d4dda2",
+                    "execution-evidence:sha256:b963cada5f5a4f97698e3626677a6a65f4f00818cca2e1a8033a1b6846b119e7",
+                    "execution-evidence:sha256:e6141689952fee4a255f295dc3894f535d88c73d93996a2575b9359e67d23e76",
+                    "execution-evidence:sha256:18f77380c2822e78860b1e6bc3652b959cfc67455f5097a4efb230c20a727257",
+                    "execution-evidence:sha256:d16ce41d582b41364e2fe26a69d9f802b11dcf0858674a253dc1865b34b48c23",
+                    "execution-evidence:sha256:387d2a96b1d175741a2977998a8c77349d1b4033793ffe8cb4e9cfd8241cba30",
+                    "execution-evidence:sha256:a14cc6a074a50427a25157a6eb3b6e187e09dc208891fddb468c53b0be8e7a1e",
+                    "execution-evidence:sha256:ddc04c8db08bc9cfddce4d0895122c25e56b35414e887f2fd0763867ad2809b2"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f954d6cc04965304d221036d65f3cda85d9f9e68ac0072185113408db10dc602",
+                    "execution-evidence:sha256:0e1c1bf27e9581f955d9dd69eda7b57452adeb59cec58cf76b1869353710b2cd",
+                    "execution-evidence:sha256:cb5a5560d9d15d8a4669d19a805afbc39d3af3cd3632e052da0e9160c867f84c",
+                    "execution-evidence:sha256:ab1fb69c3eac8fd4a8d88653c17625aff7e36381d5085f061997d319a87bde63",
+                    "execution-evidence:sha256:37fb16d5b032f92d6079a05ccd81ef3781285757dcb7e146c8e4501c14710aaf",
+                    "execution-evidence:sha256:2dc9e9dc7dcdc41c0b4ff8b12ee763502e73e925ee8c9717474b7867d357e910",
+                    "execution-evidence:sha256:2914e756a093a4469907111ad9da9ae0f7efc573c1fee49ad83b3c98bd4234de",
+                    "execution-evidence:sha256:fc4191818a6091fb774374538e52ae1fe57626bdb6caef8931bd7e9609d4dda2",
+                    "execution-evidence:sha256:b963cada5f5a4f97698e3626677a6a65f4f00818cca2e1a8033a1b6846b119e7",
+                    "execution-evidence:sha256:e6141689952fee4a255f295dc3894f535d88c73d93996a2575b9359e67d23e76",
+                    "execution-evidence:sha256:18f77380c2822e78860b1e6bc3652b959cfc67455f5097a4efb230c20a727257",
+                    "execution-evidence:sha256:d16ce41d582b41364e2fe26a69d9f802b11dcf0858674a253dc1865b34b48c23",
+                    "execution-evidence:sha256:387d2a96b1d175741a2977998a8c77349d1b4033793ffe8cb4e9cfd8241cba30",
+                    "execution-evidence:sha256:a14cc6a074a50427a25157a6eb3b6e187e09dc208891fddb468c53b0be8e7a1e",
+                    "execution-evidence:sha256:ddc04c8db08bc9cfddce4d0895122c25e56b35414e887f2fd0763867ad2809b2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:f4999479",
+                "summary": "One report now assesses 40 subjects with 34 advisories (53 at most in a measured host with 105). The count limit of 256 assessments is gone, the report limit is 4 MiB. Observations are also split by size, because the validator accepts at most 1 MiB for one record. Six December advisories carry the PHP settings their GHSA pages name; the wording was checked against the pages a second time. All 20 fixture reports, plans and REPORT.md were identical before and after the limit change. Container checks pass.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:49:31+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:49:31+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:71f64335f784e35a6fd4e888e186498f3e4958ce67bc393a8de273d2c92df891",
+                    "execution-evidence:sha256:eb108198dbf24d7648b07a41fde0da5933526df58f769df04c013462e96b29ce",
+                    "execution-evidence:sha256:80eb9f4603a24e5085926da93955ba92d88b3c3012bc28dc7ecd4398342e4e28"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:4a75157641ff83370c6d3430dfc81f592341c7f6f1fb6158741880e13d33da8a",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": [
+                    "execution-evidence:sha256:71f64335f784e35a6fd4e888e186498f3e4958ce67bc393a8de273d2c92df891",
+                    "execution-evidence:sha256:eb108198dbf24d7648b07a41fde0da5933526df58f769df04c013462e96b29ce",
+                    "execution-evidence:sha256:80eb9f4603a24e5085926da93955ba92d88b3c3012bc28dc7ecd4398342e4e28"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:56:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:56:16+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:db8b87838df76613c40b6165b2be2c79c2f966ce16e6dd4120d449eb9bb47fac",
+                    "execution-evidence:sha256:bbe0a786a8e090f009d24d7235252c9b26898765c9fac3ba34dd4494a5ba0946",
+                    "execution-evidence:sha256:b663d4e72472f399ae082b615ba578883a87d008d26b7f739a2e8074b125e9aa"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:db8b87838df76613c40b6165b2be2c79c2f966ce16e6dd4120d449eb9bb47fac",
+                    "execution-evidence:sha256:bbe0a786a8e090f009d24d7235252c9b26898765c9fac3ba34dd4494a5ba0946",
+                    "execution-evidence:sha256:b663d4e72472f399ae082b615ba578883a87d008d26b7f739a2e8074b125e9aa"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "context_id": "a6d3abf5b4902f28c",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "findings": [
+                    {
+                        "evidence": [
+                            "README.md:122",
+                            "README.md:115",
+                            "src/Advisories/RuntimeAuditReportBuilder.php:35"
+                        ],
+                        "id": "README-OLD-LIMIT",
+                        "message": "README.md:122 still says that the whole report holds at most 256 assessments and 1 MiB, that at most 7 subjects are assessed per report, and that generation fails above 1 MiB. This is false after the change, contradicts README.md:115 and misses the criterion that README.md describes the new limit. Fix: state 4 MiB for the report, at most 1 MiB per record, no assessment count, about 50 subjects, and failure only above 4 MiB; also reword 'assessment or size budget'.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "tests/Advisories/AdvisoryCatalogTest.php:184"
+                        ],
+                        "id": "MITIGATION-VALUE-UNPINNED",
+                        "message": "The December test pins setting and effect but not the value: with opcache.jit=tracing and opcache.enable=1 in a copy of the catalog all 65 AdvisoryCatalogTest tests still pass. The November tests have the same gap. Fix: also pin the value, at least for the three blocking settings.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/RuntimeAuditReportBuilder.php:114",
+                            "src/Advisories/AdvisoryEvaluator.php:333"
+                        ],
+                        "id": "CONTAINER-RUN-STALE",
+                        "message": "The recorded container run ended at 18:41:13, before the last writes to RuntimeAuditReportBuilder.php (18:45:18) and AdvisoryEvaluator.php (18:45:47), so it does not cover the exact candidate as the evidence file says. Identical fixture reports on the final code make a regression unlikely. Fix: run the container checks once on the repaired candidate.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "bin/php-runtime-audit-report:59"
+                        ],
+                        "id": "HAND-MADE-INPUT-MEMORY",
+                        "message": "A hand-made 4 MiB JSON with about a million nested lists ends the report command with a PHP memory error (exit 255, no plan) at memory_limit=128M; the same shape at the old 1 MiB limit peaked at 64 MiB. The inventory does not write such data; real reports peaked at 34 to 52 MiB. No change needed for the Contract.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:03438758",
+                "summary": "One blocking finding, documentation only: README.md:122 still states the old limits (256 assessments, 1 MiB, at most 7 subjects) as current, against the criterion that README.md describes the new limit and against README.md:115. No code defect found: 40 subjects are assessed without omission, also on mixed hosts; a real report of exactly 4 MiB is read with a 34 MiB peak and one byte more is rejected clearly; fixture reports are identical between old and new code with the same catalog. Not checked: the GHSA pages themselves (no GitHub access) and the container checks on the final source.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:56:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:56:16+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:d0c3dfa806453742de7aef08276b11c258e910ac7e0e14cea5c7e07a9e188206",
+                    "execution-evidence:sha256:2652538bf567ed512b3a144b8555298396900103c53218c5d9721d60d48aeaba",
+                    "execution-evidence:sha256:d8e3084f8834c03baca7ff64a5f2c413e695d6428c32395b9f1f189a7b2eca0e",
+                    "execution-evidence:sha256:d3e3c3a4420bc87653282119a37700158ccfda8efacb6666b7cee57e442f0f05"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:d0c3dfa806453742de7aef08276b11c258e910ac7e0e14cea5c7e07a9e188206",
+                    "execution-evidence:sha256:2652538bf567ed512b3a144b8555298396900103c53218c5d9721d60d48aeaba",
+                    "execution-evidence:sha256:d8e3084f8834c03baca7ff64a5f2c413e695d6428c32395b9f1f189a7b2eca0e",
+                    "execution-evidence:sha256:d3e3c3a4420bc87653282119a37700158ccfda8efacb6666b7cee57e442f0f05"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:7f20e40102200105efc5d4597787c7624e0a1939",
+                "context_id": "a7370f0d2441c26de",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "findings": [
+                    {
+                        "evidence": [
+                            "README.md:122",
+                            "README.md:115"
+                        ],
+                        "id": "readme-old-report-limits",
+                        "message": "README.md:122 still says that the whole report holds at most 256 assessments and 1 MiB, that at most 7 subjects are assessed with the 34 advisories, and that an inventory over 1 MiB makes report generation fail. All three are false for this candidate and contradict README.md:115. This misses the acceptance criterion that README.md describes the new limit. Fix: state 1024 facts, 256 sources and 1 MiB per observation, 4 MiB per report, about 50 subjects with 34 advisories, drop the assessment limit, and change the failure case to 4 MiB.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "tests/Advisories/AdvisoryCatalogTest.php:184"
+                        ],
+                        "id": "december-mitigation-values-not-pinned",
+                        "message": "The December test compares setting, effect and source URL of each mitigation, but not its value. With opcache.enable changed to 1 and opcache.jit to tracing in a copy, AdvisoryCatalogTest, AdvisoryEvaluatorTest and tests/Remediation still pass. The shipped values match the GHSA quotes in the evidence file, and the November test has the same gap. Fix: pin the value of each December mitigation too.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "README.md:115",
+                            "src/Advisories/RuntimeAuditReportBuilder.php:132"
+                        ],
+                        "id": "omitted-subjects-named-up-to-12",
+                        "message": "README.md and CHANGELOG.md say that the report names the subjects that were not assessed, but the budget entry lists only the first 12 and then '...', as before this change. Exact wording would be: names up to 12 of them and counts the rest.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "bin/php-runtime-audit-report:59"
+                        ],
+                        "id": "artificial-report-exceeds-128-mib",
+                        "message": "A hand-made 4 MiB report with about 376000 one-key objects exhausts memory_limit=128M in json_decode. Five full reports of other compositions, three of them built by this tool from synthetic hosts, stay below it, so the criterion holds for real reports. No change needed.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:698662e4",
+                "summary": "README.md:122 still states the old limits (256 assessments, 1 MiB, at most 7 assessed subjects, failure above 1 MiB) and contradicts README.md:115, so the criterion that the README describes the new limit is missed. No blocking code defect found: on synthetic large hosts no host lost its report, 97 of 97 fuzzed cases that gave a report before are identical, the exact 4 MiB boundary holds in both commands, and full reports are read under 128 MiB. GHSA pages were not read by this review.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:57:09+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:57:09+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:0dc2647b3d1512e84d4b0a670a8f40d8ffcf4dbc77a9581624adb8df407f914e",
+                    "execution-evidence:sha256:ef7975c36ba934d5a020b5ab549a2efe37240be6bc184ca51994c284d9bfd532",
+                    "execution-evidence:sha256:4daf69e25e14a62b8308edf645aca312ef8c853506f498edf6e08040ae439c1d",
+                    "execution-evidence:sha256:6287beb77c890672ba9f6f2c9d2e0795ef694030926f9a6a8a81317f4cf6b842",
+                    "execution-evidence:sha256:dbfc2384a2a02195c0f7b7b3a17e895e650001f08145c633ed17d950db0e931f",
+                    "execution-evidence:sha256:2b8deb353bf2de768a6aaf9a28d085eda54190164e6d14bbe6a2071b26928826",
+                    "execution-evidence:sha256:858d39f97b6a2b95ba15ce0663b34156a0b321ec05f0bb3081e62500e33a7686",
+                    "execution-evidence:sha256:3121bb44fd3fe63615764f2c7f2cf5d433977375407fa5ae4469479ff4fd5cc8",
+                    "execution-evidence:sha256:89f13e47c9e2fd17b11bb1b73fc9da3768cbfc9c4ce11a6ea13f60080901b6b4",
+                    "execution-evidence:sha256:fdb9be88471a3a77c302ef510eeb2ab5f1fdd736523be8164cc20bcf5f284ad5",
+                    "execution-evidence:sha256:df8375eff4b4d7212ef8949c6782b896ce59007bd371e4130c188540c6cebccb",
+                    "execution-evidence:sha256:6196a6ea1adf308125ed5e35c8ff2e81e68e51d39e4c970ee92143c597f07ff3",
+                    "execution-evidence:sha256:03f9b4450217e6da01348075ce3540fe60477ce31e459467da1edea2d0c2416f",
+                    "execution-evidence:sha256:53be540c8d68815cf0d8ff3d3f55ff72ab939388a30e0eb5d97e44cd06d3ba9e",
+                    "execution-evidence:sha256:a9b8e2f86c5e2fc2f9a064c197d04e7b0efa7badfda60c4690239006ce6b5e52"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:0dc2647b3d1512e84d4b0a670a8f40d8ffcf4dbc77a9581624adb8df407f914e",
+                    "execution-evidence:sha256:ef7975c36ba934d5a020b5ab549a2efe37240be6bc184ca51994c284d9bfd532",
+                    "execution-evidence:sha256:4daf69e25e14a62b8308edf645aca312ef8c853506f498edf6e08040ae439c1d",
+                    "execution-evidence:sha256:6287beb77c890672ba9f6f2c9d2e0795ef694030926f9a6a8a81317f4cf6b842",
+                    "execution-evidence:sha256:dbfc2384a2a02195c0f7b7b3a17e895e650001f08145c633ed17d950db0e931f",
+                    "execution-evidence:sha256:2b8deb353bf2de768a6aaf9a28d085eda54190164e6d14bbe6a2071b26928826",
+                    "execution-evidence:sha256:858d39f97b6a2b95ba15ce0663b34156a0b321ec05f0bb3081e62500e33a7686",
+                    "execution-evidence:sha256:3121bb44fd3fe63615764f2c7f2cf5d433977375407fa5ae4469479ff4fd5cc8",
+                    "execution-evidence:sha256:89f13e47c9e2fd17b11bb1b73fc9da3768cbfc9c4ce11a6ea13f60080901b6b4",
+                    "execution-evidence:sha256:fdb9be88471a3a77c302ef510eeb2ab5f1fdd736523be8164cc20bcf5f284ad5",
+                    "execution-evidence:sha256:df8375eff4b4d7212ef8949c6782b896ce59007bd371e4130c188540c6cebccb",
+                    "execution-evidence:sha256:6196a6ea1adf308125ed5e35c8ff2e81e68e51d39e4c970ee92143c597f07ff3",
+                    "execution-evidence:sha256:03f9b4450217e6da01348075ce3540fe60477ce31e459467da1edea2d0c2416f",
+                    "execution-evidence:sha256:53be540c8d68815cf0d8ff3d3f55ff72ab939388a30e0eb5d97e44cd06d3ba9e",
+                    "execution-evidence:sha256:a9b8e2f86c5e2fc2f9a064c197d04e7b0efa7badfda60c4690239006ce6b5e52"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:28c6e163",
+                "summary": "Repair after review round 1; no source file changed. README.md \"What it checks today\" now states the new limits: 1024 facts, 256 sources and 1 MiB per observation, 4 MiB per report, room for about 50 subjects with the 34 advisories, no assessment count, failure only above 4 MiB. README.md and CHANGELOG.md say exactly that omitted subjects are counted and up to 12 of them named. The December catalog test also pins the value of every mitigation (opcache.jit=tracing in a copy now fails it). The container checks run-disposable-runtime-checks.sh passed again on exactly this source (exit 0).",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T18:58:25+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T18:58:25+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:31ec0ce284227f729134c248acb918076815908c43dc8c385d5a6800ae6ce296",
+                    "execution-evidence:sha256:f2056d2585698f1fdcd27d7be76566cd3ff4e4a189b4320e1c4caa92841f591a",
+                    "execution-evidence:sha256:bb4d4b48488369990ed4106ec42c882de3d0ed551317f099fdf4225a85978167"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:9362fe43d6f73d29131e8461da8afc3f98eee616869c8e03a5d5226d362d57c3",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": [
+                    "execution-evidence:sha256:31ec0ce284227f729134c248acb918076815908c43dc8c385d5a6800ae6ce296",
+                    "execution-evidence:sha256:f2056d2585698f1fdcd27d7be76566cd3ff4e4a189b4320e1c4caa92841f591a",
+                    "execution-evidence:sha256:bb4d4b48488369990ed4106ec42c882de3d0ed551317f099fdf4225a85978167"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:02:42+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:02:42+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:00de993dcc1f4692949c9d439048b44265504a804585346c33fa8743bc85727c",
+                    "execution-evidence:sha256:08bd4abe097d906eb6b4a1e5088fc30ba4b58388718035fa1a91c0a9451985e2",
+                    "execution-evidence:sha256:cfb7be63eccdd4074383db43f0d69add55172c6e8af5d196b9a0a669294bd131",
+                    "execution-evidence:sha256:be3cfb838a134043ccc27aa443d20abb32bb45ea2f1c9700c0ffec60f7fbe123",
+                    "execution-evidence:sha256:5061bcefbf3988c7e5b96e5754a1ce659962d8233ae55c70d0f1b2992589c7dc",
+                    "execution-evidence:sha256:9420b8600c9d610c180447132c823cfe83a9ed888a4d46a8bba5a7a734f3eef7",
+                    "execution-evidence:sha256:5f8238dd379a3b278b31f61c88cf6bda848a30e9797b5b71aec21aed36ac0543",
+                    "execution-evidence:sha256:e6485eb2c42b16560c0a8da95c0fdc09b63e667bcdd1f7414065af7d26e9c5cd",
+                    "execution-evidence:sha256:aaca71686baf9464259195933d331e2c79635fe73009105208afaa1c550d4478",
+                    "execution-evidence:sha256:6c6e0b1278a9e407462a35321a1a5abb97fbce8106253bd389299da18f9d1f9f",
+                    "execution-evidence:sha256:39dc10ac59b32986c33f26d595f63037ae9b216dfcd4b3a49e4c90fb884e1de6",
+                    "execution-evidence:sha256:605dc99f8a8a43815d5cc1851edb501d21f4c098d90ad399eb1f5d44ee53eb50",
+                    "execution-evidence:sha256:c1880ba1a0875710f3b0d4003aa6ef9b1ef3e0c3138faa8d5ffeece06e66b611",
+                    "execution-evidence:sha256:53bf449851489867282a30e0877125c0ffbbbe3c2c8ea99c3f2a8fa98b141fd2",
+                    "execution-evidence:sha256:4c956a6bdba8a3e69c3cb1bc87a740033b283b8cda7b596c8693b7a93ac1f704"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:00de993dcc1f4692949c9d439048b44265504a804585346c33fa8743bc85727c",
+                    "execution-evidence:sha256:08bd4abe097d906eb6b4a1e5088fc30ba4b58388718035fa1a91c0a9451985e2",
+                    "execution-evidence:sha256:cfb7be63eccdd4074383db43f0d69add55172c6e8af5d196b9a0a669294bd131",
+                    "execution-evidence:sha256:be3cfb838a134043ccc27aa443d20abb32bb45ea2f1c9700c0ffec60f7fbe123",
+                    "execution-evidence:sha256:5061bcefbf3988c7e5b96e5754a1ce659962d8233ae55c70d0f1b2992589c7dc",
+                    "execution-evidence:sha256:9420b8600c9d610c180447132c823cfe83a9ed888a4d46a8bba5a7a734f3eef7",
+                    "execution-evidence:sha256:5f8238dd379a3b278b31f61c88cf6bda848a30e9797b5b71aec21aed36ac0543",
+                    "execution-evidence:sha256:e6485eb2c42b16560c0a8da95c0fdc09b63e667bcdd1f7414065af7d26e9c5cd",
+                    "execution-evidence:sha256:aaca71686baf9464259195933d331e2c79635fe73009105208afaa1c550d4478",
+                    "execution-evidence:sha256:6c6e0b1278a9e407462a35321a1a5abb97fbce8106253bd389299da18f9d1f9f",
+                    "execution-evidence:sha256:39dc10ac59b32986c33f26d595f63037ae9b216dfcd4b3a49e4c90fb884e1de6",
+                    "execution-evidence:sha256:605dc99f8a8a43815d5cc1851edb501d21f4c098d90ad399eb1f5d44ee53eb50",
+                    "execution-evidence:sha256:c1880ba1a0875710f3b0d4003aa6ef9b1ef3e0c3138faa8d5ffeece06e66b611",
+                    "execution-evidence:sha256:53bf449851489867282a30e0877125c0ffbbbe3c2c8ea99c3f2a8fa98b141fd2",
+                    "execution-evidence:sha256:4c956a6bdba8a3e69c3cb1bc87a740033b283b8cda7b596c8693b7a93ac1f704"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "context_id": "a7f335d1d3312dcc8",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "observations": [
+                    "The remediation plan cuts each rationale at 1024 bytes (src/Remediation/RemediationPlanBuilder.php:439). The new CVE-2024-8928 text exceeds this in 82 rationales of the offline fixtures and CVE-2026-150691 in 3, so the plan loses most of the closing caveat and in the longest case the end of the sys_temp_dir note. No setting name is lost, the inventory report is complete, and CVE-2026-115560 was already cut more heavily. Simplest fix: a shorter post_max_size text at resources/advisories/php2shell/v1.json:376.",
+                    "CHANGELOG.md:18 says that a report assesses every PHP worker, but an inventory reads at most 16 workers (src/RuntimeInventory/RuntimeInventoryCollector.php:58) and README.md does not mention that. The limit is a non-goal and the report marks it in runtime.workers; only the wording is too broad for a busy FPM server. Simplest fix: say every PHP worker that the inventory reads (up to 16).",
+                    "README.md:122 says that only an inventory over 4 MiB makes report generation fail; a single fact over 1 MiB fails too (tests/Advisories/AdvisoryEvaluatorTest.php:2510). No realistic host was found that produces one, and such a host failed before this change as well. Simplest fix: add the single record over 1 MiB to that sentence."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:edf529cd",
+                "summary": "No blocking finding. README-OLD-LIMIT is resolved: README.md:122 states 1024 facts, 256 sources and 1 MiB per observation, 4 MiB per report, 128 selected and about 50 assessed subjects, in agreement with README.md:115 and the code. The December test now pins effect and value; four changed values in a copy each fail it. The container record matches the current source checksums with exit 0. Measured: 40 subjects assessed without omission (3.08 MiB), 51 to 53 on fuller hosts, 12 omitted subjects named and all counted; a report of exactly 4 MiB is read with a 34.6 MiB peak and one byte more is rejected clearly. No other user documentation states an old limit. Not checked: the GHSA pages themselves (no GitHub access), the full suite, PHPStan and an own container run.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:02:42+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:02:42+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9ce574a25e80aac7fa095941b034473d88ffa41d1eb12e4136112ffd58c03483",
+                    "execution-evidence:sha256:ba2a87402ad7ff568de306c5ef5bab00131ff7ff970e9949dbc4486755da6a79",
+                    "execution-evidence:sha256:020436d6f8c0fb90070d5cae59a002dcb48353c732de8f79eccab944980ef530",
+                    "execution-evidence:sha256:72c1cd070de0dd0f81d018f8fcedda7b0d62620e3a455a0b195a1faed1016d55"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9ce574a25e80aac7fa095941b034473d88ffa41d1eb12e4136112ffd58c03483",
+                    "execution-evidence:sha256:ba2a87402ad7ff568de306c5ef5bab00131ff7ff970e9949dbc4486755da6a79",
+                    "execution-evidence:sha256:020436d6f8c0fb90070d5cae59a002dcb48353c732de8f79eccab944980ef530",
+                    "execution-evidence:sha256:72c1cd070de0dd0f81d018f8fcedda7b0d62620e3a455a0b195a1faed1016d55"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+                "context_id": "a5dc90a2c6ce04177",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "findings": [
+                    {
+                        "evidence": [
+                            "README.md:115",
+                            "CHANGELOG.md:18",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:58",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:980"
+                        ],
+                        "id": "docs-promise-every-worker",
+                        "message": "README.md:115 says that if a server has more than about 50 runtime subjects (running workers, CLI binaries, packages), the report counts those that were not assessed and names up to 12. CHANGELOG.md:18 says that a report assesses every PHP worker of a normal server. Both texts are new in this diff and false for a server with more than 16 PHP-FPM or Apache processes: the inventory reads at most 16 and neither counts nor names the rest. Reproduced with 40 FPM processes: 16 assessed, 24 missing, omitted_subject_count 0, no warning in REPORT.md; only the runtime.workers coverage entry (status attempted) has a gap text. The base code showed a not-every-subject-was-assessed warning for the same host. This misses the criterion that README.md and CHANGELOG.md describe the new limit, and the diff introduces the statements. Fix in the two documents only: say that the inventory reads at most 16 PHP-FPM and Apache processes, that further ones are neither assessed nor counted, and that the runtime.workers coverage entry says when this limit was reached; drop 'every PHP worker' from the changelog. The limit itself is a non-goal and stays.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:439",
+                            "resources/advisories/php2shell/v1.json:378",
+                            "CHANGELOG.md:14"
+                        ],
+                        "id": "plan-cuts-cve-2024-8928-guidance",
+                        "message": "The remediation plan cuts each rationale at 1024 bytes. For CVE-2024-8928 with its four settings, the plan text of many fixtures ends before or inside the closing note that the measures do not establish a fixed patch; for the container-fpm-upstream fixture it ends inside the text of sys_temp_dir, before its label partial. The inventory report has the full text, and CVE-2026-115560 was cut the same way before. No change needed here; src/Remediation is outside the approved scope. CHANGELOG.md could say that the full text is in the inventory report.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "resources/advisories/php2shell/v1.json:395"
+                        ],
+                        "id": "max-execution-time-not-for-cli",
+                        "message": "The guidance max_execution_time=more than 0 for CVE-2026-150739 is also shown for CLI subjects, where php.ini has no effect: the CLI fixes this setting to 0 (checked: php -c with max_execution_time=30 reports 0). The entry follows the GHSA wording and is marked partial. Optional: add that the PHP command line ignores the php.ini value.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:14",
+                            "resources/advisories/php2shell/v1.json:459"
+                        ],
+                        "id": "emergency-restart-named-alone",
+                        "message": "CHANGELOG.md lists emergency_restart_threshold among the PHP settings, without emergency_restart_interval and without saying that it belongs in the global PHP-FPM configuration, not in php.ini. Followed from the changelog alone it likely has no effect (from knowledge of PHP-FPM, not tested). The catalog value names both settings and PHP-FPM. Fix: name both and add PHP-FPM.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "README.md:122",
+                            "CHANGELOG.md:14"
+                        ],
+                        "id": "readme-mitigations-without-effect",
+                        "message": "README.md says that the December mitigations are the PHP settings that the GHSA pages name. It does not say that most of them only reduce the problem, or that the setting named for CVE-2026-150728 is left out on purpose. CHANGELOG.md and the JSON output say the former, and CHANGELOG.md the latter. Optional: add half a sentence.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:ff6d2f27",
+                "summary": "The round 1 blocker is resolved: README.md:122 states the new limits, and the December test pins effect and value (3 catalog mutations caught). One new blocking documentation finding: README.md:115 and CHANGELOG.md:18, both text of this diff, say that a report assesses every PHP worker of a normal server and counts those not assessed. The inventory reads at most 16 FPM/Apache processes. On a synthetic host with 40 FPM processes 24 are neither assessed nor counted, omitted_subject_count is 0 and REPORT.md has no warning. Two sentences fix it; no code change needed. No leftover of the old limits found elsewhere. GHSA pages were not read by this review.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:03:12+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:03:12+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:eedc503de2a1c9457a3bf1bd4c777799e793b0012d1719ae72350955987c5136",
+                    "execution-evidence:sha256:a431c17cff7fd50c8a8ce22f1f76671b1428de94da43fc1f838d99a341ffb0a1",
+                    "execution-evidence:sha256:1f29862f215a774b6ca7270b9f9d45659ebdca2e11317d4c4a56dd409e7cad13",
+                    "execution-evidence:sha256:c78e46277c4aeada06e92086ab18b8d7d3f4066b9e6c030db26ffba801adada8",
+                    "execution-evidence:sha256:c873eb06eb7887236f11e41fd326e27ee747c908d85ec9b0f8c1131876611866",
+                    "execution-evidence:sha256:0cf3e2ebb506e943d0665d02e320783399a6b75f36db1f9dc8231281520e7a59",
+                    "execution-evidence:sha256:3f8bd5038f9834f39d281efb331793e1712cfc0dbfa74aef7a78cb1a2c703ef1",
+                    "execution-evidence:sha256:4d2fe375bbffe774688c4a61986e00e324fc76edd45e8f36ff246789cd6a038d",
+                    "execution-evidence:sha256:8073ca1f2153ec36e9968fa36ee5680727298f453b365ddae78fd7ce69ae7188",
+                    "execution-evidence:sha256:2355192c01bc77109c2e76182a5da273ca0cc292709a300482f65ea1ddfaa6d6",
+                    "execution-evidence:sha256:26242d66f3a690130f65009d50e305f730439e1fc293295d931c8aa84a1d28d3",
+                    "execution-evidence:sha256:651bf43c05f6d395bc5560ebb59d789a445f8a351009c85ad775ce07a6c27985",
+                    "execution-evidence:sha256:2272e8f054cb77b2b217c57d6cecf01969aaccb071c450e135b8b179d6bdb095",
+                    "execution-evidence:sha256:32595392603eab93c35031688f81c0abd190af6e04424687300db020d317fe1c",
+                    "execution-evidence:sha256:b13ac2d77eb6fb19f3b44a8f1c6a7a0de7bfd4f8beb0ed1541a588a5233d3ebc"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:eedc503de2a1c9457a3bf1bd4c777799e793b0012d1719ae72350955987c5136",
+                    "execution-evidence:sha256:a431c17cff7fd50c8a8ce22f1f76671b1428de94da43fc1f838d99a341ffb0a1",
+                    "execution-evidence:sha256:1f29862f215a774b6ca7270b9f9d45659ebdca2e11317d4c4a56dd409e7cad13",
+                    "execution-evidence:sha256:c78e46277c4aeada06e92086ab18b8d7d3f4066b9e6c030db26ffba801adada8",
+                    "execution-evidence:sha256:c873eb06eb7887236f11e41fd326e27ee747c908d85ec9b0f8c1131876611866",
+                    "execution-evidence:sha256:0cf3e2ebb506e943d0665d02e320783399a6b75f36db1f9dc8231281520e7a59",
+                    "execution-evidence:sha256:3f8bd5038f9834f39d281efb331793e1712cfc0dbfa74aef7a78cb1a2c703ef1",
+                    "execution-evidence:sha256:4d2fe375bbffe774688c4a61986e00e324fc76edd45e8f36ff246789cd6a038d",
+                    "execution-evidence:sha256:8073ca1f2153ec36e9968fa36ee5680727298f453b365ddae78fd7ce69ae7188",
+                    "execution-evidence:sha256:2355192c01bc77109c2e76182a5da273ca0cc292709a300482f65ea1ddfaa6d6",
+                    "execution-evidence:sha256:26242d66f3a690130f65009d50e305f730439e1fc293295d931c8aa84a1d28d3",
+                    "execution-evidence:sha256:651bf43c05f6d395bc5560ebb59d789a445f8a351009c85ad775ce07a6c27985",
+                    "execution-evidence:sha256:2272e8f054cb77b2b217c57d6cecf01969aaccb071c450e135b8b179d6bdb095",
+                    "execution-evidence:sha256:32595392603eab93c35031688f81c0abd190af6e04424687300db020d317fe1c",
+                    "execution-evidence:sha256:b13ac2d77eb6fb19f3b44a8f1c6a7a0de7bfd4f8beb0ed1541a588a5233d3ebc"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:97019223",
+                "summary": "Repair after review round 2; only README.md and CHANGELOG.md changed, no code, data or test. Both now say that the inventory reads at most 16 running PHP-FPM and Apache processes, that further ones are neither assessed nor counted, and that the runtime.workers coverage entry says when this limit was reached; the changelog no longer promises \"every PHP worker\". README.md also names the single fact near 1 MiB that still ends report generation, and says that most December mitigations only limit the problem. CHANGELOG.md names emergency_restart_threshold together with emergency_restart_interval in the global PHP-FPM configuration. The missing warning in REPORT.md for hosts with more than 16 workers and the shortened guidance in the plan go to a follow-up card (REPORT.md layout and inventory limits are non-goals here).",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:04:23+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:04:23+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:bbd70d5a16a8de11f4432d15bcf49558f15dd5b25d0dc490ef37a7c541df0cec",
+                    "execution-evidence:sha256:05e8aed3895dec6dae7c3564d8fd9c9c2133fb6f0c4ceca879c9d8f9701b10b3",
+                    "execution-evidence:sha256:9dbd4bf2e09de938a07ec9b3668f127baa2ba98ea8ba014b3c8acf4ed6340a06"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:038b55876aa2c6f93fe423bba6410fc7fb6074d1a9cc23f49992aa9e32d5ff73",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": [
+                    "execution-evidence:sha256:bbd70d5a16a8de11f4432d15bcf49558f15dd5b25d0dc490ef37a7c541df0cec",
+                    "execution-evidence:sha256:05e8aed3895dec6dae7c3564d8fd9c9c2133fb6f0c4ceca879c9d8f9701b10b3",
+                    "execution-evidence:sha256:9dbd4bf2e09de938a07ec9b3668f127baa2ba98ea8ba014b3c8acf4ed6340a06"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:07:35+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:07:35+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:95f218fc6d123baf1ec6975edc4f49a8c09e1ae06142a1f9d5dbd0246beaa9b2",
+                    "execution-evidence:sha256:cc9a79a49e97f164a431e049ec88ed37059cb7585de57101175220bf69a20e63",
+                    "execution-evidence:sha256:9e80bf8c3222d7a173ce2d74db2504bfaf48957b06228341b19bbc4d2cf1f440",
+                    "execution-evidence:sha256:939aea2590fef019aa55dd8ec32964690aab8a8903ebf12e021ea65478adc48f",
+                    "execution-evidence:sha256:cf4d306301705dcf5dace01ec75ddf5500073e7ca6793ca54902d84d6ccc28b5",
+                    "execution-evidence:sha256:93bd4c9ebd9b39bbe489d9fb9625481a4f962b5bf0278e9666e8f5e359b77d9a",
+                    "execution-evidence:sha256:70788673fd03ecf5938e97305d054b1bcea752d68ce4b51acc24f26d806e1c60",
+                    "execution-evidence:sha256:48ca8e767237bd6fb6f48794a02c3885d309ab593d5273684255c21a8197f500",
+                    "execution-evidence:sha256:1aaf6b4977f7c29fa310d948dc2eac5ce673a2b3c4da711564e6baa54e1f08a2",
+                    "execution-evidence:sha256:ebd175eb5eee0d07b54f32ba039837aaf22a6d3c1d74fbdbae850b235c042057",
+                    "execution-evidence:sha256:e55531805fa610e72cfef2107ad6b2123c3ab376eaebfd80bac392ad1c1d2014",
+                    "execution-evidence:sha256:ada4632ce1d8eff2c854377996893b4710d596cb60097922ecff92dd62484531",
+                    "execution-evidence:sha256:bdca7c8752d6bf8677afff9702ea722a42b9c83240ea2aa5e8b842805acb691f",
+                    "execution-evidence:sha256:5a590073b583d1e444f0c052da6a000373d4234e6a1193392d05a775bf2dac7d",
+                    "execution-evidence:sha256:2ea30c1ae6ef5b3654624fa531f1018672661ce0d7ce63a2214d8bb8a5abeff4"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:95f218fc6d123baf1ec6975edc4f49a8c09e1ae06142a1f9d5dbd0246beaa9b2",
+                    "execution-evidence:sha256:cc9a79a49e97f164a431e049ec88ed37059cb7585de57101175220bf69a20e63",
+                    "execution-evidence:sha256:9e80bf8c3222d7a173ce2d74db2504bfaf48957b06228341b19bbc4d2cf1f440",
+                    "execution-evidence:sha256:939aea2590fef019aa55dd8ec32964690aab8a8903ebf12e021ea65478adc48f",
+                    "execution-evidence:sha256:cf4d306301705dcf5dace01ec75ddf5500073e7ca6793ca54902d84d6ccc28b5",
+                    "execution-evidence:sha256:93bd4c9ebd9b39bbe489d9fb9625481a4f962b5bf0278e9666e8f5e359b77d9a",
+                    "execution-evidence:sha256:70788673fd03ecf5938e97305d054b1bcea752d68ce4b51acc24f26d806e1c60",
+                    "execution-evidence:sha256:48ca8e767237bd6fb6f48794a02c3885d309ab593d5273684255c21a8197f500",
+                    "execution-evidence:sha256:1aaf6b4977f7c29fa310d948dc2eac5ce673a2b3c4da711564e6baa54e1f08a2",
+                    "execution-evidence:sha256:ebd175eb5eee0d07b54f32ba039837aaf22a6d3c1d74fbdbae850b235c042057",
+                    "execution-evidence:sha256:e55531805fa610e72cfef2107ad6b2123c3ab376eaebfd80bac392ad1c1d2014",
+                    "execution-evidence:sha256:ada4632ce1d8eff2c854377996893b4710d596cb60097922ecff92dd62484531",
+                    "execution-evidence:sha256:bdca7c8752d6bf8677afff9702ea722a42b9c83240ea2aa5e8b842805acb691f",
+                    "execution-evidence:sha256:5a590073b583d1e444f0c052da6a000373d4234e6a1193392d05a775bf2dac7d",
+                    "execution-evidence:sha256:2ea30c1ae6ef5b3654624fa531f1018672661ce0d7ce63a2214d8bb8a5abeff4"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "context_id": "ad260ec7e94e1450d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "observations": [
+                    "Still open from the last round, unchanged: the remediation plan cuts each rationale at 1024 bytes (src/Remediation/RemediationPlanBuilder.php:439), so long mitigation guidance loses its end there: 60 of 380 guidance texts on two fixture hosts, no setting name lost. The inventory report is complete, and src/Remediation is outside the approved scope. Follow-up: a longer limit in the plan or a shorter post_max_size text in resources/advisories/php2shell/v1.json.",
+                    "On a host with more than 16 PHP-FPM and Apache processes, neither REPORT.md nor the JSON plan says that the worker limit was reached; only runtime.workers in the inventory JSON does, which README.md:115 calls not for reading. This existed before the change, and README.md and CHANGELOG.md now document the limit. Follow-up: a plan warning next to the existing runtime.workers warning (src/Remediation/RemediationPlanBuilder.php:90).",
+                    "Wording nit, no change needed: CHANGELOG.md:18 says that advisory.assessment-budget counts the entries that are left out. On a host with more than 128 subjects, those beyond 128 are counted in advisory.assessment_targets instead (measured: 77 and 77 of 154). README.md:122 describes both entries correctly."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:d6078e0c",
+                "summary": "No blocking finding; the delta (README.md, CHANGELOG.md) has no false sentence. Both earlier wording observations are resolved: CHANGELOG.md:18 and README.md:115 state the limit of 16 running PHP-FPM and Apache processes, and README.md:122 names the single fact near 1 MiB. Confirmed by running the inventory on fixture hosts with 16, 17, 40 and mixed FPM/Apache processes: 16 are read, further ones are neither assessed nor counted, and runtime.workers reports the limit only when it was reached. Measured again: 40 of 40 subjects assessed at 3.08 MiB, 51 to 53 on fuller hosts, up to 12 omitted subjects named. The mitigation sentences agree with the catalog: 6 of 15 advisories, 3 blocking and 8 partial settings, none for CVE-2026-150728. Code, data and tests are byte-identical to the candidate that passed before. Not checked: the GHSA pages themselves (no GitHub access), the full suite, PHPStan, the format check and an own container run.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:07:36+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:07:36+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8dda00194317d97519fb221722cda19f293d98f81336b0bb227dcd69557ad287",
+                    "execution-evidence:sha256:b7e10a4786e01a8847e2c8c607e33c204d7aea0612c7976c8008b12dd6fb369b",
+                    "execution-evidence:sha256:2a3a0301bb3b3f2775c33814d8710afc33e88f6e2c0702b69bb8860e9c6d5d0e",
+                    "execution-evidence:sha256:a871173d6e9335a2a46acd03f23d5b2cf7fcae568e6b5f52e801486649b71284",
+                    "execution-evidence:sha256:5b4895098d8465a8932db4257329af9ce2dd453fe005081264cbe860ffd0723f",
+                    "execution-evidence:sha256:871a74a1a45a81169217e12692ac541910596c81bdbffb102b47183679a8dc7c",
+                    "execution-evidence:sha256:b7cd58275613230139c02fdc7c8663b8a3ac5bb651f3fdaba1c4669851bbb601",
+                    "execution-evidence:sha256:fd9cc2b58c1eceff232da16fe491b9a4784f6dc313cc9f3e9bb763d41ed3bbdb",
+                    "execution-evidence:sha256:dee47251e463c7dccaf68dc9957e207743b44214b37d1b1674733066ac052ea4",
+                    "execution-evidence:sha256:44dc77046f53b927d3e5f1560b7555e7e5ac07b95d7913f879e86cd787dce311",
+                    "execution-evidence:sha256:9713515bc8138d357ff2949b9cea260aa36bb09a43d29b064b8f328c01bd1144",
+                    "execution-evidence:sha256:f6b69bbe94480f237f7ecd7753f5782679b203ad7feb866f843797368e6942bf",
+                    "execution-evidence:sha256:c632493c55c598e5bec7b8f9ca73550e2da15cbb73abd531a2b41256fbad7648",
+                    "execution-evidence:sha256:fb6306bc40a12f37c3d873683379a9a5f3b4731497f65f913586cc8b38694b90",
+                    "execution-evidence:sha256:62afbbeb91565eb7f1a8b5ddea8835b7a8c1d07505b6860f6e1dd74d8b2fac8a"
+                ],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8dda00194317d97519fb221722cda19f293d98f81336b0bb227dcd69557ad287",
+                    "execution-evidence:sha256:b7e10a4786e01a8847e2c8c607e33c204d7aea0612c7976c8008b12dd6fb369b",
+                    "execution-evidence:sha256:2a3a0301bb3b3f2775c33814d8710afc33e88f6e2c0702b69bb8860e9c6d5d0e",
+                    "execution-evidence:sha256:a871173d6e9335a2a46acd03f23d5b2cf7fcae568e6b5f52e801486649b71284",
+                    "execution-evidence:sha256:5b4895098d8465a8932db4257329af9ce2dd453fe005081264cbe860ffd0723f",
+                    "execution-evidence:sha256:871a74a1a45a81169217e12692ac541910596c81bdbffb102b47183679a8dc7c",
+                    "execution-evidence:sha256:b7cd58275613230139c02fdc7c8663b8a3ac5bb651f3fdaba1c4669851bbb601",
+                    "execution-evidence:sha256:fd9cc2b58c1eceff232da16fe491b9a4784f6dc313cc9f3e9bb763d41ed3bbdb",
+                    "execution-evidence:sha256:dee47251e463c7dccaf68dc9957e207743b44214b37d1b1674733066ac052ea4",
+                    "execution-evidence:sha256:44dc77046f53b927d3e5f1560b7555e7e5ac07b95d7913f879e86cd787dce311",
+                    "execution-evidence:sha256:9713515bc8138d357ff2949b9cea260aa36bb09a43d29b064b8f328c01bd1144",
+                    "execution-evidence:sha256:f6b69bbe94480f237f7ecd7753f5782679b203ad7feb866f843797368e6942bf",
+                    "execution-evidence:sha256:c632493c55c598e5bec7b8f9ca73550e2da15cbb73abd531a2b41256fbad7648",
+                    "execution-evidence:sha256:fb6306bc40a12f37c3d873683379a9a5f3b4731497f65f913586cc8b38694b90",
+                    "execution-evidence:sha256:62afbbeb91565eb7f1a8b5ddea8835b7a8c1d07505b6860f6e1dd74d8b2fac8a"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "context_id": "ad165758c09456e83",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "observations": [
+                    "Follow-up, existing limit and non-goal here: the 16 processes read are the first in /proc order (lowest PID first), not one per PHP version or pool, and Apache processes without mod_php use slots too (src/RuntimeInventory/RuntimeInventoryCollector.php:958-986). On a server with two PHP versions the workers of the second one can be missing completely; its binaries and packages can still be assessed. How often this occurs is unknown; any server with more than 16 such processes reaches the limit. Simplest fix in a later card: select one process per runtime and pool first.",
+                    "Follow-up, REPORT.md layout is a non-goal here: with more than 16 workers neither REPORT.md nor the remediation plan mentions the limit (checked with 40 processes); only the runtime.workers entry of the inventory JSON does, which README.md:115 calls not for reading. README.md:82 says that REPORT.md warns about runtime.workers, but that holds only for denied /proc links (src/Remediation/RemediationPlanBuilder.php:90-93). Simplest fix in a later card: a plan warning for this gap; until then README.md:115 could add that REPORT.md does not show it.",
+                    "Still open from round 2, src/Remediation is outside the scope: the remediation plan cuts each rationale at 1024 bytes, so the guidance for CVE-2024-8928 can end before its closing note. The inventory report has the full text, and CHANGELOG.md:14 points to the rationale of each assessment there.",
+                    "Still open from round 2: the guidance max_execution_time=more than 0 for CVE-2026-150739 is also shown for CLI subjects, where the PHP command line ignores the php.ini value. The entry follows the GHSA wording and is marked partial (resources/advisories/php2shell/v1.json:395). Optional: add half a sentence.",
+                    "Wording nits, no wrong conclusion follows: the subject list in README.md:115 and CHANGELOG.md:18 (running workers, CLI binaries, packages) leaves out PHP-FPM executables, which are subjects of their own (src/Advisories/AdvisoryEvaluator.php:601); CHANGELOG.md:18 says One limit stays, but the scan also stops after 4096 processes, with the same runtime.workers text (src/RuntimeInventory/RuntimeInventoryCollector.php:57, 963, 1178)."
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:3:58343c3d",
+                "summary": "Re-review of a delta in README.md and CHANGELOG.md only. The blocking finding docs-promise-every-worker is resolved: README.md:115 and CHANGELOG.md:18 state the limit of 16 PHP-FPM and Apache processes, that further ones are neither assessed nor counted, and that runtime.workers says so. Checked with synthetic hosts of 16, 17 and 40 processes: the gap text appears from 17 on, omitted_subject_count stays 0. About 50 subjects confirmed (52 or 53 on six hosts with 100 added packages, 12 named). The new clause on a single fact near 1 MiB is true (1,040,000 bytes pass, 1,048,000 fail). Two INFO findings are resolved, two stay open as observations. No wrong sentence found in the delta. GHSA pages, the whole suite, PHPStan and the container script were not checked by this review.",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T19:08:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T19:08:57+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944800663543520",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:a98fc04f2c1d37928b3f345d30eecabcc1dd1b906a39f654f3c6575c28a55ae6",
+                    "execution-evidence:sha256:249e7470ee7335db090d55f94339c5df7384662e9b75d976c68b2dad2eaeea12",
+                    "execution-evidence:sha256:b6230ebb0f5ad57c9929a103b0ed45db5773a7673a1cf4d0052738dc7bd05318"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:d5b3904fd07956585cefbce92442fe01af01c874",
+                "consistency_references": [
+                    "execution-evidence:sha256:82f050deb6d26e13eba1b0c6c332a70f3d645b29e06f3f0384cf90794e9f6122"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:be6eed2cbea22dec429c4e7ba703c30afc4457f3540908ffc9b3c4ebf6f55eea",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392944800663543520: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392944800663543520 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392944800663543520:7ad02f7714da953f binds active Session 2026-12-30-pra-6392944800663543520-r1-d83e2282 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392944800663543520 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 3 passed it on this candidate; execution-evidence:sha256:f9b393be0ff7278619f3179ddf1354e0d8343d08f682e7b0aa35f14851f51987)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 3 passed it on this candidate; execution-evidence:sha256:2b5482514da20ea5771b6536559f00e6d1abb92eeb9c9a82077a54770d8f453b)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 3 passed it on this candidate; execution-evidence:sha256:583f3b58ee06cddcff0233073a58f560bf3259c85a283c1ea2fe79e873ccad7e)",
+                "task_id": "PRA-6392944800663543520",
+                "validation_references": [
+                    "execution-evidence:sha256:a98fc04f2c1d37928b3f345d30eecabcc1dd1b906a39f654f3c6575c28a55ae6",
+                    "execution-evidence:sha256:249e7470ee7335db090d55f94339c5df7384662e9b75d976c68b2dad2eaeea12",
+                    "execution-evidence:sha256:b6230ebb0f5ad57c9929a103b0ed45db5773a7673a1cf4d0052738dc7bd05318"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392944800663543520"
+}

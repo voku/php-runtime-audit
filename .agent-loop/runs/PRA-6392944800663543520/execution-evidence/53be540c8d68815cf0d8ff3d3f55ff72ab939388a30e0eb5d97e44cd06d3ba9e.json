@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-30T18:57:09+00:00",
+    "reference": "execution-evidence:sha256:53be540c8d68815cf0d8ff3d3f55ff72ab939388a30e0eb5d97e44cd06d3ba9e",
+    "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+    "schema_version": "1.0",
+    "source_digest": "sha256:8ef5392fb1fa82145a22b12f639ca6f6aec7e9e23417095bf7d1ebb0a50f1967",
+    "source_reference": "workspace-file:tests/fixtures/runtime/session-probe/assert-live-settings.php",
+    "stage_id": "build",
+    "task_id": "PRA-6392944800663543520"
+}

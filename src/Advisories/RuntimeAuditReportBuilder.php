@@ -28,8 +28,11 @@ final readonly class RuntimeAuditReportBuilder
     public const MAX_SOURCES_PER_OBSERVATION = 256;
     public const MAX_REPORT_RECORDS = 16_384;
     public const MAX_REPORT_FACTS = 32_768;
-    /** The whole report is evidence input too, so it shares the validator's size limit. */
-    public const MAX_REPORT_BYTES = EvidenceValidator::MAX_INPUT_BYTES;
+    /**
+     * Room for about 50 runtime subjects with 34 advisories each. Every single record of the report
+     * still has to fit into the validator's smaller limit, so observations are split by size too.
+     */
+    public const MAX_REPORT_BYTES = 4_194_304;
 
     public function __construct(private EvidenceValidator $validator = new EvidenceValidator()) {}
 
@@ -92,26 +95,25 @@ final readonly class RuntimeAuditReportBuilder
             throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-fact report limit', self::MAX_REPORT_FACTS));
         }
         $assessments = $evaluation['assessments'];
-        if (count($assessments) > AdvisoryEvaluator::MAX_ASSESSMENTS) {
-            throw self::oversizedEvidence($inventory, $evaluation, sprintf('the %d-assessment report limit', AdvisoryEvaluator::MAX_ASSESSMENTS));
-        }
 
         $timestamp = strtotime($inventory['observed_at']);
         $records = [];
-        foreach (self::observationChunks($sourcesById, $facts) as $chunk) {
-            $records[] = [
-                'record_type' => 'observation',
-                'schema_version' => '1.0',
-                'observation_id' => 'observation.runtime-inventory.'
-                    . gmdate('YmdHis', $timestamp === false ? 0 : $timestamp)
-                    . '.' . bin2hex(random_bytes(6)),
-                'collector_id' => 'php-runtime-audit.local-inventory',
-                'asset_id' => $inventory['asset_id'],
-                'observed_at' => $inventory['observed_at'],
-                'redaction_status' => 'complete',
-                'sources' => $chunk['sources'],
-                'facts' => $chunk['facts'],
-            ];
+        $observation = static fn(array $sources, array $facts): array => [
+            'record_type' => 'observation',
+            'schema_version' => '1.0',
+            'observation_id' => 'observation.runtime-inventory.'
+                . gmdate('YmdHis', $timestamp === false ? 0 : $timestamp)
+                . '.' . bin2hex(random_bytes(6)),
+            'collector_id' => 'php-runtime-audit.local-inventory',
+            'asset_id' => $inventory['asset_id'],
+            'observed_at' => $inventory['observed_at'],
+            'redaction_status' => 'complete',
+            'sources' => $sources,
+            'facts' => $facts,
+        ];
+        $chunkByteLimit = EvidenceValidator::MAX_INPUT_BYTES - self::encodedLength($observation([], []));
+        foreach (self::observationChunks($sourcesById, $facts, $chunkByteLimit) as $chunk) {
+            $records[] = $observation($chunk['sources'], $chunk['facts']);
         }
 
         $coverageEntries = [];
@@ -129,8 +131,7 @@ final readonly class RuntimeAuditReportBuilder
             // Never imply full coverage: subjects beyond the assessment budget are reported as not assessed.
             $listed = implode(', ', array_slice($omitted, 0, 12)) . (count($omitted) > 12 ? ', ...' : '');
             $gap = sprintf(
-                'The report budget (%d assessments, one per advisory and runtime subject, within the %d-byte report limit) was reached, so %d runtime subject(s) were not assessed. Running web workers were assessed first, then CLI runtimes, then packages, then further identical workers of an already assessed runtime. Not assessed: %s.',
-                AdvisoryEvaluator::MAX_ASSESSMENTS,
+                'The report budget of %d bytes was reached, so %d runtime subject(s) were not assessed. Running web workers were assessed first, then CLI runtimes, then packages, then further identical workers of an already assessed runtime. Not assessed: %s.',
                 self::MAX_REPORT_BYTES,
                 count($omitted),
                 $listed,
@@ -177,7 +178,7 @@ final readonly class RuntimeAuditReportBuilder
 
     /**
      * Name the inventory and advisory parts, so an oversized inventory is recognisable as such:
-     * the evaluator keeps assessments within the budget, but inventory and catalog-level evidence
+     * the evaluator keeps assessments within the limit, but inventory and catalog-level evidence
      * is always emitted.
      *
      * @phpstan-param RuntimeInventory $inventory
@@ -204,11 +205,14 @@ final readonly class RuntimeAuditReportBuilder
     }
 
     /**
+     * Splits the evidence into observations within the schema's fact and source limits. The byte
+     * limit is what the validator accepts for one record, less the observation's other fields.
+     *
      * @phpstan-param array<string, ReportSource> $sourcesById
      * @phpstan-param list<ReportFact> $facts
      * @phpstan-return list<ObservationChunk>
      */
-    private static function observationChunks(array $sourcesById, array $facts): array
+    private static function observationChunks(array $sourcesById, array $facts, int $byteLimit): array
     {
         if ($facts === []) {
             throw new RuntimeException('Generated local evidence contains no facts.');
@@ -220,7 +224,10 @@ final readonly class RuntimeAuditReportBuilder
             $sourceIdsByLocator[$source['locator']] = $sourceId;
         }
 
+        // Each list element also costs one separating comma in the encoded observation.
+        $sourceBytes = array_map(static fn(array $source): int => self::encodedLength($source) + 1, $sourcesById);
         $chunks = [];
+        $bytes = 0;
         $chunkFacts = [];
         /** @var array<string, ReportSource> $chunkSources */
         $chunkSources = [];
@@ -236,13 +243,20 @@ final readonly class RuntimeAuditReportBuilder
                 $factSourceIds,
                 static fn(string $sourceId): bool => !isset($chunkSources[$sourceId]),
             ));
-            if (count($chunkFacts) >= self::MAX_FACTS_PER_OBSERVATION
-                || count($chunkSources) + count($newSourceIds) > self::MAX_SOURCES_PER_OBSERVATION) {
+            $factBytes = self::encodedLength($fact) + 1;
+            $addedBytes = $factBytes + array_sum(array_intersect_key($sourceBytes, array_flip($newSourceIds)));
+            if ($chunkFacts !== []
+                && (count($chunkFacts) >= self::MAX_FACTS_PER_OBSERVATION
+                    || count($chunkSources) + count($newSourceIds) > self::MAX_SOURCES_PER_OBSERVATION
+                    || $bytes + $addedBytes > $byteLimit)) {
                 $chunks[] = ['sources' => array_values($chunkSources), 'facts' => $chunkFacts];
                 $chunkFacts = [];
                 $chunkSources = [];
+                $bytes = 0;
+                $addedBytes = $factBytes + array_sum(array_intersect_key($sourceBytes, array_flip($factSourceIds)));
             }
 
+            $bytes += $addedBytes;
             $chunkFacts[] = $fact;
             foreach ($factSourceIds as $sourceId) {
                 $chunkSources[$sourceId] = $sourcesById[$sourceId];
@@ -252,30 +266,39 @@ final readonly class RuntimeAuditReportBuilder
 
         $chunks[] = ['sources' => array_values($chunkSources), 'facts' => $chunkFacts];
 
+        $chunkBytes = array_map(self::chunkBytes(...), $chunks);
         foreach ($sourcesById as $sourceId => $source) {
             if (isset($retainedSourceIds[$sourceId])) {
                 continue;
             }
 
             $placed = false;
-            foreach ($chunks as &$chunk) {
-                if (count($chunk['sources']) < self::MAX_SOURCES_PER_OBSERVATION) {
-                    $chunk['sources'][] = $source;
+            foreach ($chunks as $index => $chunk) {
+                if (count($chunk['sources']) < self::MAX_SOURCES_PER_OBSERVATION
+                    && $chunkBytes[$index] + $sourceBytes[$sourceId] <= $byteLimit) {
+                    $chunks[$index]['sources'][] = $source;
+                    $chunkBytes[$index] += $sourceBytes[$sourceId];
                     $retainedSourceIds[$sourceId] = true;
                     $placed = true;
                     break;
                 }
             }
-            unset($chunk);
 
             if (!$placed) {
-                $observation = self::splitOffObservation($chunks, $sourceIdsByLocator, $sourcesById);
+                $observation = self::splitOffObservation($chunks, $sourceIdsByLocator, $sourcesById, $byteLimit - $sourceBytes[$sourceId]);
                 $observation['sources'][] = $source;
                 $chunks[] = $observation;
+                $chunkBytes = array_map(self::chunkBytes(...), $chunks);
             }
         }
 
         return $chunks;
+    }
+
+    /** @phpstan-param ObservationChunk $chunk */
+    private static function chunkBytes(array $chunk): int
+    {
+        return self::encodedLength($chunk['sources']) + self::encodedLength($chunk['facts']);
     }
 
     /**
@@ -283,7 +306,8 @@ final readonly class RuntimeAuditReportBuilder
      * move, together with their sources, out of an existing observation into the returned one.
      * Preferred is a group of facts that shares no source with the facts left behind, so nothing is
      * stored twice. If all facts of every observation are linked through their sources, one fact
-     * moves and the sources it shares are repeated, as in any split.
+     * moves and the sources it shares are repeated, as in any split. What moves stays within the
+     * byte limit.
      *
      * @phpstan-param non-empty-list<ObservationChunk> $chunks
      * @phpstan-param array<string, string> $sourceIdsByLocator
@@ -291,7 +315,7 @@ final readonly class RuntimeAuditReportBuilder
      * @phpstan-param-out non-empty-list<ObservationChunk> $chunks
      * @phpstan-return ObservationChunk
      */
-    private static function splitOffObservation(array &$chunks, array $sourceIdsByLocator, array $sourcesById): array
+    private static function splitOffObservation(array &$chunks, array $sourceIdsByLocator, array $sourcesById, int $byteLimit): array
     {
         foreach ([true, false] as $wholeGroup) {
             for ($index = count($chunks) - 1; $index >= 0; --$index) {
@@ -317,7 +341,12 @@ final readonly class RuntimeAuditReportBuilder
                         }
                     }
                 } while ($grown);
-                if (count($moved) === count($facts) || count($movedSourceIds) >= self::MAX_SOURCES_PER_OBSERVATION) {
+                $observation = [
+                    'sources' => array_values(array_intersect_key($sourcesById, $movedSourceIds)),
+                    'facts' => array_values(array_intersect_key($facts, $moved)),
+                ];
+                if (count($moved) === count($facts) || count($movedSourceIds) >= self::MAX_SOURCES_PER_OBSERVATION
+                    || self::chunkBytes($observation) > $byteLimit) {
                     continue;
                 }
 
@@ -331,10 +360,7 @@ final readonly class RuntimeAuditReportBuilder
                     'facts' => array_values(array_diff_key($facts, $moved)),
                 ];
 
-                return [
-                    'sources' => array_values(array_intersect_key($sourcesById, $movedSourceIds)),
-                    'facts' => array_values(array_intersect_key($facts, $moved)),
-                ];
+                return $observation;
             }
         }
 

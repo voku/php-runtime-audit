@@ -9,6 +9,14 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Added
+
+- PHP settings that help against 6 of the 15 advisories of 2026-12-17 until the update is installed, as their GHSA pages name them: `CVE-2026-150690` (`opcache.enable`), `CVE-2026-150691` (`opcache.jit`, `opcache.jit_buffer_size`, and in the global PHP-FPM configuration `emergency_restart_threshold` together with `emergency_restart_interval`), `CVE-2024-8928` (`file_uploads`, `post_max_size`, `upload_tmp_dir`, `sys_temp_dir`), `CVE-2026-150630` (`ignore_user_abort`), `CVE-2026-150739` (`max_execution_time`) and `CVE-2026-128988` (`mail.force_extra_parameters`). Only the OPcache and JIT settings remove the described problem; the others limit it. They are in the JSON output, in the rationale of each assessment. `CVE-2026-150728` has none, because its page does not recommend the setting it names. The GHSA pages, read on 2026-12-30, confirm the CVE ids and fixed releases of all 15, which came from the PHP 8 ChangeLog until now (#53).
+
+### Changed
+
+- A report assesses about 50 PHP entries (running workers, CLI binaries, packages) instead of 7. With two or three PHP versions on a server, 7 were often not enough, and the rest was only listed as not assessed. A test server with 40 entries now gets all 40. The JSON report may have 4 MiB for this instead of 1 MiB. Beyond that, the least relevant entries are left out; as before, `advisory.assessment-budget` counts them and names up to 12. One limit stays: the inventory reads at most 16 running PHP-FPM and Apache processes. Further ones are neither assessed nor counted, and the `runtime.workers` coverage entry says that this limit was reached. Use `php-runtime-audit-inventory` and `php-runtime-audit-report` from the same release, because 0.1.4 and older reject a report over 1 MiB. A single evidence record still has at most 1 MiB (#53).
+
 ### Fixed
 
 - Text on the server that is not valid UTF-8 no longer ends the inventory with `Malformed UTF-8 characters` and no report. One such byte was enough, for example a Latin-1 umlaut in the name of an FPM pool or of an ini file, in a PHP setting or in `/etc/os-release`. The name of a running process was enough too, so every local user could keep the audit from working. The report now shows such a byte as `\xFC`; a setting that contains one never counts as a known harmless value. A long file name in valid UTF-8 can no longer cause this error either (#50).

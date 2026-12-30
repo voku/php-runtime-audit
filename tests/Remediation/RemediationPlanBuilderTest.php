@@ -569,6 +569,10 @@ final class RemediationPlanBuilderTest extends TestCase
             $inventory['packages'][] = ['name' => sprintf('php8.%d-cli', 3 + $added % 3), 'version' => '8.3.' . $added . '-1'];
             $inventory['facts'][] = ['fact_id' => 'fact.package.' . $index . '.version', 'key' => 'package.' . $index . '.version', 'value' => '8.3.' . $added . '-1', 'source_id' => $sourceId];
         }
+        // Leaves 256 KiB of the report, too little for these 17 subjects.
+        for ($bytes = 256 * 1024; $bytes < RuntimeAuditReportBuilder::MAX_REPORT_BYTES; $bytes += 65_536) {
+            $inventory['facts'][] = ['fact_id' => 'fact.padding.' . $bytes, 'key' => 'padding.' . $bytes, 'value' => str_repeat('x', 65_536), 'source_id' => $sourceId];
+        }
         $catalog = \voku\PhpRuntimeAudit\Tests\Advisories\AdvisoryEvaluatorTest::syntheticCatalogWithAdvisoryCount(19);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, $catalog));
 

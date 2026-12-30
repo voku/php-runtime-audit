@@ -9,8 +9,8 @@ try {
         throw new RuntimeException('Expected a disposable report path and runtime kind.');
     }
     // The inventory ends its bounded JSON body with one line feed, which does not count.
-    $json = file_get_contents($argv[1], false, null, 0, 1_048_578);
-    if (!is_string($json) || strlen($json) - (int) str_ends_with($json, "\n") > 1_048_576) {
+    $json = file_get_contents($argv[1], false, null, 0, 4_194_306);
+    if (!is_string($json) || strlen($json) - (int) str_ends_with($json, "\n") > 4_194_304) {
         throw new RuntimeException('Disposable report is unreadable or oversized.');
     }
     $report = json_decode($json, true, 512, JSON_THROW_ON_ERROR);

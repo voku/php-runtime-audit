@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:1e3aa785c25ab2a88a83f382451d12b037ea7441:b2579bf5f560072959f4f4408024e2f7c6bfe08f",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:13c551031ba6cb04916b3e120e8cc75ed986436484129cc7103db1f7ec2ccec1",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-30T19:02:42+00:00",
+    "reference": "execution-evidence:sha256:6c6e0b1278a9e407462a35321a1a5abb97fbce8106253bd389299da18f9d1f9f",
+    "run_id": "run:PRA-6392944800663543520:7ad02f7714da953f",
+    "schema_version": "1.0",
+    "source_digest": "sha256:17d451f8bd527e5198ed50a19861b52009110e75f07bbbc706f640a4644fc4f8",
+    "source_reference": "workspace-file:tests/RuntimeInventory/DisposableReportSizeTest.php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-6392944800663543520"
+}

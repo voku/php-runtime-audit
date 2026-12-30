@@ -8,11 +8,16 @@
         "README.md and CHANGELOG.md describe the new limit and the source of the December data."
     ],
     "acceptance_observations": [],
-    "approved_at": null,
-    "approved_by": null,
+    "approved_at": "2026-12-30T18:33:42+00:00",
+    "approved_by": "voku",
+    "approved_contract_sha256": "sha256:0845cb12cdfc33445c8b2020c849096fdd8e714a0c733d1583541f5ac973acac",
+    "authority_evidence": {
+        "status": "self_asserted"
+    },
     "base_commit": "1e3aa785c25ab2a88a83f382451d12b037ea7441",
     "behavior_anchors": [],
     "created_at": "2026-12-30T18:18:33+00:00",
+    "explanation_digest": "sha256:d06120381a27cd1d17efc81492e68955773b7a61a1220cef69a9a29425737705",
     "goal": "Close two open points of issue 53. One report assesses every PHP runtime of a normal server: today it stops after 7 runtime subjects (running workers, CLI binaries, packages), and a server with two PHP versions can have more, so the rest is only listed as not assessed. The 15 advisories of 2026-12-17 are checked against their GHSA pages and carry the PHP settings that those pages name.",
     "kind": "task_contract",
     "non_goals": [
@@ -23,6 +28,7 @@
     "operating_prompt_manifest": null,
     "operating_prompts": [],
     "planned_by": "claude",
+    "recorded_by": "claude",
     "rejected_at": null,
     "rejected_by": null,
     "rejection_reason": null,
@@ -39,10 +45,10 @@
         "README.md",
         "CHANGELOG.md"
     ],
-    "status": "candidate",
+    "status": "approved",
     "tags": [],
     "task_id": "PRA-6392944800663543520",
-    "updated_at": "2026-12-30T18:18:33+00:00",
+    "updated_at": "2026-12-30T18:33:42+00:00",
     "validation": [
         "composer --no-plugins test",
         "composer --no-plugins analyse",
