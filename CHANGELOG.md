@@ -9,6 +9,18 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-30
+
+An early release. We recommend this update to everyone, for three reasons:
+
+- `REPORT.md` is short enough to read, and it shows the PHP settings that help until the update is installed.
+- One odd character on the server, for example in the name of a process, no longer keeps the audit from working.
+- On a server with several PHP versions, about 50 PHP entries are assessed instead of 7.
+
+Create the inventory and the report again, both with this release. If a script reads `REPORT.md`, adapt it first, because the layout is new (see Changed). For missing security updates, the rules are the same as in 0.1.4. The review of the session settings for `CVE-2026-115560` is more exact, so it can show new findings or drop old ones.
+
+The list has the same 34 advisories as 0.1.4, from October to 2026-12-17, and not older ones; [`docs/coverage.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/coverage.md) lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
 - `REPORT.md` has a table of the PHP settings that help until the update is installed, for each advisory that is not fixed for every audited PHP. Settings that remove the described problem come first. Before, these settings were only in the raw JSON report. The table does not say which settings the server already has. The JSON plan has the same data in the new list `mitigations` (PRA-6392946829144094298).

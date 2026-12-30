@@ -1,0 +1,188 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-30T20:24:11+00:00",
+            "approved_by": "fast-path-preapproval",
+            "content_binding": {
+                "reason": "The approval named only the revision number, not the Contract content it saw.",
+                "status": "unverified"
+            },
+            "contract_revision": 1,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "source": {
+                "path": ".agent-loop/contracts/QUICK-20261230-202411-bf35/contract.json",
+                "sha256": "sha256:83565b01d0e97f3011aad39975e9e869aded88f182ec3bbf374b79885ba59340"
+            },
+            "state": "current"
+        },
+        "board": {
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "ad_hoc_task"
+        },
+        "closure": {
+            "amendment_action": "agent-loop workflow plan QUICK-20261230-202411-bf35 --by <planner> --file <task-context-file> --goal <goal> --validation <command> --supersede",
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:23d994e86107fbb157ac91c761d39ec5212c129b666fdc5d0b4169bed3d9bf1b",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:QUICK-20261230-202411-bf35:520bd099250ac336",
+            "source": {
+                "path": ".agent-loop/runs/QUICK-20261230-202411-bf35/verification.json",
+                "sha256": "sha256:9e939c7a855a44553c73b8b2b4aebddc5838c051aae594245fdf66b02b0ba7fc"
+            },
+            "state": "closed"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Surgical change applied within declared fast-path scope",
+                "Required verification passes"
+            ],
+            "content_sha256": "sha256:eae69280ebccd009273551820836b1ac38479c656d213a75c81c2bff3cfabaa3",
+            "goal": "Add the section 0.1.5 to CHANGELOG.md for the release",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 1,
+            "run_revision": 1,
+            "source": {
+                "path": ".agent-loop/contracts/QUICK-20261230-202411-bf35/contract.json",
+                "sha256": "sha256:83565b01d0e97f3011aad39975e9e869aded88f182ec3bbf374b79885ba59340"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 1,
+            "contract_source": {
+                "path": ".agent-loop/contracts/QUICK-20261230-202411-bf35/contract.json",
+                "sha256": "sha256:83565b01d0e97f3011aad39975e9e869aded88f182ec3bbf374b79885ba59340"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:0012cee2b17743f09e75fcf628ee4a5add043dc30d166b8d2fafa5755ff1dc8b",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/QUICK-20261230-202411-bf35/execution-plan.json",
+            "pipeline": {
+                "state": "complete"
+            },
+            "profile": "manual",
+            "source": "execution_plan",
+            "stages": [],
+            "state": "prepared"
+        },
+        "learning": {
+            "decided_at": "2026-12-30T20:24:20+00:00",
+            "decided_by": "fast-path-auto-close",
+            "decision": "no_durable_learning",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:QUICK-20261230-202411-bf35:520bd099250ac336",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/8cc99701fc4bf3e8c5672b52deebb9cf25301b77b1766eef04832f84e7357132.json",
+                "sha256": "sha256:d557a602a7b2f282ecafa48f57f9036b8b2f24c5ed1359131888b32d92141e36"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:31f76103d9e7e214d99e7b04b24b455a434db69d536a59089305a3522be20264",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:24754b7a9d9d6369d725fe0cf61f986f1b89cf9b8652b1aea057f5f2fef0abc5"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:QUICK-20261230-202411-bf35:520bd099250ac336",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "71d68b56e46b2456a4c8b05941c8c217d326f95206c3f17b1fc1d4913349f3aa",
+            "compilation_id": "compilation.QUICK-20261230-202411-bf35.2026-12-30-202411.77f5587b",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "5b45c269a1d354f887843430f4ba75a5638f2c743ed3b88df8ad0ed90265739e",
+            "source": {
+                "path": ".agent-loop/recall/QUICK-20261230-202411-bf35/meta.json",
+                "sha256": "sha256:cc3ac90c3fffaa6e36e846f683b1af9a8337d9064abc7f9b4ddec96d03adeec8"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/QUICK-20261230-202411-bf35/reviews/QUICK-20261230-202411-bf35.blindspots.json",
+                "sha256": "sha256:ed4dc09d066966bc1ce1758c6473ed6f61716447b47d5cbfbfff30f700fd68f7"
+            },
+            "state": "warn"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "24dd1b6485f72a4575c036caa068f01c09567ba0",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-30-quick-20261230-202411-bf35-r1-822f8810",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-30-quick-20261230-202411-bf35-r1-822f8810/session.json",
+                "sha256": "sha256:61457248e7bf83eb6c54746ab031bda36223bcf0b3a0f4d9ffdab3157dc1b162"
+            },
+            "state": "done",
+            "task_id": "QUICK-20261230-202411-bf35"
+        },
+        "verification": {
+            "contract_revision": 1,
+            "implementation_snapshot": "sha256:23d994e86107fbb157ac91c761d39ec5212c129b666fdc5d0b4169bed3d9bf1b",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:QUICK-20261230-202411-bf35:520bd099250ac336",
+            "source": {
+                "path": ".agent-loop/runs/QUICK-20261230-202411-bf35/verification.json",
+                "sha256": "sha256:9e939c7a855a44553c73b8b2b4aebddc5838c051aae594245fdf66b02b0ba7fc"
+            },
+            "source_session_id": "2026-12-30-quick-20261230-202411-bf35-r1-822f8810",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:QUICK-20261230-202411-bf35:520bd099250ac336",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "QUICK-20261230-202411-bf35"
+}
