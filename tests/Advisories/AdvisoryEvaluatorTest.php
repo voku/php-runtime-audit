@@ -1724,6 +1724,315 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertSame('unknown', $assessment['verdict']);
     }
 
+    /**
+     * @param array<string, array<string, string|list<string>>> $pools
+     * @param array<string, array{string, string}> $expected verdict and configuration exposure by pool
+     */
+    #[DataProvider('poolsAndTheirSessionStores')]
+    public function test_cve_115560_a_pool_is_only_judged_by_its_own_session_store(array $pools, array $expected, string $root = '/usr/local/etc'): void
+    {
+        $inventory = $this->withFpmPools($this->collectInventory('cve115560-config'), $pools, $root);
+        if ($root === '/etc/php/8.2/fpm') {
+            $inventory['workers'] = array_map(static fn(array $worker): array => [...$worker, 'executable_path' => '/usr/sbin/php-fpm8.2'], $inventory['workers']);
+        }
+        $template = $this->fpmPoolWorker($inventory, 'www');
+        foreach (array_keys($expected) as $index => $pool) {
+            if ($pool !== 'www') {
+                $inventory['workers'][] = [...$template, 'id' => 'worker-' . (900 + $index) . '-1', 'pid' => 900 + $index, 'fpm_pool_name' => $pool];
+            }
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $facts = array_column($evaluation['facts'], 'value', 'key');
+        $actual = [];
+        foreach (array_keys($expected) as $pool) {
+            $worker = $this->fpmPoolWorker($inventory, $pool);
+            $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $worker['id']);
+            self::assertIsArray($assessment);
+            $exposure = $facts['advisory.CVE-2026-115560.' . $worker['id'] . '.configuration_exposure'];
+            self::assertIsArray($exposure);
+            $actual[$pool] = [$assessment['verdict'], $exposure['state']];
+        }
+        self::assertSame($expected, $actual);
+    }
+
+    /** @return iterable<string, array{array<string, array<string, string|list<string>>>, array<string, array{string, string}>}> */
+    public static function poolsAndTheirSessionStores(): iterable
+    {
+        $marked = ['needs_investigation', 'needs_investigation'];
+        $unknown = ['unknown', 'unknown'];
+        $enabled = ['session.upload_progress.enabled' => 'on'];
+        $php = ['session.serialize_handler' => 'php'];
+        $phpSerialize = ['session.serialize_handler' => 'php_serialize'];
+        $shared = ['session.save_path' => '/srv/shared'];
+        $own = ['session.save_path' => '/srv/own'];
+        $two = ['writer' => $enabled + $php + $shared, 'reader' => $phpSerialize + $shared];
+
+        yield 'without settings of its own, beside two pools that share a store' => [
+            $two,
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'with its own store' => [
+            $two + ['www' => $php + $own],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        // Beside an affected pool, a pool never gets the state that sounds harmless.
+        yield 'with its own store and upload progress disabled' => [
+            $two + ['www' => ['session.upload_progress.enabled' => 'off'] + $php + $own],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'with upload progress disabled and no affected pool beside it' => [
+            ['www' => ['session.upload_progress.enabled' => 'off'] + $php + $own, 'writer' => $enabled + $php + $shared],
+            ['www' => ['unknown', 'not_observed'], 'writer' => $unknown],
+        ];
+        yield 'in the shared store, with two values for the serializer' => [
+            $two + ['www' => ['session.serialize_handler' => ['php', 'php_serialize']] + $shared],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'in the shared store, with two inherited values for the serializer' => [
+            $two + ['www' => $shared, 'global' => ['session.serialize_handler' => ['php', 'php_serialize']]],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'with two values for the store, one of them shared' => [
+            $two + ['www' => $php + ['session.save_path' => ['/srv/own', '/srv/shared']]],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'with two values for the save handler, one of them for the shared store' => [
+            $two + ['www' => $php + $shared + ['session.save_handler' => ['redis', 'files']]],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'with its own store and two values for the serializer' => [
+            $two + ['www' => ['session.serialize_handler' => ['php', 'php_serialize']] + $own],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'in the shared store' => [
+            $two + ['www' => $php + $shared],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'without settings of its own, in the default store of an affected pool' => [
+            ['writer' => $enabled + $phpSerialize + ['session.save_handler' => 'files']],
+            ['www' => $marked],
+        ];
+        yield 'with a setting that leaves it in the default store of an affected pool' => [
+            ['writer' => $enabled + $php, 'www' => $phpSerialize],
+            ['www' => $marked, 'writer' => $marked],
+        ];
+        yield 'without settings of its own, in the store that the global settings share with a pool' => [
+            ['global' => $phpSerialize + $shared, 'writer' => $enabled + $php],
+            ['www' => $marked, 'writer' => $marked],
+        ];
+        yield 'with its own store, while the global settings share one with a pool' => [
+            ['global' => $phpSerialize + $shared, 'writer' => $enabled + $php, 'www' => $own],
+            ['www' => $unknown, 'writer' => $marked],
+        ];
+        // Without a path, PHP keeps the sessions of this install in its temporary folder.
+        $temporary = ['session.save_path' => '/tmp'];
+        $packaged = ['session.save_path' => '/var/lib/php/sessions'];
+        yield 'without settings of its own, beside two pools that share /tmp' => [
+            ['writer' => $enabled + $php + $temporary, 'reader' => $phpSerialize + $temporary],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'in /tmp, beside two pools that share the default store' => [
+            ['writer' => $enabled + $php, 'reader' => $phpSerialize, 'www' => $temporary],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'on Debian with an empty path of its own, beside two pools that share /tmp' => [
+            ['writer' => $enabled + $php + $temporary, 'reader' => $phpSerialize + $temporary, 'www' => ['session.save_path' => '']],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        yield 'on Debian in /tmp, beside two pools with an empty path' => [
+            ['writer' => $enabled + $php + ['session.save_path' => ''], 'reader' => $phpSerialize + ['session.save_path' => ''], 'www' => $temporary],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        yield 'on Debian in /tmp, beside two pools without a path' => [
+            ['writer' => $enabled + $php, 'reader' => $phpSerialize, 'www' => $temporary],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        yield 'on Debian in a folder of its own, beside two pools with an empty path' => [
+            ['writer' => $enabled + $php + ['session.save_path' => ''], 'reader' => $phpSerialize + ['session.save_path' => ''], 'www' => ['session.save_path' => '/srv/own']],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        // Two addresses can name one server: localhost and 127.0.0.1, other options, a name and its IP.
+        $server = ['session.save_handler' => 'redis', 'session.save_path' => 'redacted:tcp:0123456789abcdef'];
+        $otherAddress = ['session.save_handler' => 'Redis', 'session.save_path' => 'redacted:tcp:fedcba9876543210'];
+        yield 'on a session server, beside two pools with another address' => [
+            ['writer' => $enabled + $php + $server, 'reader' => $phpSerialize + $server, 'www' => $otherAddress],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'on a session server, beside two pools with its socket' => [
+            ['writer' => $enabled + $php + ['session.save_path' => '/run/redis.sock'] + $server, 'reader' => $phpSerialize + ['session.save_path' => '/run/redis.sock'] + $server, 'www' => $otherAddress],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'on another kind of session server' => [
+            ['writer' => $enabled + $php + $server, 'reader' => $phpSerialize + $server, 'www' => ['session.save_handler' => 'memcached'] + $otherAddress],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'in a folder, beside two pools on a session server' => [
+            ['writer' => $enabled + $php + $server, 'reader' => $phpSerialize + $server, 'www' => ['session.save_path' => '/srv/own']],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        $folder = ['session.save_path' => 'redacted:opaque:0123456789abcdef'];
+        yield 'in a folder whose name is not shown, beside two pools with another one' => [
+            ['writer' => $enabled + $php + $folder, 'reader' => $phpSerialize + $folder, 'www' => ['session.save_path' => 'redacted:opaque:fedcba9876543210']],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'in a folder of its own, beside two pools that share the default store' => [
+            ['writer' => $enabled + $php, 'reader' => $phpSerialize, 'www' => ['session.save_path' => '/srv/own']],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        yield 'on Debian without settings of its own, beside two pools that share /tmp' => [
+            ['writer' => $enabled + $php + $temporary, 'reader' => $phpSerialize + $temporary],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        yield 'on Debian without settings of its own, beside two pools that share the packaged folder' => [
+            ['writer' => $enabled + $php + $packaged, 'reader' => $phpSerialize + $packaged],
+            ['www' => $marked, 'writer' => $marked, 'reader' => $marked],
+            '/etc/php/8.2/fpm',
+        ];
+        yield 'in the default store of another handler, beside two pools that share /tmp' => [
+            ['writer' => $enabled + $php + $temporary, 'reader' => $phpSerialize + $temporary, 'www' => ['session.save_handler' => 'redis']],
+            ['www' => $unknown, 'writer' => $marked, 'reader' => $marked],
+        ];
+        // PHP-FPM reads [WWW] and [www] as one pool.
+        yield 'spelled differently, in the shared store' => [
+            $two + ['WWW' => $shared],
+            ['www' => $marked],
+        ];
+        yield 'spelled differently, with its own store' => [
+            $two + ['WWW' => $own],
+            ['www' => $unknown],
+        ];
+        yield 'with two spellings, which are not merged here' => [
+            $two + ['WWW' => $own, 'www' => $php + $own],
+            ['www' => $marked],
+        ];
+    }
+
+    public function test_cve_115560_a_pool_whose_section_was_not_read_is_judged_by_its_whole_folder(): void
+    {
+        $disabled = ['global' => ['session.upload_progress.enabled' => 'off', 'session.serialize_handler' => 'php']];
+        $writer = ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php', 'session.save_path' => '/srv/shared'];
+        $reader = ['session.serialize_handler' => 'php_serialize', 'session.save_path' => '/srv/shared'];
+        $inventory = $this->withFpmPools($this->collectInventory('cve115560-config'), $disabled + ['writer' => $writer, 'reader' => $reader]);
+        $worker = $this->fpmPoolWorker($inventory, 'www');
+
+        $otherInstall = [['configuration_root' => '/etc/php/8.3/fpm', 'name' => 'www']];
+        foreach ([['unknown', $inventory['fpm_pools']], ['needs_investigation', []], ['needs_investigation', $otherInstall]] as [$expected, $readPools]) {
+            $inventory['fpm_pools'] = $readPools;
+            [, $evaluation] = $this->evaluateInventory($inventory);
+            $facts = array_column($evaluation['facts'], 'value', 'key');
+            $exposure = $facts['advisory.CVE-2026-115560.' . $worker['id'] . '.configuration_exposure'];
+            self::assertIsArray($exposure);
+            self::assertSame($expected, $exposure['state']);
+        }
+    }
+
+    /**
+     * @param array<string, string> $own
+     * @param array<string, string> $other
+     */
+    #[DataProvider('storesOfAnotherPhpVersion')]
+    public function test_cve_115560_a_pool_is_only_marked_for_another_php_version_when_both_name_one_store(array $own, array $other, string $expected): void
+    {
+        $inventory = $this->withFpmPools($this->collectInventory('cve115560-config'), ['www' => $own]);
+        $elsewhere = $this->withFpmPools($inventory, [
+            'writer' => $other + ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php'],
+            'reader' => $other + ['session.serialize_handler' => 'php_serialize'],
+        ], '/etc/php/7.4/fpm');
+        foreach (['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path'] as $setting) {
+            $inventory['configuration_by_sapi']['fpm'][$setting]['observations'] = [
+                ...$inventory['configuration_by_sapi']['fpm'][$setting]['observations'],
+                ...$elsewhere['configuration_by_sapi']['fpm'][$setting]['observations'],
+            ];
+        }
+        $worker = $this->fpmPoolWorker($inventory, 'www');
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $exposure = array_column($evaluation['facts'], 'value', 'key')['advisory.CVE-2026-115560.' . $worker['id'] . '.configuration_exposure'];
+        self::assertIsArray($exposure);
+        self::assertSame($expected, $exposure['state']);
+    }
+
+    /** @return iterable<string, array{array<string, string>, array<string, string>, string}> */
+    public static function storesOfAnotherPhpVersion(): iterable
+    {
+        $server = static fn(string $digest): array => ['session.save_handler' => 'redis', 'session.save_path' => 'redacted:tcp:' . $digest];
+        yield 'one address' => [$server('0123456789abcdef'), $server('0123456789abcdef'), 'needs_investigation'];
+        yield 'two addresses' => [$server('0123456789abcdef'), $server('fedcba9876543210'), 'unknown'];
+        yield 'one folder' => [['session.save_path' => '/srv/shared'], ['session.save_path' => '/srv/shared/'], 'needs_investigation'];
+        yield 'two folders' => [['session.save_path' => '/srv/own'], ['session.save_path' => '/srv/shared'], 'unknown'];
+        yield '/tmp beside an empty path' => [['session.save_path' => '/tmp'], ['session.save_path' => ''], 'unknown'];
+    }
+
+    public function test_the_fpm_master_is_assessed_before_its_pool_workers(): void
+    {
+        $inventory = $this->withFpmPoolSessionStores($this->collectInventory('cve115560-config'), '/srv/shared', '/srv/shared');
+        $poolWorker = $this->fpmPoolWorker($inventory, 'www');
+        $master = $this->fpmParentWorker($inventory, $poolWorker);
+        $workers = [];
+        for ($pid = 1; $pid <= 14; ++$pid) {
+            // Process ids start again from the lowest free one, so a worker can have a lower one than the master.
+            $workers[] = [...$poolWorker, 'id' => 'worker-' . $pid . '-9', 'pid' => $pid];
+        }
+        $inventory['workers'] = [...$workers, $master];
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        self::assertNotSame([], $evaluation['omitted_subject_ids'] ?? []);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('needs_investigation', $assessment['verdict']);
+    }
+
+    public function test_cve_115560_a_pool_is_not_judged_by_stores_of_other_installs(): void
+    {
+        $inventory = $this->withFpmPools($this->collectInventory('cve115560-config'), [
+            'www' => ['session.serialize_handler' => 'php', 'session.save_path' => '/srv/own'],
+        ]);
+        $writer = ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php', 'session.save_path' => '/srv/shared'];
+        $reader = ['session.serialize_handler' => 'php_serialize', 'session.save_path' => '/srv/shared'];
+        $contexts = [
+            ['fpm', '/opt/other/etc', 'pool:www', $writer],
+            ['fpm', '/opt/other/etc', 'pool:other', $reader],
+            ['apache2', '/usr/local/etc', 'global', $writer],
+        ];
+        foreach ($contexts as [$sapi, $root, $context, $values]) {
+            foreach (['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_path'] as $setting) {
+                if (isset($values[$setting])) {
+                    $inventory['configuration_by_sapi'][$sapi][$setting]['observations'][] = [
+                        'value' => $values[$setting],
+                        'file' => $root . '/php.ini',
+                        'context' => $context,
+                        'configuration_root' => $root,
+                    ];
+                }
+            }
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $this->fpmPoolWorker($inventory, 'www')['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('unknown', $assessment['verdict']);
+    }
+
+    public function test_cve_115560_one_pool_in_the_default_store_does_not_mark_the_fpm_master(): void
+    {
+        $inventory = $this->withFpmPools($this->collectInventory('cve115560-config'), [
+            'writer' => ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php_serialize'],
+        ]);
+        $master = $this->fpmParentWorker($inventory, $this->fpmPoolWorker($inventory, 'www'));
+
+        // Whether a second pool uses the default store is only known for a pool that runs.
+        [, $evaluation] = $this->evaluateInventory($inventory);
+        $assessment = $this->assessmentForSubject($evaluation, 'CVE-2026-115560', $master['id']);
+        self::assertIsArray($assessment);
+        self::assertSame('unknown', $assessment['verdict']);
+    }
+
     public function test_cve_115560_distinct_debian_installs_correlate_only_through_the_shared_default_store(): void
     {
         $inventory = $this->collectInventory('debian-fpm');
@@ -2785,17 +3094,30 @@ final class AdvisoryEvaluatorTest extends TestCase
      */
     private function withFpmPoolSessionStores(array $inventory, string $writerPath, string $readerPath): array
     {
-        $root = '/usr/local/etc';
-        $file = $root . '/php-fpm.d/zz-sessions.conf';
-        $pools = [
+        return $this->withFpmPools($inventory, [
             'writer' => ['session.upload_progress.enabled' => 'on', 'session.serialize_handler' => 'php', 'session.save_path' => $writerPath],
             'reader' => ['session.serialize_handler' => 'php_serialize', 'session.save_path' => $readerPath],
-        ];
+        ]);
+    }
+
+    /**
+     * Replaces the session settings of the inventory. Every pool counts as read; a pool without
+     * settings has no observation, like in the collector.
+     *
+     * @param array<string, array<string, string|list<string>>> $pools settings by pool name, or "global"
+     * @phpstan-param RuntimeInventory $inventory
+     * @phpstan-return RuntimeInventory
+     */
+    private function withFpmPools(array $inventory, array $pools, string $root = '/usr/local/etc'): array
+    {
+        $file = $root . '/php-fpm.d/zz-sessions.conf';
+        $names = array_keys(isset(array_change_key_case($pools)['www']) ? $pools : ['www' => []] + $pools);
+        $inventory['fpm_pools'] = array_map(static fn(string $pool): array => ['configuration_root' => $root, 'name' => $pool], $names);
         foreach (['session.upload_progress.enabled', 'session.serialize_handler', 'session.save_handler', 'session.save_path'] as $setting) {
             $observations = [];
             foreach ($pools as $pool => $values) {
-                if (isset($values[$setting])) {
-                    $observations[] = ['value' => $values[$setting], 'file' => $file, 'context' => 'pool:' . $pool, 'configuration_root' => $root];
+                foreach ((array) ($values[$setting] ?? []) as $value) {
+                    $observations[] = ['value' => $value, 'file' => $file, 'context' => $pool === 'global' ? 'global' : 'pool:' . $pool, 'configuration_root' => $root];
                 }
             }
             $values = array_values(array_unique(array_column($observations, 'value')));

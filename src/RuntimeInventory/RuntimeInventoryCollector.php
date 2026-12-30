@@ -20,6 +20,7 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
  * @phpstan-type RuntimeSource array{source_id: string, kind: string, locator: string, captured_at: string, captured_digest: string|null, current_digest: string|null, freshness: string}
  * @phpstan-type RuntimeFact array{fact_id: string, key: string, value: mixed, source_id: string}
  * @phpstan-type RuntimeConfigObservation array{value: string, file: string, context: string, configuration_root: string|null}
+ * @phpstan-type RuntimeFpmPool array{configuration_root: string, name: string}
  * @phpstan-type RuntimeConfigSetting array{value: string|null, state: string, files: list<string>, observations: list<RuntimeConfigObservation>, evidence_source_ids?: list<string>}
  * @phpstan-type RuntimeConfigSettings array{'session.upload_progress.enabled': RuntimeConfigSetting, 'session.serialize_handler': RuntimeConfigSetting, 'session.save_handler': RuntimeConfigSetting, 'session.save_path': RuntimeConfigSetting, memory_limit: RuntimeConfigSetting, post_max_size: RuntimeConfigSetting, upload_max_filesize: RuntimeConfigSetting, fatal_error_backtraces: RuntimeConfigSetting}
  * @phpstan-type RuntimeSapiConfiguration array{cli: RuntimeConfigSettings, fpm: RuntimeConfigSettings, apache2: RuntimeConfigSettings}
@@ -27,7 +28,7 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
  * @phpstan-type RuntimeConfiguration array{'session.upload_progress.enabled': RuntimeConfigSetting, 'session.serialize_handler': RuntimeConfigSetting, 'session.save_handler': RuntimeConfigSetting, 'session.save_path': RuntimeConfigSetting, memory_limit: RuntimeConfigSetting, post_max_size: RuntimeConfigSetting, upload_max_filesize: RuntimeConfigSetting, fatal_error_backtraces: RuntimeConfigSetting, configured_extensions: list<array{name: string, file: string}>|null}
  * @phpstan-type RuntimeCoverage array{check_id: string, status: 'attempted'|'blocked', evidence_ids: list<string>, gap: string|null}
  * @phpstan-type RuntimeConfigurationCollection array{configuration: RuntimeConfiguration, by_sapi: RuntimeSapiConfiguration}
- * @phpstan-type RuntimeInventory array{schema_version: '1.0', asset_id: string, observed_at: string, distribution: string|null, distribution_version: string|null, distribution_codename: string|null, container: bool|null, runtimes: list<RuntimeCli>, fpm_executables: list<array{id: string, binary_path: string, version: string|null}>, packages: list<RuntimePackage>, package_manager: string|null, package_inventory_state: string, workers: list<RuntimeWorker>, configuration: RuntimeConfiguration, configuration_by_sapi: RuntimeSapiConfiguration, sources: list<RuntimeSource>, facts: list<RuntimeFact>, coverage: list<RuntimeCoverage>}
+ * @phpstan-type RuntimeInventory array{schema_version: '1.0', asset_id: string, observed_at: string, distribution: string|null, distribution_version: string|null, distribution_codename: string|null, container: bool|null, runtimes: list<RuntimeCli>, fpm_executables: list<array{id: string, binary_path: string, version: string|null}>, packages: list<RuntimePackage>, package_manager: string|null, package_inventory_state: string, workers: list<RuntimeWorker>, configuration: RuntimeConfiguration, configuration_by_sapi: RuntimeSapiConfiguration, fpm_pools: list<RuntimeFpmPool>, sources: list<RuntimeSource>, facts: list<RuntimeFact>, coverage: list<RuntimeCoverage>}
  */
 final class RuntimeInventoryCollector
 {
@@ -49,6 +50,10 @@ final class RuntimeInventoryCollector
     private const MAX_CONFIGURED_EXTENSIONS = 512;
     private const MAX_CONFIG_TREE_ENTRIES = 2048;
     private const MAX_FPM_POOL_SECTIONS = 32;
+    /** An ini line that can move the sessions without being read here. */
+    private const UNREAD_SESSION_STORE = '/\A\s*+(?!;)(?:\[\s*(?:PATH|HOST)\s*=|.*session\.save_(?:handler|path))/i';
+    /** A line that gives PHP another temporary folder than /tmp. */
+    private const MOVED_TEMPORARY_FOLDER = '/^\s*+(?!;)(?![^=\n]*=\h*"?\/tmp"?\s*$).*(?:env\[TMPDIR\]|sys_temp_dir)/mi';
     private const MAX_PROCESSES = 4096;
     private const MAX_WORKERS = 16;
     private const MAX_RUNTIME_DIRECTORY_ENTRIES = 2048;
@@ -109,6 +114,14 @@ final class RuntimeInventoryCollector
     private array $fpmConfigurationSymlinkRoots = [];
     /** @var array<string, true> configuration roots with a php-fpm-fcgi.ini, usable or not */
     private array $fpmFileRoots = [];
+    /** @var array<string, string> name of each FPM pool as the host spells it, by its context in the report */
+    private array $fpmPoolContexts = [];
+    /** @var list<RuntimeFpmPool> */
+    private array $fpmPools = [];
+    /** Something that can hold an FPM pool, or a setting that a pool uses, was found but not read. */
+    private bool $fpmPoolsIncomplete = false;
+    /** @var array<string, array<string, true>> contexts with another temporary folder, by configuration root */
+    private array $movedTemporaryFolders = [];
 
     public function __construct(
         private readonly ProcessRunner $processRunner,
@@ -152,6 +165,10 @@ final class RuntimeInventoryCollector
         $this->configurationFilesFound = 0;
         $this->fpmConfigurationSymlinkRoots = [];
         $this->fpmFileRoots = [];
+        $this->fpmPoolContexts = [];
+        $this->fpmPools = [];
+        $this->fpmPoolsIncomplete = false;
+        $this->movedTemporaryFolders = [];
 
         $osRelease = $this->readFile('/etc/os-release', 65_536);
         $osSource = $this->addSource('file', '/etc/os-release', $osRelease);
@@ -181,7 +198,8 @@ final class RuntimeInventoryCollector
         $this->recordRuntimeDiscoveryFacts();
         $coverage = $this->buildCoverage($runtimes, $packageState, $workers, $configuration);
 
-        return [
+        // Everything above compares the text of the host as it is; only the report needs UTF-8.
+        return HostText::printable([
             'schema_version' => '1.0',
             'asset_id' => 'local-host',
             'observed_at' => $this->observedAt,
@@ -197,10 +215,13 @@ final class RuntimeInventoryCollector
             'workers' => $workers,
             'configuration' => $configuration,
             'configuration_by_sapi' => $configurationState['by_sapi'],
+            // Empty when a file or a value that can change a pool was found but not read: then no pool
+            // is known well enough to be judged without the others.
+            'fpm_pools' => $this->fpmPoolsIncomplete ? [] : $this->fpmPools,
             'sources' => $this->sources,
             'facts' => $this->facts,
             'coverage' => $coverage,
-        ];
+        ]);
     }
 
     /** @return array<string, string> */
@@ -718,7 +739,7 @@ final class RuntimeInventoryCollector
                 $provenance['evidence_source_ids'][] = $this->addSource('file', $integritySource['locator'], $integritySource['content']);
             }
             $runtimes[$index]['package_provenance'] = $provenance;
-            $source = $this->addSource('other', 'runtime.cli.' . ($index + 1) . ':package-provenance', json_encode($provenance, JSON_THROW_ON_ERROR));
+            $source = $this->addSource('other', 'runtime.cli.' . ($index + 1) . ':package-provenance', json_encode(HostText::printable($provenance), JSON_THROW_ON_ERROR));
             $this->addFact('runtime.cli.' . ($index + 1) . '.package_provenance', $provenance, $source);
         }
 
@@ -1115,7 +1136,7 @@ final class RuntimeInventoryCollector
                 $this->addFact($prefix . '.apache_namespace_verified', $namespaceEvidence['verified'], $namespaceSource);
             }
             $this->addFact($prefix . '.start_ticks_since_boot', $startTicks, $source);
-            $provenanceSource = $this->addSource('other', $base . ':package-provenance', json_encode($provenance, JSON_THROW_ON_ERROR));
+            $provenanceSource = $this->addSource('other', $base . ':package-provenance', json_encode(HostText::printable($provenance), JSON_THROW_ON_ERROR));
             $this->addFact($prefix . '.package_provenance', $provenance, $provenanceSource);
         }
         $stateSource = $this->addSource('other', '/proc:worker-discovery', (string) count($workers));
@@ -1342,7 +1363,7 @@ final class RuntimeInventoryCollector
             $source = $this->addSource(
                 'other',
                 'configuration:fpm-entrypoint-symlinks',
-                json_encode($fpmSymlinkRoots, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+                json_encode(HostText::printable($fpmSymlinkRoots), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
             );
             $this->addFact('configuration.fpm_entrypoint_symlink_roots', $fpmSymlinkRoots, $source);
         }
@@ -1355,7 +1376,7 @@ final class RuntimeInventoryCollector
         foreach ($files as $file) {
             $contents = $this->readFile($file, self::MAX_CONFIG_FILE_BYTES);
             if ($contents === null) {
-                $this->configurationDiscoveryIncomplete = true;
+                $this->recordUnreadConfiguration($file);
                 continue;
             }
             ++$readableFiles;
@@ -1368,18 +1389,35 @@ final class RuntimeInventoryCollector
             if ($sapis === []) {
                 continue;
             }
+            $isPoolFile = $sapis === ['fpm'] && str_ends_with($file, '.conf');
+            $isFpmFile = in_array('fpm', $sapis, true);
+            $poolsIncomplete = $this->fpmPoolsIncomplete;
+            if ($isFpmFile
+                && (!$this->isLoadedFromItsFolder($file) || ($isPoolFile && !$this->isUnderstoodFpmFile($file, $contents)))) {
+                $this->fpmPoolsIncomplete = true;
+            }
             $source = $this->addSource('file', $file, $contents);
-            $configurationRoot = in_array('fpm', $sapis, true) || in_array('apache2', $sapis, true)
+            $configurationRoot = $isFpmFile || in_array('apache2', $sapis, true)
                 ? $this->configurationRoot($file)
                 : null;
-            $settingsByContext = $sapis === ['fpm'] && str_ends_with($file, '.conf')
-                ? $this->parseSafeFpmPools($contents)
-                : [['context' => 'global', 'settings' => $this->parseSafeIni($contents)]];
+            if ($isPoolFile) {
+                $settingsByContext = $this->parseSafeFpmPools($contents, $this->configurationRoot($file));
+            } else {
+                $settings = $this->parseSafeIni($contents);
+                $settingsByContext = [['context' => 'global', 'settings' => $settings, 'as_written' => $settings]];
+            }
+            if (!$isFpmFile) {
+                // PHP-FPM does not load this file, so it says nothing about a pool.
+                $this->fpmPoolsIncomplete = $poolsIncomplete;
+            } elseif (!$isPoolFile && preg_match(self::MOVED_TEMPORARY_FOLDER, $contents) === 1) {
+                $this->movedTemporaryFolders[(string) $configurationRoot]['global'] = true;
+            }
             foreach ($settingsByContext as $contextSettings) {
                 $settings = $contextSettings['settings'];
                 foreach ($settings as $name => $value) {
                     $entry = [
                         'value' => $value,
+                        'as_written' => $contextSettings['as_written'][$name] ?? $value,
                         'file' => $file,
                         'context' => $contextSettings['context'],
                         'configuration_root' => $configurationRoot,
@@ -1397,11 +1435,28 @@ final class RuntimeInventoryCollector
                     continue;
                 }
                 if (count($extensions) >= self::MAX_CONFIGURED_EXTENSIONS) {
-                    $this->configurationDiscoveryIncomplete = true;
+                    $this->recordUnreadConfiguration();
                     break 2;
                 }
                 $extensionKeys[$extensionKey] = true;
                 $extensions[] = ['name' => $extension, 'file' => $file];
+            }
+        }
+
+        if ($this->isDefaultSessionStoreMoved($sapiValues['fpm']['session.save_path'] ?? [])) {
+            $this->fpmPoolsIncomplete = true;
+        }
+        if ($this->fpmPoolsIncomplete) {
+            // The pools are judged together, so $pool must not split them either.
+            foreach ($values as $name => $entries) {
+                foreach ($entries as $index => $entry) {
+                    $values[$name][$index] = [...$entry, 'value' => $entry['as_written']];
+                }
+            }
+            foreach ($sapiValues['fpm'] as $name => $entries) {
+                foreach ($entries as $index => $entry) {
+                    $sapiValues['fpm'][$name][$index] = [...$entry, 'value' => $entry['as_written']];
+                }
             }
         }
 
@@ -1430,7 +1485,7 @@ final class RuntimeInventoryCollector
                 'observations' => $observations,
                 'evidence_source_ids' => array_values(array_unique(array_column($entries, 'source_id'))),
             ];
-            $evidence = json_encode($result[$name], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+            $evidence = json_encode(HostText::printable($result[$name]), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
             $sourceId = $this->addSource('other', 'configuration:' . $name, $evidence);
             $this->addFact('configuration.' . $name, $result[$name], $sourceId);
         }
@@ -1464,7 +1519,7 @@ final class RuntimeInventoryCollector
                     'observations' => $observations,
                     'evidence_source_ids' => array_values(array_unique(array_column($entries, 'source_id'))),
                 ];
-                $evidence = json_encode($bySapi[$sapi][$name], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+                $evidence = json_encode(HostText::printable($bySapi[$sapi][$name]), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
                 $sourceId = $this->addSource('other', 'configuration:' . $sapi . ':' . $name, $evidence);
                 $this->addFact(
                     'configuration.' . $sapi . '.' . $name,
@@ -1476,7 +1531,7 @@ final class RuntimeInventoryCollector
         $extensions = $readableFiles === 0 || $this->configurationDiscoveryIncomplete
             ? null
             : array_values(array_unique($extensions, SORT_REGULAR));
-        $extensionEvidence = json_encode($extensions, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $extensionEvidence = json_encode(HostText::printable($extensions), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $extensionSource = $this->addSource('other', 'configuration:configured-extensions', $extensionEvidence);
         $this->addFact('configuration.configured_extensions', $extensions, $extensionSource);
 
@@ -1576,7 +1631,7 @@ final class RuntimeInventoryCollector
         foreach ($this->sapiConfigurationFilesBeside($file) as $sapi => $sapiFile) {
             $sapis = array_values(array_diff($sapis, [$sapi]));
             if (!in_array($sapiFile, $files, true)) {
-                $this->configurationDiscoveryIncomplete = true;
+                $this->recordUnreadConfiguration($sapiFile);
             }
         }
 
@@ -1657,7 +1712,7 @@ final class RuntimeInventoryCollector
         foreach (array_values(array_unique($configurationRoots)) as $base) {
             $basePath = $this->path($base);
             if (is_link($basePath)) {
-                $this->configurationDiscoveryIncomplete = true;
+                $this->recordUnreadConfiguration();
                 continue;
             }
             if (!is_dir($basePath)) {
@@ -1668,12 +1723,12 @@ final class RuntimeInventoryCollector
             while ($pendingDirectories !== [] && count($candidates) < self::MAX_CONFIG_FILES) {
                 $directory = array_pop($pendingDirectories);
                 if (is_link($directory)) {
-                    $this->configurationDiscoveryIncomplete = true;
+                    $this->recordUnreadConfiguration();
                     continue;
                 }
                 $realDirectory = realpath($directory);
                 if ($realDirectory === false || !$this->withinRoot($realDirectory) || !is_dir($realDirectory)) {
-                    $this->configurationDiscoveryIncomplete = true;
+                    $this->recordUnreadConfiguration();
                     continue;
                 }
                 try {
@@ -1683,7 +1738,7 @@ final class RuntimeInventoryCollector
                             continue;
                         }
                         if (++$visitedEntries > self::MAX_CONFIG_TREE_ENTRIES) {
-                            $this->configurationDiscoveryIncomplete = true;
+                            $this->recordUnreadConfiguration();
                             break 2;
                         }
                         $path = $fileInfo->getPathname();
@@ -1697,7 +1752,7 @@ final class RuntimeInventoryCollector
                                 || $this->isMainConfigurationFile($this->pathInRoot($path))
                                 || $entry === 'php-fpm.conf'
                                 || $this->isConfigurationFragment($path, $entry)) {
-                                $this->configurationDiscoveryIncomplete = true;
+                                $this->recordUnreadConfiguration($this->pathInRoot($path));
                             }
                             continue;
                         }
@@ -1709,23 +1764,26 @@ final class RuntimeInventoryCollector
                             continue;
                         }
                         $entry = $fileInfo->getFilename();
+                        if ($entry === 'php-fpm.conf') {
+                            $this->recordUnreadFpmMainFile($this->pathInRoot($path));
+                        }
                         $isConfig = $this->isMainConfigurationFile($this->pathInRoot($path)) || $this->isConfigurationFragment($path, $entry);
                         if ($fileInfo->getSize() > self::MAX_CONFIG_FILE_BYTES) {
                             if ($isConfig) {
-                                $this->configurationDiscoveryIncomplete = true;
+                                $this->recordUnreadConfiguration($this->pathInRoot($path));
                             }
                             continue;
                         }
                         if ($isConfig) {
                             $candidates[] = $this->pathInRoot($path);
                             if (count($candidates) >= self::MAX_CONFIG_FILES) {
-                                $this->configurationDiscoveryIncomplete = true;
+                                $this->recordUnreadConfiguration();
                                 break 2;
                             }
                         }
                     }
                 } catch (\Throwable) {
-                    $this->configurationDiscoveryIncomplete = true;
+                    $this->recordUnreadConfiguration();
                 }
             }
         }
@@ -1746,7 +1804,7 @@ final class RuntimeInventoryCollector
         $candidates = array_values(array_unique($candidates));
         sort($candidates, SORT_STRING);
         if (count($candidates) > self::MAX_CONFIG_FILES) {
-            $this->configurationDiscoveryIncomplete = true;
+            $this->recordUnreadConfiguration();
             $candidates = array_slice($candidates, 0, self::MAX_CONFIG_FILES);
         }
 
@@ -1757,7 +1815,7 @@ final class RuntimeInventoryCollector
                 if (basename($candidate) === 'php-fpm.conf') {
                     $this->recordSymlinkedFpmEntrypoint($path);
                 }
-                $this->configurationDiscoveryIncomplete = true;
+                $this->recordUnreadConfiguration($candidate);
                 continue;
             }
             if ($this->isFile($candidate)) {
@@ -1766,6 +1824,165 @@ final class RuntimeInventoryCollector
         }
 
         return $files;
+    }
+
+    private function recordUnreadConfiguration(?string $file = null): void
+    {
+        $this->configurationDiscoveryIncomplete = true;
+        if ($file === null
+            || (in_array('fpm', $this->configurationSapisForFile($file), true) && !$this->isLinkedIniWithoutSessionStore($file))) {
+            $this->fpmPoolsIncomplete = true;
+        }
+    }
+
+    /** The settings of this main file are not read here. Normally it has no pool of its own. */
+    private function recordUnreadFpmMainFile(string $file): void
+    {
+        $contents = $this->readFile($file, self::MAX_CONFIG_FILE_BYTES);
+        if ($contents === null
+            || preg_match('/^\s*+\[(?!\s*global\s*\])/mi', $contents) === 1
+            || !$this->isUnderstoodFpmFile($file, $contents)) {
+            $this->fpmPoolsIncomplete = true;
+        }
+    }
+
+    /** PHP and PHP-FPM read the files of these folders, but not those of a folder below. */
+    private function isLoadedFromItsFolder(string $file): bool
+    {
+        return !$this->isConfigurationFragment($file, basename($file))
+            || in_array(basename(dirname($file)), str_ends_with($file, '.conf') ? ['pool.d', 'php-fpm.d'] : ['conf.d', 'php.d'], true);
+    }
+
+    /**
+     * Whether each line of an FPM file is either read here or cannot move the sessions of a pool.
+     * PHP-FPM accepts only its own directives. Of these, an included file or another root can do it,
+     * and so can a setting outside of a pool or one that is set twice.
+     */
+    private function isUnderstoodFpmFile(string $file, string $contents): bool
+    {
+        $folder = dirname($file);
+        $included = array_map(
+            static fn(string $name): string => $folder . '/' . $name . '/*.conf',
+            in_array($folder, ['/etc', '/usr/local/etc'], true) ? ['php-fpm.d'] : ['php-fpm.d', 'pool.d'],
+        );
+        $section = 'global';
+        $isFolderLoaded = basename($file) !== 'php-fpm.conf';
+        $seen = [];
+        foreach (preg_split('/\r?\n/', $contents) ?: [] as $line) {
+            if (preg_match('/\A\s*+(?:;.*)?\z/', $line) === 1) {
+                continue;
+            }
+            if (preg_match('/\A\s*\[([^\]]*)\]/', $line, $matches) === 1) {
+                $section = strtolower(trim($matches[1]));
+                continue;
+            }
+            if (preg_match('/\A\s*([a-z][a-z0-9_.]*(?:\[[a-z0-9_.-]+\])?)\s*=\s*(.*?)\s*\z/i', $line, $matches) !== 1) {
+                return false;
+            }
+            $directive = strtolower($matches[1]);
+            if ($directive === 'include') {
+                $target = trim((string) self::iniValueWithoutComment($matches[2]), '"\'');
+                // A relative path starts at the folder in which PHP was installed.
+                $isNormal = basename($file) === 'php-fpm.conf' && array_filter(
+                    $included,
+                    static fn(string $path): bool => $path === $target || (str_contains($target, '/') && str_ends_with($path, '/' . $target)),
+                ) !== [];
+                if (!$isNormal) {
+                    return false;
+                }
+                $isFolderLoaded = true;
+            } elseif ($directive === 'chroot' && $matches[2] !== '') {
+                return false;
+            } elseif (preg_match('/\Aphp_.*\[session\.save_(?:handler|path)\]\z/', $directive) === 1) {
+                if ($section === 'global' || isset($seen[$section][$directive])) {
+                    return false;
+                }
+                $seen[$section][$directive] = true;
+            }
+        }
+
+        // The pool files that were read beside a main file count only when it includes them.
+        return $isFolderLoaded || array_filter(
+            $included,
+            fn(string $path): bool => preg_grep('/\.conf\z/', @scandir($this->path(dirname($path))) ?: []) !== [],
+        ) === [];
+    }
+
+    /**
+     * Without a path, PHP keeps the sessions in its temporary folder, or in the packaged folder of
+     * Debian. Whether a pool does that, and a setting or a link can lead to another place.
+     *
+     * @param list<array{value: string, context: string, configuration_root: ?string}> $paths
+     */
+    private function isDefaultSessionStoreMoved(array $paths): bool
+    {
+        $isLinked = false;
+        foreach (['/tmp', '/var/lib/php/sessions'] as $folder) {
+            $isLinked = $isLinked || $this->isLinkedFolder($folder);
+        }
+        $values = [];
+        foreach ($paths as $path) {
+            $values[(string) $path['configuration_root']][$path['context']][] = $path['value'];
+        }
+        foreach ($this->fpmPools as ['configuration_root' => $root, 'name' => $name]) {
+            $context = $this->fpmPoolContext($name);
+            $isMoved = $isLinked
+                || isset($this->movedTemporaryFolders[$root]['global'])
+                || isset($this->movedTemporaryFolders[$root][$context]);
+            if ($isMoved && in_array('', $values[$root][$context] ?? $values[$root]['global'] ?? [''], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isLinkedFolder(string $folder): bool
+    {
+        for (; strlen($folder) > 1; $folder = dirname($folder)) {
+            if (is_link($this->path($folder))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a value of session.save_handler or session.save_path names the store in the same way
+     * wherever it is used: no variable, no constant and no link.
+     */
+    private function isPlainSessionStore(string $name, string $value): bool
+    {
+        if ($name === 'session.save_handler') {
+            return preg_match('/\A[a-z0-9_]{1,128}\z/i', $value) === 1;
+        }
+        if ($value === '') {
+            return true;
+        }
+        if (strlen($value) > 120 || preg_match('/["\'$\\\\\x00-\x1F\x7F]/', $value) === 1) {
+            return false;
+        }
+        if (preg_match('~\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?((?:/(?!\.{1,2}(?:/|\z))[^/]+)+)/?\z~', $value, $matches) !== 1) {
+            // The address of a server, such as tcp://127.0.0.1:6379 or 127.0.0.1:11211.
+            return preg_match('~\A[^/]*:~', $value) === 1;
+        }
+
+        return !$this->isLinkedFolder($matches[1]);
+    }
+
+    /** Debian links one ini file for each extension. Such a file says nothing about a pool. */
+    private function isLinkedIniWithoutSessionStore(string $file): bool
+    {
+        $target = @readlink($this->path($file));
+        if (!str_ends_with($file, '.ini') || $target === false) {
+            return false;
+        }
+        $contents = $this->readFile(str_starts_with($target, '/') ? $target : dirname($file) . '/' . $target, self::MAX_CONFIG_FILE_BYTES);
+
+        return $contents !== null
+            && preg_match(self::MOVED_TEMPORARY_FOLDER, $contents) !== 1
+            && array_intersect_key($this->parseSafeIni($contents), ['session.save_handler' => true, 'session.save_path' => true]) === [];
     }
 
     private function recordSymlinkedFpmEntrypoint(string $path): void
@@ -1784,39 +2001,57 @@ final class RuntimeInventoryCollector
             );
     }
 
-    /** @return list<array{context: string, settings: array<string, string>}> */
-    private function parseSafeFpmPools(string $contents): array
+    /** @return list<array{context: string, settings: array<string, string>, as_written: array<string, string>}> */
+    private function parseSafeFpmPools(string $contents, string $configurationRoot): array
     {
         // Section identity must survive key normalization: each pool has its own values.
         // Keep directive namespaces separate because their precedence is not evaluated.
         $pools = [];
         $section = 'unscoped';
+        $pool = null;
         foreach (preg_split('/\r?\n/', $contents) ?: [] as $lineNumber => $line) {
             if (str_starts_with(ltrim($line), '[')) {
                 if (preg_match('/\A\s*\[([^\]\x00-\x1F\x7F]{1,128})\]\s*(?:[;#].*)?\z/', $line, $matches) === 1
                     && trim($matches[1]) !== '') {
-                    $section = 'pool:' . trim($matches[1]);
+                    $pool = trim($matches[1]);
+                    $section = $this->fpmPoolContext($pool);
+                    if (strcasecmp($pool, 'global') !== 0) {
+                        $this->fpmPools[] = ['configuration_root' => $configurationRoot, 'name' => $pool];
+                    }
+                    if (preg_match('/["\']|\$\{/', $pool) === 1) {
+                        // PHP-FPM resolves quotes and variables: the pool has another name than here.
+                        $this->fpmPoolsIncomplete = true;
+                    }
                 } else {
                     // Malformed headers must not merge later settings into a known pool.
-                    $this->configurationDiscoveryIncomplete = true;
+                    $pool = null;
+                    $this->recordUnreadConfiguration();
                     $section = 'unknown:' . $lineNumber;
                 }
                 if (!isset($pools[$section])) {
                     if (count($pools) >= self::MAX_FPM_POOL_SECTIONS) {
-                        $this->configurationDiscoveryIncomplete = true;
+                        $this->recordUnreadConfiguration();
                         break;
                     }
                     $pools[$section] = [];
                 }
                 continue;
             }
-            $settings = $this->parseSafeIni($line);
+            if (preg_match(self::MOVED_TEMPORARY_FOLDER, $line) === 1) {
+                $this->movedTemporaryFolders[$configurationRoot][$section === 'unscoped' ? 'global' : $section] = true;
+            }
+            // PHP-FPM puts the name of the pool in place of $pool.
+            $namedLine = $pool === null ? $line : str_replace('$pool', $pool, $line);
+            $poolsIncomplete = $this->fpmPoolsIncomplete;
+            $asWritten = $this->parseSafeIni($line);
+            $this->fpmPoolsIncomplete = $poolsIncomplete;
+            $settings = $this->parseSafeIni($namedLine);
             if ($settings === []) {
                 continue;
             }
             if (!isset($pools[$section])) {
                 if (count($pools) >= self::MAX_FPM_POOL_SECTIONS) {
-                    $this->configurationDiscoveryIncomplete = true;
+                    $this->recordUnreadConfiguration();
                     break;
                 }
                 $pools[$section] = [];
@@ -1825,20 +2060,33 @@ final class RuntimeInventoryCollector
                 ? strtolower($matches[1])
                 : 'ini';
             foreach ($settings as $name => $value) {
-                $pools[$section][$kind][$name] = $value;
+                $pools[$section][$kind]['settings'][$name] = $value;
+                $pools[$section][$kind]['as_written'][$name] = $asWritten[$name] ?? $value;
             }
         }
         $contexts = [];
-        foreach ($pools as $pool => $kinds) {
+        foreach ($pools as $section => $kinds) {
             foreach ($kinds as $settings) {
                 $contexts[] = [
-                    'context' => $pool === 'unscoped' ? 'global' : $pool,
-                    'settings' => $settings,
+                    'context' => $section === 'unscoped' ? 'global' : $section,
+                    ...$settings,
                 ];
             }
         }
 
         return $contexts;
+    }
+
+    /** The context of a pool in the report. Two names that look the same there stay two pools. */
+    private function fpmPoolContext(string $name): string
+    {
+        $shown = 'pool:' . HostText::printable($name);
+        $context = $shown;
+        for ($number = 2; ($this->fpmPoolContexts[$context] ??= $name) !== $name; ++$number) {
+            $context = $shown . ' (' . $number . ')';
+        }
+
+        return $context;
     }
 
     private function configurationRoot(string $file): string
@@ -1875,18 +2123,26 @@ final class RuntimeInventoryCollector
                 $name = strtolower($matches[1]);
                 $rawValue = $matches[2];
             }
-            if ($name === null) {
+            if ($name === null || !isset($wanted[$name])) {
+                if (preg_match(self::UNREAD_SESSION_STORE, $line) === 1) {
+                    $this->fpmPoolsIncomplete = true;
+                }
                 continue;
             }
-            if (!isset($wanted[$name])) {
-                continue;
-            }
+            $isStore = $name === 'session.save_handler' || $name === 'session.save_path';
             $value = self::iniValueWithoutComment($rawValue);
+            // PHP does not see # as the start of a comment.
+            if ($isStore && ($value === null || str_contains($rawValue, '#'))) {
+                $this->fpmPoolsIncomplete = true;
+            }
             if ($value === null) {
                 continue;
             }
             if (strlen($value) >= 2 && (($value[0] === '"' && str_ends_with($value, '"')) || ($value[0] === "'" && str_ends_with($value, "'")))) {
                 $value = substr($value, 1, -1);
+            }
+            if ($isStore && !$this->isPlainSessionStore($name, $value)) {
+                $this->fpmPoolsIncomplete = true;
             }
             if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
                 continue;
@@ -1945,6 +2201,10 @@ final class RuntimeInventoryCollector
     {
         if ($value === '' || preg_match('#\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?/[A-Za-z0-9._/~+-]{0,120}\z#', $value) === 1) {
             return $value;
+        }
+        if (preg_match('#\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?(/.*?)/*\z#', $value, $matches) === 1) {
+            // A folder has one digest for each of its spellings.
+            $value = $matches[1];
         }
         $scheme = preg_match('#\A([A-Za-z][A-Za-z0-9+.-]{0,15})://#', $value, $matches) === 1
             ? strtolower($matches[1])
@@ -2464,7 +2724,7 @@ final class RuntimeInventoryCollector
         $this->sources[] = [
             'source_id' => $sourceId,
             'kind' => $kind,
-            'locator' => substr($locator, 0, 256),
+            'locator' => HostText::cut(HostText::printable($locator), 256),
             'captured_at' => $this->observedAt,
             'captured_digest' => $digest,
             'current_digest' => $digest,

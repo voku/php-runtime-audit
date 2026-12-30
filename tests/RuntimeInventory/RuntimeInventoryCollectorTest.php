@@ -1161,6 +1161,300 @@ final class RuntimeInventoryCollectorTest extends TestCase
         }
     }
 
+    /**
+     * @param \Closure(string): void $change
+     * @param list<string> $expected
+     */
+    #[DataProvider('fpmPoolFiles')]
+    public function test_fpm_pools_count_as_read_only_when_every_pool_file_was_read(\Closure $change, array $expected): void
+    {
+        $root = sys_get_temp_dir() . '/pra-fpm-pools-' . bin2hex(random_bytes(6));
+        mkdir($root . '/etc/php/8.3/fpm/pool.d', 0777, true);
+        mkdir($root . '/etc/php/8.3/fpm/conf.d', 0777, true);
+        file_put_contents($root . '/commands.json', '{"commands":{}}');
+        mkdir($root . '/etc/php/8.3/cli/conf.d', 0777, true);
+        mkdir($root . '/etc/php/8.3/mods-available');
+        file_put_contents($root . '/etc/php/8.3/fpm/pool.d/a.conf', "[www]\nuser = www-data\n[Api]\nphp_value[memory_limit] = 1M\n");
+        // Debian links every ini file of an extension; that says nothing about the pools.
+        file_put_contents($root . '/etc/php/8.3/mods-available/opcache.ini', "zend_extension=opcache.so\n");
+        file_put_contents($root . '/etc/php/8.3/mods-available/sessions.ini', "session.save_path = /srv/shared\n");
+        symlink('/etc/php/8.3/mods-available/opcache.ini', $root . '/etc/php/8.3/fpm/conf.d/10-opcache.ini');
+        symlink('../../mods-available/opcache.ini', $root . '/etc/php/8.3/fpm/conf.d/11-relative.ini');
+
+        try {
+            $change($root);
+            $collector = new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-10-27T00:00:00Z', '/usr/bin');
+            $pools = array_map(static fn(string $name): array => ['configuration_root' => '/etc/php/8.3/fpm', 'name' => $name], $expected);
+
+            self::assertSame($pools, $collector->collect()['fpm_pools']);
+            self::assertSame($pools, $collector->collect()['fpm_pools'], 'A second run starts again.');
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    /** @return iterable<string, array{\Closure(string): void, list<string>}> */
+    public static function fpmPoolFiles(): iterable
+    {
+        $folder = '/etc/php/8.3/fpm/pool.d';
+        $file = static fn(string $contents): \Closure => static function (string $root) use ($folder, $contents): void {
+            file_put_contents($root . $folder . '/b.conf', $contents);
+        };
+
+        yield 'pools with and without settings' => [static function (): void {}, ['www', 'Api']];
+        yield 'a second file' => [$file("[jobs]\n[www]\n"), ['www', 'Api', 'jobs', 'www']];
+        yield 'a linked ini file with a session setting for the command line' => [static function (string $root): void {
+            symlink('/etc/php/8.3/mods-available/sessions.ini', $root . '/etc/php/8.3/cli/conf.d/99-sessions.ini');
+        }, ['www', 'Api']];
+        yield 'a linked ini file with a session setting' => [static function (string $root): void {
+            symlink('/etc/php/8.3/mods-available/sessions.ini', $root . '/etc/php/8.3/fpm/conf.d/99-sessions.ini');
+        }, []];
+        yield 'a linked ini file with a value that cannot be read' => [static function (string $root): void {
+            file_put_contents($root . '/etc/php/8.3/mods-available/broken.ini', "session.save_path = \"/srv/shared\n");
+            symlink('/etc/php/8.3/mods-available/broken.ini', $root . '/etc/php/8.3/fpm/conf.d/99-broken.ini');
+        }, []];
+        yield 'a linked ini file without a target' => [static function (string $root): void {
+            symlink('/etc/php/8.3/mods-available/missing.ini', $root . '/etc/php/8.3/fpm/conf.d/99-missing.ini');
+        }, []];
+        $mainFile = static fn(string $contents, string $path = '/etc/php/8.3/fpm'): \Closure => static function (string $root) use ($contents, $path): void {
+            is_dir($root . $path) || mkdir($root . $path, 0777, true);
+            file_put_contents($root . $path . '/php-fpm.conf', $contents);
+        };
+        yield 'the main file of Debian' => [$mainFile(";[www]\n;include=/srv/*.conf\n[global]\npid = /run/php.pid\ninclude=/etc/php/8.3/fpm/pool.d/*.conf\n"), ['www', 'Api']];
+        yield 'the main file of the container images' => [$mainFile("[global]\ninclude=etc/php-fpm.d/*.conf ; pools\n", '/usr/local/etc'), ['www', 'Api']];
+        yield 'a main file with a pool' => [$mainFile("[global]\ninclude=/etc/php/8.3/fpm/pool.d/*.conf\n[www]\nphp_value[session.save_path] = /srv/shared\n"), []];
+        yield 'a main file with another include' => [$mainFile("include=/etc/php/8.3/fpm/pool.d/*.conf\ninclude=/srv/pools/*.conf\n"), []];
+        yield 'a main file in /etc with another include' => [$mainFile("include=/srv/pools/*.conf\n", '/etc'), []];
+        yield 'a main file in /etc' => [$mainFile("[global]\ninclude = \"/etc/php-fpm.d/*.conf\"\n", '/etc'), ['www', 'Api']];
+        yield 'a main file with a folder that is not read' => [$mainFile("include=/etc/php/8.3/fpm/fpm.d/*.conf\n"), []];
+        yield 'a main file with the same folder of another install' => [$mainFile("include=/opt/etc/php-fpm.d/*.conf\n", '/etc'), []];
+        yield 'a main file with a folder that is only read for other systems' => [$mainFile("include=/etc/pool.d/*.conf\n", '/etc'), []];
+        yield 'a main file with another folder whose name ends the same' => [$mainFile("include=fpm.d/*.conf\n"), []];
+        yield 'a main file with the folder of another version' => [$mainFile("include=/etc/php/8.2/fpm/pool.d/*.conf\n"), []];
+        yield 'a main file with files that are not in the folder' => [$mainFile("include=*.conf\n"), []];
+        yield 'a main file with one file of the folder' => [$mainFile("include=/etc/php/8.3/fpm/pool.d/a.conf\n"), []];
+        yield 'a main file that does not include the folder' => [$mainFile("[global]\npid = /run/php.pid\n"), []];
+        yield 'a main file that does not include the folder, which has no pool' => [static function (string $root) use ($mainFile): void {
+            mkdir($root . '/usr/local/etc/php-fpm.d', 0777, true);
+            file_put_contents($root . '/usr/local/etc/php-fpm.d/www.conf.default', "[www]\n");
+            $mainFile("[global]\npid = /run/php.pid\n", '/usr/local/etc')($root);
+        }, ['www', 'Api']];
+        yield 'a main file above the size limit' => [$mainFile(str_repeat(";\n", 140_000)), []];
+        yield 'a linked main file' => [static function (string $root): void {
+            symlink('/srv/php-fpm.conf', $root . '/etc/php/8.3/fpm/php-fpm.conf');
+        }, []];
+        yield 'an ini file above the size limit' => [static function (string $root): void {
+            file_put_contents($root . '/etc/php/8.3/fpm/conf.d/99-large.ini', str_repeat(";\n", 140_000));
+        }, []];
+        yield 'a linked pool file' => [static function (string $root) use ($folder): void {
+            mkdir($root . '/srv');
+            file_put_contents($root . '/srv/jobs.conf', "[jobs]\n");
+            symlink('/srv/jobs.conf', $root . $folder . '/b.conf');
+        }, []];
+        yield 'a linked folder' => [static function (string $root): void {
+            mkdir($root . '/srv');
+            symlink('/etc/php/8.3/fpm/pool.d', $root . '/etc/php-fpm.d');
+        }, []];
+        yield 'a pool file above the size limit' => [$file("[jobs]\n" . str_repeat(";\n", 140_000)), []];
+        yield 'more pools than the limit' => [$file(implode("\n", array_map(static fn(int $number): string => '[p' . $number . ']', range(1, 33)))), []];
+        yield 'a pool name above the size limit' => [$file('[' . str_repeat('a', 129) . "]\n"), []];
+        yield 'a section without an end' => [$file("[jobs\n"), []];
+        // PHP-FPM resolves these names itself; the process title shows the result.
+        yield 'a name from the environment' => [$file("[\${APP_POOL}]\n"), []];
+        yield 'all usual lines of a pool' => [$file("; comment\n\n[jobs] ; name\nuser = www-data\n  pm.max_children=5\nsecurity.limit_extensions = .php .phar\naccess.format = \"%R - %u %t\"\nenv[PATH] = /bin\nphp_admin_value[error_log] = /var/log/php.log\nphp_flag[display_errors] = off\nenv[TMPDIR] = /tmp\nchroot =\n;chroot = /srv\n;env[TMPDIR] = /srv/tmp\n;include=x\n"), ['www', 'Api', 'jobs']];
+        // Each of these lines can give a pool another session store than the settings that are shown.
+        $lines = [
+            'an included file' => 'include = /srv/sessions.conf',
+            'an included folder that only a main file has' => 'include = php-fpm.d/*.conf',
+            'a quoted name of a variable' => 'env["TMPDIR"] = /srv/tmp',
+            'an unknown variable' => 'php_value[session.save_path] = /srv/$other',
+            'a very long path' => 'php_value[session.save_path] = /srv/' . str_repeat('a', 130),
+            'a long path that is not shown' => 'php_value[session.save_path] = /srv/' . str_repeat('a', 116),
+            'a chroot' => 'chroot = /srv',
+            'another temporary folder' => 'env[TMPDIR] = /srv/tmp',
+            'another temporary folder for PHP' => 'php_admin_value[sys_temp_dir] = /srv/tmp',
+            'another temporary folder and an empty path' => "env[TMPDIR] = /srv/tmp\nphp_value[session.save_path] =",
+            'a quoted name of a setting' => 'php_value["session.save_path"] = /srv/shared',
+            'a line that is not a setting' => 'php_value[session.save_path]',
+            'the same setting twice' => "php_value[session.save_path] = /srv/a\nphp_value[session.save_path] = /srv/b",
+            'a repeated slash' => 'php_value[session.save_path] = /srv//shared',
+            'a parent folder' => 'php_value[session.save_path] = "2;/srv/own/../shared"',
+            'a number sign' => 'php_value[session.save_path] = tcp://127.0.0.1:6379?auth=a#b',
+            'a variable in the name of the handler' => 'php_value[session.save_handler] = ${HANDLER}',
+            'a word that PHP reads as empty' => 'php_value[session.save_path] = none',
+            'a value of several strings' => 'php_value[session.save_path] = "/srv/" "shared"',
+        ];
+        foreach ($lines as $name => $line) {
+            yield $name . ' in a pool' => [$file("[jobs]\n" . $line . "\n"), []];
+        }
+        yield 'a setting before the first pool of a file' => [$file("php_value[session.save_path] = /srv/shared\n[jobs]\n"), []];
+        yield 'a setting for all pools' => [$file("[global]\nphp_value[session.save_path] = /srv/shared\n"), []];
+        $ini = static fn(string $contents): \Closure => static function (string $root) use ($contents): void {
+            file_put_contents($root . '/etc/php/8.3/fpm/conf.d/99-local.ini', $contents);
+        };
+        yield 'the usual lines of an ini file' => [$ini("; session.save_path = none\n[Session]\nsession.save_path = \"/srv/shared\"\nsession.gc_maxlifetime = 1440\nerror_reporting = E_ALL & ~E_NOTICE\nsys_temp_dir = \"/tmp\"\n"), ['www', 'Api']];
+        yield 'an ini file with a session server' => [$ini("session.save_handler = redis\nsession.save_path = \"tcp://127.0.0.1:6379?database=1\"\n"), ['www', 'Api']];
+        yield 'an ini file with other values from the environment' => [$ini("post_max_size = \"8M\nupload_max_filesize = 1M # text\nmemory_limit = \${LIMIT}\nsession.serialize_handler = \${NAME}\n"), ['www', 'Api']];
+        yield 'a linked ini file with another setting' => [static function (string $root): void {
+            file_put_contents($root . '/etc/php/8.3/mods-available/limit.ini', "memory_limit = 1G\n");
+            symlink('/etc/php/8.3/mods-available/limit.ini', $root . '/etc/php/8.3/fpm/conf.d/99-limit.ini');
+        }, ['www', 'Api']];
+        yield 'a pool file in a folder below' => [static function (string $root) use ($folder): void {
+            mkdir($root . $folder . '/disabled');
+            file_put_contents($root . $folder . '/disabled/b.conf', "[jobs]\n");
+        }, []];
+        yield 'an ini file in a folder below' => [static function (string $root): void {
+            mkdir($root . '/etc/php/8.3/fpm/conf.d/disabled');
+            file_put_contents($root . '/etc/php/8.3/fpm/conf.d/disabled/b.ini', "session.save_path = /srv/own\n");
+        }, []];
+        yield 'an ini file with settings for one folder' => [$ini("[PATH=/srv/www]\nsession.save_path = /srv/own\n"), []];
+        yield 'an ini file with settings for one host' => [$ini("[HOST=example.com]\nsession.save_path = /srv/own\n"), []];
+        // PHP uses the temporary folder only for a pool without a path.
+        yield 'another temporary folder beside a path' => [$file("[jobs]\nenv[TMP] = /srv/tmp\nenv[TMPDIR] = /srv/tmp\nphp_admin_value[session.save_path] = /srv/tmp\nphp_admin_value[sys_temp_dir] = /srv/tmp\n"), ['www', 'Api', 'jobs']];
+        yield 'another temporary folder before the first pool of a file' => [$file("env[TMPDIR] = /srv/tmp\n[jobs]\n"), []];
+        yield 'another temporary folder and a path for all pools' => [static function (string $root) use ($file): void {
+            $file("[jobs]\nenv[TMPDIR] = /srv/tmp\n")($root);
+            file_put_contents($root . '/etc/php/8.3/fpm/conf.d/99-local.ini', "session.save_path = /srv/shared\nsys_temp_dir = /srv/tmp\n");
+        }, ['www', 'Api', 'jobs']];
+        yield 'another temporary folder in a linked ini file' => [static function (string $root): void {
+            file_put_contents($root . '/etc/php/8.3/mods-available/local.ini', "sys_temp_dir = /srv/tmp\n");
+            symlink('/etc/php/8.3/mods-available/local.ini', $root . '/etc/php/8.3/fpm/conf.d/99-local.ini');
+        }, []];
+        $linked = static fn(string $path, string $settings = ''): \Closure => static function (string $root) use ($file, $path, $settings): void {
+            mkdir($root . '/data');
+            is_dir(dirname($root . $path)) || mkdir(dirname($root . $path), 0777, true);
+            symlink('/data', $root . $path);
+            $settings === '' || $file($settings)($root);
+        };
+        yield 'a linked temporary folder' => [$linked('/tmp'), []];
+        yield 'a linked default folder of Debian' => [$linked('/var/lib/php/sessions'), []];
+        yield 'a linked temporary folder beside paths for all pools' => [
+            static function (string $root) use ($linked): void {
+                $linked('/tmp')($root);
+                file_put_contents($root . '/etc/php/8.3/fpm/conf.d/99-local.ini', "session.save_path = /srv/shared\n");
+            },
+            ['www', 'Api'],
+        ];
+        yield 'an ini file with another temporary folder' => [$ini("sys_temp_dir = /srv/tmp\n"), []];
+        yield 'an ini file with a setting that is not read' => [$ini("\"session.save_path\" = /srv/own\n"), []];
+        yield 'an ini file of the command line' => [static function (string $root): void {
+            file_put_contents($root . '/etc/php/8.3/cli/conf.d/99-local.ini', "session.save_path = \${STORE}\nsys_temp_dir = /srv/tmp\n");
+        }, ['www', 'Api']];
+        yield 'a session folder' => [static function (string $root) use ($file): void {
+            mkdir($root . '/srv/shared', 0777, true);
+            $file("[jobs]\nphp_value[session.save_path] = \"2;0600;/srv/shared/\"\n")($root);
+        }, ['www', 'Api', 'jobs']];
+        yield 'a linked session folder' => [static function (string $root) use ($file): void {
+            mkdir($root . '/srv/shared', 0777, true);
+            symlink('shared', $root . '/srv/link');
+            $file("[jobs]\nphp_value[session.save_path] = /srv/link\n")($root);
+        }, []];
+        yield 'a session folder below a linked folder' => [static function (string $root) use ($file): void {
+            mkdir($root . '/srv/shared/www', 0777, true);
+            symlink('shared', $root . '/srv/link');
+            $file("[jobs]\nphp_value[session.save_path] = /srv/link/www\n")($root);
+        }, []];
+        yield 'a session folder below a link without a target' => [static function (string $root) use ($file): void {
+            mkdir($root . '/srv');
+            symlink('missing', $root . '/srv/link');
+            $file("[jobs]\nphp_value[session.save_path] = /srv/link/www\n")($root);
+        }, []];
+        yield 'another temporary folder that ends like /tmp' => [$file("[jobs]\nenv[TMPDIR] = /srv/a=/tmp\n"), []];
+        yield 'a value from the environment' => [$file("[jobs]\nphp_value[session.save_path] = \${STORE}\n"), []];
+        yield 'a value without an end' => [$file("[jobs]\nphp_value[session.save_path] = \"/srv/shared\n"), []];
+        yield 'a value above the length limit' => [$file("[jobs]\nphp_value[session.save_handler] = " . str_repeat('a', 129) . "\n"), []];
+        yield 'a value with a control character' => [$file("[jobs]\nphp_value[session.save_path] = /srv/\x01\n"), []];
+        yield 'a quoted name' => [$file("[\"jobs\"]\n"), []];
+        yield 'a name in single quotes' => [$file("['jobs']\n"), []];
+    }
+
+    public function test_pools_of_the_main_file_are_read_and_their_name_is_a_part_of_their_values(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-fpm-main-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/local/etc', 0777, true);
+        file_put_contents($root . '/commands.json', '{"commands":{}}');
+        file_put_contents($root . '/usr/local/etc/php-fpm.conf', "[global]\ndaemonize = no\n[www]\nphp_value[memory_limit] = 1M\nphp_value[session.save_path] = /srv/\$pool\n[api]\nphp_value[session.save_path] = \"2;/srv/\$pool/x\"\n");
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-10-27T00:00:00Z', '/usr/bin'))->collect();
+
+            self::assertSame([['configuration_root' => '/usr/local/etc', 'name' => 'www'], ['configuration_root' => '/usr/local/etc', 'name' => 'api']], $inventory['fpm_pools']);
+            self::assertSame(
+                ['pool:www' => '/srv/www', 'pool:api' => '2;/srv/api/x'],
+                array_column($inventory['configuration_by_sapi']['fpm']['session.save_path']['observations'], 'value', 'context'),
+            );
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    public function test_the_name_of_a_pool_is_only_used_when_everything_was_read(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-fpm-name-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/local/etc/php-fpm.d', 0777, true);
+        file_put_contents($root . '/commands.json', '{"commands":{}}');
+        file_put_contents($root . '/usr/local/etc/php-fpm.d/www.conf', "[www]\nphp_value[session.save_path] = /srv/\$pool\n[api]\nphp_value[session.save_path] = /srv/\$pool\n[one]\nphp_value[session.save_path] = /srv/www\n");
+        $collect = static fn(): array => (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-10-27T00:00:00Z', '/usr/bin'))->collect();
+
+        try {
+            foreach (['configuration', 'configuration_by_sapi'] as $part) {
+                $inventory = $collect();
+                $setting = $part === 'configuration' ? $inventory['configuration']['session.save_path'] : $inventory['configuration_by_sapi']['fpm']['session.save_path'];
+                self::assertSame(['/srv/www', '/srv/api', '/srv/www'], array_column($setting['observations'], 'value'));
+            }
+
+            file_put_contents($root . '/usr/local/etc/php-fpm.d/www.conf', "include = /srv/more.conf\n", FILE_APPEND);
+            foreach (['configuration', 'configuration_by_sapi'] as $part) {
+                $inventory = $collect();
+                $setting = $part === 'configuration' ? $inventory['configuration']['session.save_path'] : $inventory['configuration_by_sapi']['fpm']['session.save_path'];
+                $values = array_column($setting['observations'], 'value');
+                self::assertStringStartsWith('redacted:opaque:', $values[0]);
+                self::assertSame([$values[0], $values[0], '/srv/www'], $values);
+            }
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    public function test_another_temporary_folder_only_counts_for_the_run_that_found_it(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-fpm-temporary-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/local/etc/php-fpm.d', 0777, true);
+        file_put_contents($root . '/commands.json', '{"commands":{}}');
+        $file = $root . '/usr/local/etc/php-fpm.d/www.conf';
+        $collector = new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-10-27T00:00:00Z', '/usr/bin');
+
+        try {
+            file_put_contents($file, "[www]\nenv[TMPDIR] = /srv/tmp\n");
+            self::assertSame([], $collector->collect()['fpm_pools']);
+            file_put_contents($file, "[www]\n");
+            self::assertSame(['www'], array_column($collector->collect()['fpm_pools'], 'name'));
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
+    public function test_a_session_folder_has_one_value_for_each_of_its_spellings(): void
+    {
+        $root = sys_get_temp_dir() . '/pra-fpm-spelling-' . bin2hex(random_bytes(6));
+        mkdir($root . '/usr/local/etc/php-fpm.d', 0777, true);
+        file_put_contents($root . '/commands.json', '{"commands":{}}');
+        $paths = ['/srv/a@b.de', '/srv/a@b.de/', '"2;/srv/a@b.de"', '"2;0600;/srv/a@b.de/"', '/srv/a@b', 'tcp://a@b.de:1/', 'tcp://a@b.de:1'];
+        file_put_contents($root . '/usr/local/etc/php-fpm.d/www.conf', implode('', array_map(static fn(int $number, string $path): string => "[p{$number}]\nphp_value[session.save_path] = {$path}\n", array_keys($paths), $paths)));
+
+        try {
+            $inventory = (new RuntimeInventoryCollector(new FixtureProcessRunner($root), $root, '2026-10-27T00:00:00Z', '/usr/bin'))->collect();
+            $values = array_column($inventory['configuration_by_sapi']['fpm']['session.save_path']['observations'], 'value');
+
+            self::assertCount(7, $values);
+            self::assertSame([$values[0]], array_values(array_unique(array_slice($values, 0, 4))));
+            self::assertCount(4, array_unique($values));
+            self::assertStringNotContainsString('a@b', implode('', $values));
+        } finally {
+            $this->removeTemporaryTree($root);
+        }
+    }
+
     public function test_oversized_relevant_configuration_file_keeps_settings_unknown(): void
     {
         $root = sys_get_temp_dir() . '/pra-runtime-' . bin2hex(random_bytes(6));

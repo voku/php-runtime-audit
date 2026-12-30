@@ -1,0 +1,15 @@
+{
+    "actor": "voku",
+    "attempt": 3,
+    "attention_id": "attention:1902976a8a49133b",
+    "attention_kind": "review_changes_required",
+    "contract_revision": 1,
+    "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+    "kind": "execution_attention_resolution",
+    "resolved_at": "2026-12-30T16:22:45+00:00",
+    "response": "Approve, continue autonomously and open the PR",
+    "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+    "schema_version": "1.0",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-6392944935233624769"
+}

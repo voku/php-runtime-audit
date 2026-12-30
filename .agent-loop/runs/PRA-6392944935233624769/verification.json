@@ -1,0 +1,38 @@
+{
+    "contract_revision": 1,
+    "contract_sha256": "sha256:98e8deaeb1d7094599713f2d55afafe4ce903fb184e5dd057b5b6dc27fdcf2ae",
+    "implementation_snapshot": "sha256:1f29cf2fe7f79636b673c797c5f263eff29d479e1538f9acc172eb0e7c19fdeb",
+    "kind": "run_verification_receipt",
+    "obligations": [
+        {
+            "command": "composer --no-plugins test",
+            "duration_ms": null,
+            "executed_at": "2026-12-30T17:23:14+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish.reused",
+            "status": "passed"
+        },
+        {
+            "command": "composer --no-plugins analyse",
+            "duration_ms": null,
+            "executed_at": "2026-12-30T17:23:15+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish.reused",
+            "status": "passed"
+        },
+        {
+            "command": "composer --no-plugins format-check",
+            "duration_ms": null,
+            "executed_at": "2026-12-30T17:23:15+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish.reused",
+            "status": "passed"
+        }
+    ],
+    "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+    "schema_version": "1.1",
+    "source_session_id": "2026-12-30-pra-6392944935233624769-r1-b1f729c2",
+    "task_id": "PRA-6392944935233624769",
+    "verdict": "satisfied",
+    "verified_at": "2026-12-30T17:23:51+00:00"
+}

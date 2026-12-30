@@ -1,0 +1,1504 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+    "history": [
+        {
+            "accepted_at": "2026-12-30T14:26:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T14:26:03+00:00",
+                "artifact_references": [],
+                "candidate_revision": "b372bf92e3ce2f43e20fd98c7169f42799723b33",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "b372bf92e3ce2f43e20fd98c7169f42799723b33",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:d6d4b965",
+                "summary": "The collector keeps raw host bytes in pool names, setting values, config file names, os-release fields, process names, FPM config paths and PATH candidates; json_encode with JSON_THROW_ON_ERROR then ends the run, in collectConfiguration or when the report is written. A locator cut at 256 bytes can also split a valid character. Command output is only hashed or matched by strict patterns. The shared store check treats every context of the root as the target; an unobserved pool inherits global but is ignored today.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T14:36:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T14:36:53+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:7a729553",
+                "summary": "HostText shows each byte that is not valid UTF-8 as \\xHH; the collector converts once at its output and before it encodes evidence, cuts locators between characters and numbers pool names that would look the same. sharedStoreSerializerMismatch() counts only the store of the target's own pool, or the inherited global values for a pool without settings; FPM master and Apache stay root-wide. Tests written first; all tests, PHPStan level max and PER-CS pass; every changed line is caught by a test; 20 fixture reports equal the base; the container checks pass unchanged; a real PHP-FPM with a Latin-1 pool gives a report, which 0.1.4 does not.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T14:37:54+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T14:37:54+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:3534e3a7767856465e02d2342c844a10e1ca63d9fde9414578e80558a08c8a02",
+                    "execution-evidence:sha256:8f76b14f58a5fd0e44457d4f4e32a74bf6e18ec9331eec39af04909331b2382a",
+                    "execution-evidence:sha256:ee7df518ba3d97c56ef1368cfb579df499cccae2cbf6ec2395d97ae98961984b"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:f2ae5a6a80b4497c659c670aed9e4492b379d5d64d328485169aeb00f354884f",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:3534e3a7767856465e02d2342c844a10e1ca63d9fde9414578e80558a08c8a02",
+                    "execution-evidence:sha256:8f76b14f58a5fd0e44457d4f4e32a74bf6e18ec9331eec39af04909331b2382a",
+                    "execution-evidence:sha256:ee7df518ba3d97c56ef1368cfb579df499cccae2cbf6ec2395d97ae98961984b"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T14:49:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T14:49:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:1475aa53f2fa9bf451af1d4d0b5dfd4a45eebf442c931c7ecdd8140387628583",
+                    "execution-evidence:sha256:bad4ff49c62ff44ffa81f2cc5926171ef348b0f84ad45b1dcdcea8baf6b3ea17",
+                    "execution-evidence:sha256:804a20966644e87398b0e1f4e3919cb4605b765278ed8c988297085755ca6287",
+                    "execution-evidence:sha256:92539f7fbe9395d413d8c259b8fed3bf7ea93dda7973f73408667592ea5d0968"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:1475aa53f2fa9bf451af1d4d0b5dfd4a45eebf442c931c7ecdd8140387628583",
+                    "execution-evidence:sha256:bad4ff49c62ff44ffa81f2cc5926171ef348b0f84ad45b1dcdcea8baf6b3ea17",
+                    "execution-evidence:sha256:804a20966644e87398b0e1f4e3919cb4605b765278ed8c988297085755ca6287",
+                    "execution-evidence:sha256:92539f7fbe9395d413d8c259b8fed3bf7ea93dda7973f73408667592ea5d0968"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "context_id": "a1adf59a1056a1572",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1869",
+                            "src/Advisories/AdvisoryEvaluator.php:1889",
+                            "src/Advisories/AdvisoryEvaluator.php:1907"
+                        ],
+                        "id": "shared-store-conflicting-pool-unmarked",
+                        "message": "A pool whose session.serialize_handler or session.upload_progress.enabled has two observed values is skipped before its store is known, and only its own context can now mark it. A www pool that really uses the affected store (same save_path, or the default store) was needs_investigation on the base and is unknown now. This breaks the criterion that pools which really share a store are marked as before. Fix: for a target with a known pool, skip early only when save_handler or save_path is contradictory; otherwise record its store as the target store, leave the context out of the serializer comparison, and accept a group whose store is a target store. Keep FPM master and Apache unchanged. Add tests for a pool with php_value and php_admin_value serializers and for an inherited contradictory serializer.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1869",
+                            "src/Advisories/AdvisoryEvaluator.php:1831",
+                            "src/Advisories/AdvisoryEvaluator.php:1863"
+                        ],
+                        "id": "own-store-not-known",
+                        "message": "Two edge cases where the pool's own store is not known. With contradictory save_path or save_handler values, one of them the affected store, the base usually marked the worker and the candidate usually gives unknown; recording every observed store of the pool would keep the earlier caution. With an unread pool file (for example a symlink), the pool is now judged by the default store and can be marked although it has its own store; the configuration coverage already says blocked, and one sentence in the reason would make this clear.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1849",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2483"
+                        ],
+                        "id": "raw-byte-and-typed-escape-look-alike",
+                        "message": "A file name with the byte FC and one with the typed characters \\xFC show the same file and locator; only the source id differs. For pools, the name read second gets the suffix (2), even when it is the valid one. Very unlikely, and no verdict was found that depends on it. No change needed.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "changelog-missed-before-too-broad",
+                        "message": "The text 'before, it was missed' is true only when no session setting is inherited; with session.save_handler = files in php.ini the base already marked such a pool. Suggested wording: before, it was missed when no session setting was set globally.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:0f7471dd",
+                "summary": "The non-UTF-8 handling meets its criteria. The per-pool store check loses the mark of a pool that really shares an affected session store when its serializer or upload-progress setting has two observed values: needs_investigation on the base, unknown on the candidate, reproduced with three fixtures. This breaks the criterion that pools which really share a store are marked as before.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T14:49:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T14:49:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:5b80df9dbb86eb5af2a7a54397eb23cccaef686c361abad3a95427b3e6924969",
+                    "execution-evidence:sha256:3a67f72c67aecc227268ae65a03cedd9aeea9b954cc704241de0c020c65f6a1e"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:5b80df9dbb86eb5af2a7a54397eb23cccaef686c361abad3a95427b3e6924969",
+                    "execution-evidence:sha256:3a67f72c67aecc227268ae65a03cedd9aeea9b954cc704241de0c020c65f6a1e"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:07e8ba3f78f4512e06eef7ccf1867f97dca693da",
+                "context_id": "aa67b9be0c5f60fc4",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1863",
+                            "src/Advisories/AdvisoryEvaluator.php:1303"
+                        ],
+                        "id": "pool-own-context-assumed-absent",
+                        "message": "A worker whose pool name matches no context is judged by the global values, as if its pool had no settings. That is wrong for names that PHP-FPM resolves itself ([${APP_POOL}], [\"www\"]; the process title is plain) and for pools whose file was found but not read (symlink, more than 32 sections). With upload progress off in php.ini such a worker changes from needs_investigation to not_observed although its own pool turns it on in the shared store. Breaks 'marked as before' and 'never reported as harmless because of that'; introduced by this diff. Fix: when a context of the root is neither global nor pool:[A-Za-z0-9_.-]+, keep it as a possible target and set unresolved; record roots with an unread FPM pool file in the collector and keep the root-wide judgement there, never not_observed.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1868",
+                            "src/Advisories/AdvisoryEvaluator.php:1871"
+                        ],
+                        "id": "conflict-drops-own-store",
+                        "message": "A conflict in any session setting drops the target's own context even when its save_handler and save_path are clear. Example: php.ini has serialize_handler php, conf.d sets php_serialize, two pools share /srv/shared with different serializers, a third pool sets only the same save_path: its worker changes from needs_investigation to unknown. Breaks 'the pools that really share a store are marked as before'; introduced by this diff. Fix: work out the target's store before the conflict check and mark the target when that store is affected.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:725",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1122"
+                        ],
+                        "id": "provenance-json-not-printable",
+                        "message": "The package provenance is encoded with JSON_THROW_ON_ERROR but without HostText::printable. A dpkg version with one invalid byte, which the real dpkg-query prints with exit code 0, still ends the inventory with 'Malformed UTF-8 characters' when the package proof succeeds. Rare and existing before, but it misses the approved criterion for the output of a command. Fix: wrap both values in HostText::printable and test with the byte in the command output and in the dpkg status file.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:385",
+                            "src/Advisories/AdvisoryEvaluator.php:418"
+                        ],
+                        "id": "budget-representative-pool",
+                        "message": "Only the first worker of a runtime ranks early for the assessment budget, and the runtime identity ignores the pool. If that worker belongs to an unaffected pool, the master and the affected workers can all be omitted, so the report holds no mark for CVE-2026-115560; they are listed as not assessed. The budget is a Contract non-goal. Simplest later fix: rank the FPM master first.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2483"
+                        ],
+                        "id": "same-looking-file-names",
+                        "message": "A file name with the byte FC and a file literally named \\xFC.ini have the same file and locator text in the report; only the source_id differs. Pool names are kept apart, file names are not. Practically irrelevant.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1015"
+                        ],
+                        "id": "same-tick-worker-unbound",
+                        "message": "Existing before this diff: a worker forked in the same clock tick as its FPM master is not tied to it, so its exposure stays unknown. Seen live with pm = static.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:73aef56e",
+                "summary": "Host text handling holds except for the package provenance JSON, which still aborts on an invalid byte in a dpkg version. Per-pool matching introduces misses: a worker that shares an affected store is no longer marked, and can be shown as not_observed, when its pool name is quoted or from an environment variable or when its pool file was not read; and it is no longer marked when its serializer setting is in conflict although its store is clear. Two of these were reproduced with a real PHP-FPM 8.3.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:10:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:10:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f0a1f6d2eb71886b2d6031ff5d4e42ae6f50a5109bce7c1c2766b0e5416da700",
+                    "execution-evidence:sha256:a5575a247816aea69b0bea0b94301143e87ae3d78912031edeea5b5e9b33c1b8",
+                    "execution-evidence:sha256:7b69a5fe48bdaae56e55ac1ddf332d2858f9e2b1546aebe63f18ad7fabc57336",
+                    "execution-evidence:sha256:d509c490c11bbed4c9bb39e49b0d117f43e4a01eee91de54d570f8fad316629c",
+                    "execution-evidence:sha256:5dd925ca9ce7dbf53d4dab14a5e7c30dc55811ec28d12b5c977ae645cc7f3990",
+                    "execution-evidence:sha256:ae1b89e811bcdf12c1f785d818b93adf76c62ac8167d1f04635e5012bd5bbbeb",
+                    "execution-evidence:sha256:3f119149039323e109fdecf0c2997acdccd22a9598f5fbb3cffef33f12572238"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f0a1f6d2eb71886b2d6031ff5d4e42ae6f50a5109bce7c1c2766b0e5416da700",
+                    "execution-evidence:sha256:a5575a247816aea69b0bea0b94301143e87ae3d78912031edeea5b5e9b33c1b8",
+                    "execution-evidence:sha256:7b69a5fe48bdaae56e55ac1ddf332d2858f9e2b1546aebe63f18ad7fabc57336",
+                    "execution-evidence:sha256:d509c490c11bbed4c9bb39e49b0d117f43e4a01eee91de54d570f8fad316629c",
+                    "execution-evidence:sha256:5dd925ca9ce7dbf53d4dab14a5e7c30dc55811ec28d12b5c977ae645cc7f3990",
+                    "execution-evidence:sha256:ae1b89e811bcdf12c1f785d818b93adf76c62ac8167d1f04635e5012bd5bbbeb",
+                    "execution-evidence:sha256:3f119149039323e109fdecf0c2997acdccd22a9598f5fbb3cffef33f12572238"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:e1c4582a",
+                "summary": "Repaired all four blocking findings test-first. A pool is judged alone only when the collector read all that it found about the pools (new inventory field fpm_pools, empty otherwise); in every other case the whole folder counts as before. A pool with conflicting values is matched by every store it may use. Beside an affected pool, no pool gets not_observed. Package provenance is encoded as printable text. The FPM master stands for its runtime in the report limits; the budget itself is unchanged.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:11:26+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:11:26+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:cc200a5654a3ca15991063da12e93c8c6618554690193683f22af20acda4200e",
+                    "execution-evidence:sha256:483c96cb6131ae258d7010c72b3aecaba8cb7b928a6e5ba21513e750eba633b1",
+                    "execution-evidence:sha256:1bd0c5a4c3a1987cff55b679f7262ae008db98137479b3433dea81828a1cf3ab"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:d3d4aa38edf5adf86e9e1cd6c76afa870faa5bb78f954d6c2f2f327d5ba44092",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:cc200a5654a3ca15991063da12e93c8c6618554690193683f22af20acda4200e",
+                    "execution-evidence:sha256:483c96cb6131ae258d7010c72b3aecaba8cb7b928a6e5ba21513e750eba633b1",
+                    "execution-evidence:sha256:1bd0c5a4c3a1987cff55b679f7262ae008db98137479b3433dea81828a1cf3ab"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:22:18+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:22:18+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:b6cddbd01f0d74353ecf31e159475d3b340967e6c0182791d634cbfa074d4dd0",
+                    "execution-evidence:sha256:6bdeca4b98d48788c4567478b1ab76d36716fe3e9ae5209b6963ebb046f9e5ec",
+                    "execution-evidence:sha256:052bdc700dcd300a1cbc0e883b390f613af0f8e23584d404f8530bc20a6dffe0",
+                    "execution-evidence:sha256:8ed5fcf301c3ae8b7d937c4004f7909aecbc13626d589c8fdae46a4f965f8691",
+                    "execution-evidence:sha256:b72028582563a2a43268d14913e4a1af346c230bb606baa97f27c256bf7270cd",
+                    "execution-evidence:sha256:264cb804bb939d0483321654be6a08f2ad2d3dcf98766b4da335af940184a21c",
+                    "execution-evidence:sha256:250ad7cc2654475a06c9f71791bf7a861a095946489270d97565d24bf2a3a139"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:b6cddbd01f0d74353ecf31e159475d3b340967e6c0182791d634cbfa074d4dd0",
+                    "execution-evidence:sha256:6bdeca4b98d48788c4567478b1ab76d36716fe3e9ae5209b6963ebb046f9e5ec",
+                    "execution-evidence:sha256:052bdc700dcd300a1cbc0e883b390f613af0f8e23584d404f8530bc20a6dffe0",
+                    "execution-evidence:sha256:8ed5fcf301c3ae8b7d937c4004f7909aecbc13626d589c8fdae46a4f965f8691",
+                    "execution-evidence:sha256:b72028582563a2a43268d14913e4a1af346c230bb606baa97f27c256bf7270cd",
+                    "execution-evidence:sha256:264cb804bb939d0483321654be6a08f2ad2d3dcf98766b4da335af940184a21c",
+                    "execution-evidence:sha256:250ad7cc2654475a06c9f71791bf7a861a095946489270d97565d24bf2a3a139"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "context_id": "adaa5ec65ec04ea96",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1873",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:213",
+                            "src/Advisories/AdvisoryEvaluator.php:1933",
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "pool-file-include-not-seen",
+                        "message": "An include line inside a pool file is ignored, but the pool still counts as fully read. With writer and reader on /srv/shared (different serializers, upload progress on) and [www] that gets session.save_path=/srv/shared through include=/usr/local/etc/common/session.conf, the www worker is needs_investigation on the base and unknown on the candidate. Real PHP-FPM 8.3 uses /srv/shared for such a pool. This breaks the criterion that pools which really share a store are marked as before, and makes the CHANGELOG sentence about files that are found but not read false. Fix: set fpmPoolsIncomplete when a pool file has an active include line, keep the normal include of /etc/php-fpm.conf allowed, and add a test.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1795",
+                            "src/Advisories/AdvisoryEvaluator.php:1899",
+                            "src/Advisories/AdvisoryEvaluator.php:1933"
+                        ],
+                        "id": "default-store-is-not-matched-with-tmp",
+                        "message": "Outside /etc/php/X.Y an unset session.save_path becomes a private key that never equals /tmp, although PHP then stores sessions in /tmp (confirmed in the php:8.3-fpm image). With writer and reader on /tmp (different serializers, upload progress on) and [www] without session settings, the www worker is needs_investigation on the base and unknown on the candidate; the reverse case (www on /tmp, the others on the default) is lost too. This breaks the criterion that pools which really share a store are marked as before. Fix: for a root without the Debian/Ubuntu default, let the default as own store also match /tmp with the same handler, and the other way round; add both tests.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1804",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1828",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1888",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1946",
+                            "src/Advisories/AdvisoryEvaluator.php:1798"
+                        ],
+                        "id": "rare-own-store-misreads",
+                        "message": "Rarer inputs where the own store of a pool is misread and the mark of the base is lost (each reproduced as needs_investigation to unknown): a main file that also includes fpm.d or a php-fpm.d folder elsewhere, which the pattern accepts although it is never read; $pool in session.save_path; the quoted key php_value[\"session.save_path\"]; a file without a section header loaded after the pool; the same key twice in one section (PHP-FPM uses the first value, the tool keeps the last); /srv//shared instead of /srv/shared. Simplest fix: count these inputs as incomplete, accept only folders that are really read, and collapse repeated slashes.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "changelog-missed-before-one-pool-only",
+                        "message": "The text 'before, it was missed when no session setting was set globally' holds when one other pool uses the default store. With two such pools with different serializers, the base already marked the plain pool.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:385"
+                        ],
+                        "id": "master-first-under-report-limit",
+                        "message": "rankTargets() now puts the FPM master before the workers of the same runtime. The limits themselves are unchanged and the CHANGELOG names the new order, so this is not read as a change of the assessment budget (a non-goal). No change needed.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/HostText.php:12"
+                        ],
+                        "id": "raw-byte-and-typed-escape-look-alike",
+                        "message": "Unchanged from round 1: a name with the byte FC and one with the typed characters \\xFC show the same file and locator; only the source id differs. No verdict was found that depends on it. No change needed.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:0453bc6f",
+                "summary": "The non-UTF-8 handling meets its criteria and the round 1 blocker is repaired. The per-pool store check still loses the mark of a pool that really shares an affected session store in two cases: a pool file that sets its store through an include line, and a pool in the default store beside pools with an explicit /tmp outside Debian/Ubuntu. Both are needs_investigation on the base and unknown on the candidate, reproduced with fixtures; a real php:8.3-fpm container confirms that the stores are shared. This breaks the criterion that pools which really share a store are marked as before.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:22:18+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:22:18+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a6a93b9bf23d3ea5fc10a1a681bbd7dfabde0f4f1fe9e098de43d980b4de426e",
+                    "execution-evidence:sha256:baefb34983cd76e30a6c52911bd773f921c34b79d02f9c5dfa57956996e28476",
+                    "execution-evidence:sha256:bd7411ffe8ccde0b40030f2bd22bd9122b6de85ba53f83b5c66499c59d410260",
+                    "execution-evidence:sha256:a35ce20fe05d221fff9e369b673725262346153ba1bf9b6471b0cbf6a6d212d4",
+                    "execution-evidence:sha256:8964d8d3a7f9b6e2de4cb3f476220c585385c34efb3c3b4f4f5d97687cf7f312",
+                    "execution-evidence:sha256:75fe085914eef57447c5e46496e9f7a9d90407e509146cde4ad8d5f40de5c381",
+                    "execution-evidence:sha256:9f7b8d1545f135059f104dcbbc2f9d93dbb6b029f7e5915719f76b8809354602"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a6a93b9bf23d3ea5fc10a1a681bbd7dfabde0f4f1fe9e098de43d980b4de426e",
+                    "execution-evidence:sha256:baefb34983cd76e30a6c52911bd773f921c34b79d02f9c5dfa57956996e28476",
+                    "execution-evidence:sha256:bd7411ffe8ccde0b40030f2bd22bd9122b6de85ba53f83b5c66499c59d410260",
+                    "execution-evidence:sha256:a35ce20fe05d221fff9e369b673725262346153ba1bf9b6471b0cbf6a6d212d4",
+                    "execution-evidence:sha256:8964d8d3a7f9b6e2de4cb3f476220c585385c34efb3c3b4f4f5d97687cf7f312",
+                    "execution-evidence:sha256:75fe085914eef57447c5e46496e9f7a9d90407e509146cde4ad8d5f40de5c381",
+                    "execution-evidence:sha256:9f7b8d1545f135059f104dcbbc2f9d93dbb6b029f7e5915719f76b8809354602"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:974f6f2186c6f8be64e7c0febe4a9a3f4381e23f",
+                "context_id": "aadadbc47c5b489fc",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1840",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1801",
+                            "src/Advisories/AdvisoryEvaluator.php:1933"
+                        ],
+                        "id": "pool-file-include-ignored",
+                        "message": "An include line inside a pool file is ignored and the pool still counts as fully read, although PHP-FPM applies the included settings to that pool. Example: writer and reader share /srv/shared with different serializers, [www] has include=/usr/local/etc/fpm-common.inc, which sets the same save_path. Base: www needs_investigation; candidate: unknown. Live, www writes its session file to /srv/shared. Breaks 'the pools that really share a store are marked as before'; introduced by this diff. Fix: an include line in a pool file sets fpmPoolsIncomplete; add it to the test cases.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1957",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2022",
+                            "src/Advisories/AdvisoryEvaluator.php:1933"
+                        ],
+                        "id": "pool-variable-not-resolved",
+                        "message": "PHP-FPM replaces $pool in values, the collector does not, and every $pool path gets the same digest. (a) www has /srv/sessions/$pool, writer and reader name /srv/sessions/www: base needs_investigation, candidate unknown, although all three use one folder (live); regression. (b) All three pools use /srv/sessions/$pool: the stores are separate (live), but www is still marked because of the two others, which the Contract wants to end. Fix: replace $pool with the section name before the path is redacted; test both cases.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1795",
+                            "src/Advisories/AdvisoryEvaluator.php:1895",
+                            "src/Advisories/AdvisoryEvaluator.php:1933"
+                        ],
+                        "id": "unset-path-is-not-tmp",
+                        "message": "Outside Debian and Ubuntu an unset session.save_path and an explicit /tmp count as two stores, but in the official image the default is /tmp. writer and reader set /tmp with different serializers, www sets no path: base needs_investigation, candidate unknown; live, all three write to /tmp. Same result in the RHEL layout, and in reverse (www sets /tmp, the others nothing). Breaks 'the pools that really share a store are marked as before'; introduced by this diff. Fix: for the own store of a pool with the files handler, add both /tmp and the default store of the root; leave the grouping for the master unchanged.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1662",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1801",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1812",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1957"
+                        ],
+                        "id": "read-settings-count-as-unread",
+                        "message": "A pool with its own store is still marked because of two others although every session setting was read. (a) All pools are in /usr/local/etc/php-fpm.conf, which is parsed for pools like /etc/php-fpm.conf, but any pool section in a main file makes the picture incomplete. (b) An ini file has memory_limit=${PHP_MEMORY_LIMIT}, or a linked Debian ini file sets only memory_limit; neither changes a session store. Both live or in a fixture: www needs_investigation on base and candidate. Misses 'a pool with a separate store is no longer marked because of two other pools'; not worse than the base. Fix: apply the section check only to main files that are not parsed, and let only the four session settings make the picture incomplete.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1804"
+                        ],
+                        "id": "main-file-include-compared-by-its-end",
+                        "message": "The include of the main file is accepted when only its last folders match, so a main file of PHP 8.3 that still includes /etc/php/8.2/fpm/pool.d/*.conf counts as normal and pool files that PHP-FPM does not load are trusted. Reproduced with /opt/other/etc/php-fpm.d/*.conf: base needs_investigation, candidate unknown. Fix: compare an absolute include with the folder of the main file and accept the short form only for relative paths.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:396",
+                            "src/Advisories/AdvisoryEvaluator.php:408"
+                        ],
+                        "id": "master-first-can-hide-own-pool-risk",
+                        "message": "When the risk is in the settings of one pool itself, the FPM master is not marked. With the master listed after its workers (process ids wrapped) and four extra PHP command lines, the full report of the base kept one mark for CVE-2026-115560 and the candidate keeps none. In the normal order both keep none. The budget is a Contract non-goal; a later fix could rank one worker per pool before further identical workers.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1795"
+                        ],
+                        "id": "kubernetes-configmap-folder-judged-together",
+                        "message": "A ConfigMap mounted as the whole php-fpm.d folder consists of links, so its pools are judged together as before and the fix has no effect there. This is safe and the CHANGELOG says so for symlinks.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1895"
+                        ],
+                        "id": "same-store-other-spelling-or-old-copy",
+                        "message": "A pool with another spelling of the shared folder (/srv//shared), or whose old copy in a subfolder such as php-fpm.d/disabled/ names another store, is unknown now and was marked before. Rare.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2545"
+                        ],
+                        "id": "same-looking-file-names",
+                        "message": "Unchanged from round 1: a file name with the byte FC and a file literally named \\xFC.ini have the same text in the report; only the source_id differs.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1024"
+                        ],
+                        "id": "same-tick-worker-unbound",
+                        "message": "Unchanged and older than this diff: a worker started in the same clock tick as its FPM master is not tied to it, so its exposure stays unknown.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:a28db11e",
+                "summary": "The three blocking findings of round 1 are fixed for the cases they named, and the UTF-8 part held in every test. The new rule for judging a pool alone has gaps. Three regressions, each reproduced with a real PHP-FPM 8.3: a worker that shares the affected store loses its mark (needs_investigation to unknown) when its pool file uses include, when its path uses $pool, or when it leaves session.save_path unset while the others set /tmp. Also, a pool with its own store is still marked when all pools use $pool paths, when the pools are in the parsed main file, or when only memory_limit or an upload size limit is unresolved.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:41:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:41:16+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c1d1b4b98302a3d701451acada731ed8c682c54c0e0b689029213cf9918cbc96",
+                    "execution-evidence:sha256:e4074a8fd45036d7e0a2b23a8f387ce9a3cc3794e36d5bc7230a987bcf544e71",
+                    "execution-evidence:sha256:90e22d8e9389f4826a202b7f55c29ebe4f90139a6ed6e45a34e5329a835c06f8",
+                    "execution-evidence:sha256:f8f3d50cdfd4f3018292102aa956a4e57da30a4010d9e2c3aef45b8c3571b912",
+                    "execution-evidence:sha256:90026114c8431313552a77e4050428da75875644e8915405ac4eb6d67bf82e8b",
+                    "execution-evidence:sha256:17828fb931fa1f07fb0ea3d212e17fad88d027c9fbbaa385ed8dcf7d129422a8",
+                    "execution-evidence:sha256:a4c7f33a83c2cfe4fffdca363681341dff856b3ee76894e4e267cc6557385310"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c1d1b4b98302a3d701451acada731ed8c682c54c0e0b689029213cf9918cbc96",
+                    "execution-evidence:sha256:e4074a8fd45036d7e0a2b23a8f387ce9a3cc3794e36d5bc7230a987bcf544e71",
+                    "execution-evidence:sha256:90e22d8e9389f4826a202b7f55c29ebe4f90139a6ed6e45a34e5329a835c06f8",
+                    "execution-evidence:sha256:f8f3d50cdfd4f3018292102aa956a4e57da30a4010d9e2c3aef45b8c3571b912",
+                    "execution-evidence:sha256:90026114c8431313552a77e4050428da75875644e8915405ac4eb6d67bf82e8b",
+                    "execution-evidence:sha256:17828fb931fa1f07fb0ea3d212e17fad88d027c9fbbaa385ed8dcf7d129422a8",
+                    "execution-evidence:sha256:a4c7f33a83c2cfe4fffdca363681341dff856b3ee76894e4e267cc6557385310"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "build",
+                "submission_id": "submission:build:3:d4514cbb",
+                "summary": "Repairs all blocking findings of the second reviews: a pool is judged alone only when every line that can move its sessions was understood (include, chroot, temporary folder, quoted or repeated keys, links, other spellings make the picture incomplete); $pool is read as the name of the pool; an unset path and /tmp count as one store outside Debian; pools in a parsed main file and unresolved settings other than the store no longer count as unread; the include of the main file is compared as a whole path.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:42:07+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:42:07+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:47f7c41a178a7ad49dc1320a269e4e47f1d36aa0a6b3188dfd9967e142400327",
+                    "execution-evidence:sha256:589e1e7b07a695ed859c98d61b35ece8b619f6fe5803757c868628feba9371ed",
+                    "execution-evidence:sha256:bf0131ad3da50e93784d678264768a4b46c7e2b206eb93dfda9589fad79d53dc"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:a5b3d36f4653e573acbe988bc944bb9c1f1cabf8346808e288f2d5aa4846ed9f",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:47f7c41a178a7ad49dc1320a269e4e47f1d36aa0a6b3188dfd9967e142400327",
+                    "execution-evidence:sha256:589e1e7b07a695ed859c98d61b35ece8b619f6fe5803757c868628feba9371ed",
+                    "execution-evidence:sha256:bf0131ad3da50e93784d678264768a4b46c7e2b206eb93dfda9589fad79d53dc"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:53:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:53:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:a0f64a19c6445b353c99ed5ede7fb5d07df400180e20fe2745d65ac1f4bada9c",
+                    "execution-evidence:sha256:9e3cce785455439f4c9bde730f3c4ffb2922a649fa3d825d916123367e1f9c61",
+                    "execution-evidence:sha256:5f261ebde446cae158ceead5a350dc049429d2baba106dd4a6a5afe7e3842e0b",
+                    "execution-evidence:sha256:683a6bd2c9772b8a11eeb08717c4ace391fc27e4ba69b2cf0be04ecd491bf102",
+                    "execution-evidence:sha256:7d56cb0fba274536f0e7ec823f2e24de4496ff14e963a696ae89f7cfb24b30fb",
+                    "execution-evidence:sha256:1c8457004b9dd500a95717a2fc6f9243d419ccf1ee35fbf8b9080ef5d82ef2d0",
+                    "execution-evidence:sha256:1cb869756c8b0a3ce4136c71fb2e1342d223aebe7dd3938f73423355053eed51"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:a0f64a19c6445b353c99ed5ede7fb5d07df400180e20fe2745d65ac1f4bada9c",
+                    "execution-evidence:sha256:9e3cce785455439f4c9bde730f3c4ffb2922a649fa3d825d916123367e1f9c61",
+                    "execution-evidence:sha256:5f261ebde446cae158ceead5a350dc049429d2baba106dd4a6a5afe7e3842e0b",
+                    "execution-evidence:sha256:683a6bd2c9772b8a11eeb08717c4ace391fc27e4ba69b2cf0be04ecd491bf102",
+                    "execution-evidence:sha256:7d56cb0fba274536f0e7ec823f2e24de4496ff14e963a696ae89f7cfb24b30fb",
+                    "execution-evidence:sha256:1c8457004b9dd500a95717a2fc6f9243d419ccf1ee35fbf8b9080ef5d82ef2d0",
+                    "execution-evidence:sha256:1cb869756c8b0a3ce4136c71fb2e1342d223aebe7dd3938f73423355053eed51"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "context_id": "af33989122bfe5c90",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1893",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2128",
+                            "src/Advisories/AdvisoryEvaluator.php:1941",
+                            "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php:1287",
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "same-store-written-differently",
+                        "message": "Server addresses and folder names with characters outside A-Za-z0-9._/~+- are kept only as a digest of the raw text, but count as fully understood, and another digest is taken as another store. With writer and reader on tcp://127.0.0.1:6379 (different serializers, upload progress on) and www on tcp://localhost:6379, www is needs_investigation on the base and unknown on the candidate. Same loss for tcp://redis:6379 beside ?timeout=2, ?database=0 or ?persistent=1, for memcached 127.0.0.1:11211 beside localhost:11211, and for /srv/my sessions beside /srv/my sessions/. A local Redis server with phpredis confirms one store for localhost, timeout, database=0 and persistent. This breaks the criterion that pools which really share a store are marked as before, and makes the CHANGELOG sentence about judging the pools together untrue. Fix: normalise the value before the digest (paths without the N;MODE; prefix and last slash; addresses reduced to host, port, database and prefix, localhost as 127.0.0.1) and judge the pools together as before when two addresses still cannot be told apart; add tests.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1968",
+                            "src/Advisories/AdvisoryEvaluator.php:1312",
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "pool-variable-can-turn-into-not-observed",
+                        "message": "With all pools on /srv/s/$pool, upload progress off in php.ini and on in one pool, the www worker and also the FPM master change from needs_investigation to not_observed. For really separate folders this is right and equals the base with the names written out, so it does not block; the author's comparison hides it because the base got the written-out names. If the $pool folders are links to one folder, the pools really share, the tool sees the link (fpm_pools is empty) and still reports not_observed, against the CHANGELOG example of a symlink. Fix: no not_observed when a $pool value was replaced and the picture is incomplete, and say in the CHANGELOG that the master is no longer marked for separate $pool folders.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1808"
+                        ],
+                        "id": "empty-path-on-debian",
+                        "message": "In a Debian/Ubuntu folder an explicit empty session.save_path counts as /var/lib/php/sessions; PHP is expected to use the temporary folder then (not tested on Debian). Beside two pools on /tmp, www changes from needs_investigation to unknown. Very rare.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1896"
+                        ],
+                        "id": "reason-does-not-name-the-pool",
+                        "message": "When www uses the default store and two other pools name /tmp, www is marked correctly, but the reason lists only the two others and does not say that the default is /tmp. The base text was the same.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:3:467bfe01",
+                "summary": "All blocking findings of round 2 from both reviewers are repaired, the invalid-byte part meets its criteria and all 20 fixture reports equal the base. One gap remains in the per-pool check: a pool that really shares the affected store loses its mark when it writes the same store differently, for example tcp://localhost:6379 beside tcp://127.0.0.1:6379, an extra ?timeout=2, or /srv/my sessions/ with a slash at the end. Base needs_investigation, candidate unknown, reproduced with fixtures; a local Redis server confirms that the stores are the same. This breaks the criterion that pools which really share a store are marked as before.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T15:53:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T15:53:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:9fa3ba3f39d482a1c604add7c7194685ce6bfd0c6346a5be6de203db7e2abbb3",
+                    "execution-evidence:sha256:75b23d098f4d2139f2b51d46626d50cee5e7ee4f9ee2490899a7ae2fbfcbc91a",
+                    "execution-evidence:sha256:765403394d65f2a25843de61d745d57563352a597ba595699a9e420b01e15010",
+                    "execution-evidence:sha256:233fda018fa67426b1e694fa8647a1a0d5aba31f06f3eb04627c74fb3eea25d5",
+                    "execution-evidence:sha256:aa2caf98fc9428b8781111409461511fb528c409657fb96d124fabf2b9783d69",
+                    "execution-evidence:sha256:c2f562e085cd1c9ec92b794da99d66915ddcd179cf8064ccffb6d94466f0bbe6",
+                    "execution-evidence:sha256:2b371121dd72de68debc90fae85d0495149fb737f8818894fb0e65cd6936ec67"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:9fa3ba3f39d482a1c604add7c7194685ce6bfd0c6346a5be6de203db7e2abbb3",
+                    "execution-evidence:sha256:75b23d098f4d2139f2b51d46626d50cee5e7ee4f9ee2490899a7ae2fbfcbc91a",
+                    "execution-evidence:sha256:765403394d65f2a25843de61d745d57563352a597ba595699a9e420b01e15010",
+                    "execution-evidence:sha256:233fda018fa67426b1e694fa8647a1a0d5aba31f06f3eb04627c74fb3eea25d5",
+                    "execution-evidence:sha256:aa2caf98fc9428b8781111409461511fb528c409657fb96d124fabf2b9783d69",
+                    "execution-evidence:sha256:c2f562e085cd1c9ec92b794da99d66915ddcd179cf8064ccffb6d94466f0bbe6",
+                    "execution-evidence:sha256:2b371121dd72de68debc90fae85d0495149fb737f8818894fb0e65cd6936ec67"
+                ],
+                "attempt": 3,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:679a1c90d7ea1b223e2e9fd080c1f689b258bf61",
+                "context_id": "a04403eb698f1f4aa",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1864",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:54",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2046",
+                            "tests/RuntimeInventory/RuntimeInventoryCollectorTest.php:1266"
+                        ],
+                        "id": "tmpdir-counts-although-path-is-set",
+                        "message": "env[TMPDIR] other than /tmp, or a per-pool sys_temp_dir, in any pool makes all pools be judged together, even when every pool sets its own session.save_path. PHP uses the temporary folder only when that path is empty. Input: www has save_path and TMPDIR /srv/own, writer and reader have /srv/shared with different serializers. Base: www needs_investigation; round-2 candidate: unknown; this candidate: needs_investigation. Live, www writes to /srv/own. Misses 'A pool with a separate store is no longer marked because of two other pools'. Probably common: hosting panels write such pools. Fix: let these two lines count only when the same pool section sets no non-empty session.save_path; test both cases.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1894",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2128",
+                            "src/Advisories/AdvisoryEvaluator.php:1941"
+                        ],
+                        "id": "same-store-with-two-spellings",
+                        "message": "isPlainSessionStore accepts every server address, and stores are compared by a digest of the full text. www tcp://redis:6379 beside writer and reader tcp://redis:6379?timeout=2.5: base needs_investigation, candidate unknown. Same with ?database=0, with localhost against 127.0.0.1, and with /srv/a@b.de/tmp/ or 2;/srv/a@b.de/tmp against /srv/a@b.de/tmp. A real Redis with phpredis confirms one store for the timeout, database=0 and localhost forms. Breaks 'the pools that really share a store are marked as before'; introduced by this diff; uncommon. Fix: compare servers by handler, host, port, database and prefix, or judge the pools together when addresses differ only in other options; for folders remove the N;MODE; prefix and the last slash before the digest.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1833",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1391"
+                        ],
+                        "id": "main-file-without-include",
+                        "message": "When php-fpm.conf holds all pools and has no include line, the files in php-fpm.d still count as loaded. With session.save_path=/srv/shared in php.ini and an old php-fpm.d/www.conf that names /srv/own, www goes from needs_investigation (base and round-2 candidate) to unknown, although it writes to /srv/shared (live). Rare, because it needs a leftover file with another path. Fix: if a main file that is read here has no include but its folder has pool files, judge the pools together.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1899",
+                            "src/Advisories/AdvisoryEvaluator.php:1789"
+                        ],
+                        "id": "linked-default-store",
+                        "message": "Links are checked only for paths that are written out, not for the default store. With /var/lib/php/sessions linked to /data/sessions (or /tmp linked to /var/tmp) and writer and reader naming the target, a www without a path goes from needs_investigation to unknown (fixture). Rare. Fix: treat a linked default folder like a linked explicit path.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:215"
+                        ],
+                        "id": "settings-outside-the-read-files",
+                        "message": "A session folder that comes from the container variable TMPDIR with clear_env = no (live) or from /usr/local/lib/php.ini of a source build (fixture) is not seen, so www goes from needs_investigation to unknown. The base did not read these either; its mark was a side effect.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:215"
+                        ],
+                        "id": "incomplete-for-all-versions",
+                        "message": "One file that is not understood, for example a chroot pool of PHP 8.1, makes the pools of every other PHP installation on the host be judged together too. Safe, but it reduces the benefit on hosts with several versions.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:408",
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1391"
+                        ],
+                        "id": "unchanged-from-round-2",
+                        "message": "The delta does not touch these earlier non-blocking points: master ranked before its workers in a full report, same-looking file names, worker started in the same clock tick as its master. They were not tested again. A ConfigMap mounted as the whole pool folder is still judged together, which is safe.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:3:87e9431a",
+                "summary": "All four blocking findings of round 2 are fixed for the cases they named, ordinary Docker, RHEL and Ubuntu default files work in both directions, and the UTF-8 part held. Two gaps remain. (1) The repair of this round treats env[TMPDIR] (and a per-pool sys_temp_dir) as unknown even when every pool names its own session.save_path, so a pool with its own store is marked again because of two others; the round-2 candidate had this right; reproduced live with PHP-FPM 8.3. (2) A store with two spellings (Redis address with other options, localhost, folder with special characters and a last slash or N; prefix) counts as two stores, so a pool that shares it goes from needs_investigation to unknown; same storage confirmed with a real Redis.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T16:35:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T16:35:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:81bd8e6c6fa07370b609c28ce879db0b75e59a05f6abb7307dfb477ed0c29acd",
+                    "execution-evidence:sha256:7d2421728dbe0ccf2d6d31ad6d8f379a367f32c604e6e96cf5e572e999f8c650",
+                    "execution-evidence:sha256:04c8f939cca5745377bdea9d6b462c3bb0b459d3de210af528442b8786f6e07c",
+                    "execution-evidence:sha256:62e7f9bfac4156599b4bd1f88be17772c648e1cd03f080335c6632902c744f85",
+                    "execution-evidence:sha256:320458bc4437fedf83cff65e90b4750bd9a39430b65d342cee2e24e6aab29be2",
+                    "execution-evidence:sha256:43ceb010f02165b15e8a802264f66b772685154f61c95b14c74bc50e43b67437",
+                    "execution-evidence:sha256:fdd3b714979e11fa22aade95ec652cf1933accc19826d2697993a87da6116170"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:81bd8e6c6fa07370b609c28ce879db0b75e59a05f6abb7307dfb477ed0c29acd",
+                    "execution-evidence:sha256:7d2421728dbe0ccf2d6d31ad6d8f379a367f32c604e6e96cf5e572e999f8c650",
+                    "execution-evidence:sha256:04c8f939cca5745377bdea9d6b462c3bb0b459d3de210af528442b8786f6e07c",
+                    "execution-evidence:sha256:62e7f9bfac4156599b4bd1f88be17772c648e1cd03f080335c6632902c744f85",
+                    "execution-evidence:sha256:320458bc4437fedf83cff65e90b4750bd9a39430b65d342cee2e24e6aab29be2",
+                    "execution-evidence:sha256:43ceb010f02165b15e8a802264f66b772685154f61c95b14c74bc50e43b67437",
+                    "execution-evidence:sha256:fdd3b714979e11fa22aade95ec652cf1933accc19826d2697993a87da6116170"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "build",
+                "submission_id": "submission:build:4:a6aef286",
+                "summary": "Repairs the blocking findings of the third reviews: pools on a session server are judged by their handler, because two addresses can name one server; a folder has one digest for all its spellings; another temporary folder counts only for a pool without a path; a linked default folder, a main file that does not include its folder and an empty path on Debian are covered; when the pools are judged together, $pool stays as written, so the result is that of 0.1.4.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T16:36:25+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T16:36:25+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:0c6ee1d63bb406244b6005c8adf7cb4a192d582ee19bcfb2e1209edfd62b30c1",
+                    "execution-evidence:sha256:aed55b176a55f5eb4ca005b399b69732aaa0a1bd3d1134156542817050f8af07",
+                    "execution-evidence:sha256:358ba0e9e4c112a3ccf3ee86badb7e1f67ff5749528e30445d3f4216e8e0bb74"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:61ad5050e617dd4b70e91fcd140d11e013dc54ab2c02ba62159866f77c3d5329",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:0c6ee1d63bb406244b6005c8adf7cb4a192d582ee19bcfb2e1209edfd62b30c1",
+                    "execution-evidence:sha256:aed55b176a55f5eb4ca005b399b69732aaa0a1bd3d1134156542817050f8af07",
+                    "execution-evidence:sha256:358ba0e9e4c112a3ccf3ee86badb7e1f67ff5749528e30445d3f4216e8e0bb74"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T16:49:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T16:49:11+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:0ba5dc77269c428753e28f7855e4b1a733bb3396e06b0573dcdc900138fa124a",
+                    "execution-evidence:sha256:e4d283e87dd148bae699a6c2f9836967507178ba832391854d993faadde2b9aa",
+                    "execution-evidence:sha256:6d5667a1ecb86e4b389c8cc47a852c400b85306d0bb84eb51052a5366e2378d0",
+                    "execution-evidence:sha256:f989b86ad4c26ff54fda532ee432cb119bc780eb3de2c7217bd6a3d7fa5b1ea2"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:0ba5dc77269c428753e28f7855e4b1a733bb3396e06b0573dcdc900138fa124a",
+                    "execution-evidence:sha256:e4d283e87dd148bae699a6c2f9836967507178ba832391854d993faadde2b9aa",
+                    "execution-evidence:sha256:6d5667a1ecb86e4b389c8cc47a852c400b85306d0bb84eb51052a5366e2378d0",
+                    "execution-evidence:sha256:f989b86ad4c26ff54fda532ee432cb119bc780eb3de2c7217bd6a3d7fa5b1ea2"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "context_id": "abb4b4ca53490ac8f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1952",
+                            "src/Advisories/AdvisoryEvaluator.php:1914",
+                            "CHANGELOG.md:15",
+                            "tests/Advisories/AdvisoryEvaluatorTest.php:1847"
+                        ],
+                        "id": "other-php-version-on-a-session-server",
+                        "message": "A pool on a session server matches every affected store with the same handler, even when no pool of its own configuration folder uses that store. Input: PHP 8.2 pool www on redis tcp://127.0.0.1:6379?database=2; PHP 7.4 pools shop and blog on ?database=1 with different serializers and upload progress on. Base: www unknown. Candidate: www needs_investigation, the 8.2 FPM master still unknown, and the reason names only the two 7.4 pools. Same with two Redis or two Memcached servers; with upload progress off in www it goes from not_observed to needs_investigation. Breaks 'marked only when the store of its own pool is affected'; new in this round. The approved decision keeps the 0.1.4 result, and 0.1.4 does not mark this worker, so the CHANGELOG words 'judged together as before' are untrue here. Fix: let the handler-only match count only when the group has a member in the target's folder: isset($ownStores[$store]) || ($inTargetRoot && isset($ownStores[$this->sessionHandler($store)])). Tried in a copy: false marks gone, 248 Advisories tests pass. Add a test with two configuration folders.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1908"
+                        ],
+                        "id": "tmp-beside-explicit-empty-path-on-debian",
+                        "message": "In a Debian/Ubuntu folder www names /tmp and two other pools set an explicit empty session.save_path, which also means /tmp (confirmed with the Ubuntu PHP 8.3.6 command line). They share the store, but www goes from needs_investigation (base) to unknown. This is the mirror of the round 3 INFO empty-path-on-debian; only the other direction was repaired. Very rare, so not blocking, but it touches 'marked as before' and belongs in the same repair. Fix (not tried): let an own /tmp also match the default store when a pool in that folder has an explicit empty path; add a test.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2199"
+                        ],
+                        "id": "path-of-121-characters",
+                        "message": "A folder path of exactly 121 characters is shown as text, but the same path with a slash at the end becomes a digest, so the two spellings count as two stores and www goes from needs_investigation to unknown. Practically never happens. Fix: allow the last slash in addition to the length limit, or remove it before the length check.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1940"
+                        ],
+                        "id": "link-that-cannot-be-resolved",
+                        "message": "When a parent folder of the session path is a link and its target cannot be resolved, realpath gives nothing, the link is not seen and the mark is lost. Reproduced only with a dangling link in a fixture; a run without root rights could have the same effect (not tested).",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:220"
+                        ],
+                        "id": "incomplete-for-all-versions",
+                        "message": "Still true from round 3: one pool of another PHP version that is not fully understood, for example with TMPDIR and no path, makes the pools of all versions be judged together, so a www with its own store stays marked. Safe, but it reduces the benefit on hosts with several versions.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1958"
+                        ],
+                        "id": "reason-does-not-name-the-pool",
+                        "message": "Unchanged from round 3 and the same on the base: when www uses the default store and two other pools name /tmp, www is marked correctly, but the reason lists only the two others and does not say that the default is /tmp.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:4:39cbe396",
+                "summary": "The blocking findings of round 3 from both reviewers are repaired for the cases they named, the invalid-byte part meets its criteria, and all 20 fixture reports equal the base except for a random id. One new defect comes from this round's repair: a pool on a session server (Redis, Memcached) is now also marked because of two pools of another PHP version on another server or database. Base unknown (or not_observed), candidate needs_investigation, while the FPM master of the same folder stays unknown. This breaks the criterion that a worker is marked only when the store of its own pool is affected, and it goes beyond the approved decision to keep the 0.1.4 result. A one-line change removes it; tried in a copy, all 248 Advisories tests pass.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T16:49:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T16:49:11+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:db4179e9a5d880e92a563e99daa480eabb0ab4c133df1cbf88512c589600795e",
+                    "execution-evidence:sha256:4257859ab25035ffdb28837276a702c710cd58875013921fb987eb5941123d1d",
+                    "execution-evidence:sha256:178b416ef52eb735e52ab6ac19829f07cb7993cd2e2c2b38c1426499d8c06073",
+                    "execution-evidence:sha256:3ba47693821eb2ababe9767e9e9b884b4daf78d7fc190f43cf3ff8ddfac4be04",
+                    "execution-evidence:sha256:64d1fbc0cdc9b37a55e5533df6646300b9f2c1cef16a3e14e60a019ef7d111a9",
+                    "execution-evidence:sha256:40af3b4b2f9e4389da36f4096ab62203b346cdbe5cbe003cb0763d49da55026b",
+                    "execution-evidence:sha256:2d78a74b887098ccb46b6735ea77fc9cc037e67e9a57395428cda99f306208cf"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:db4179e9a5d880e92a563e99daa480eabb0ab4c133df1cbf88512c589600795e",
+                    "execution-evidence:sha256:4257859ab25035ffdb28837276a702c710cd58875013921fb987eb5941123d1d",
+                    "execution-evidence:sha256:178b416ef52eb735e52ab6ac19829f07cb7993cd2e2c2b38c1426499d8c06073",
+                    "execution-evidence:sha256:3ba47693821eb2ababe9767e9e9b884b4daf78d7fc190f43cf3ff8ddfac4be04",
+                    "execution-evidence:sha256:64d1fbc0cdc9b37a55e5533df6646300b9f2c1cef16a3e14e60a019ef7d111a9",
+                    "execution-evidence:sha256:40af3b4b2f9e4389da36f4096ab62203b346cdbe5cbe003cb0763d49da55026b",
+                    "execution-evidence:sha256:2d78a74b887098ccb46b6735ea77fc9cc037e67e9a57395428cda99f306208cf"
+                ],
+                "attempt": 4,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:8cb1590823a3f1670ff3a8c94e85866da0b7a8d5",
+                "context_id": "a39fcf159fe18faad",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1952",
+                            "src/Advisories/AdvisoryEvaluator.php:1915",
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "handler-rule-crosses-php-versions",
+                        "message": "A pool on a session server is judged by every affected store of the same handler, also when that store has no member in the worker's own configuration folder. Input: running PHP 8.2 pool www on Redis tcp://10.0.0.1:6379; PHP 8.1 pools writer and reader share Redis tcp://10.0.0.2:6379 with different serializers and upload progress on. www: base unknown, round-3 candidate unknown, this candidate needs_investigation; with upload progress off in www, not_observed becomes needs_investigation. Same with two Redis databases, Memcached, RHEL plus Remi, and Apache plus another FPM version; confirmed with the real CLI in php:8.3-fpm. Breaks 'marked only when the store of its own pool is affected' and is worse than the base; the approved decision and the CHANGELOG say 'as in 0.1.4' / 'as before', which is not true here. Fix: isset($ownStores[$store]) || ($inTargetRoot && isset($ownStores[$this->sessionHandler($store)])), and a test with two configuration folders.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1909"
+                        ],
+                        "id": "empty-path-on-debian-one-direction",
+                        "message": "On Debian/Ubuntu an explicitly empty session.save_path means /tmp, but only an own pool with the empty path is handled. Input: www names /tmp, writer and reader have php_value[session.save_path] = (or php.ini has an empty path). www: base needs_investigation, candidate unknown, although all three pools write to /tmp (live with PHP-FPM 8.3). Strictly this misses 'marked as before', but it is rare. Fix in the same repair: judge the pools together when a path in a Debian folder is explicitly empty.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2199"
+                        ],
+                        "id": "long-folder-two-digests",
+                        "message": "A folder path of exactly 121 characters is kept as text without and as a digest with its last slash, so it still counts as two stores and www goes from needs_investigation to unknown. Practically irrelevant.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1917"
+                        ],
+                        "id": "tmpdir-on-debian-is-cautious",
+                        "message": "On Debian/Ubuntu a pool without a path uses the packaged folder, so env[TMPDIR] does not matter there, but one such pool still makes all pools be judged together. Safe; it only reduces the benefit.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:4:0fc8bc82",
+                "summary": "The two blocking findings and both WARN findings of round 3 are fixed for the cases they named. The repair introduced one regression: the new handler rule for session servers has no check for the own configuration folder, so an FPM pool with its own Redis or Memcached is now marked because of two pools of another PHP version on the host (base and round-3 candidate: unknown; candidate: needs_investigation; reproduced with fixtures and with the real CLI in php:8.3-fpm). A one-line condition fixes it in a copy, with all 156 evaluator tests passing. One rare lost mark on Debian with an explicitly empty session.save_path is a WARN.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T17:07:18+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T17:07:18+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:fdad26566a7bf0b3a69392fc72365c79d1508dc688bf93138e48ff5a20ebed3c",
+                    "execution-evidence:sha256:914e6adda2c46c7649c8356af4723df131d606e7f1ef43d2ce4f839c06860ffa",
+                    "execution-evidence:sha256:73232a206b184773b9c82d0932826af38ccc05680440ccd87d4d0b3cfda9446d",
+                    "execution-evidence:sha256:bc64bf427c5a1e6cee39d09f729d5dbe8f70c1d7850ae895821218fbdc9fc74e",
+                    "execution-evidence:sha256:4b7f4306c94ca2914348d19936234fe0a610bd46f34b7609392f105fef1280a0",
+                    "execution-evidence:sha256:5d55568fe1030f4faf4e9fd1435c8c9db6a2da3f3733533a39c00a1de972217a",
+                    "execution-evidence:sha256:4193b58972dd3588452c494472cfe2d6193640eefdda7c7e9938ef17cd1d0e81"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:fdad26566a7bf0b3a69392fc72365c79d1508dc688bf93138e48ff5a20ebed3c",
+                    "execution-evidence:sha256:914e6adda2c46c7649c8356af4723df131d606e7f1ef43d2ce4f839c06860ffa",
+                    "execution-evidence:sha256:73232a206b184773b9c82d0932826af38ccc05680440ccd87d4d0b3cfda9446d",
+                    "execution-evidence:sha256:bc64bf427c5a1e6cee39d09f729d5dbe8f70c1d7850ae895821218fbdc9fc74e",
+                    "execution-evidence:sha256:4b7f4306c94ca2914348d19936234fe0a610bd46f34b7609392f105fef1280a0",
+                    "execution-evidence:sha256:5d55568fe1030f4faf4e9fd1435c8c9db6a2da3f3733533a39c00a1de972217a",
+                    "execution-evidence:sha256:4193b58972dd3588452c494472cfe2d6193640eefdda7c7e9938ef17cd1d0e81"
+                ],
+                "attempt": 5,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "build",
+                "submission_id": "submission:build:5:96f42bac",
+                "summary": "Repairs the blocking finding of the fourth reviews: a pool on a session server is judged by its handler only against stores that a pool of its own configuration folder uses, so two pools of another PHP version no longer mark it. Also: an own /tmp matches the default store of a Debian folder when a pool there has an explicit empty path; paths longer than 120 characters are never understood; a link in a parent folder counts even when it cannot be resolved; a temporary folder that only ends like /tmp counts as moved.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T17:08:25+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T17:08:25+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:497c7c8a4bc7d933634f803640ebc66f37b4dd5a58684cfbee377154da91f8b9",
+                    "execution-evidence:sha256:632baa31736ce8cab1e9b731afd7bcd9b60cf8a369abb6aac6b285af419970b0",
+                    "execution-evidence:sha256:27aca45aa0c7235ae436a77a7cd0551b466a4aaf6202d2eff016a7e44b01f373"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 5,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:d23a94adbe63dd641416e082f865cfbb1e57475bc2351222af3a8abf00a242b8",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:497c7c8a4bc7d933634f803640ebc66f37b4dd5a58684cfbee377154da91f8b9",
+                    "execution-evidence:sha256:632baa31736ce8cab1e9b731afd7bcd9b60cf8a369abb6aac6b285af419970b0",
+                    "execution-evidence:sha256:27aca45aa0c7235ae436a77a7cd0551b466a4aaf6202d2eff016a7e44b01f373"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T17:23:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T17:23:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:202a8b679a0830627cb9373ebdc15e4584a60e08bc4beb2eb423fe2492cc4fb1",
+                    "execution-evidence:sha256:f3c381f3c62c62545f26d58b1ab1f4fc045db6cc52495a1d8d1905bfcbbd3b77",
+                    "execution-evidence:sha256:edb96da6edba7c04ecff571555a20e9e2f02aeb9064e1fb8374a9da773bc9812",
+                    "execution-evidence:sha256:b5cfd9bc01a7ec7c1aca7a1dcc388fa8cb24f4d93015c0146b163f127a45d585",
+                    "execution-evidence:sha256:00e89f4e3c43a5cc9406cad093474a71ce198896402e0f666821c6fdd205f510",
+                    "execution-evidence:sha256:f1552be7e3e386c7630b44166191e6838a60657d2944d2a81ce6851165755845",
+                    "execution-evidence:sha256:710bce484506bb7ab59447d1389d28b1970aba64932e0e5274c5c3e0f39e15d2"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:202a8b679a0830627cb9373ebdc15e4584a60e08bc4beb2eb423fe2492cc4fb1",
+                    "execution-evidence:sha256:f3c381f3c62c62545f26d58b1ab1f4fc045db6cc52495a1d8d1905bfcbbd3b77",
+                    "execution-evidence:sha256:edb96da6edba7c04ecff571555a20e9e2f02aeb9064e1fb8374a9da773bc9812",
+                    "execution-evidence:sha256:b5cfd9bc01a7ec7c1aca7a1dcc388fa8cb24f4d93015c0146b163f127a45d585",
+                    "execution-evidence:sha256:00e89f4e3c43a5cc9406cad093474a71ce198896402e0f666821c6fdd205f510",
+                    "execution-evidence:sha256:f1552be7e3e386c7630b44166191e6838a60657d2944d2a81ce6851165755845",
+                    "execution-evidence:sha256:710bce484506bb7ab59447d1389d28b1970aba64932e0e5274c5c3e0f39e15d2"
+                ],
+                "attempt": 5,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "context_id": "afe0b3ba301e2705c",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1912",
+                            "src/Advisories/AdvisoryEvaluator.php:1926",
+                            "src/Advisories/AdvisoryEvaluator.php:1940"
+                        ],
+                        "id": "default-store-and-tmp-not-compared-with-each-other",
+                        "message": "The default store and /tmp are matched only when one of the two groups already has different serializers in itself. Input outside Debian: www without a path and php_serialize, pool b on /tmp with php and upload progress on, plus two unrelated pools on /srv/shared with different serializers. www and b share /tmp, but www goes from needs_investigation (base) to unknown. Same on Debian with /tmp beside an explicit empty path. Not blocking: the base mark named only the unrelated pair, and without that pair the base also says unknown, so the share was never detected; it needs four special pools and the master stays marked. Fix (not tried): for a pool with a known store, put the members of the default store and of /tmp into one group before comparing.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1963"
+                        ],
+                        "id": "long-server-address-judges-all-pools-together",
+                        "message": "A session server address above 120 characters counts as not understood, so the pools of the whole host are judged together. Input: shop and blog share /srv/shared, www has /srv/own, pool jobs uses a Redis cluster list with timeouts (147 characters) or a TLS address with a 64-character password (128). www stays needs_investigation as on the base; with a cluster list of 107 characters it is unknown as wanted. Cautious, not worse than 0.1.4 and in line with the CHANGELOG rule, so not blocking. Fix: servers are compared by handler only, so apply the length limit only to folders; tried in a copy, all five cases become unknown and the edge.php scenarios stay the same.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:15",
+                            "src/Advisories/AdvisoryEvaluator.php:1885"
+                        ],
+                        "id": "changelog-default-store-of-another-version",
+                        "message": "The sentence that a pool which shares the default store with an affected pool is now marked is slightly too broad. On Debian, when the affected pools belong to another PHP version and the pool's own folder has no session setting at all, the pool stays unknown, as on the base. With session.save_handler = files in php.ini it is marked. Fix: limit the sentence to pools of the same configuration folder, or always count the folder of the target.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1956"
+                        ],
+                        "id": "tmp-pool-marked-beside-a-harmless-empty-path",
+                        "message": "On Debian a pool in /tmp stays marked because of two pools without a path when a third, harmless pool has an explicit empty path, because one empty path in the group is enough. Same result as the base, cautious and very rare.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1955"
+                        ],
+                        "id": "reason-does-not-name-the-pool",
+                        "message": "Unchanged from round 4 and the same on the base: when www uses the default store and two other pools name /tmp, the reason lists only the two others and does not say that the default is /tmp.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2044",
+                            "CHANGELOG.md:15"
+                        ],
+                        "id": "pool-variable-can-give-not-observed",
+                        "message": "Known since round 3: when all pools use /srv/$pool and upload progress is off globally but on in one pool, worker and master go from needs_investigation to not_observed. This equals the base with the names written out, and the CHANGELOG names the changed reading of $pool, also for the master. If the folders are links to one folder, the pools are judged together as before.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:5:2a67294e",
+                "summary": "The blocking finding of round 4 is fixed: a pool on a session server is no longer marked because of pools of another PHP version (base and candidate unknown, or not_observed with upload progress off). The other round 4 findings are resolved for their named cases or unchanged and harmless. One invalid byte: 1,000 random runs and a live process name without an abort, while the base fails. All 20 fixture reports equal the base except for random ids and the new inventory field fpm_pools. In 3,200 random two-version configurations the master state equals the base and every new mark is a real share; 998 Apache configurations are identical. Two rare limits remain as WARN: the default store and /tmp are not compared with each other, and a server address above 120 characters makes all pools be judged together as in 0.1.4.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T17:23:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T17:23:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:992d1356bfcbd3c3ae99617154c0fb1190ff6c1175f61b8d59f052286728fe9d",
+                    "execution-evidence:sha256:4cb3cb4534ba63ccc6c71520732b954865bd049c16ed43521fbfce11d6e225c8",
+                    "execution-evidence:sha256:fe896d2cabf2f4eeccf4cb95e3fd8b27110e66171fc3984c04964da304ea3b00",
+                    "execution-evidence:sha256:22b1952b6455146b16d295458308a7937ce454e3faa90e8b59062037bef9c8ce",
+                    "execution-evidence:sha256:54c5d7a044cfede80c16efc27b2c5e9459baed383b225ea40de304acdcda5422",
+                    "execution-evidence:sha256:1281583a507cf44e69d78da4d06e4dd2a72f8c6b2819878d9bd2c80c55388310",
+                    "execution-evidence:sha256:91354ccabe502b362768462fa635f40033300a7461994ead80db876c4442863d"
+                ],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:992d1356bfcbd3c3ae99617154c0fb1190ff6c1175f61b8d59f052286728fe9d",
+                    "execution-evidence:sha256:4cb3cb4534ba63ccc6c71520732b954865bd049c16ed43521fbfce11d6e225c8",
+                    "execution-evidence:sha256:fe896d2cabf2f4eeccf4cb95e3fd8b27110e66171fc3984c04964da304ea3b00",
+                    "execution-evidence:sha256:22b1952b6455146b16d295458308a7937ce454e3faa90e8b59062037bef9c8ce",
+                    "execution-evidence:sha256:54c5d7a044cfede80c16efc27b2c5e9459baed383b225ea40de304acdcda5422",
+                    "execution-evidence:sha256:1281583a507cf44e69d78da4d06e4dd2a72f8c6b2819878d9bd2c80c55388310",
+                    "execution-evidence:sha256:91354ccabe502b362768462fa635f40033300a7461994ead80db876c4442863d"
+                ],
+                "attempt": 5,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "context_id": "afcf15606ad5c5da5",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1920",
+                            "src/Advisories/AdvisoryEvaluator.php:1957"
+                        ],
+                        "id": "overridden-serializer-hides-real-share",
+                        "message": "A context with two values for the serializer (php.ini says php, conf.d says php_serialize) is left out of the store comparison, so a pool that really shares an affected store can lose its mark. Input, official image: www without settings and legacy (php, upload progress on) both use /tmp; writer and reader share /srv/shared with different serializers. www: base needs_investigation, candidate unknown. Not blocking: the base marked www only because of /srv/shared, which www does not use; without writer and reader the base also says unknown; it needs two separate affected stores; the reason says missing or conflicting and the master stays marked. Option: judge the pools together when another pool in the own store has conflicting values, or name the limit in the CHANGELOG.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1879"
+                        ],
+                        "id": "suppress-path-directive-not-understood",
+                        "message": "The normal PHP-FPM directive access.suppress_path[] = /ping has empty brackets, but the pattern needs at least one character there, so the file counts as not understood and all pools are judged together. www with its own store plus this line: needs_investigation on base and candidate; without the line unknown. Safe and not worse than the base, but the fix has no effect in setups that hide health checks from the access log. Fix (not tried): allow empty brackets in the pattern and add a test.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:1963"
+                        ],
+                        "id": "long-server-address-judged-together",
+                        "message": "The limit of 120 characters also applies to server addresses. A fourth pool with a 154-character Redis address (managed host name and password) makes all pools be judged together, so www with its own folder stays marked; with a 100-character address www is unknown. Same as the base, so no regression; the limit was 128 in round 4. The limit is only needed for folders, because servers are compared by handler. Fix (not tried): test for a server address before the length and add a test.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1955"
+                        ],
+                        "id": "new-mark-through-empty-path-of-other-version",
+                        "message": "Very rare new mark that is not real. Debian: 8.2 conf.d overrides the serializer, www has no path, two 8.1 pools set an explicit empty path with different serializers. www: base unknown, candidate needs_investigation, although the 8.1 pools write to /tmp and www to /var/lib/php/sessions. Cause: an empty path is grouped with the packaged folder, as on the base. When the 8.1 pools simply have no path, the new mark is right.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:220"
+                        ],
+                        "id": "incomplete-for-all-versions",
+                        "message": "Still true from round 4: one file that is not understood, for example an include in a pool file of PHP 8.1, makes the pools of all PHP versions be judged together, so an 8.2 pool with its own store stays marked. Safe, but it reduces the benefit on hosts with several versions.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:5:9d947e87",
+                "summary": "No blocking defect found. The round 4 FAIL (handler rule across PHP versions) and its WARN (empty path on Debian) are resolved, and the 121-character case too. 8,400 random Debian hosts with two FPM versions and Apache, compared with the base and a separate model of PHP: no lost mark on the 2,700 hosts without a conf.d override of serializer or handler, no mark turned into not_observed, and FPM master and Apache as before except where two spellings of one folder now count as one. Docker, RHEL plus Remi, Alpine and Debian default layouts work in both directions. Three WARN and two INFO findings remain. No live container run: the Docker daemon was not running.",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T17:23:10+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T17:23:10+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944935233624769",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:66bb6a650f7c9009a2ce19f4de77a9f9025640a9885ecaf0bb95629e4413e216",
+                    "execution-evidence:sha256:51d1d506714f4f28589feb08f9f748d4a5bf033c0715227874500c1dca20fb51",
+                    "execution-evidence:sha256:c5a9444eec234ca7426571b4687edfcbe05a62eebc7d73009e84cbf1bf082bd6"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b372bf92e3ce2f43e20fd98c7169f42799723b33:2e9afb440a296e22458301b1f85b24ca880ef3a2",
+                "consistency_references": [
+                    "execution-evidence:sha256:982757dc4b105e3386ea796b7727d9765e630bee1cb05a45f3edb995cdba31a3"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:10070de026f004864f7e07d0525b8d1b9bfd14ee5190c16cc8497860d60197e8",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:f8a0debcce4b9e4c1c44ba40b289e38aa02fc02257d6fba7393b211f09a00255",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392944935233624769: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392944935233624769 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392944935233624769:decec9eb70438635 binds active Session 2026-12-30-pra-6392944935233624769-r1-b1f729c2 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392944935233624769 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 5 passed it on this candidate; execution-evidence:sha256:15908b025656b5010a8f00dfdce6ae114c53440d4dc00a1a44a3d0f714000ecc)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 5 passed it on this candidate; execution-evidence:sha256:36ae143421b3fa73c4efedf3f76d028a9a08deecc97bc027031f3292d80ed6ff)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 5 passed it on this candidate; execution-evidence:sha256:7bfdff0650288bc94950728fbd7dba82f2ad673a33a8d015e181a24b5f6c7a1c)",
+                "task_id": "PRA-6392944935233624769",
+                "validation_references": [
+                    "execution-evidence:sha256:66bb6a650f7c9009a2ce19f4de77a9f9025640a9885ecaf0bb95629e4413e216",
+                    "execution-evidence:sha256:51d1d506714f4f28589feb08f9f748d4a5bf033c0715227874500c1dca20fb51",
+                    "execution-evidence:sha256:c5a9444eec234ca7426571b4687edfcbe05a62eebc7d73009e84cbf1bf082bd6"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392944935233624769:decec9eb70438635",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392944935233624769"
+}

@@ -375,16 +375,28 @@ final class AdvisoryEvaluator
     }
 
     /**
-     * Relevance order for the report limits. Distinct runtimes first: the first worker per
-     * runtime identity ranks with web workers; further identical pool children rank after
-     * packages so they cannot push out a CLI of another PHP version or a package.
+     * Relevance order for the report limits. Distinct runtimes first: the FPM master, else the
+     * first worker, per runtime identity ranks with web workers; further identical pool children
+     * rank after packages so they cannot push out a CLI of another PHP version or a package.
      *
      * @phpstan-param list<RuntimeTarget> $targets
      * @phpstan-return list<array{int, RuntimeTarget}>
      */
     private function rankTargets(array $targets): array
     {
-        $seenRuntimes = [];
+        // One subject stands for each runtime. Pools can differ in their result, so this is the FPM
+        // master when it is known. Only a master shows its configuration file; a worker shows its pool.
+        $masters = [];
+        $first = [];
+        foreach ($targets as $target) {
+            $identity = $this->workerRuntimeIdentity($target);
+            if ($identity !== null) {
+                $first[$identity] ??= $target['id'];
+                if ($target['kind'] === 'fpm' && in_array($target['fpm_configuration_state'], ['default', 'observed'], true)) {
+                    $masters[$identity] ??= $target['id'];
+                }
+            }
+        }
         $ordered = [];
         foreach ($targets as $position => $target) {
             $rank = match ($target['kind']) {
@@ -393,11 +405,8 @@ final class AdvisoryEvaluator
                 default => 2,
             };
             $identity = $rank === 0 ? $this->workerRuntimeIdentity($target) : null;
-            if ($identity !== null) {
-                if (isset($seenRuntimes[$identity])) {
-                    $rank = 3;
-                }
-                $seenRuntimes[$identity] = true;
+            if ($identity !== null && $target['id'] !== ($masters[$identity] ?? $first[$identity] ?? null)) {
+                $rank = 3;
             }
             $ordered[] = [$rank, $position, $target];
         }
@@ -1786,6 +1795,25 @@ final class AdvisoryEvaluator
         return "default\0" . $sapi . "\0" . $root;
     }
 
+    private function sessionHandler(string $store): string
+    {
+        return explode("\0", $store, 2)[0];
+    }
+
+    private function sessionStore(string $sapi, string $root, ?string $handler, ?string $path): string
+    {
+        if ($path !== null && preg_match('#\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?(/.*)\z#', $path, $matches) === 1) {
+            // The files handler's "N;" / "N;MODE;" prefix does not change the directory.
+            $path = rtrim($matches[1], '/') ?: '/';
+        }
+
+        // An unset save_path resolves to a build-specific default: shared within one
+        // install, and across Debian/Ubuntu packages (see defaultSessionStore()).
+        return strtolower($handler ?? 'files') . "\0" . ($path === null || $path === ''
+            ? $this->defaultSessionStore($sapi, $root)
+            : $path);
+    }
+
     /**
      * Correlate session stores across web contexts (FPM pools, per-root globals, Apache).
      * A context's effective value is its own observation, else its root's global value, else
@@ -1810,10 +1838,9 @@ final class AdvisoryEvaluator
                 }
             }
         }
-        // The store check is root-wide: every pool of the target's own root is a member, so a
-        // target whose own context carries no session directive (an FPM master whose pools hold
-        // them all) is still matched to its bound root. Matched that way, only contexts that were
-        // observed count: the implicit global member alone never raises a result for it.
+        // Every pool of the target's own root is compared, so a target whose own context carries no
+        // session directive (an FPM master whose pools hold them all) is still matched to its bound
+        // root.
         $matchedByRootOnly = $targetRoots === [];
         $ownRoot = $matchedByRootOnly ? $this->boundConfigurationRoot($target, $inventory) : null;
         if ($ownRoot !== null) {
@@ -1822,6 +1849,22 @@ final class AdvisoryEvaluator
         if ($targetRoots === []) {
             return null;
         }
+        // A pool is judged by its own store, but only when the collector read all that it found about
+        // the pools, and under one name: PHP-FPM ignores the case, so [Www] and [www] are one pool. An
+        // FPM master, an Apache module and any other pool stand for their whole root. Matched by root
+        // only, such a target counts only contexts that were observed: the implicit global member
+        // alone never raises a result for it. For a pool that was read and has no session directives,
+        // that member is the pool itself.
+        $pool = $target['kind'] === 'fpm' ? $target['fpm_pool_name'] : null;
+        $names = [];
+        foreach ($inventory['fpm_pools'] as $read) {
+            if ($pool !== null && isset($targetRoots[$read['configuration_root']]) && strcasecmp($read['name'], $pool) === 0) {
+                $names[$read['name']] = 'pool:' . $read['name'];
+            }
+        }
+        $ownContext = count($names) === 1 ? reset($names) : null;
+        $observedMembersOnly = $matchedByRootOnly && $ownContext === null;
+        $ownStores = [];
 
         // values[sapi][root][context][setting] = list of observed values
         $values = [];
@@ -1848,49 +1891,72 @@ final class AdvisoryEvaluator
                 if (!in_array('global', $contextNames, true)) {
                     $contextNames[] = 'global';
                 }
+                $inTargetRoot = $sapi === $targetSapi && isset($targetRoots[(string) $root]);
                 foreach ($contextNames as $context) {
-                    $effective = [];
+                    $observed = [];
                     foreach ($settings as $setting) {
-                        $observed = array_values(array_unique($contexts[$context][$setting] ?? $global[$setting] ?? []));
-                        if (count($observed) > 1) {
-                            $unresolved = true; // conflicting values: this context cannot be judged.
-                            continue 2;
+                        $observed[$setting] = array_values(array_unique($contexts[$context][$setting] ?? $global[$setting] ?? [])) ?: [null];
+                    }
+                    if ($ownContext !== null && $inTargetRoot && $context === (isset($contexts[$ownContext]) ? $ownContext : 'global')) {
+                        // Also with conflicting values: the pool may use any of these stores.
+                        foreach ($observed['session.save_handler'] as $handler) {
+                            $default = $this->sessionStore($sapi, (string) $root, $handler, null);
+                            $temporary = $this->sessionStore($sapi, (string) $root, $handler, '/tmp');
+                            foreach ($observed['session.save_path'] as $path) {
+                                $store = $this->sessionStore($sapi, (string) $root, $handler, $path);
+                                $ownStores[$store] = true;
+                                if (in_array($store, [$default, $temporary], true)
+                                    && ($path === '' || !str_starts_with($this->defaultSessionStore($sapi, (string) $root), '/'))) {
+                                    // Without a packaged default, PHP keeps the sessions in the temporary
+                                    // folder. An empty path does the same everywhere.
+                                    $ownStores[$default] = $ownStores[$temporary] = true;
+                                }
+                                if ($this->sessionHandler($store) !== 'files') {
+                                    $ownStores[$this->sessionHandler($store)] = true;
+                                }
+                            }
                         }
-                        $effective[$setting] = $observed[0] ?? null;
                     }
-                    $handler = strtolower($effective['session.save_handler'] ?? 'files');
-                    $path = $effective['session.save_path'];
-                    if ($path !== null && preg_match('#\A(?:[0-9]{1,3};(?:[0-7]{3,4};)?)?(/.*)\z#', $path, $pathMatch) === 1) {
-                        // The files handler's "N;" / "N;MODE;" prefix does not change the directory.
-                        $path = rtrim($pathMatch[1], '/') ?: '/';
+                    if (max(array_map(count(...), $observed)) > 1) {
+                        $unresolved = true; // conflicting values: this context cannot be judged.
+                        continue;
                     }
-                    // An unset save_path resolves to a build-specific default: shared within one
-                    // install, and across Debian/Ubuntu packages (see defaultSessionStore()).
-                    $store = $handler . "\0" . ($path === null || $path === ''
-                        ? $this->defaultSessionStore($sapi, (string) $root)
-                        : $path);
+                    $effective = array_map(static fn(array $values): ?string => $values[0], $observed);
+                    $store = $this->sessionStore($sapi, (string) $root, $effective['session.save_handler'], $effective['session.save_path']);
                     $groups[$store][] = [
                         // Root and pool names come from the host: keep them printable ASCII and bounded.
                         'label' => substr((string) preg_replace('/[^\x20-\x7E]/', '?', $sapi . ':' . $root . ':' . ($context === 'global' && count($contexts) > 1 ? 'global (pools without overrides)' : $context)), 0, 120),
-                        'is_target' => $sapi === $targetSapi && isset($targetRoots[(string) $root]),
+                        'is_target' => $inTargetRoot,
                         'upload_enabled' => in_array(strtolower((string) $effective['session.upload_progress.enabled']), self::INI_TRUE_VALUES, true),
                         'serializer' => strtolower($effective['session.serialize_handler'] ?? 'php'),
-                        'default_location' => $path === null || $path === '',
+                        'default_location' => ($effective['session.save_path'] ?? '') === '',
+                        'empty_path' => $effective['session.save_path'] === '',
                         'observed' => isset($contexts[$context]),
                     ];
                 }
             }
         }
 
-        foreach ($groups as $members) {
-            if ($matchedByRootOnly) {
+        foreach ($groups as $store => $members) {
+            if ($observedMembersOnly) {
                 $members = array_values(array_filter($members, static fn(array $member): bool => $member['observed']));
             }
             // The advisory requires identical serializers for every reader and writer of a
             // shared store while upload progress is enabled, so any difference is reported.
             $writers = array_filter($members, static fn(array $member): bool => $member['upload_enabled']);
-            if ($writers === [] || count(array_unique(array_column($members, 'serializer'))) < 2
-                || !in_array(true, array_column($members, 'is_target'), true)) {
+            if ($writers === [] || count(array_unique(array_column($members, 'serializer'))) < 2) {
+                continue;
+            }
+            $inTargetRoot = in_array(true, array_column($members, 'is_target'), true);
+            // Two addresses can name one session server. So a pool on a server is judged by every
+            // store of the same handler in its root; only folders can be told apart. An empty path
+            // means the temporary folder, also where the packaged default is another one.
+            $handler = $this->sessionHandler($store);
+            $isOwn = isset($ownStores[$store]) || ($inTargetRoot && (isset($ownStores[$handler])
+                || (isset($ownStores[$handler . "\0/tmp"]) && in_array(true, array_column($members, 'empty_path'), true))));
+            if ($ownContext !== null ? !$isOwn : !$inTargetRoot) {
+                // Beside an affected pool, a pool never gets the state that sounds harmless.
+                $unresolved = $unresolved || $inTargetRoot;
                 continue;
             }
             $labels = array_slice(array_map(
