@@ -1,0 +1,58 @@
+{
+    "acceptance_criteria": [
+        "REPORT.md of a test host with 42 runtime subjects has at most 250 lines (3,065 before), and of each existing runtime fixture at most 200 lines (170 to 599 before). A test covers both limits.",
+        "REPORT.md names every assessed runtime subject with its id in the details, and every advisory once with title, source and the fixed version that the proposals name. Subjects share an action only when action, prerequisites, risk, rollback, check and unknowns are the same, and share an entry below it only when advisories and reasons are the same too; tests cover a pair that differs in one of them.",
+        "REPORT.md has a table of the catalogued mitigations (setting, value, effect, advisory) of every advisory that is not fixed for all assessed subjects, the settings that remove the described problem first. It says that they do not replace the update and that the table does not show what is already set. The values come from the bundled catalog, never from the report that is read. The JSON plan has the same data in a new key mitigations; its other keys keep their names and meaning.",
+        "When the inventory reached its limit of 16 PHP-FPM and Apache processes or of its process scan, REPORT.md and the JSON plan warn about it; without that they do not. The JSON plan no longer cuts a rationale of the inventory report, which has at most 2,000 characters. The advice max_execution_time for CVE-2026-150739 says that php.ini does not change it for the PHP command line.",
+        "Untrusted text from the report still cannot change the structure of REPORT.md, also inside the new tables; tests cover hostile labels and reasons there. The verdicts, actions and their number in the JSON plan stay the same for the existing runtime fixtures.",
+        "README.md has at most 200 lines and no paragraph, list item or table cell over 600 characters. It shows in this order what the tool answers, how to download and run it, an excerpt of a real REPORT.md and what the four verdicts mean. Installation details, containers, reading the report and the exact coverage move to pages below docs/ that README.md links; a test checks that the relative links of README.md and these pages resolve and that the page on coverage lists exactly the CVE ids of the bundled catalog.",
+        "CHANGELOG.md describes the new REPORT.md layout, the mitigations key, the new warning and the new documentation pages under Unreleased."
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-30T19:30:38+00:00",
+    "approved_by": "voku",
+    "approved_contract_sha256": "sha256:4c9e0c56b509c914cbb9345b9a45206adb9ac667eaf08e22334bac9880589049",
+    "authority_evidence": {
+        "status": "self_asserted"
+    },
+    "base_commit": "ad60d44d2c64e1660fdc749d72c13c5a088d92b1",
+    "behavior_anchors": [],
+    "created_at": "2026-12-30T19:28:02+00:00",
+    "goal": "Make REPORT.md short enough to read and show in it the settings that help until the update, and turn README.md into a short entry page. Today REPORT.md repeats the list of all 34 advisories and the same advice for every runtime subject (465 lines for a normal server, about 3,000 for one with 42 subjects) and does not contain the mitigations; README.md has paragraphs of up to 6,000 characters before a reader learns what the result looks like.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Change a verdict, the assessment, the evidence schema, the limits of the inventory or which 16 processes it reads (card PRA-6392946368764195721).",
+        "Check on the server whether a listed setting is already in place, or change any setting.",
+        "Translate README.md or REPORT.md, or make a release."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "recorded_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Remediation",
+        "src/RuntimeInventory/RuntimeInventoryCollector.php",
+        "resources/advisories",
+        "tests/Remediation",
+        "tests/Advisories",
+        "tests/RuntimeInventory",
+        "tests/fixtures/runtime",
+        "README.md",
+        "docs",
+        "CHANGELOG.md"
+    ],
+    "status": "approved",
+    "tags": [],
+    "task_id": "PRA-6392946829144094298",
+    "updated_at": "2026-12-30T19:30:38+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}

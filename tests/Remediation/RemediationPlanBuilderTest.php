@@ -742,9 +742,9 @@ final class RemediationPlanBuilderTest extends TestCase
         // CVE-2026-115560 needs its configuration step even after the update, so the summary names it now.
         self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details).', $firstScreen);
         self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details) |', $firstScreen);
-        // One section per subject and kind (upgrade, no verdict, fixed), not one per advisory.
-        self::assertSame(9, substr_count($markdown, "\n### "));
-        self::assertSame(3, substr_count($markdown, '**ACTION**  Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
+        // One section per kind (upgrade, no verdict, fixed), because all three subjects need the same steps.
+        self::assertSame(3, substr_count($markdown, "\n### "));
+        self::assertSame(1, substr_count($markdown, '- **Action:** Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
         foreach ($upgrades as $action) {
             self::assertStringContainsString($action->cve, $markdown);
         }
@@ -795,7 +795,8 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         self::assertMatchesRegularExpression('/ and review the configuration for 1 of the [0-9]+ advisories; /', $markdown, 'the review rides on the upgrade step');
         self::assertStringNotContainsString('Review the flagged configuration', $markdown, 'the Review column of an upgrade row is 0, so no separate Review step');
-        self::assertStringContainsString('**configuration review required**', $markdown);
+        self::assertStringContainsString("\n- **Configuration review required:** CVE-2026-115560\n", $markdown);
+        self::assertStringContainsString("\n  - CVE-2026-115560: Upgrading alone does not resolve this advisory; it also requires: ", $markdown, 'the step names its advisory');
     }
 
     /** @return iterable<string, array{string}> */
@@ -1067,8 +1068,11 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $escaped = str_replace('~', '\~', $highest);
         self::assertStringContainsString('Upgrade the vendor PHP package to ' . $escaped . ' or later (', $markdown, 'the summary names the build that covers every advisory');
-        self::assertStringContainsString('**ACTION**  Upgrade the vendor-maintained PHP package identified for this subject to ' . $escaped . ' or later', $markdown);
-        self::assertStringContainsString(' (fixed in ' . str_replace('~', '\~', (string) $upgrades[0]->fixedBuild) . ')', $markdown);
+        self::assertStringContainsString('- **Action:** Upgrade the vendor-maintained PHP package identified for this subject to ' . $escaped . ' or later', $markdown);
+        self::assertStringContainsString(
+            sprintf("\n| %s | %s | %s | ", $upgrades[0]->cve, $upgrades[0]->advisoryTitle, str_replace('~', '\~', (string) $upgrades[0]->fixedBuild)),
+            $markdown,
+        );
         self::assertStringNotContainsString('\\\~', $markdown, 'the build is escaped once');
     }
 
@@ -1155,7 +1159,7 @@ final class RemediationPlanBuilderTest extends TestCase
 
         if ($named === null) {
             self::assertStringContainsString('Upgrade the vendor PHP package to its fixed build (' . count($builds) . ' advisories)', $markdown);
-            self::assertStringContainsString('**ACTION**  ' . RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION, $markdown);
+            self::assertStringContainsString('- **Action:** ' . RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION, $markdown);
             self::assertStringNotContainsString('or later', $markdown);
 
             return;
@@ -1169,24 +1173,24 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render($this->buildPlanFor('debian-fpm-vulnerable'));
 
         $sections = 0;
-        foreach (explode("**WHY**\n", $markdown) as $index => $chunk) {
+        foreach (explode("- **Why:**\n", $markdown) as $index => $chunk) {
             if ($index === 0) {
                 continue;
             }
             $bullets = [];
             foreach (explode("\n", $chunk) as $line) {
-                if (!str_starts_with($line, '- ')) {
+                if (!str_starts_with($line, '  - ')) {
                     break;
                 }
-                $bullets[] = $line;
+                $bullets[] = (string) preg_replace('/\A  - (?:CVE-[0-9-]+: )?/', '', $line);
             }
             self::assertNotSame([], $bullets);
             foreach ($bullets as $bullet) {
                 $at = strpos($bullet, 'Configuration exposure (assessed separately):');
-                self::assertTrue($at === false || $at === 2, 'a configuration note is its own bullet: ' . $bullet);
+                self::assertTrue($at === false || $at === 0, 'a configuration note is its own bullet: ' . $bullet);
             }
             self::assertSame($bullets, array_values(array_unique($bullets)));
-            $sections += (int) in_array('- The installed package inventory is below the sourced fixed build for this package subject; active worker code identity is assessed separately.', $bullets, true);
+            $sections += (int) in_array('The installed package inventory is below the sourced fixed build for this package subject; active worker code identity is assessed separately.', $bullets, true);
         }
         self::assertGreaterThan(0, $sections, 'the fixture has upgrade sections whose reasons carried a configuration note');
     }
@@ -1364,13 +1368,13 @@ final class RemediationPlanBuilderTest extends TestCase
             $action('CVE-2026-90003', $patch . ' Configuration exposure (assessed separately): No PHP web runtime was identified.'),
         ], []));
 
-        $why = substr($markdown, (int) strpos($markdown, "**WHY**\n"));
-        $why = substr($why, 0, (int) strpos($why, "\n\n"));
+        $why = substr($markdown, (int) strpos($markdown, "- **Why:**\n"));
+        $why = substr($why, 0, (int) strpos($why, "\n- **Evidence:**"));
         self::assertSame([
-            '**WHY**',
-            '- ' . $patch,
-            '- Configuration exposure (assessed separately, also needs investigation): One or more inspected settings are risky.',
-            '- Configuration exposure (assessed separately): No PHP web runtime was identified.',
+            '- **Why:**',
+            '  - ' . $patch,
+            '  - CVE-2026-90001: Configuration exposure (assessed separately, also needs investigation): One or more inspected settings are risky.',
+            '  - CVE-2026-90003: Configuration exposure (assessed separately): No PHP web runtime was identified.',
         ], explode("\n", $why));
     }
 
@@ -1513,10 +1517,12 @@ final class RemediationPlanBuilderTest extends TestCase
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
 
-        self::assertMatchesRegularExpression('/^- CVE\\\\?-2024\\\\?-0002 .* — \\*\\*configuration review required\\*\\*$/m', $markdown);
-        self::assertDoesNotMatchRegularExpression('/^- CVE\\\\?-2024\\\\?-0001 .*configuration review required/m', $markdown);
-        self::assertStringContainsString('upgrading alone does not resolve it.', $markdown);
-        self::assertSame(1, substr_count($markdown, '- Take a backup.'));
+        self::assertStringContainsString("\n- **Configuration review required:** CVE-2024-0002\n", $markdown);
+        self::assertStringContainsString(
+            "\n- **Before you start:**\n  - Take a backup.\n  - CVE-2024-0002: Review the flagged configuration; upgrading alone does not resolve it.\n",
+            $markdown,
+        );
+        self::assertSame(1, substr_count($markdown, 'Take a backup.'));
     }
 
     /** @return iterable<string, array{list<array{RemediationActionKind, bool}>, string, string}> */

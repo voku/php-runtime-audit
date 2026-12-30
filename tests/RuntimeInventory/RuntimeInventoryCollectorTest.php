@@ -1044,9 +1044,9 @@ final class RuntimeInventoryCollectorTest extends TestCase
     {
         $source = file_get_contents(dirname(__DIR__, 2) . '/src/RuntimeInventory/RuntimeInventoryCollector.php');
         self::assertIsString($source);
-        self::assertSame(9, preg_match_all('/\$workerGaps\[\] = \'([^\']+)\';/', $source, $matches));
-        $sentences = $matches[1];
-        $sentences[] = RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP;
+        self::assertSame(8, preg_match_all('/\$workerGaps\[\] = \'([^\']+)\';/', $source, $matches));
+        self::assertSame(2, preg_match_all('/\$workerGaps\[\] = self::[A-Z_]+;/', $source));
+        $sentences = [...$matches[1], RuntimeInventoryCollector::WORKER_LIMIT_GAP, RuntimeInventoryCollector::FPM_WORKER_ACCESS_DENIED_GAP];
         // workers.state is either unknown or partial, never both; "No PHP-FPM process" excludes every FPM sentence.
         $unknownState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'could not be read completely')));
         $partialState = array_values(array_filter($sentences, static fn(string $s): bool => str_contains($s, 'inaccessible or incomplete')));

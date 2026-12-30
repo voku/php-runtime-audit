@@ -10,8 +10,9 @@ use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 /**
  * Renders a RemediationPlan as a human-readable REPORT.md. Pure text formatting; no I/O.
  *
- * The report opens with one summary row per runtime subject (verdict counts and one recommended
- * action), then one section per subject and action kind that lists every advisory sharing it.
+ * The report opens with a summary (one row per distinct result), then the settings that help until
+ * the update, then one section per distinct proposal and one table of all advisories. Nothing that
+ * several runtime subjects share is repeated, so the length follows the number of different results.
  * The JSON plan keeps one action per assessment; this rendering only groups them.
  */
 final class RemediationReportMarkdownRenderer
@@ -19,6 +20,16 @@ final class RemediationReportMarkdownRenderer
     private const LATEST_RELEASE_URL = 'https://github.com/voku/php-runtime-audit/releases/latest';
     private const MAX_REASONS = 6;
     private const MAX_SUMMARY_CAUSES = 3;
+    private const MAX_ROW_LABELS = 3;
+    private const MAX_EVIDENCE = 6;
+    private const MAX_NAMED_ADVISORIES = 5;
+
+    /** How much a catalogued setting achieves, the most effective first. */
+    private const MITIGATION_EFFECTS = [
+        'blocks-described-vector' => 'removes the described problem',
+        'required-for-explicit-enable' => 'needed even after the update',
+        'partial' => 'only limits the problem',
+    ];
 
     /**
      * How the evaluator appends a configuration-exposure note to an assessment's patch reason, in
@@ -51,7 +62,7 @@ final class RemediationReportMarkdownRenderer
                 self::LATEST_RELEASE_URL,
             ),
             '',
-            '**This report proposes reviewable changes only. Nothing in it has been applied. Every action requires explicit human approval before execution, and this tool never runs, restarts, installs, or modifies anything on your behalf.**',
+            '**This report only proposes changes. Nothing has been applied, and every action requires explicit human approval first.**',
             '',
         ];
 
@@ -66,15 +77,17 @@ final class RemediationReportMarkdownRenderer
         $this->appendSummary($lines, $subjects, $plan->warnings !== [], $plan->branchSupport);
         $this->appendWarnings($lines, $plan);
 
+        $this->appendMitigations($lines, $plan->mitigations);
+
         $lines[] = '## Details';
         $lines[] = '';
-        $lines[] = 'One section per runtime subject and action, listing every advisory it covers. The JSON plan has one action per advisory and subject.';
+        $lines[] = 'One section per different proposal. The JSON plan has every action on its own, with all evidence.';
         $lines[] = '';
-        foreach ($subjects as $actions) {
-            foreach ($this->groupByKind($actions) as $group) {
-                $this->appendSection($lines, $group);
-            }
+        $advisoryCount = count(array_unique(array_column($plan->actions, 'cve')));
+        foreach ($this->groupByProposal($plan->actions) as $index => $group) {
+            $this->appendSection($lines, $index + 1, $group, $advisoryCount);
         }
+        $this->appendAdvisories($lines, $plan->actions);
 
         return implode("\n", $lines) . "\n";
     }
@@ -99,15 +112,14 @@ final class RemediationReportMarkdownRenderer
                 ++$upgradeSubjects;
                 $recommendations[$recommendation] = true;
             }
-            $rows[] = sprintf(
-                '| %s | %d | %d | %d | %d | %s |',
-                SafeText::markdown($actions[0]->subjectLabel, 160),
+            $rows[sprintf(
+                ' | %d | %d | %d | %d | %s |',
                 $counts['upgrade'],
                 $counts['review'],
                 $counts['no_verdict'],
                 $counts['fixed'],
                 SafeText::markdown($recommendation, 640),
-            );
+            )][] = $actions[0]->subjectLabel;
         }
 
         $lines[] = '## Summary';
@@ -143,7 +155,16 @@ final class RemediationReportMarkdownRenderer
         }
         $lines[] = '| Runtime subject | Upgrade | Review | No verdict | Fixed | Recommended action |';
         $lines[] = '|---|---:|---:|---:|---:|---|';
-        array_push($lines, ...$rows);
+        foreach ($rows as $result => $labels) {
+            $labels = array_map(static fn(string $label): string => SafeText::markdown($label, 160), $labels);
+            $names = self::countedNames($labels);
+            $cut = count($names) > self::MAX_ROW_LABELS + 1;
+            // One name can stand for several subjects, and every subject counts.
+            $shown = array_slice(array_values(array_unique($labels)), 0, self::MAX_ROW_LABELS);
+            $hidden = count(array_filter($labels, static fn(string $label): bool => !in_array($label, $shown, true)));
+            $lines[] = '| ' . implode(', ', $cut ? array_slice($names, 0, self::MAX_ROW_LABELS) : $names)
+                . ($cut ? sprintf(' and %d more (see Details)', $hidden) : '') . $result;
+        }
         $lines[] = '';
         $lines[] = '_Upgrade_: evidence places the subject below a fix. _Review_: configuration needs a human look. _No verdict_: the evidence cannot decide either way (unknown is not safe). _Fixed_: evidence shows the fix is present.';
         $lines[] = '';
@@ -401,160 +422,364 @@ final class RemediationReportMarkdownRenderer
     }
 
     /**
-     * @param non-empty-list<RemediationAction> $actions
-     * @return list<non-empty-list<RemediationAction>>
+     * Repeated names once, with their number: "3 × FPM worker (version 8.2.34)".
+     *
+     * @param list<string> $names
+     * @return list<string>
      */
-    private function groupByKind(array $actions): array
+    private static function countedNames(array $names): array
     {
-        $groups = [];
-        foreach ($actions as $action) {
-            $groups[$action->kind->value][] = $action;
+        $counted = [];
+        foreach (array_count_values($names) as $name => $count) {
+            $counted[] = ($count > 1 ? $count . ' × ' : '') . $name;
         }
-        uksort($groups, static fn(string $left, string $right): int => array_search($left, self::KIND_ORDER, true) <=> array_search($right, self::KIND_ORDER, true));
 
-        return array_values($groups);
+        return $counted;
     }
 
     /**
-     * @param list<string> $lines
-     * @param non-empty-list<RemediationAction> $group
+     * One group per distinct proposal: runtime subjects whose actions of one kind lead to the same
+     * steps share a group. What differs, the reasons and the advisories, is listed per subject in it.
+     *
+     * @param list<RemediationAction> $actions
+     * @return list<non-empty-list<non-empty-list<RemediationAction>>> groups of subjects, each with its actions
      */
-    private function appendSection(array &$lines, array $group): void
+    private function groupByProposal(array $actions): array
     {
-        $first = $group[0];
-        // For an upgrade, the highest fixed version covers every lower one in the group.
-        $lead = $first;
-        foreach ($group as $action) {
+        $bySubject = [];
+        foreach ($actions as $action) {
+            $bySubject[$action->kind->value][$action->subjectId][] = $action;
+        }
+        $groups = [];
+        foreach (self::KIND_ORDER as $kind) {
+            $distinct = [];
+            foreach ($bySubject[$kind] ?? [] as $subjectActions) {
+                $lead = self::lead($subjectActions);
+                $distinct[serialize([self::actionText($subjectActions), self::prerequisites($subjectActions), $lead->risk, $lead->rollback, $lead->verification, self::unknowns($subjectActions), $lead->maintenanceWindowRequired])][] = $subjectActions;
+            }
+            array_push($groups, ...array_values($distinct));
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The action whose steps cover every advisory of one subject and kind: the highest upstream
+     * release or the package build that covers them all, otherwise the first one.
+     *
+     * @param non-empty-list<RemediationAction> $actions
+     */
+    private static function lead(array $actions): RemediationAction
+    {
+        $lead = $actions[0];
+        $target = $lead->kind === RemediationActionKind::UpgradePackage ? self::packageUpgradeTarget($actions) : null;
+        foreach ($actions as $action) {
+            if ($target !== null && $action->fixedBuild === $target) {
+                return $action;
+            }
             if ($action->upgradeTo !== null && ($lead->upgradeTo === null || version_compare($action->upgradeTo, $lead->upgradeTo, '>'))) {
                 $lead = $action;
             }
         }
-        // For a package upgrade, the build that covers every advisory in the group; when none can be
-        // named (unordered vendor builds, or one unnamed), the action names no build at all.
-        $actionText = null;
-        if ($first->kind === RemediationActionKind::UpgradePackage) {
-            $target = self::packageUpgradeTarget($group);
-            foreach ($group as $action) {
-                if ($target !== null && $action->fixedBuild === $target) {
-                    $lead = $action;
-                    break;
-                }
+
+        return $lead;
+    }
+
+    /** @param non-empty-list<RemediationAction> $actions */
+    private static function actionText(array $actions): string
+    {
+        // When no build covers every advisory (unordered vendor builds, or one unnamed), the action names none.
+        if ($actions[0]->kind === RemediationActionKind::UpgradePackage && self::packageUpgradeTarget($actions) === null
+            && array_filter($actions, static fn(RemediationAction $action): bool => $action->fixedBuild !== null) !== []) {
+            return RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION . ' The authoritative fixed version is in each advisory source listed below.';
+        }
+
+        return self::withoutSourceNote(self::lead($actions));
+    }
+
+    /**
+     * Every advisory's prerequisites apply to the merged section, not only the lead's. One that only
+     * some of the advisories have ("Upgrading alone does not resolve this advisory") names them.
+     *
+     * @param non-empty-list<RemediationAction> $actions
+     * @return list<string>
+     */
+    private static function prerequisites(array $actions): array
+    {
+        $prerequisites = [];
+        foreach ($actions as $action) {
+            foreach ($action->prerequisites as $prerequisite) {
+                $prerequisites[$prerequisite][$action->cve] = true;
             }
-            if ($target === null && array_filter($group, static fn(RemediationAction $action): bool => $action->fixedBuild !== null) !== []) {
-                $actionText = RemediationPlanBuilder::UPGRADE_PACKAGE_ACTION . ' The authoritative fixed version is in each advisory source listed above.';
+        }
+        $named = [];
+        foreach ($prerequisites as $prerequisite => $cves) {
+            $named[] = (count($cves) < count($actions) ? self::advisoryNames($cves) . ': ' : '') . $prerequisite;
+        }
+
+        return $named;
+    }
+
+    /**
+     * The open questions of every advisory; one that names its own advisory is asked once for all of them.
+     *
+     * @param non-empty-list<RemediationAction> $actions
+     * @return list<string>
+     */
+    private static function unknowns(array $actions): array
+    {
+        $unknowns = [];
+        foreach ($actions as $action) {
+            foreach ($action->unknowns as $unknown) {
+                $unknowns[] = count($actions) > 1 ? str_replace($action->cve, 'any of these advisories', $unknown) : $unknown;
             }
         }
 
-        $lines[] = sprintf('### %s — %s (%d)', SafeText::markdown($first->subjectLabel), self::kindTitle($first->kind), count($group));
+        return array_values(array_unique($unknowns));
+    }
+
+    /**
+     * The advisories a statement applies to: by name when there are few, otherwise their number.
+     *
+     * @param array<string, true> $cves
+     */
+    private static function advisoryNames(array $cves): string
+    {
+        return count($cves) > self::MAX_NAMED_ADVISORIES ? count($cves) . ' advisories' : implode(', ', array_keys($cves));
+    }
+
+    /**
+     * @param list<string> $lines
+     * @param list<array{cve: string, setting: string, value: string, effect: string, source_url: string}> $mitigations
+     */
+    private function appendMitigations(array &$lines, array $mitigations): void
+    {
+        if ($mitigations === []) {
+            return;
+        }
+        $lines[] = '## Settings that help until you have updated';
         $lines[] = '';
-        $lines[] = sprintf('- **Subject:** `%s`', SafeText::plain($first->subjectId, 128));
-        $lines[] = sprintf('- **Kind:** `%s`', $first->kind->value);
-        $lines[] = '- **Requires human approval:** yes';
-        $lines[] = sprintf('- **Maintenance window likely needed:** %s', $first->maintenanceWindowRequired ? 'yes' : 'no');
+        $lines[] = 'The advisories name these settings. They do not replace the update, and this list does not say what is already set on this server. If an advisory has several rows, one of them alone may not be enough: see its source. Rows of different advisories can contradict each other or cost performance, so test a change before production.';
         $lines[] = '';
-        $lines[] = '**ADVISORIES**';
-        foreach ($group as $action) {
+        $lines[] = '| Setting | Value | Effect | Advisory |';
+        $lines[] = '|---|---|---|---|';
+        $order = array_flip(array_keys(self::MITIGATION_EFFECTS));
+        usort($mitigations, static fn(array $a, array $b): int => ($order[$a['effect']] ?? count($order)) <=> ($order[$b['effect']] ?? count($order)));
+        foreach ($mitigations as $mitigation) {
             $lines[] = sprintf(
-                '- %s — %s%s%s%s',
-                SafeText::markdown($action->cve),
-                SafeText::markdown($action->advisoryTitle),
-                match (true) {
-                    $action->upgradeTo !== null => ' (fixed upstream in ' . SafeText::markdown($action->upgradeTo, 32) . ')',
-                    $action->fixedBuild !== null => ' (fixed in ' . SafeText::markdown($action->fixedBuild, 128) . ')',
-                    default => '',
-                },
-                $action->configurationReview ? ' — **configuration review required**' : '',
-                $action->sourceUrl !== null ? ' — ' . SafeText::markdown($action->sourceUrl, 256) : '',
+                '| %s | %s | %s | %s |',
+                SafeText::markdown($mitigation['setting'], 128),
+                SafeText::markdown($mitigation['value']),
+                self::MITIGATION_EFFECTS[$mitigation['effect']] ?? SafeText::markdown($mitigation['effect'], 128),
+                SafeText::markdown($mitigation['cve']),
             );
         }
         $lines[] = '';
+    }
 
-        // An advisory with a configuration finding carries the same patch reason plus a separately
-        // assessed configuration note; list each part once instead of the reason twice.
-        $reasons = [];
-        $configurationNotes = [];
-        foreach ($group as $action) {
-            $parts = preg_split(self::CONFIGURATION_NOTE_PATTERN, $action->reason ?? $action->why, 2, PREG_SPLIT_DELIM_CAPTURE);
-            if ($parts === false || count($parts) !== 3 || trim($parts[2]) === '') {
-                $reasons[$action->reason ?? $action->why] = true;
-                continue;
-            }
-            $reasons[$parts[0]] = true;
-            $configurationNotes[$parts[1] . $parts[2]] = true;
+    /**
+     * Every advisory once, with what it is, where it is fixed and how many runtime subjects have which result.
+     *
+     * @param list<string> $lines
+     * @param list<RemediationAction> $actions
+     */
+    private function appendAdvisories(array &$lines, array $actions): void
+    {
+        $advisories = [];
+        foreach ($actions as $action) {
+            $advisories[$action->cve][] = $action;
         }
-        $reasons += $configurationNotes;
-        $lines[] = '**WHY**';
-        foreach (array_slice(array_keys($reasons), 0, self::MAX_REASONS) as $reason) {
-            $lines[] = sprintf('- %s', SafeText::markdown((string) $reason, 1024));
-        }
-        if (count($reasons) > self::MAX_REASONS) {
-            $lines[] = sprintf('- _%d more distinct reasons are in the JSON plan._', count($reasons) - self::MAX_REASONS);
-        }
+        $lines[] = '## Advisories';
         $lines[] = '';
-
-        $lines[] = '**EVIDENCE**';
-        $shared = [];
-        $advisoryFacts = 0;
-        foreach ($group as $action) {
-            foreach ($action->evidenceIds as $evidenceId) {
-                if (str_starts_with($evidenceId, 'fact.advisory.')) {
-                    ++$advisoryFacts;
-                    continue;
+        $lines[] = 'The numbers count runtime subjects. _see source_: the report proposes no update for this advisory, so it names no version here.';
+        $lines[] = '';
+        $lines[] = '| Advisory | What it is | Fixed in | Upgrade | Review | No verdict | Fixed | Source |';
+        $lines[] = '|---|---|---|---:|---:|---:|---:|---|';
+        foreach ($advisories as $cve => $group) {
+            $counts = ['upgrade' => 0, 'review' => 0, 'no_verdict' => 0, 'fixed' => 0];
+            $versions = [];
+            foreach ($group as $action) {
+                $counts[self::bucket($action->kind)]++;
+                $version = $action->upgradeTo ?? $action->fixedBuild;
+                if ($version !== null) {
+                    $versions[$version] = true;
                 }
-                $shared[$evidenceId] = true;
             }
+            $lines[] = sprintf(
+                '| %s | %s | %s | %s | %s |',
+                SafeText::markdown($cve),
+                SafeText::markdown($group[0]->advisoryTitle),
+                match (true) {
+                    $versions !== [] => implode(', ', array_map(static fn(int|string $version): string => SafeText::markdown((string) $version, 128), array_keys($versions))),
+                    $group[0]->sourceUrl !== null => 'see source',
+                    default => '',
+                },
+                implode(' | ', $counts),
+                $group[0]->sourceUrl !== null ? SafeText::markdown($group[0]->sourceUrl, 256) : '',
+            );
         }
-        if ($shared === [] && $advisoryFacts === 0) {
-            $lines[] = '- _No specific evidence facts were cited for this subject._';
-        }
-        foreach (array_keys($shared) as $evidenceId) {
-            $lines[] = sprintf('- `%s`', SafeText::plain((string) $evidenceId, 128));
-        }
-        if ($advisoryFacts > 0) {
-            $lines[] = sprintf('- _plus %d per-advisory catalog and assessment facts (`fact.advisory.<CVE>.*`), listed per action in the JSON plan._', $advisoryFacts);
-        }
-        $lines[] = '';
-
-        // Every advisory's prerequisites apply to the merged section, not only the lead's.
-        $prerequisites = [];
-        foreach ([$lead, ...$group] as $action) {
-            foreach ($action->prerequisites as $prerequisite) {
-                $prerequisites[$prerequisite] = true;
-            }
-        }
-        $lines[] = '**PREREQUISITES**';
-        if ($prerequisites === []) {
-            $lines[] = '- _None._';
-        }
-        foreach (array_slice(array_keys($prerequisites), 0, self::MAX_REASONS) as $prerequisite) {
-            $lines[] = sprintf('- %s', SafeText::markdown((string) $prerequisite, 512));
-        }
-        if (count($prerequisites) > self::MAX_REASONS) {
-            $lines[] = sprintf('- _%d more distinct prerequisites are in the JSON plan._', count($prerequisites) - self::MAX_REASONS);
-        }
-        $lines[] = '';
-        $lines[] = sprintf('**ACTION**  %s', SafeText::markdown($actionText ?? self::withoutSourceNote($lead), 1024));
-        $lines[] = '';
-        $lines[] = sprintf('**RISK**  %s', SafeText::markdown($lead->risk, 512));
-        $lines[] = '';
-        $lines[] = sprintf('**ROLLBACK**  %s', SafeText::markdown($lead->rollback, 512));
-        $lines[] = '';
-        $lines[] = sprintf('**VERIFICATION**  %s', SafeText::markdown($lead->verification, 512));
-        $lines[] = '';
-        $lines[] = '**UNKNOWN**';
-        if ($lead->unknowns === []) {
-            $lines[] = '- _Nothing outstanding._';
-        } else {
-            foreach ($lead->unknowns as $unknown) {
-                $lines[] = sprintf('- %s', SafeText::markdown($unknown, 512));
-            }
-        }
-        $lines[] = '';
-        $lines[] = '---';
         $lines[] = '';
     }
 
-    /** The per-advisory source is listed under ADVISORIES; keep the shared action text generic. */
+    /**
+     * @param list<string> $lines
+     * @param non-empty-list<non-empty-list<RemediationAction>> $group the actions of one kind, per subject
+     */
+    private function appendSection(array &$lines, int $number, array $group, int $allAdvisories): void
+    {
+        $lead = self::lead($group[0]);
+        $lines[] = sprintf('### %d. %s: %s', $number, self::kindTitle($lead->kind), self::counted(count($group), 'runtime subject', 'runtime subjects'));
+        $lines[] = '';
+        $lines[] = '- **Action:** ' . SafeText::markdown(self::actionText($group[0]), 1024);
+        self::appendItems($lines, 'Before you start', self::limited(
+            array_map(static fn(string $prerequisite): string => SafeText::markdown($prerequisite, 512), self::prerequisites($group[0])),
+            'prerequisites',
+        ));
+        if (in_array(self::bucket($lead->kind), ['upgrade', 'review'], true)) {
+            $lines[] = '- **Risk:** ' . SafeText::markdown($lead->risk, 512);
+            $lines[] = '- **Rollback:** ' . SafeText::markdown($lead->rollback, 512);
+        }
+        $lines[] = '- **Check afterwards:** ' . SafeText::markdown($lead->verification, 512);
+        self::appendItems($lines, 'Still unknown', self::limited(
+            array_map(static fn(string $unknown): string => SafeText::markdown($unknown, 512), self::unknowns($group[0])),
+            'open questions',
+        ));
+        $lines[] = sprintf(
+            '- **Approval:** required before any change. Maintenance window likely needed: %s. Kind: `%s`',
+            $lead->maintenanceWindowRequired ? 'yes' : 'no',
+            $lead->kind->value,
+        );
+        $lines[] = '';
+
+        // Subjects with the same advisories for the same reasons share one entry.
+        $results = [];
+        foreach ($group as $actions) {
+            $results[serialize(array_map(static fn(RemediationAction $action): array => [$action->cve, $action->reason ?? $action->why, $action->configurationReview], $actions))][] = $actions;
+        }
+        foreach ($results as $subjects) {
+            $this->appendResult($lines, $subjects, $allAdvisories);
+        }
+    }
+
+    /**
+     * @param list<string> $lines
+     * @param non-empty-list<non-empty-list<RemediationAction>> $subjects the actions per subject, for the same advisories and reasons
+     */
+    private function appendResult(array &$lines, array $subjects, int $allAdvisories): void
+    {
+        $ids = [];
+        $evidence = [];
+        foreach ($subjects as $actions) {
+            $ids[SafeText::markdown($actions[0]->subjectLabel)][] = self::code($actions[0]->subjectId);
+            foreach ($actions as $action) {
+                foreach ($action->evidenceIds as $evidenceId) {
+                    $evidence[str_starts_with($evidenceId, 'fact.advisory.') ? 'advisory' : 'shared'][$evidenceId] = true;
+                }
+            }
+        }
+        $names = [];
+        foreach ($ids as $label => $labelIds) {
+            $names[] = (count($labelIds) > 1 ? count($labelIds) . ' × ' : '') . $label . ' (' . implode(', ', $labelIds) . ')';
+        }
+        $lines[] = '**Applies to:** ' . implode(', ', $names);
+        $lines[] = '';
+
+        $advisories = [];
+        $reviews = [];
+        $reasons = [];
+        $configurationNotes = [];
+        foreach ($subjects[0] as $action) {
+            $advisories[$action->cve] = true;
+            if ($action->configurationReview) {
+                $reviews[$action->cve] = true;
+            }
+            // An advisory with a configuration finding carries the same patch reason plus a separately
+            // assessed configuration note; list each part once instead of the reason twice.
+            $parts = preg_split(self::CONFIGURATION_NOTE_PATTERN, $action->reason ?? $action->why, 2, PREG_SPLIT_DELIM_CAPTURE);
+            if ($parts === false || count($parts) !== 3 || trim($parts[2]) === '') {
+                $reasons[$action->reason ?? $action->why][$action->cve] = true;
+            } else {
+                $reasons[$parts[0]][$action->cve] = true;
+                $configurationNotes[$parts[1] . $parts[2]][$action->cve] = true;
+            }
+        }
+        $lines[] = sprintf('- **Advisories (%d):** %s', count($advisories), count($advisories) === $allAdvisories && $allAdvisories > 1 ? 'all in the table below' : self::cves($advisories));
+        $why = [];
+        foreach ([$reasons, $configurationNotes] as $texts) {
+            foreach ($texts as $text => $cves) {
+                $why[] = (count($cves) < count($advisories) ? SafeText::markdown(self::advisoryNames($cves)) . ': ' : '') . SafeText::markdown((string) $text, 1024);
+            }
+        }
+        self::appendItems($lines, 'Why', self::limited($why, 'reasons'));
+        if ($reviews !== []) {
+            $lines[] = '- **Configuration review required:** ' . self::cves($reviews);
+        }
+        $configuration = [];
+        $other = [];
+        foreach (array_keys($evidence['shared'] ?? []) as $id) {
+            if (str_starts_with((string) $id, 'fact.configuration.')) {
+                $configuration[] = self::code((string) $id);
+            } else {
+                $other[] = self::code((string) $id);
+            }
+        }
+        $hidden = count($other) - self::MAX_EVIDENCE;
+        if ($hidden > 0) {
+            $other = [...array_slice($other, 0, self::MAX_EVIDENCE), sprintf('%d more in the JSON plan', $hidden)];
+        }
+        // The settings to look at are never cut: each entry can have settings of its own.
+        $cited = [...$configuration, ...$other];
+        if (isset($evidence['advisory'])) {
+            $cited[] = sprintf('%d facts about single advisories (`fact.advisory.<CVE>.*`) in the JSON plan', count($evidence['advisory']));
+        }
+        $lines[] = '- **Evidence:** ' . ($cited !== [] ? implode(', ', $cited) : 'no specific evidence facts were cited');
+        $lines[] = '';
+    }
+
+    /** An id as inline code; a backtick in it, or no text at all, would move the end of the code. */
+    private static function code(string $id): string
+    {
+        $id = str_replace('`', "'", SafeText::plain($id, 128));
+
+        return '`' . ($id !== '' ? $id : '(empty)') . '`';
+    }
+
+    /** @param array<string, true> $cves */
+    private static function cves(array $cves): string
+    {
+        return implode(', ', array_map(SafeText::markdown(...), array_keys($cves)));
+    }
+
+    /**
+     * One entry on the label's own line, several below it.
+     *
+     * @param list<string> $lines
+     * @param list<string> $items
+     */
+    private static function appendItems(array &$lines, string $label, array $items): void
+    {
+        if (count($items) === 1) {
+            $lines[] = sprintf('- **%s:** %s', $label, $items[0]);
+        } elseif ($items !== []) {
+            $lines[] = sprintf('- **%s:**', $label);
+            foreach ($items as $item) {
+                $lines[] = '  - ' . $item;
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $items
+     * @return list<string>
+     */
+    private static function limited(array $items, string $what): array
+    {
+        $hidden = count($items) - self::MAX_REASONS;
+
+        return $hidden > 0 ? [...array_slice($items, 0, self::MAX_REASONS), sprintf('_%d more distinct %s are in the JSON plan._', $hidden, $what)] : $items;
+    }
+
+    /** The source of each advisory is in the table of advisories; keep the shared action text generic. */
     private static function withoutSourceNote(RemediationAction $action): string
     {
         if ($action->sourceUrl === null) {
@@ -563,20 +788,20 @@ final class RemediationReportMarkdownRenderer
         $note = ' See the advisory source for the authoritative fixed version: ' . $action->sourceUrl;
 
         return str_ends_with($action->action, $note)
-            ? substr($action->action, 0, -strlen($note)) . ' The authoritative fixed version is in each advisory source listed above.'
+            ? substr($action->action, 0, -strlen($note)) . ' The authoritative fixed version is in each advisory source listed below.'
             : $action->action;
     }
 
     private static function kindTitle(RemediationActionKind $kind): string
     {
         return match ($kind) {
-            RemediationActionKind::UpgradePhpRelease => 'upgrade the PHP release',
-            RemediationActionKind::UpgradePackage => 'upgrade the vendor package',
-            RemediationActionKind::InvestigateConfiguration => 'review configuration',
-            RemediationActionKind::InvestigateUnknownSubject => 'identify the runtime',
-            RemediationActionKind::AwaitVendorEvidence => 'no verdict: evidence missing',
-            RemediationActionKind::VerifyWorkerIdentity => 'verify worker identity',
-            RemediationActionKind::NoActionRequired => 'fixed, no action',
+            RemediationActionKind::UpgradePhpRelease => 'Upgrade the PHP release',
+            RemediationActionKind::UpgradePackage => 'Upgrade the vendor package',
+            RemediationActionKind::InvestigateConfiguration => 'Review the configuration',
+            RemediationActionKind::InvestigateUnknownSubject => 'Identify the runtime',
+            RemediationActionKind::AwaitVendorEvidence => 'No verdict, evidence missing',
+            RemediationActionKind::VerifyWorkerIdentity => 'Verify the worker identity',
+            RemediationActionKind::NoActionRequired => 'Fixed, no action',
         };
     }
 

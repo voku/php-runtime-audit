@@ -160,7 +160,7 @@ final class AdvisoryCatalogTest extends TestCase
             'sys_temp_dir' => ['partial', 'dedicated storage where appropriate (limits the effect on other services)'],
         ]];
         yield 'CVE-2026-150739' => ['CVE-2026-150739', '2cjx-4p9f-p5vq', [
-            'max_execution_time' => ['partial', 'more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems)'],
+            'max_execution_time' => ['partial', 'more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems; php.ini does not change it for the PHP command line)'],
         ]];
         yield 'CVE-2026-150387' => ['CVE-2026-150387', 'q8fm-p8fx-h6r6'];
         yield 'CVE-2026-151070' => ['CVE-2026-151070', '2pc2-jj6q-5rph'];

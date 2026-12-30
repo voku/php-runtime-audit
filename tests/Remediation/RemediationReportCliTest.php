@@ -46,8 +46,9 @@ final class RemediationReportCliTest extends TestCase
                 "\n\n**Advisory list:** as of $asOf. Newer advisories, and any others that are not on this list, were not checked. For newer ones, run the inventory again with the latest release: https://github.com/voku/php-runtime-audit/releases/latest\n\n",
                 $markdown,
             );
-            self::assertStringContainsString('**WHY**', $markdown);
-            self::assertStringContainsString('**ROLLBACK**', $markdown);
+            self::assertStringContainsString('- **Why:**', $markdown);
+            self::assertStringContainsString('- **Rollback:** ', $markdown);
+            self::assertSame(AdvisoryCatalog::load()->advisories !== [], $plan['mitigations'] !== []);
         } finally {
             @unlink($reportPath);
         }

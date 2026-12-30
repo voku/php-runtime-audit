@@ -392,7 +392,7 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [
-        {"setting": "max_execution_time", "value": "more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq"}
+        {"setting": "max_execution_time", "value": "more than 0 (limits the CPU time only on non-thread-safe builds on Unix-like systems; php.ini does not change it for the PHP command line)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2cjx-4p9f-p5vq"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"},
