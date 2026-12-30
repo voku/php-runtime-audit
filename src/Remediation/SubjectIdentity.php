@@ -22,6 +22,8 @@ final readonly class SubjectIdentity
         public string $label,
         /** @var list<string> */
         public array $evidenceIds,
+        /** The PHP or package version the report states for this subject, unchecked. */
+        public ?string $version = null,
     ) {}
 
     /** @phpstan-param array<string, ReportFact> $byKey */
@@ -74,6 +76,7 @@ final readonly class SubjectIdentity
     private static function resolveById(array $byKey, string $subjectId, string $prefix, string $kind, callable $label, array $evidenceSuffixes): self
     {
         foreach ($byKey as $key => $fact) {
+            $key = (string) $key; // PHP turns a numeric array key into an integer.
             if (!str_starts_with($key, $prefix) || !str_ends_with($key, '.id') || ($fact['value'] ?? null) !== $subjectId) {
                 continue;
             }
@@ -86,7 +89,9 @@ final readonly class SubjectIdentity
                 }
             }
 
-            return new self($kind, SafeText::plain($label($itemPrefix, $byKey)), $evidenceIds);
+            $version = $byKey[$itemPrefix . '.version']['value'] ?? null;
+
+            return new self($kind, SafeText::plain($label($itemPrefix, $byKey)), $evidenceIds, is_string($version) ? $version : null);
         }
 
         return new self('unknown', 'No matching runtime fact was found for this subject.', []);
@@ -127,6 +132,7 @@ final readonly class SubjectIdentity
                     $architecture !== null ? ' (' . $architecture . ')' : '',
                 )),
                 $evidenceIds,
+                $versionFact['value'],
             );
         }
 
@@ -142,6 +148,7 @@ final readonly class SubjectIdentity
         $workerId = 'worker-' . $matches[1];
         $moduleIndex = ((int) $matches[2]) - 1;
         foreach ($byKey as $key => $fact) {
+            $key = (string) $key;
             if (!str_starts_with($key, 'worker.') || !str_ends_with($key, '.id') || ($fact['value'] ?? null) !== $workerId) {
                 continue;
             }

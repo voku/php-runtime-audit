@@ -241,6 +241,68 @@ final class AdvisoryCatalogTest extends TestCase
         $this->loadWithFixedUpstream($fixedUpstream);
     }
 
+    public function test_bundled_catalog_holds_the_php_net_security_support_dates(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+
+        // php.net/eol.php (5.6 to 8.1) and php.net/supported-versions.php (8.2 to 8.6), read on 2026-12-30.
+        self::assertSame([
+            '5.6' => '2018-12-31',
+            '7.0' => '2019-01-10',
+            '7.1' => '2019-12-01',
+            '7.2' => '2020-11-30',
+            '7.3' => '2021-12-06',
+            '7.4' => '2022-11-28',
+            '8.0' => '2023-11-26',
+            '8.1' => '2025-12-31',
+            '8.2' => '2026-12-31',
+            '8.3' => '2027-12-31',
+            '8.4' => '2028-12-31',
+            '8.5' => '2029-12-31',
+            '8.6' => '2030-12-31',
+        ], $catalog->securitySupportUntil);
+        foreach ($catalog->advisories as $advisory) {
+            self::assertSame([], array_diff_key($advisory['fixed_upstream'], $catalog->securitySupportUntil), 'Every branch with a fix has a support date.');
+        }
+        $json = file_get_contents(AdvisoryCatalog::defaultPath());
+        self::assertIsString($json);
+        $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['php_branch_support'] ?? null);
+        self::assertSame(['https://www.php.net/eol.php', 'https://www.php.net/supported-versions.php'], $data['php_branch_support']['source_urls'] ?? null);
+    }
+
+    public function test_a_catalog_without_support_dates_still_loads(): void
+    {
+        self::assertSame([], $this->loadAdvisories([$this->advisory(0, 'https://example.invalid/advisory')])->securitySupportUntil);
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function rejectedBranchSupport(): iterable
+    {
+        $sources = ['https://www.php.net/eol.php'];
+        yield 'not a map' => ['8.2'];
+        yield 'null' => [null];
+        yield 'no dates' => [['source_urls' => $sources]];
+        yield 'dates as a list' => [['source_urls' => $sources, 'security_support_until' => ['2026-12-31']]];
+        yield 'patch-level branch' => [['source_urls' => $sources, 'security_support_until' => ['8.2.1' => '2026-12-31']]];
+        yield 'leading zero branch' => [['source_urls' => $sources, 'security_support_until' => ['8.02' => '2026-12-31']]];
+        yield 'impossible date' => [['source_urls' => $sources, 'security_support_until' => ['8.2' => '2026-02-30']]];
+        yield 'date with time' => [['source_urls' => $sources, 'security_support_until' => ['8.2' => '2026-12-31T00:00:00Z']]];
+        yield 'date with a line break' => [['source_urls' => $sources, 'security_support_until' => ['8.2' => "2026-12-31\n"]]];
+        yield 'date is not text' => [['source_urls' => $sources, 'security_support_until' => ['8.2' => 20261231]]];
+        yield 'no source' => [['security_support_until' => ['8.2' => '2026-12-31']]];
+        yield 'empty source list' => [['source_urls' => [], 'security_support_until' => ['8.2' => '2026-12-31']]];
+        yield 'source is not https' => [['source_urls' => ['http://www.php.net/eol.php'], 'security_support_until' => ['8.2' => '2026-12-31']]];
+    }
+
+    #[DataProvider('rejectedBranchSupport')]
+    public function test_malformed_support_dates_are_rejected(mixed $support): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->loadAdvisories([$this->advisory(0, 'https://example.invalid/advisory')], ['php_branch_support' => $support]);
+    }
+
     public function test_bundled_catalog_stays_within_its_report_limits(): void
     {
         $catalog = AdvisoryCatalog::load();
@@ -334,11 +396,14 @@ final class AdvisoryCatalogTest extends TestCase
         ];
     }
 
-    /** @param list<array<string, mixed>> $advisories */
-    private function loadAdvisories(array $advisories): AdvisoryCatalog
+    /**
+     * @param list<array<string, mixed>> $advisories
+     * @param array<string, mixed> $extra further top-level keys
+     */
+    private function loadAdvisories(array $advisories, array $extra = []): AdvisoryCatalog
     {
         $path = sys_get_temp_dir() . '/pra-catalog-test-' . bin2hex(random_bytes(8)) . '.json';
-        file_put_contents($path, json_encode(['schema_version' => '1.0', 'as_of' => '2026-11-19', 'advisories' => $advisories], JSON_THROW_ON_ERROR));
+        file_put_contents($path, json_encode(['schema_version' => '1.0', 'as_of' => '2026-11-19', 'advisories' => $advisories, ...$extra], JSON_THROW_ON_ERROR));
         try {
             return AdvisoryCatalog::load($path);
         } finally {

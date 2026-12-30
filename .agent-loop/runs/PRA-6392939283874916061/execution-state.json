@@ -1,0 +1,539 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+    "history": [
+        {
+            "accepted_at": "2026-12-30T11:32:05+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:32:05+00:00",
+                "artifact_references": [],
+                "candidate_revision": "3dae3c7e7799660d160a3824a70abb3e1e7e209f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "3dae3c7e7799660d160a3824a70abb3e1e7e209f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:597e4ca2",
+                "summary": "The end-of-life hint only appears when no advisory lists a fix for the branch, so 8.2.37 gets none. Unknown verdicts cite no patch evidence, so for branches without a fix (8.1) the upstream proof has to be read from the report's assessment basis and package facts, not from upstreamReleaseBasis(). An Apache module subject has no version fact and becomes unknown. AdvisoryCatalog::load ignores extra top-level keys today.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:37:01+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:37:01+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:362af8a1",
+                "summary": "Catalog holds the php.net security support dates for PHP 5.6 to 8.6 with validation; the plan has php_branch_support per subject; REPORT.md names ended, ending and unknown branch support below the bottom line; README and CHANGELOG describe it. Tests written first per slice; 795 tests, PHPStan level max and PER-CS pass; plan and report of 15 fixture inputs differ from the base only by the new field and lines.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:37:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:37:53+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:feee7104cf84f3e60d3a39d62e841f4920f637268b43f13129b227bda28054d3",
+                    "execution-evidence:sha256:d522b183861de32ca7173ba02ec3bfcf45af8960603311ccb5c690cc692d6195",
+                    "execution-evidence:sha256:b1fb92e284226c58c92d93d53ded13467c55054a5e572383c95ea330e6d93e65"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:6ad8b145cce7637e21f56268073c6c6e4c31fb5e6c22c824f6f33194547ae630",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": [
+                    "execution-evidence:sha256:feee7104cf84f3e60d3a39d62e841f4920f637268b43f13129b227bda28054d3",
+                    "execution-evidence:sha256:d522b183861de32ca7173ba02ec3bfcf45af8960603311ccb5c690cc692d6195",
+                    "execution-evidence:sha256:b1fb92e284226c58c92d93d53ded13467c55054a5e572383c95ea330e6d93e65"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:43:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:43:08+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:587ecb6b4dcb3a757b7306e8c0474429efd2943daf85b61116e5ac226c67249b",
+                    "execution-evidence:sha256:82f6938935d1fb98b420ccb298bffa7d37b0b017966cc1c042663648a0dec337",
+                    "execution-evidence:sha256:a3f93a6d0fdf849f3c36b953030cfde243d5c5928e8c87da30f1f66923d58172",
+                    "execution-evidence:sha256:8c159890fc59f9478c1b1dad64baa3462e054567dece5e228dbc2f84b3cfd43a",
+                    "execution-evidence:sha256:6281f30b9019946261f03c3b43967518d7401cfba229008a7f73997a52873e04",
+                    "execution-evidence:sha256:09207f78682cb3759ab493e849c090db254510d77b7d38c7219062e800cd5abc",
+                    "execution-evidence:sha256:5599d0e6a8729211969984e36ff46f7b22640970542cad7d58533dcfa47bdd4f",
+                    "execution-evidence:sha256:ae874cc56b4eabdc80b9f48784bba91bc89de0e5f0c2460d168f54fbb05a1418",
+                    "execution-evidence:sha256:cbfbea3192fe8bb324619ac081b9e281abde3912afe4daf73153b5caedea3134",
+                    "execution-evidence:sha256:6c1152b0e8406ffbd4f177811a79d0bac932e3775b30b6bd6f3408359611c900",
+                    "execution-evidence:sha256:f7ae53dfd2dcfa244439c5471ed2bac226ce9c9dc9853849de0c65869467162c",
+                    "execution-evidence:sha256:ea1ff8d22553bb4a3884dfe704ae392c9ae9fc1aadc15e448a6521e5261bf490"
+                ],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:587ecb6b4dcb3a757b7306e8c0474429efd2943daf85b61116e5ac226c67249b",
+                    "execution-evidence:sha256:82f6938935d1fb98b420ccb298bffa7d37b0b017966cc1c042663648a0dec337",
+                    "execution-evidence:sha256:a3f93a6d0fdf849f3c36b953030cfde243d5c5928e8c87da30f1f66923d58172",
+                    "execution-evidence:sha256:8c159890fc59f9478c1b1dad64baa3462e054567dece5e228dbc2f84b3cfd43a",
+                    "execution-evidence:sha256:6281f30b9019946261f03c3b43967518d7401cfba229008a7f73997a52873e04",
+                    "execution-evidence:sha256:09207f78682cb3759ab493e849c090db254510d77b7d38c7219062e800cd5abc",
+                    "execution-evidence:sha256:5599d0e6a8729211969984e36ff46f7b22640970542cad7d58533dcfa47bdd4f",
+                    "execution-evidence:sha256:ae874cc56b4eabdc80b9f48784bba91bc89de0e5f0c2460d168f54fbb05a1418",
+                    "execution-evidence:sha256:cbfbea3192fe8bb324619ac081b9e281abde3912afe4daf73153b5caedea3134",
+                    "execution-evidence:sha256:6c1152b0e8406ffbd4f177811a79d0bac932e3775b30b6bd6f3408359611c900",
+                    "execution-evidence:sha256:f7ae53dfd2dcfa244439c5471ed2bac226ce9c9dc9853849de0c65869467162c",
+                    "execution-evidence:sha256:ea1ff8d22553bb4a3884dfe704ae392c9ae9fc1aadc15e448a6521e5261bf490"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "context_id": "a9c07364d6a32b9a7",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:151",
+                            "src/Remediation/SubjectIdentity.php:91",
+                            "src/Advisories/AdvisoryEvaluator.php:475"
+                        ],
+                        "id": "pool-worker-parent-version",
+                        "message": "An FPM pool worker without a version of its own gets its patch verdict from the FPM parent version, but its branch support reads only its own version. One report can then say Upgrade PHP 8.2.35 to 8.2.37 for that worker and also count it as support status unknown. This errs on the safe side, matches criterion 4 and the row label version unknown, and should be very rare, because the kernel denies the exe and namespace links together. Fix if wanted: when the worker has no version of its own, use the version fact named by runtime_fact_id in the assessment basis, provided the report states it only once.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:f096195e",
+                "summary": "All 7 acceptance criteria are met. The 13 catalog dates match php.net/eol.php and php.net/supported-versions.php as fetched on 2026-12-30. For 8.2.37 the summary says 'ends' from 2026-10-02 to 2026-12-31 and 'ended' on 2027-01-01; 8.3.38 on 2026-12-30 has no line. For all runnable fixtures and 7 version variants, the JSON plan differs from the base only by php_branch_support and REPORT.md only by the new lines. No blocking finding, one INFO.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:44:57+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:44:57+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f797fda47ec046a57c32506a8c22df423665544cb37722e304568a84207a6929",
+                    "execution-evidence:sha256:1ca4cc071e97c28ae653fd1e11d8fdafc20fc29918aa8a726586a40359de7f29",
+                    "execution-evidence:sha256:43e3606395ab9fc04460e2c2e73f6b9ad9fc990c1cc0aae436b8df4be01639e2"
+                ],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f797fda47ec046a57c32506a8c22df423665544cb37722e304568a84207a6929",
+                    "execution-evidence:sha256:1ca4cc071e97c28ae653fd1e11d8fdafc20fc29918aa8a726586a40359de7f29",
+                    "execution-evidence:sha256:43e3606395ab9fc04460e2c2e73f6b9ad9fc990c1cc0aae436b8df4be01639e2"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+                "context_id": "ad568e67ba80a2a3f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/SubjectIdentity.php:79",
+                            "src/Remediation/SubjectIdentity.php:150",
+                            "src/Remediation/RemediationPlanBuilder.php:116"
+                        ],
+                        "id": "BS-1",
+                        "message": "The diff worsens an existing defect: a report that states worker.1.id twice and has a later fact with the key 123 builds a plan on base but ends with a TypeError (exit 2, no plan) on the candidate, because the lookup without ambiguous facts keeps scanning and passes an int key to str_starts_with(). Fix: use (string) $key in both SubjectIdentity loops and add a test with this input.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:62",
+                            "src/Remediation/RemediationPlanBuilder.php:116",
+                            "src/Remediation/SubjectIdentity.php:79"
+                        ],
+                        "id": "BS-2",
+                        "message": "The diff introduces a wrong supported status for a subject with two stated versions: a conflicting version fact that extractFacts() drops (no source_id, or an id reused from another fact) is not seen as ambiguous, and when two items carry the same subject id the first one wins. Fix: use no facts for the support status when $skippedEvidence is true, treat a subject id carried by more than one item as unknown in the support status only, and add a test for each input.",
+                        "severity": "FAIL"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:a5e7a12b",
+                "summary": "Two findings block by the literal rule. BS-1: the diff worsens an existing crash; a report with a repeated worker id and a later fact with the key 123 gives a plan on base but a TypeError and no plan on the candidate. BS-2: the diff introduces a wrong supported status when the report states two versions for one subject and the second fact is dropped, or when two items share the subject id. Both have small fixes inside the approved scope.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:47:08+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:47:08+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:0d3ff187",
+                "summary": "Repaired both blocking findings test-first. BS-1: numeric fact keys no longer stop the lookup of a subject. BS-2: the branch support uses only facts the report states once, none when evidence was skipped, and no subject id that several items carry; such subjects are unknown. Also: an installed package is never called an upstream build (BS-6), and the plan time is a typed value instead of free text (BS-4). BS-3 and BS-5 stay as observations. 204 remediation and 215 advisory tests, PHPStan and PER-CS pass; 15 fixture inputs still differ from the base only by the new field and lines.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:48:01+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:48:01+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:a8b075e686f8455b46fef87a3aa866744b0d13464087241096a0b6ec9f8a9bff",
+                    "execution-evidence:sha256:5f429ca01f937814c9a1f01b5a6c9a52fe6a4d0828283313e9185be443084e46",
+                    "execution-evidence:sha256:b6ed303418a31076ffcaa2cf568b7769ac475ad2365f04f64229636736ce69e2"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:0804d1930e8e0e50663f0ece10684fbd860056e6d9e6af13f225f9f93dc8076c",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": [
+                    "execution-evidence:sha256:a8b075e686f8455b46fef87a3aa866744b0d13464087241096a0b6ec9f8a9bff",
+                    "execution-evidence:sha256:5f429ca01f937814c9a1f01b5a6c9a52fe6a4d0828283313e9185be443084e46",
+                    "execution-evidence:sha256:b6ed303418a31076ffcaa2cf568b7769ac475ad2365f04f64229636736ce69e2"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:52:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:52:30+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:4f64b881f896b8f2ae8747e5dbb57f4c7cdb1f101d083454343f55d5be5a5939",
+                    "execution-evidence:sha256:fd0520fcfabd3f9e3226556fe1eb8edc8f472a5b4880ea41c0c491062043d7d8",
+                    "execution-evidence:sha256:d7a585bdb17781d6fdb935554ef150dd989e19462cc6eee067985be3804177cd",
+                    "execution-evidence:sha256:89245442fcf15c3253f042e738c9dac720d81a5ca38bede093a4c0be8cfc70d9",
+                    "execution-evidence:sha256:7d89f47108674836cd447b5487136bd5c34eb7cc2149e1e44154803a08fbea99",
+                    "execution-evidence:sha256:65a5232472e7ba7180af5493f404f273e9b8ae28a83f805bf1f3512e9e993080",
+                    "execution-evidence:sha256:cf2a0a7c46c9879353ceea35b687fd1dfc3f64883279f8d70935afa6c17467f9",
+                    "execution-evidence:sha256:fa7a8d0db3e05665bbfc34fad693340e26acd7a2bfbffb89bb283fab04e0aaeb",
+                    "execution-evidence:sha256:0b5f44aedcc7ef560b3aa523d4692a3e343ba9d6ac0aace35d52b48ffa7b4cb5",
+                    "execution-evidence:sha256:73a8633977f0ab48a6e57c72053e130dad7bd0eb8eca093eb0fd52be7aa76d2d",
+                    "execution-evidence:sha256:77315c6140ed5ad97cabf4b660dd8aa4cc7599a91e907905f7422c2bb7207073",
+                    "execution-evidence:sha256:ef76d06d59db8a125c79bc6ba58c18449ac3d31e20dac521a249733dd702167d"
+                ],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:4f64b881f896b8f2ae8747e5dbb57f4c7cdb1f101d083454343f55d5be5a5939",
+                    "execution-evidence:sha256:fd0520fcfabd3f9e3226556fe1eb8edc8f472a5b4880ea41c0c491062043d7d8",
+                    "execution-evidence:sha256:d7a585bdb17781d6fdb935554ef150dd989e19462cc6eee067985be3804177cd",
+                    "execution-evidence:sha256:89245442fcf15c3253f042e738c9dac720d81a5ca38bede093a4c0be8cfc70d9",
+                    "execution-evidence:sha256:7d89f47108674836cd447b5487136bd5c34eb7cc2149e1e44154803a08fbea99",
+                    "execution-evidence:sha256:65a5232472e7ba7180af5493f404f273e9b8ae28a83f805bf1f3512e9e993080",
+                    "execution-evidence:sha256:cf2a0a7c46c9879353ceea35b687fd1dfc3f64883279f8d70935afa6c17467f9",
+                    "execution-evidence:sha256:fa7a8d0db3e05665bbfc34fad693340e26acd7a2bfbffb89bb283fab04e0aaeb",
+                    "execution-evidence:sha256:0b5f44aedcc7ef560b3aa523d4692a3e343ba9d6ac0aace35d52b48ffa7b4cb5",
+                    "execution-evidence:sha256:73a8633977f0ab48a6e57c72053e130dad7bd0eb8eca093eb0fd52be7aa76d2d",
+                    "execution-evidence:sha256:77315c6140ed5ad97cabf4b660dd8aa4cc7599a91e907905f7422c2bb7207073",
+                    "execution-evidence:sha256:ef76d06d59db8a125c79bc6ba58c18449ac3d31e20dac521a249733dd702167d"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "context_id": "af6bc9cc9d90430ff",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:150",
+                            "src/Remediation/SubjectIdentity.php:92",
+                            "src/Advisories/AdvisoryEvaluator.php:475"
+                        ],
+                        "id": "pool-worker-parent-version",
+                        "message": "An FPM pool worker without a version of its own gets its patch verdict from the FPM parent version, but its branch support reads only its own version. One report can then say Upgrade PHP 8.2.35 to 8.2.37 for that worker and also count it as support status unknown. This errs on the safe side, matches criterion 4 and should be rare. Fix if wanted: when the worker has no version of its own, use the version fact named by runtime_fact_id in the assessment basis, provided the report states it only once.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:0f894824",
+                "summary": "All 7 acceptance criteria are met and both round 1 defects are repaired. BS-1: a repeated subject id plus a numeric fact key now gives a full plan (TypeError on the previous candidate). BS-2: skipped facts, reused fact ids and two items for one subject now give unknown, never supported. The 13 dates match php.net as fetched on 2026-12-30. For 20 fixtures and 12 version variants the JSON plan differs from base only by php_branch_support and REPORT.md only by the new lines. No blocking finding, one INFO carried over from round 1.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:59:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:59:16+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:f2062b0c46fc51db7d82b4f2e605e3a478fcfe547dc9bf3664a53ab6cf12c27c",
+                    "execution-evidence:sha256:65693953cf7aea40016fafbca2144c9296f9de7a9442847451cbe8ee426cee6a",
+                    "execution-evidence:sha256:5a7727f89b50b2786067a3dce5cf3cffcc9bc407b6a615222c636768a6081b81",
+                    "execution-evidence:sha256:a05801837e892c47aca5dbda84dc17e4fd3ac5d34d0b9935c75c6929eaf130a9",
+                    "execution-evidence:sha256:2d8f968aaa5cb9b5118b59d1fdcaaf26599e1ca5a9cde74d3ddd7a3ce3fe0e02",
+                    "execution-evidence:sha256:afc3d30e17788814316a70eebaa4b115361eaddb3ac68daef527a57777faa1ac",
+                    "execution-evidence:sha256:fc2a75e4827662c32fefcd2e3f7e52bf1d5d9ca2499c783a1df16acfe273e9da",
+                    "execution-evidence:sha256:29c4e6fbb258b42eb12eeb6406699a81ac096676875743dce11639ac251caed6",
+                    "execution-evidence:sha256:0df3b5bda6dadfdc8b3a06688ac248984ae6c573e39c6564526e513c2dac7579",
+                    "execution-evidence:sha256:1ac446ef8799cbef3e0c71481ea0300f78f97d97bc1d87738d0ef39520daf579",
+                    "execution-evidence:sha256:8e444c741e2764f90d334a03ccc9474a3bb1a3fd9f4afce5bcb36ac2d28827eb",
+                    "execution-evidence:sha256:4fb2065cccfc034bb70f90017b36e08241a0743bd4bbf246558b12358ca63b0a"
+                ],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:f2062b0c46fc51db7d82b4f2e605e3a478fcfe547dc9bf3664a53ab6cf12c27c",
+                    "execution-evidence:sha256:65693953cf7aea40016fafbca2144c9296f9de7a9442847451cbe8ee426cee6a",
+                    "execution-evidence:sha256:5a7727f89b50b2786067a3dce5cf3cffcc9bc407b6a615222c636768a6081b81",
+                    "execution-evidence:sha256:a05801837e892c47aca5dbda84dc17e4fd3ac5d34d0b9935c75c6929eaf130a9",
+                    "execution-evidence:sha256:2d8f968aaa5cb9b5118b59d1fdcaaf26599e1ca5a9cde74d3ddd7a3ce3fe0e02",
+                    "execution-evidence:sha256:afc3d30e17788814316a70eebaa4b115361eaddb3ac68daef527a57777faa1ac",
+                    "execution-evidence:sha256:fc2a75e4827662c32fefcd2e3f7e52bf1d5d9ca2499c783a1df16acfe273e9da",
+                    "execution-evidence:sha256:29c4e6fbb258b42eb12eeb6406699a81ac096676875743dce11639ac251caed6",
+                    "execution-evidence:sha256:0df3b5bda6dadfdc8b3a06688ac248984ae6c573e39c6564526e513c2dac7579",
+                    "execution-evidence:sha256:1ac446ef8799cbef3e0c71481ea0300f78f97d97bc1d87738d0ef39520daf579",
+                    "execution-evidence:sha256:8e444c741e2764f90d334a03ccc9474a3bb1a3fd9f4afce5bcb36ac2d28827eb",
+                    "execution-evidence:sha256:4fb2065cccfc034bb70f90017b36e08241a0743bd4bbf246558b12358ca63b0a"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "context_id": "affde88b2ff17539a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/SubjectIdentity.php:92"
+                        ],
+                        "id": "BS-3",
+                        "message": "A pool worker whose version the evaluator took from its FPM master is counted as unknown, while its row can propose an upgrade from that version. The worker own version fact is missing, so unknown is what the criterion asks for, and the master still gives the branch line. Possible fix: use the version of the cited runtime_fact_id.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:743"
+                        ],
+                        "id": "BS-5",
+                        "message": "The JSON field branch has no length limit: a version with 100000 digits gives an equally long branch. It is digits only, limited by the 1 MiB input, and never reaches REPORT.md. Possible fix: limit each number in the branch pattern to 3 digits.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:115",
+                            "src/Remediation/RemediationPlanBuilder.php:282",
+                            "src/Remediation/RemediationReportMarkdownRenderer.php:208"
+                        ],
+                        "id": "BS-6",
+                        "message": "One skipped fact, for example an unrelated fact without source_id, makes every subject unknown. The summary then says the report shows no clear PHP version although the table shows one, and no warning names the skipped fact. This fails closed and no real inventory triggered it. Possible fix: add a warning when evidence was skipped, or mention it in that line.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:79",
+                            "src/Remediation/RemediationPlanBuilder.php:121"
+                        ],
+                        "id": "BS-7",
+                        "message": "On a host with many FPM pool workers whose /proc links are denied, these workers can use up the assessment budget, so the FPM master and the CLI are not assessed and the summary has no branch line, only unknown. Two existing warnings explain it. The cause is the existing evaluator order, outside the approved scope.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:109",
+                            "src/Remediation/RemediationPlanBuilder.php:121"
+                        ],
+                        "id": "BS-8",
+                        "message": "A subject whose assessment records are all malformed has no action, so it has no php_branch_support entry and is not counted as unknown. The base report omits the same subject, each skipped record gives a warning, and the evidence schema does not allow such records.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:1d7229f1",
+                "summary": "BS-1 and BS-2 are resolved: repeated ids with numeric fact keys no longer stop the plan, and every tried form of two versions for one subject gives unknown. Removing any part of either repair makes a new test fail. On 20 fixtures and inventories from 5 older commits the plan equals base except for the new field; hostile reports at the 1 MiB limit take about as long as on base; the remediation tests do not depend on today's date. Five INFO observations, none blocking.",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T11:59:18+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T11:59:18+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939283874916061",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:8a193ed27848d702069f9421143fe529e2affe1607e39693c600010c37878690",
+                    "execution-evidence:sha256:cc905df51ecb17b4276a46850e4a7e94fcc74edd943044e542ccee41c73bd9cc",
+                    "execution-evidence:sha256:329366dfe933ebbd62b0d6809ce008c41d1f46631f1d9b321d51c6a76235cd77"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:cdce43c56a807ac0f6e2852ee2b1ce89d3c85450",
+                "consistency_references": [
+                    "execution-evidence:sha256:0b6cd9a60382a231d7eb294b9e62e7e076a4f161d5eb34e0465a564138909180"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:1ac287ab8ae719744e268c99849247182d122bb171c496ebb63fded08b014930",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392939283874916061: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392939283874916061 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392939283874916061:10787839ddfb31af binds active Session 2026-12-30-pra-6392939283874916061-r1-5d124baa to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392939283874916061 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:5923ff377adf66963f80e8e6366e476c52daf6edf2714b8d526c71432f64f0b8)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:b5b91461e2f0968582d263a2d684961b5f702c786b05451c8a0180373e539036)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:d833e25b7c7196f6154a8e45ec97de792196b021de09084afb864419d3cf948d)",
+                "task_id": "PRA-6392939283874916061",
+                "validation_references": [
+                    "execution-evidence:sha256:8a193ed27848d702069f9421143fe529e2affe1607e39693c600010c37878690",
+                    "execution-evidence:sha256:cc905df51ecb17b4276a46850e4a7e94fcc74edd943044e542ccee41c73bd9cc",
+                    "execution-evidence:sha256:329366dfe933ebbd62b0d6809ce008c41d1f46631f1d9b321d51c6a76235cd77"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392939283874916061"
+}

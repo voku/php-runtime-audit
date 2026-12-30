@@ -30,12 +30,14 @@ final readonly class AdvisoryCatalog
 
     /**
      * @phpstan-param list<AdvisoryDefinition> $advisories
+     * @param array<string, string> $securitySupportUntil PHP branch => last day (YYYY-MM-DD) on which php.net ships security fixes for it
      */
     private function __construct(
         public string $asOf,
         public string $digest,
         public string $loadedAt,
         array $advisories,
+        public array $securitySupportUntil,
     ) {
         $this->advisories = $advisories;
     }
@@ -94,7 +96,39 @@ final readonly class AdvisoryCatalog
             ));
         }
 
-        return new self($data['as_of'], 'sha256:' . hash('sha256', $json), gmdate('Y-m-d\TH:i:s\Z'), $advisories);
+        return new self(
+            $data['as_of'],
+            'sha256:' . hash('sha256', $json),
+            gmdate('Y-m-d\TH:i:s\Z'),
+            $advisories,
+            array_key_exists('php_branch_support', $data) ? self::validateBranchSupport($data['php_branch_support']) : [],
+        );
+    }
+
+    /** @return array<string, string> */
+    private static function validateBranchSupport(mixed $support): array
+    {
+        $sourceUrls = is_array($support) ? ($support['source_urls'] ?? null) : null;
+        $dates = is_array($support) ? ($support['security_support_until'] ?? null) : null;
+        if (!is_array($sourceUrls) || $sourceUrls === [] || !is_array($dates) || $dates === []) {
+            throw new InvalidArgumentException('PHP branch support entry is invalid.');
+        }
+        foreach ($sourceUrls as $url) {
+            if (!is_string($url) || !self::isSourceUrl($url)) {
+                throw new InvalidArgumentException('PHP branch support source is invalid.');
+            }
+        }
+        $securitySupportUntil = [];
+        foreach ($dates as $branch => $date) {
+            if (!is_string($branch) || preg_match('/\A[1-9][0-9]?\.(?:0|[1-9][0-9]?)\z/', $branch) !== 1
+                || !is_string($date) || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $date, $parts) !== 1
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                throw new InvalidArgumentException('PHP branch support date is invalid.');
+            }
+            $securitySupportUntil[$branch] = $date;
+        }
+
+        return $securitySupportUntil;
     }
 
     /** @return AdvisoryDefinition */
