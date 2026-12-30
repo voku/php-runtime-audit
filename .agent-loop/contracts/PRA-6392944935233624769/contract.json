@@ -1,0 +1,53 @@
+{
+    "acceptance_criteria": [
+        "With one byte that is not valid UTF-8 in an FPM pool name, in a collected PHP setting, in the name of a configuration file, in a field of /etc/os-release, in the name of a process or in the output of a command, the inventory ends normally and its JSON report is valid. Tests cover each of these places.",
+        "The report shows such a byte as \\xHH, for example p\\xFCl. Valid UTF-8 text and the digests of its evidence stay exactly as they are, two different names stay different, and a source locator stays within its 256 characters.",
+        "A setting with such a byte is never taken as a known harmless value: it does not count as disabled upload progress, and it differs from every known serializer.",
+        "A PHP-FPM worker whose pool is known is marked for a shared session store only when the store of its own pool is affected; a pool without session settings of its own is judged by the values it inherits. A pool with a separate store is no longer marked because of two other pools; the pools that really share a store are marked as before.",
+        "An FPM master and an Apache worker are judged as before, and a worker that is no longer marked is never reported as harmless because of that: without other evidence its exposure is unknown.",
+        "The reports of the existing test fixtures stay the same, and tests/fixtures/runtime/run-disposable-runtime-checks.sh passes without a change to its expectations.",
+        "CHANGELOG.md names both fixes under Unreleased, and the two behaviour changes that were missing under 0.1.0."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "b372bf92e3ce2f43e20fd98c7169f42799723b33",
+    "behavior_anchors": [],
+    "created_at": "2026-12-30T14:20:19+00:00",
+    "goal": "Close the last points of issue 50. Text on the audited host that is not valid UTF-8 no longer ends the inventory without a report, and a PHP-FPM worker is marked for CVE-2026-115560 only when the session store of its own pool is affected. Today one such byte, even in the name of a process that any local user can start, stops the whole audit, and a pool with its own store is marked because of two other pools.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Read pool names with other characters than a-z, A-Z, 0-9, dot, underscore and hyphen from a process title; such a worker still cannot be tied to its pool.",
+        "Convert text from Latin-1 or another encoding, or guess which encoding was meant.",
+        "Change the assessment budget, the advisory data, check ids or the evidence schema, or make a release."
+    ],
+    "operating_prompt_manifest": "vendor/voku/agent-recall-compiler/resources/skills/agent-recall-consumer/operating-prompts.json",
+    "operating_prompts": [
+        {
+            "arguments": [],
+            "id": "test-driven-development"
+        }
+    ],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory",
+        "src/Advisories/AdvisoryEvaluator.php",
+        "tests/RuntimeInventory",
+        "tests/Advisories",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-6392944935233624769",
+    "updated_at": "2026-12-30T14:20:19+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}
