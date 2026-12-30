@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:3dae3c7e7799660d160a3824a70abb3e1e7e209f:a80f8a2232efd2aa78c48d2dddc467026a439d7f",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:3210cb82cb3e1974f2862ee1a2fbbf31e72e63bc457c8372ea4693dd4928d49e",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-30T11:43:08+00:00",
+    "reference": "execution-evidence:sha256:ea1ff8d22553bb4a3884dfe704ae392c9ae9fc1aadc15e448a6521e5261bf490",
+    "run_id": "run:PRA-6392939283874916061:10787839ddfb31af",
+    "schema_version": "1.0",
+    "source_digest": "sha256:3d0187f7577dbe7acda333f6ff1ddf7996771a638ba82d3a459efb51a514b90f",
+    "source_reference": "workspace-file:tests/Remediation/PhpBranchSupportTest.php",
+    "stage_id": "correctness-review",
+    "task_id": "PRA-6392939283874916061"
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
+use DateTimeImmutable;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 use voku\PhpRuntimeAudit\Advisories\RuntimeAuditReportBuilder;
@@ -31,7 +32,8 @@ final class RemediationPlanBuilder
 
     private readonly AdvisoryCatalog $catalog;
 
-    public function __construct(?AdvisoryCatalog $catalog = null)
+    /** @param ?DateTimeImmutable $now time of the plan, null for the current time; its UTC day decides the PHP branch support */
+    public function __construct(?AdvisoryCatalog $catalog = null, private readonly ?DateTimeImmutable $now = null)
     {
         $this->catalog = $catalog ?? AdvisoryCatalog::load();
     }
@@ -40,9 +42,10 @@ final class RemediationPlanBuilder
     public function build(array $report): RemediationPlan
     {
         $warnings = [];
+        $generatedAt = gmdate('Y-m-d\TH:i:s\Z', $this->now?->getTimestamp());
         $records = $report['records'] ?? null;
         if (!is_array($records) || !array_is_list($records) || count($records) > self::MAX_RECORDS) {
-            return new RemediationPlan(gmdate('Y-m-d\TH:i:s\Z'), null, [], ['The report has no usable records array; no proposals could be built.']);
+            return new RemediationPlan($generatedAt, null, [], ['The report has no usable records array; no proposals could be built.']);
         }
 
         /** @var array<string, true> $duplicateFactIds */
@@ -108,16 +111,104 @@ final class RemediationPlanBuilder
             }
         }
 
+        // A skipped fact could state another version, so then no fact decides the support.
+        $unambiguousFacts = $skippedEvidence ? [] : self::unambiguousFacts($facts);
+        $actionsBySubject = [];
+        foreach ($actions as $action) {
+            $actionsBySubject[$action->subjectId][] = $action;
+        }
+        $branchSupport = [];
+        foreach ($actionsBySubject as $subjectActions) {
+            $branchSupport[] = $this->branchSupport($subjectActions, $unambiguousFacts, substr($generatedAt, 0, 10));
+        }
+
         $summary = $report['summary'] ?? null;
         $distribution = is_array($summary) ? ($summary['distribution'] ?? null) : null;
 
         return new RemediationPlan(
-            gmdate('Y-m-d\TH:i:s\Z'),
+            $generatedAt,
             is_string($distribution) ? SafeText::plain($distribution, 64) : null,
             $actions,
             $warnings,
             $skippedEvidence ? null : self::advisoriesAsOf($facts),
+            $branchSupport,
         );
+    }
+
+    /**
+     * A runtime counts as an upstream build only when the basis of each of its assessments says so,
+     * the package inventory backs it, and its version is a plain release. This reads the bases
+     * themselves instead of an assessment's citations, because an unknown verdict cites none, which
+     * is the usual verdict on a branch that no advisory fixes any more.
+     *
+     * @param non-empty-list<RemediationAction> $actions all actions of one subject
+     * @param array<string, ReportFact> $factsByKey
+     */
+    private function branchSupport(array $actions, array $factsByKey, string $today): PhpBranchSupport
+    {
+        $subjectId = $actions[0]->subjectId;
+        $version = SubjectIdentity::resolveIndexed($factsByKey, $subjectId)->version;
+        $provenUpstreamBuild = $version !== null && self::upstreamVersion($version) === $version && !str_starts_with($subjectId, 'package-');
+        foreach ($actions as $action) {
+            $basis = $factsByKey['advisory.' . $action->cve . '.' . $subjectId . '.assessment_basis']['value'] ?? null;
+            if ($basis instanceof \stdClass) {
+                $basis = get_object_vars($basis);
+            }
+            $provenUpstreamBuild = $provenUpstreamBuild && is_array($basis)
+                && ($basis['patch_basis'] ?? null) === 'upstream_release'
+                && self::inventoryHasNoPhpPackage($factsByKey, $basis['package_manager'] ?? null);
+        }
+
+        return PhpBranchSupport::assess(
+            $subjectId,
+            self::versionBranch(self::upstreamVersion($version)),
+            $provenUpstreamBuild,
+            $this->catalog->securitySupportUntil,
+            $today,
+        );
+    }
+
+    /**
+     * The facts by key, without those that the report contradicts or repeats: a key stated twice, and
+     * the id of a subject that more than one item carries, because each item can state another version.
+     *
+     * @param list<ReportFact> $facts
+     * @return array<string, ReportFact>
+     */
+    private static function unambiguousFacts(array $facts): array
+    {
+        $subjectIds = [];
+        foreach ($facts as $index => $fact) {
+            if (str_ends_with($fact['key'], '.id') && is_string($fact['value'])) {
+                $subjectIds[$index] = $fact['value'];
+            }
+        }
+        $keyCounts = array_count_values(array_column($facts, 'key'));
+        $subjectCounts = array_count_values($subjectIds);
+
+        $unambiguous = [];
+        foreach ($facts as $index => $fact) {
+            if ($keyCounts[$fact['key']] === 1 && (!isset($subjectIds[$index]) || $subjectCounts[$subjectIds[$index]] === 1)) {
+                $unambiguous[$fact['key']] = $fact;
+            }
+        }
+
+        return $unambiguous;
+    }
+
+    /**
+     * A complete dpkg or apk package inventory that holds no PHP-named package.
+     *
+     * @param array<string, ReportFact> $factsByKey
+     */
+    private static function inventoryHasNoPhpPackage(array $factsByKey, mixed $packageManager): bool
+    {
+        return ($factsByKey['packages.state']['value'] ?? null) === 'attempted'
+            && in_array($factsByKey['packages.manager']['value'] ?? null, ['dpkg', 'apk'], true)
+            && $packageManager === $factsByKey['packages.manager']['value']
+            && ($factsByKey['packages.inventory_count']['value'] ?? null) === 0
+            && ($factsByKey['packages.php_named_record_count']['value'] ?? null) === 0
+            && ($factsByKey['packages.truncated']['value'] ?? null) === false;
     }
 
     /**
@@ -553,12 +644,7 @@ final class RemediationPlanBuilder
         }
         if (!is_array($basis) || ($basis['patch_basis'] ?? null) !== 'upstream_release'
             || ($basis['source_url'] ?? null) !== $advisory['source_url'] || !self::hasVisibleText($basis['reason'] ?? null)
-            || ($cited['packages.state']['value'] ?? null) !== 'attempted'
-            || !in_array($cited['packages.manager']['value'] ?? null, ['dpkg', 'apk'], true)
-            || ($basis['package_manager'] ?? null) !== $cited['packages.manager']['value']
-            || ($cited['packages.inventory_count']['value'] ?? null) !== 0
-            || ($cited['packages.php_named_record_count']['value'] ?? null) !== 0
-            || ($cited['packages.truncated']['value'] ?? null) !== false) {
+            || !self::inventoryHasNoPhpPackage($cited, $basis['package_manager'] ?? null)) {
             return null;
         }
         $runtimeFactId = $basis['runtime_fact_id'] ?? null;

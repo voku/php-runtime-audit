@@ -63,7 +63,7 @@ final class RemediationReportMarkdownRenderer
         }
 
         $subjects = $this->groupBySubject($plan->actions);
-        $this->appendSummary($lines, $subjects, $plan->warnings !== []);
+        $this->appendSummary($lines, $subjects, $plan->warnings !== [], $plan->branchSupport);
         $this->appendWarnings($lines, $plan);
 
         $lines[] = '## Details';
@@ -82,8 +82,9 @@ final class RemediationReportMarkdownRenderer
     /**
      * @param list<string> $lines
      * @param array<string, non-empty-list<RemediationAction>> $subjects
+     * @param list<PhpBranchSupport> $branchSupport
      */
-    private function appendSummary(array &$lines, array $subjects, bool $hasWarnings): void
+    private function appendSummary(array &$lines, array $subjects, bool $hasWarnings, array $branchSupport): void
     {
         $rows = [];
         $upgradeSubjects = 0;
@@ -136,12 +137,83 @@ final class RemediationReportMarkdownRenderer
             );
         }
         $lines[] = '';
+        foreach (self::branchSupportLines($branchSupport) as $line) {
+            $lines[] = $line;
+            $lines[] = '';
+        }
         $lines[] = '| Runtime subject | Upgrade | Review | No verdict | Fixed | Recommended action |';
         $lines[] = '|---|---:|---:|---:|---:|---|';
         array_push($lines, ...$rows);
         $lines[] = '';
         $lines[] = '_Upgrade_: evidence places the subject below a fix. _Review_: configuration needs a human look. _No verdict_: the evidence cannot decide either way (unknown is not safe). _Fixed_: evidence shows the fix is present.';
         $lines[] = '';
+    }
+
+    /**
+     * One line per PHP branch whose php.net security support has ended or ends soon, then one for the
+     * subjects whose support is unknown. A supported branch gets no line.
+     *
+     * @param list<PhpBranchSupport> $branchSupport
+     * @return list<string>
+     */
+    private static function branchSupportLines(array $branchSupport): array
+    {
+        $branches = [];
+        $unknown = 0;
+        foreach ($branchSupport as $support) {
+            if ($support->status === PhpBranchSupportStatus::Unknown) {
+                ++$unknown;
+            } elseif ($support->status !== PhpBranchSupportStatus::Supported && $support->branch !== null) {
+                $branches[$support->branch][] = $support;
+            }
+        }
+        ksort($branches, SORT_NATURAL);
+
+        $lines = [];
+        foreach ($branches as $branch => $subjects) {
+            $ended = $subjects[0]->status === PhpBranchSupportStatus::Ended;
+            $upstream = count(array_filter($subjects, static fn(PhpBranchSupport $support): bool => $support->provenUpstreamBuild));
+            $other = count($subjects) - $upstream;
+            $line = sprintf(
+                '**PHP %1$s support:** php.net %2$s security support for PHP %1$s on %3$s.',
+                $branch,
+                $ended ? 'ended' : 'ends',
+                $subjects[0]->securitySupportUntil,
+            );
+            if ($upstream > 0) {
+                $line .= sprintf(
+                    ' %s: %s.',
+                    self::counted($upstream, 'runtime subject is an upstream build', 'runtime subjects are upstream builds'),
+                    $ended
+                        ? 'move to a supported PHP branch, because php.net publishes no more fixes for this one'
+                        : 'plan the move to a supported PHP branch now',
+                );
+            }
+            if ($other > 0) {
+                $line .= sprintf(
+                    ' %s: %s come from the distribution or package source. Confirm that it %s PHP %s.',
+                    self::counted($other, 'runtime subject is not proven to be an upstream build', 'runtime subjects are not proven to be upstream builds'),
+                    $ended ? 'fixes can now only' : 'after that day, fixes can only',
+                    $ended ? 'still supports' : 'will still support',
+                    $branch,
+                );
+            }
+            $lines[] = $line;
+        }
+        if (count($branchSupport) === 1 && $branchSupport[0]->subjectId === AdvisoryEvaluator::UNIDENTIFIED_SUBJECT_ID) {
+            // The placeholder is no runtime subject, so it is not counted as one.
+            $lines[] = '**PHP support status unknown:** no runtime subject was identified, so its PHP branch is not known. Unknown is not supported.';
+        } elseif ($unknown > 0) {
+            $lines[] = sprintf(
+                '**PHP support status unknown:** %d of %s. The report shows no clear PHP version for %s, or this release has no support date for %s branch. Unknown is not supported.',
+                $unknown,
+                self::counted(count($branchSupport), 'runtime subject', 'runtime subjects'),
+                $unknown === 1 ? 'it' : 'them',
+                $unknown === 1 ? 'its' : 'their',
+            );
+        }
+
+        return $lines;
     }
 
     /**
