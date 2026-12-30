@@ -1,0 +1,577 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+    "contract_revision": 3,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+    "history": [
+        {
+            "accepted_at": "2026-12-30T23:22:31+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:22:31+00:00",
+                "artifact_references": [],
+                "candidate_revision": "b9d923191bda1a0a92b48970ad234a7fca00e681",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "b9d923191bda1a0a92b48970ad234a7fca00e681",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:bf500a38",
+                "summary": "Measured: every RHEL 10 and Alpine 3.24 package is unknown for all 34 advisories, because the catalog lacks the rules, AdvisoryEvaluator::newerBuildCoversFix does not accept the underscore in el10_3, and compareVendorVersions returns null for two builds of one PHP release outside dpkg. RemediationReportMarkdownRenderer::packageUpgradeTarget names no build when non-dpkg builds differ. Sources read: Red Hat CSAF of RHSA-2026:102300, 100821, 118123, 118126 and secdb.alpinelinux.org community.json of 3.21 to 3.24. 121 rules, 84 of 96 source URLs. A trial outside the project gives the results of the Contract table.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:26:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:26:49+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:82f294b3c5e33556664180daac356f156076406cacbdb4ab5a89246002d78a0d",
+                    "execution-evidence:sha256:35dd01794b6cf030acb8f7e3c1acda6487a7240db4a47fbfb709eac21ed0c48d",
+                    "execution-evidence:sha256:06edbf7f090747303fe7786c737e24e570c6293b867e4de0bd46b97f084bc7e2",
+                    "execution-evidence:sha256:02f3c6784e1667987ee9afee70bdec9b3a6a7a795e3503b9fc3dd00e2ee1b329",
+                    "execution-evidence:sha256:88ee380376c3f90b505ce079e87954e0d43a2747ec28990a0adaaba7d36577b5",
+                    "execution-evidence:sha256:660a222a9049b3921a6ea3e8c2c0afdf6cdfce642314a3699182388a378007da",
+                    "execution-evidence:sha256:3211c0cc7b90fcadf27fb2807bbeeed484d3c8c37de530accc01ce16fa0f01d9",
+                    "execution-evidence:sha256:fae1f9d1078d304f2435bc93f07ac6a9279ac30042122983e5ddedcc95955516",
+                    "execution-evidence:sha256:40c57014494f1df2dd183340ac6fff477623f2586bb80af5a05d44a56f957aea",
+                    "execution-evidence:sha256:19406a81b5354541ef8b641b7423e72c52fbd4f59afe8a394406d8d2f1cb776b"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:82f294b3c5e33556664180daac356f156076406cacbdb4ab5a89246002d78a0d",
+                    "execution-evidence:sha256:35dd01794b6cf030acb8f7e3c1acda6487a7240db4a47fbfb709eac21ed0c48d",
+                    "execution-evidence:sha256:06edbf7f090747303fe7786c737e24e570c6293b867e4de0bd46b97f084bc7e2",
+                    "execution-evidence:sha256:02f3c6784e1667987ee9afee70bdec9b3a6a7a795e3503b9fc3dd00e2ee1b329",
+                    "execution-evidence:sha256:88ee380376c3f90b505ce079e87954e0d43a2747ec28990a0adaaba7d36577b5",
+                    "execution-evidence:sha256:660a222a9049b3921a6ea3e8c2c0afdf6cdfce642314a3699182388a378007da",
+                    "execution-evidence:sha256:3211c0cc7b90fcadf27fb2807bbeeed484d3c8c37de530accc01ce16fa0f01d9",
+                    "execution-evidence:sha256:fae1f9d1078d304f2435bc93f07ac6a9279ac30042122983e5ddedcc95955516",
+                    "execution-evidence:sha256:40c57014494f1df2dd183340ac6fff477623f2586bb80af5a05d44a56f957aea",
+                    "execution-evidence:sha256:19406a81b5354541ef8b641b7423e72c52fbd4f59afe8a394406d8d2f1cb776b"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:c7f93e5a",
+                "summary": "121 package rules for RHEL 10 (php, php8.4) and Alpine 3.22 to 3.24, from Red Hat's errata RHSA-2026:102300, 100821, 118123 and 118126 and from Alpine's secdb. AdvisoryEvaluator: on RHEL and Alpine another build of the same PHP release counts as fixed when that release has the upstream fix, and builds with an underscore such as el10_3 are recognised; pre-releases never count. REPORT.md names the RHEL or Alpine build with the newest PHP release. docs/coverage.md, README.md and CHANGELOG.md state the coverage. Reports and plans of all Debian, Ubuntu and upstream fixtures are identical before and after; only the RHEL 10 fixtures change. 1070 tests, PHPStan and the format check pass.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:28:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:28:16+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:ba66a65b709fd9017a168f7a858bfc1a3f421239608eea950e1276f62592ecc4",
+                    "execution-evidence:sha256:01a39ef086a365351c6cb1dce8f9ae055343e03676db6e31f05f0c9c34c6e6d2",
+                    "execution-evidence:sha256:9bcea36300548619d344be733a2bb7b2855ee87d9cf976dd6e67db3109fde9ee"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:52068071c7a37de0b299fe95ed2078e372102501df1bd9d4a33973d499679163",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": [
+                    "execution-evidence:sha256:ba66a65b709fd9017a168f7a858bfc1a3f421239608eea950e1276f62592ecc4",
+                    "execution-evidence:sha256:01a39ef086a365351c6cb1dce8f9ae055343e03676db6e31f05f0c9c34c6e6d2",
+                    "execution-evidence:sha256:9bcea36300548619d344be733a2bb7b2855ee87d9cf976dd6e67db3109fde9ee"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:33:03+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:33:03+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:c9f1c64ab25198d2b8bf25d09e875d00334c2f0e40d8ea1af0ec2150f4b752a1",
+                    "execution-evidence:sha256:732ca717bd8d2c3251cf74d0f74474b9af84bb15ecfa286d7bae77b49d772664",
+                    "execution-evidence:sha256:71b5c06b87b147669555371b4717be20a488b35d013c04e6379212c239276531"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:c9f1c64ab25198d2b8bf25d09e875d00334c2f0e40d8ea1af0ec2150f4b752a1",
+                    "execution-evidence:sha256:732ca717bd8d2c3251cf74d0f74474b9af84bb15ecfa286d7bae77b49d772664",
+                    "execution-evidence:sha256:71b5c06b87b147669555371b4717be20a488b35d013c04e6379212c239276531"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "context_id": "a051636a18a9e59d4",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "findings": [
+                    {
+                        "evidence": [
+                            "tests/Advisories/AdvisoryCatalogTest.php:264",
+                            "docs/coverage.md:63"
+                        ],
+                        "id": "rhsa-98609-undisclosed",
+                        "message": "RHSA-2026:98609 (2026-11-11, RHEL 10.3) names php8.4-8.4.27-2.el10_3.1 as a fixed build for CVE-2026-109618 and CVE-2026-109619, but the test comment claims the build of each erratum and neither tests nor docs mention it. Fix: name the erratum in test and docs and test the build.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1679"
+                        ],
+                        "id": "later-build-number-ignored",
+                        "message": "A RHEL or Alpine rule with a later build number than the first would be ignored, because only the PHP release is compared. No current rule is affected. Fix: a catalog test that rejects such a rule.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1638"
+                        ],
+                        "id": "rpm-snapshot-counts-as-fixed",
+                        "message": "An RPM snapshot such as 8.3.38-0.1.20261201git.el10 counts as fixed. Fix: treat snapshots like release candidates.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/coverage.md:82"
+                        ],
+                        "id": "extended-support-advice",
+                        "message": "A host with extended support is told to install the el10_3 build, while Red Hat ships el10_0 and el10_2 builds of the same PHP release there. Fix: one sentence in docs/coverage.md.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/coverage.md:71"
+                        ],
+                        "id": "php83-not-affected-129501",
+                        "message": "Red Hat also calls php (8.3) of RHEL 10 not affected by CVE-2026-129501; the docs do not say so.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:9b3ae541",
+                "summary": "One erratum of Red Hat about the two October advisories is neither tested nor disclosed; small gaps in the pre-release check, the catalog test and the documentation.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:34:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:34:14+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:27bf6e4dedae49b9ff84076807b5caef46a551a0e90bd3c8d15b2b30b0efceec",
+                    "execution-evidence:sha256:d2fa80926e2fa2e9eccd6525caeceeb78ec771225b1960f63acb084ebc90766a",
+                    "execution-evidence:sha256:57f5289e6c7cd155ca28aaeb1495d314d862e6cbb73cf0f13b8507f07b008234",
+                    "execution-evidence:sha256:a19e3d258da4d6a53bf6b4f8133e3a83cd15a6c46d9803db02d5232a5ed9c76c",
+                    "execution-evidence:sha256:fa288d5bd89f1a707eca0049958679683e31c87db1fe174d09f367d350939b25",
+                    "execution-evidence:sha256:201880e1d883235dd7ab828177807e382f3207483b450a96d4dd4b3f9774ea15",
+                    "execution-evidence:sha256:ed6701a8d64c3abed0c42661456fdf72f90dce6d75c736448eb866cde855de49",
+                    "execution-evidence:sha256:3620d88a2fee58ab118603ae052e8a208a2fc8e6e1a863aaa817f39972c09ac5",
+                    "execution-evidence:sha256:0344bda7eeee3ad5c6b5f8272e4036df971f5ad3ada879150905e9e1540f633d",
+                    "execution-evidence:sha256:4f87b61af6e2b37f222990abae26b413d48cf6305686d79b8d0579ae05b586e6"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:27bf6e4dedae49b9ff84076807b5caef46a551a0e90bd3c8d15b2b30b0efceec",
+                    "execution-evidence:sha256:d2fa80926e2fa2e9eccd6525caeceeb78ec771225b1960f63acb084ebc90766a",
+                    "execution-evidence:sha256:57f5289e6c7cd155ca28aaeb1495d314d862e6cbb73cf0f13b8507f07b008234",
+                    "execution-evidence:sha256:a19e3d258da4d6a53bf6b4f8133e3a83cd15a6c46d9803db02d5232a5ed9c76c",
+                    "execution-evidence:sha256:fa288d5bd89f1a707eca0049958679683e31c87db1fe174d09f367d350939b25",
+                    "execution-evidence:sha256:201880e1d883235dd7ab828177807e382f3207483b450a96d4dd4b3f9774ea15",
+                    "execution-evidence:sha256:ed6701a8d64c3abed0c42661456fdf72f90dce6d75c736448eb866cde855de49",
+                    "execution-evidence:sha256:3620d88a2fee58ab118603ae052e8a208a2fc8e6e1a863aaa817f39972c09ac5",
+                    "execution-evidence:sha256:0344bda7eeee3ad5c6b5f8272e4036df971f5ad3ada879150905e9e1540f633d",
+                    "execution-evidence:sha256:4f87b61af6e2b37f222990abae26b413d48cf6305686d79b8d0579ae05b586e6"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:856c48a9a6246e20a570f57cee662c5d7fa16252",
+                "context_id": "a47d1afa077764bcd",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "findings": [
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:14"
+                        ],
+                        "id": "changelog-php85-322",
+                        "message": "CHANGELOG says php85 of Alpine 3.22 is covered, but there is no such package or rule. Fix: name php85 only for 3.23 and 3.24.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationReportMarkdownRenderer.php:371"
+                        ],
+                        "id": "json-plan-per-advisory-build",
+                        "message": "The JSON plan names a build per advisory, as for Debian, not one combined build. The newest one is named on the December actions. No code change needed.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1638"
+                        ],
+                        "id": "rpm-prerelease-forms",
+                        "message": "RPM snapshots and a release such as 8.3.38-1.RC1.el10_3 count as final. Fix: add these forms to the pre-release check.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/coverage.md:72"
+                        ],
+                        "id": "php83-129501-docs",
+                        "message": "Red Hat calls php (8.3) not affected by CVE-2026-129501 too; docs omit it.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:1c287803",
+                "summary": "All 121 rules match errata and secdb in an independent comparison; each acceptance criterion checked with own evidence; 39560 dpkg combinations unchanged; 15 of 17 deliberate errors are caught by the tests.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:35:15+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:35:15+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:ef6d855c5b8981b058e43bc38678181f99c57f2b1448bfb0046fa057554a5742",
+                    "execution-evidence:sha256:d5641697c893762eb5b6035226363e75dc3369325524d422a5227b0401bdd969",
+                    "execution-evidence:sha256:d2e4c6cdfd23ba3e1d89de78f85c443aca604e875013b51e7b6565a778ffb4c2",
+                    "execution-evidence:sha256:e54bbd241cc23ff6885b2c0cd7c2528586bfb24f2771a6a6ffb59a028ae484de",
+                    "execution-evidence:sha256:fd76a4a581c54eea05cbebe20c2f66d8b64bcc98ff1f33b941dff73da415902b",
+                    "execution-evidence:sha256:72f8b3ced9e344a8be6582f19aa3fe8b001840c43c82aca98f64302c6e43fc1c",
+                    "execution-evidence:sha256:f811c39ef1b372361e22519e6801ebb64390bdfa34b739e660ec81e433f812bf",
+                    "execution-evidence:sha256:bf3e2faaa630a53c1d0045d3476d1af1c59a6c8e942587f3e153d5cec4051a50",
+                    "execution-evidence:sha256:2009bf0f19e8a92197c00780f11e62367fb31c0daa7839b2330f7c7d70be759a",
+                    "execution-evidence:sha256:f34373ccc246697a780c7447d607ef1aad6131e42b21bc34835e9d74060bf4ef"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:ef6d855c5b8981b058e43bc38678181f99c57f2b1448bfb0046fa057554a5742",
+                    "execution-evidence:sha256:d5641697c893762eb5b6035226363e75dc3369325524d422a5227b0401bdd969",
+                    "execution-evidence:sha256:d2e4c6cdfd23ba3e1d89de78f85c443aca604e875013b51e7b6565a778ffb4c2",
+                    "execution-evidence:sha256:e54bbd241cc23ff6885b2c0cd7c2528586bfb24f2771a6a6ffb59a028ae484de",
+                    "execution-evidence:sha256:fd76a4a581c54eea05cbebe20c2f66d8b64bcc98ff1f33b941dff73da415902b",
+                    "execution-evidence:sha256:72f8b3ced9e344a8be6582f19aa3fe8b001840c43c82aca98f64302c6e43fc1c",
+                    "execution-evidence:sha256:f811c39ef1b372361e22519e6801ebb64390bdfa34b739e660ec81e433f812bf",
+                    "execution-evidence:sha256:bf3e2faaa630a53c1d0045d3476d1af1c59a6c8e942587f3e153d5cec4051a50",
+                    "execution-evidence:sha256:2009bf0f19e8a92197c00780f11e62367fb31c0daa7839b2330f7c7d70be759a",
+                    "execution-evidence:sha256:f34373ccc246697a780c7447d607ef1aad6131e42b21bc34835e9d74060bf4ef"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:f12b4241",
+                "summary": "Repair after review round 1. A new test checks that every fixed build named by Red Hat's 13 errata for RHEL 10 counts as fixed, RHSA-2026:98609 (php8.4 8.4.27-2.el10_3.1) and extended support included; the catalog test names the errata without a rule and rejects a rule with a later build number. RPM snapshots and releases such as 1.RC1 are pre-releases. docs/coverage.md explains the several builds of one PHP release and names CVE-2026-129501 for php. CHANGELOG.md names php85 only for Alpine 3.23 and 3.24. Red Hat lists the same three CVEs and the same PHP release 8.4.27 in RHSA-2026:98609 and RHSA-2026:87071, so no verdict changes.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:36:40+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:36:40+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:223e485b0c51ba050411023bfc09857b1f9b896d69a6d17a31761425706d22f0",
+                    "execution-evidence:sha256:e48ca5654d89b494ba038db67feb204a8c078cdfcffaf1b07b32810375a6c124",
+                    "execution-evidence:sha256:d9193641961e6b7d8872cda15fd67dae07952631e4b46066111398e79335aca8"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:4ccc5273442e6be658f9d6c983138781a8d6bc55b1865c18db3a7cb5b23a5da0",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": [
+                    "execution-evidence:sha256:223e485b0c51ba050411023bfc09857b1f9b896d69a6d17a31761425706d22f0",
+                    "execution-evidence:sha256:e48ca5654d89b494ba038db67feb204a8c078cdfcffaf1b07b32810375a6c124",
+                    "execution-evidence:sha256:d9193641961e6b7d8872cda15fd67dae07952631e4b46066111398e79335aca8"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:37:17+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:37:17+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:88a935e6ae4bf568a02896815f60514782f01ee2ab8cdae7c539280d2ea7bb85",
+                    "execution-evidence:sha256:d1fc2bf9612c6036e754c9ff56621039d0fe03cb6b339ea03681df44a7fd0629",
+                    "execution-evidence:sha256:a99146f6f1e26f184036b5474d118d19825ca784d2f4bb899ad068bf0e8e6e99",
+                    "execution-evidence:sha256:fe8429aaa9d1bf010762ba996fbb1f64c33c546a8627ae0c972c9a1ce4f8d11f",
+                    "execution-evidence:sha256:50570c983da59c3be5cd113f8ac4a0130b91485ae7955bc6a4f4940dea6486c0",
+                    "execution-evidence:sha256:b9d6c561b71515f913a673fac5e60b8769c5ce7708659b6572e3fa15fb2d6e4f",
+                    "execution-evidence:sha256:e7f5ae66e79b78b56380fef9d99046e4ec8ac74edb4b5dceb81b28a85ae7cd01",
+                    "execution-evidence:sha256:37e4d281ae458699a55ef0c4760516bbdcb247c9a40d70cc7db5ff8fbb5cf737",
+                    "execution-evidence:sha256:d516ae7d1b51c078e8a5e06ca0de32141f4f87d86752a86a8686c9061fca3317",
+                    "execution-evidence:sha256:c5538525b38a0a2e4aff27708dfa5f3a7199a36c0121abcb79d563e231d41296"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:88a935e6ae4bf568a02896815f60514782f01ee2ab8cdae7c539280d2ea7bb85",
+                    "execution-evidence:sha256:d1fc2bf9612c6036e754c9ff56621039d0fe03cb6b339ea03681df44a7fd0629",
+                    "execution-evidence:sha256:a99146f6f1e26f184036b5474d118d19825ca784d2f4bb899ad068bf0e8e6e99",
+                    "execution-evidence:sha256:fe8429aaa9d1bf010762ba996fbb1f64c33c546a8627ae0c972c9a1ce4f8d11f",
+                    "execution-evidence:sha256:50570c983da59c3be5cd113f8ac4a0130b91485ae7955bc6a4f4940dea6486c0",
+                    "execution-evidence:sha256:b9d6c561b71515f913a673fac5e60b8769c5ce7708659b6572e3fa15fb2d6e4f",
+                    "execution-evidence:sha256:e7f5ae66e79b78b56380fef9d99046e4ec8ac74edb4b5dceb81b28a85ae7cd01",
+                    "execution-evidence:sha256:37e4d281ae458699a55ef0c4760516bbdcb247c9a40d70cc7db5ff8fbb5cf737",
+                    "execution-evidence:sha256:d516ae7d1b51c078e8a5e06ca0de32141f4f87d86752a86a8686c9061fca3317",
+                    "execution-evidence:sha256:c5538525b38a0a2e4aff27708dfa5f3a7199a36c0121abcb79d563e231d41296"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "context_id": "a47d1afa077764bcd",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1638"
+                        ],
+                        "id": "dpkg-snapshot",
+                        "message": "The snapshot check also applies to dpkg: an invented 8.4.29-0.1~git20261201 goes from fixed to no verdict. Cautious direction, no real build known, no fix needed.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:9282138b",
+                "summary": "Repairs hold. 54280 dpkg combinations and 2510 RHEL and Alpine checks as expected; the errata table is complete; five deliberate errors make the new tests fail. The JSON plan names one build per advisory, as intended.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:37:43+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:37:43+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:058f640c842347a6f5f536679fa0e1ce2acbf9153dd8ba3bb7d0974330b6a258",
+                    "execution-evidence:sha256:36df72be95934774b4a2e0cd6935f191323943b9e98fa23ba77fe423ffba7094",
+                    "execution-evidence:sha256:cfc684fd6126057748b2bf743106f347a8cb6d97f92a0aa52f952db75165b3f0",
+                    "execution-evidence:sha256:4d088ee69c80f6ce8ecefab2828765d41449ac840a806ddf2aba2e4ff557c897",
+                    "execution-evidence:sha256:b79aa87432efeca900e45729773682d5084e375a93f2941e5be2806014a49d58",
+                    "execution-evidence:sha256:cd3f5e5ebc91a975eef2dfa4f8184fde857d34db80b3720ae058c9485729a1b3",
+                    "execution-evidence:sha256:a8c0afa22ba73eefe08e7c79e6f68d65996ec970ded30cb88557cbc617987513",
+                    "execution-evidence:sha256:988692754f7144a7a931d3abe1026759223ad40e794b790fd5f36fa101c5f0c9",
+                    "execution-evidence:sha256:a1406f0e7fa2d97ed87a6f3b3d4c08bd9619c9b9482415cea87111b89b433e2a",
+                    "execution-evidence:sha256:ced9e10e949af7a717de87d20a4406c613b75ebfab1bc511b638bdf8f171c059"
+                ],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:058f640c842347a6f5f536679fa0e1ce2acbf9153dd8ba3bb7d0974330b6a258",
+                    "execution-evidence:sha256:36df72be95934774b4a2e0cd6935f191323943b9e98fa23ba77fe423ffba7094",
+                    "execution-evidence:sha256:cfc684fd6126057748b2bf743106f347a8cb6d97f92a0aa52f952db75165b3f0",
+                    "execution-evidence:sha256:4d088ee69c80f6ce8ecefab2828765d41449ac840a806ddf2aba2e4ff557c897",
+                    "execution-evidence:sha256:b79aa87432efeca900e45729773682d5084e375a93f2941e5be2806014a49d58",
+                    "execution-evidence:sha256:cd3f5e5ebc91a975eef2dfa4f8184fde857d34db80b3720ae058c9485729a1b3",
+                    "execution-evidence:sha256:a8c0afa22ba73eefe08e7c79e6f68d65996ec970ded30cb88557cbc617987513",
+                    "execution-evidence:sha256:988692754f7144a7a931d3abe1026759223ad40e794b790fd5f36fa101c5f0c9",
+                    "execution-evidence:sha256:a1406f0e7fa2d97ed87a6f3b3d4c08bd9619c9b9482415cea87111b89b433e2a",
+                    "execution-evidence:sha256:ced9e10e949af7a717de87d20a4406c613b75ebfab1bc511b638bdf8f171c059"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "context_id": "a051636a18a9e59d4",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "findings": [
+                    {
+                        "evidence": [
+                            "tests/Advisories/AdvisoryEvaluatorTest.php:1096"
+                        ],
+                        "id": "tell-developer-98609",
+                        "message": "The developer approved criterion 3 before RHSA-2026:98609 was known; tell them. No verdict changes.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:2f489866",
+                "summary": "All five findings of round one are resolved, no new problem found. The rule for php8.4 8.4.27 stays: RHSA-2026:98609 and RHSA-2026:87071 list the same three CVEs for the same PHP release, and upstream 8.4.27 has the fixes.",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-30T23:37:47+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-30T23:37:47+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939449255574043",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:c49923dd316308d0c49aec979c952fe7d66a647f72e9cd33ba4404399757b973",
+                    "execution-evidence:sha256:1fb433497d51ed9098f07dc08b917c7954694ec25602187e48ccc8ba714b8b04",
+                    "execution-evidence:sha256:7dea95f6679ba0ddf644e4191daecd370096a24f584732164bcaad315cac7b8f"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:b9d923191bda1a0a92b48970ad234a7fca00e681:37f5ada46790492b44a2cd1d4003127bc2765e74",
+                "consistency_references": [
+                    "execution-evidence:sha256:29e392170a4e92e3881f04d5b9d4b713f1ab4bdd904c757f3dd4cfd311676904"
+                ],
+                "contract_revision": 3,
+                "execution_plan_digest": "sha256:603ea64fe6eb76531852cd4585dbf73294da379b592bfd04a170a4e8b7e8493c",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:ae5e5b5583f762d47338de8f53e8def8125f557ad6c5a60694651312e5c1167d",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392939449255574043: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392939449255574043 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392939449255574043:12ae1be28914f18d binds active Session 2026-12-30-pra-6392939449255574043-r3-e40a4937 to approved Contract revision 3\n[OK] sessions: 2 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392939449255574043 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:f0e78dbdd561cc59775e0636dec1a7771f847b3d6489456b890ec9b5c93a5480)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:bdb6f64a39a26e1c963b8ef06096a8ce7f75ca05393b3e3894b8b29d002bc2f3)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:75ec2d7e85191dd461c0d02790c57b1acad58fd4983dd526fd0912561d6eb79f)",
+                "task_id": "PRA-6392939449255574043",
+                "validation_references": [
+                    "execution-evidence:sha256:c49923dd316308d0c49aec979c952fe7d66a647f72e9cd33ba4404399757b973",
+                    "execution-evidence:sha256:1fb433497d51ed9098f07dc08b917c7954694ec25602187e48ccc8ba714b8b04",
+                    "execution-evidence:sha256:7dea95f6679ba0ddf644e4191daecd370096a24f584732164bcaad315cac7b8f"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392939449255574043:12ae1be28914f18d",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392939449255574043"
+}

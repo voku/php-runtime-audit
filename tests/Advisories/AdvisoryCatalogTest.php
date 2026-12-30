@@ -26,7 +26,7 @@ final class AdvisoryCatalogTest extends TestCase
             self::assertSame($expected, $advisories[$cve]['fixed_upstream']);
             self::assertSame('2026-11-19', $advisories[$cve]['revision']);
             self::assertStringStartsWith('https://github.com/php/php-src/security/advisories/GHSA-', $advisories[$cve]['source_url']);
-            // Vendor backports are sourced individually: Ubuntu's and Debian's are encoded so far.
+            // Vendor backports are sourced individually: Ubuntu's and Debian's here, those of RHEL and Alpine below.
             self::assertVendorRules(self::UBUNTU_NOVEMBER, self::DEBIAN_NOVEMBER, $advisories[$cve]);
         }
         // October advisories keep their own revisions and thresholds.
@@ -66,6 +66,26 @@ final class AdvisoryCatalogTest extends TestCase
     private const DEBIAN_DECEMBER = [
         'bookworm' => ['8.2.37-1~deb12u1', '2026-12-17'],
         'trixie' => ['8.4.29-1~deb13u1', '2026-12-17'],
+    ];
+
+    /** Both advisories of October. */
+    private const OCTOBER = [
+        'CVE-2026-109618', 'CVE-2026-109619',
+    ];
+
+    /** The advisories of November with a fix for PHP 8.3. PHP 8.4 has one more, see below. */
+    private const NOVEMBER_PHP83 = [
+        'CVE-2026-115560', 'CVE-2026-126714', 'CVE-2026-129289', 'CVE-2026-129496',
+        'CVE-2026-129481', 'CVE-2026-129291', 'CVE-2026-127960', 'CVE-2026-128064',
+        'CVE-2026-128090', 'CVE-2026-15353', 'CVE-2026-129506', 'CVE-2026-129292',
+        'CVE-2026-129538',
+    ];
+
+    /** The advisories of December that Red Hat's errata list. The other four are about the Apache module, PDO Firebird and ZTS builds, and Red Hat's CVE pages call RHEL 10 not affected. */
+    private const DECEMBER_RHEL = [
+        'CVE-2024-8928', 'CVE-2026-150739', 'CVE-2026-150387', 'CVE-2026-151070',
+        'CVE-2026-151083', 'CVE-2026-150691', 'CVE-2026-150690', 'CVE-2026-150728',
+        'CVE-2026-151055', 'CVE-2026-151056', 'CVE-2026-128988',
     ];
 
     /** @return iterable<string, array{string, string, array<string, string>, array<string, string>, array<string, array{string, string}>, array<string, array{string, string}>}> */
@@ -219,6 +239,99 @@ final class AdvisoryCatalogTest extends TestCase
             array_map(static fn(array $row): string => $row[0], array_values(iterator_to_array(self::decemberAdvisories()))),
             array_column($december, 'cve'),
         );
+    }
+
+    /** @return iterable<string, array{string, string, string, array<string, array{string, string, list<string>}>}> */
+    public static function rhelAndAlpineBuilds(): iterable
+    {
+        $rhel = 'https://access.redhat.com/errata/RHSA-2026:';
+        $november = [...self::NOVEMBER_PHP83, 'CVE-2026-129501'];
+        $december = [...self::DECEMBER_RHEL, 'CVE-2026-151113', 'CVE-2026-150630', 'CVE-2026-151112', 'CVE-2026-150185'];
+        // Read on 2026-12-30: the CVE list, the build and the release date of each erratum. One rule per PHP release is
+        // enough, because the evaluator compares only that. So the other errata have no rule: RHSA-2026:98609 for 10.3,
+        // and those of extended support. AdvisoryEvaluatorTest checks the builds of all of them.
+        yield 'RHEL 10 php' => ['rhel', '10', 'php', [
+            '8.3.36-1.el10_2' => [$rhel . '87070', '2026-10-21', self::OCTOBER],
+            '8.3.37-1.el10_3' => [$rhel . '102300', '2026-11-23', self::NOVEMBER_PHP83],
+            '8.3.38-1.el10_3' => [$rhel . '118123', '2026-12-17', self::DECEMBER_RHEL],
+        ]];
+        yield 'RHEL 10 php8.4' => ['rhel', '10', 'php8.4', [
+            '8.4.27-1.el10_2' => [$rhel . '87071', '2026-10-21', self::OCTOBER],
+            '8.4.28-1.el10_3' => [$rhel . '100821', '2026-11-20', $november],
+            '8.4.29-1.el10_3' => [$rhel . '118126', '2026-12-17', self::DECEMBER_RHEL],
+        ]];
+        // Read on 2026-12-30: secdb lists the first fixed build per CVE. It has no date per entry, so the revision is
+        // the date of the file. The two php82 rules are from an earlier reading.
+        $alpine = static fn(string $release): string => 'https://secdb.alpinelinux.org/v' . $release . '/community.json';
+        yield 'Alpine 3.21 php82' => ['alpine', '3.21', 'php82', ['8.2.35-r0' => [$alpine('3.21'), '2026-10-22', self::OCTOBER]]];
+        yield 'Alpine 3.22 php82' => ['alpine', '3.22', 'php82', ['8.2.35-r0' => [$alpine('3.22'), '2026-10-23', self::OCTOBER]]];
+        yield 'Alpine 3.22 php83' => ['alpine', '3.22', 'php83', ['8.3.36-r0' => [$alpine('3.22'), '2026-12-04', self::OCTOBER]]];
+        yield 'Alpine 3.22 php84' => ['alpine', '3.22', 'php84', ['8.4.27-r0' => [$alpine('3.22'), '2026-12-04', self::OCTOBER]]];
+        yield 'Alpine 3.23 php83' => ['alpine', '3.23', 'php83', ['8.3.36-r0' => [$alpine('3.23'), '2026-12-18', self::OCTOBER]]];
+        yield 'Alpine 3.23 php84' => ['alpine', '3.23', 'php84', ['8.4.27-r0' => [$alpine('3.23'), '2026-12-18', self::OCTOBER]]];
+        yield 'Alpine 3.23 php85' => ['alpine', '3.23', 'php85', ['8.5.12-r0' => [$alpine('3.23'), '2026-12-18', self::OCTOBER]]];
+        yield 'Alpine 3.24 php83' => ['alpine', '3.24', 'php83', [
+            '8.3.36-r0' => [$alpine('3.24'), '2026-12-28', self::OCTOBER],
+            '8.3.37-r0' => [$alpine('3.24'), '2026-12-28', self::NOVEMBER_PHP83],
+        ]];
+        yield 'Alpine 3.24 php84' => ['alpine', '3.24', 'php84', [
+            '8.4.27-r0' => [$alpine('3.24'), '2026-12-28', self::OCTOBER],
+            '8.4.28-r0' => [$alpine('3.24'), '2026-12-28', $november],
+            '8.4.29-r0' => [$alpine('3.24'), '2026-12-28', $december],
+        ]];
+        yield 'Alpine 3.24 php85' => ['alpine', '3.24', 'php85', [
+            '8.5.12-r0' => [$alpine('3.24'), '2026-12-28', self::OCTOBER],
+            '8.5.13-r0' => [$alpine('3.24'), '2026-12-28', $november],
+        ]];
+    }
+
+    /** @param array<string, array{string, string, list<string>}> $expected fixed build => [source, revision, CVEs] */
+    #[DataProvider('rhelAndAlpineBuilds')]
+    public function test_bundled_catalog_carries_the_fixed_builds_of_rhel_and_alpine(string $vendor, string $release, string $package, array $expected): void
+    {
+        $names = $vendor === 'rhel'
+            ? [$package, $package . '-cli', $package . '-fpm', $package . '-common']
+            : [$package, $package . '-fpm'];
+        $actual = [];
+        foreach (AdvisoryCatalog::load()->advisories as $advisory) {
+            foreach ($advisory['vendor_rules'] as $rule) {
+                if ($rule['vendor'] !== $vendor || $rule['release'] !== $release || $rule['package_names'][0] !== $package) {
+                    continue;
+                }
+                self::assertSame($names, $rule['package_names']);
+                $build = $rule['fixed_version'];
+                self::assertMatchesRegularExpression('/-(?:r0|1\.el10_[0-9]+)\z/', $build, 'A build after the first of its PHP release needs a comparison of build numbers, which the evaluator does not have for RHEL and Alpine.');
+                $actual[$build] ??= [$rule['source_url'], $rule['revision'], []];
+                self::assertSame([$actual[$build][0], $actual[$build][1]], [$rule['source_url'], $rule['revision']]);
+                $actual[$build][2][] = $advisory['cve'];
+            }
+        }
+        foreach ([&$actual, &$expected] as &$builds) {
+            ksort($builds);
+            foreach ($builds as &$build) {
+                sort($build[2]);
+            }
+            unset($build);
+        }
+        unset($builds);
+
+        self::assertSame($expected, $actual);
+        self::assertSame(array_unique(array_merge(...array_column($expected, 2))), array_merge(...array_column($expected, 2)), 'one rule per advisory');
+    }
+
+    public function test_bundled_catalog_has_no_other_rhel_or_alpine_package(): void
+    {
+        $actual = [];
+        foreach (AdvisoryCatalog::load()->advisories as $advisory) {
+            foreach ($advisory['vendor_rules'] as $rule) {
+                if (in_array($rule['vendor'], ['rhel', 'alpine'], true)) {
+                    $actual[] = implode(' ', [$rule['vendor'], $rule['release'], $rule['package_names'][0]]);
+                }
+            }
+        }
+        $expected = array_map(static fn(array $row): string => implode(' ', array_slice($row, 0, 3)), array_values(iterator_to_array(self::rhelAndAlpineBuilds())));
+
+        self::assertEqualsCanonicalizing($expected, array_values(array_unique($actual)));
     }
 
     public function test_cve_126714_upload_progress_mitigation_is_only_partial(): void
@@ -441,7 +554,7 @@ final class AdvisoryCatalogTest extends TestCase
 
     /**
      * Each rule names the php package its release ships. An Ubuntu rule cites the changelog of exactly the build it
-     * names, a Debian rule the security tracker page of its CVE.
+     * names, a Debian rule the security tracker page of its CVE. rhelAndAlpineBuilds() pins the rules of RHEL and Alpine.
      *
      * @param array<string, array{string, string}> $expectedUbuntu release => [fixed build, changelog date]
      * @param array<string, array{string, string}> $expectedDebian release => [fixed build, announcement date]
@@ -451,6 +564,9 @@ final class AdvisoryCatalogTest extends TestCase
     {
         $actual = ['ubuntu' => [], 'debian' => []];
         foreach ($advisory['vendor_rules'] as $rule) {
+            if (in_array($rule['vendor'], ['rhel', 'alpine'], true)) {
+                continue;
+            }
             [$vendor, $package] = match ($rule['release']) {
                 'noble' => ['ubuntu', 'php8.3'],
                 'resolute', 'stonking' => ['ubuntu', 'php8.5'],

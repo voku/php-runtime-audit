@@ -60,8 +60,16 @@ Distributions fix PHP without changing its upstream version. So a package gets a
 |---|---|
 | Debian 12 (bookworm) and 13 (trixie) | every advisory that lists a fix for the PHP version of this release |
 | Ubuntu 24.04 (noble), 26.04 (resolute) and 26.10 (stonking) | every advisory that lists a fix for the PHP version of this release |
-| RHEL 10, Alpine 3.21 and 3.22 | only the two October advisories |
+| RHEL 10 (`php` with PHP 8.3, and `php8.4`) | the advisories of October, November and December that Red Hat lists in its errata |
+| Alpine 3.24 (`php84`) | October, November and December |
+| Alpine 3.24 (`php83`, `php85`) | October and November |
+| Alpine 3.23 (`php83`, `php84`, `php85`) and 3.22 (`php82`, `php83`, `php84`) | only the two October advisories |
+| Alpine 3.21 (`php82`) | only the two October advisories |
 | Everything else | none, so the result is "no verdict" |
+
+This is what Red Hat and Alpine had published on 2026-12-30. Where a fixed build is missing, the package can be vulnerable: Alpine, for example, had none for PHP 8.3 and 8.5 against the December advisories.
+
+The audit does not know yet when a distribution is not affected at all, so these advisories stay "no verdict" too. Red Hat says so for RHEL 10 and `CVE-2026-129474`, `CVE-2026-129182`, `CVE-2026-129438`, `CVE-2026-151113`, `CVE-2026-150630`, `CVE-2026-151112` and `CVE-2026-150185`, and for its package `php` also `CVE-2026-129501`.
 
 A package name counts only on the distribution of its rule. For example, `php-common` of Debian and Ubuntu holds shared files, while the one of RHEL carries the runtime.
 
@@ -72,6 +80,9 @@ There are two ways to a verdict on a patch. The evidence names the one that was 
 **A package of the distribution** (`vendor_rule`)
 
 - The exact fixed build counts as fixed. A newer build counts only when it continues the same build line of the distribution, or is a plain release at or above the upstream fix. Debian and Ubuntu builds are ordered like `dpkg --compare-versions`.
+- For RHEL and Alpine, only the PHP release in the package version is compared. Another build of the same release, such as `8.4.29-r1` instead of `8.4.29-r0`, counts as fixed when this PHP release has the upstream fix. A pre-release such as `8.4.29_rc1-r0` stays "no verdict".
+- Red Hat often has several builds of one PHP release, for example `8.3.38-1.el10_3` for RHEL 10.3 and `8.3.38-1.el10_0` for the extended support of RHEL 10.0. The list has one of them, and `REPORT.md` names this one on every RHEL 10. Install the build of the same PHP release that your RHEL release offers; the audit accepts it.
+- Red Hat's extended support can also ship a fix under an older PHP release, for example `8.3.19-1.el10_0.2`. The audit does not know these builds and says that they need an upgrade.
 - An installed package proves nothing about a running worker. For Debian and Ubuntu, the audit compares the MD5 of the loaded executable with the list that dpkg has for the package. For an Apache module without a version in its name (`libphp.so`), it looks for the one package that lists this file.
 - `/usr/bin/phpX.Y` on Debian and Ubuntu is proven in the same way with the package `phpX.Y-cli`. The link `/usr/bin/php` and binaries elsewhere, such as in `/usr/local/bin`, stay "no verdict".
 - For RPM and Alpine, the audit cannot match the running file yet, so running processes stay "no verdict".

@@ -29,7 +29,9 @@ final class RemediationReportLayoutTest extends TestCase
     public static function hosts(): iterable
     {
         foreach (glob(dirname(__DIR__) . '/fixtures/runtime/*/commands.json') ?: [] as $file) {
-            yield basename(dirname($file)) => [basename(dirname($file)), 0, 200];
+            // The RHEL host with two pools has the most sections: upgrade, review, no verdict and fixed.
+            $name = basename(dirname($file));
+            yield $name => [$name, 0, $name === 'rhel10-fpm-pool-override' ? 220 : 200];
         }
         // The fixture has 5 subjects.
         yield 'a host with 42 subjects' => ['debian-fpm', 37, 250];
@@ -65,6 +67,23 @@ final class RemediationReportLayoutTest extends TestCase
             self::assertSame(count($subjects), array_sum(array_map(intval(...), array_slice($row, 3, 4))), 'the four counts cover every subject');
             self::assertSame((string) $actions[0]->sourceUrl, stripslashes($row[7]));
         }
+    }
+
+    /** @return iterable<string, array{string, list<string>, string}> fixture, builds in the plan, build in REPORT.md */
+    public static function packageUpgrades(): iterable
+    {
+        yield 'RHEL 10' => ['rhel10-fpm', ['8.3.37-1.el10_3', '8.3.38-1.el10_3'], '8.3.38-1.el10_3'];
+    }
+
+    /** @param list<string> $builds */
+    #[DataProvider('packageUpgrades')]
+    public function test_the_report_names_the_newest_build_that_the_package_needs(string $fixture, array $builds, string $newest): void
+    {
+        $plan = $this->planFor($fixture);
+        $upgrades = array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->kind === RemediationActionKind::UpgradePackage);
+
+        self::assertSame($builds, array_values(array_unique(array_column($upgrades, 'fixedBuild'))));
+        self::assertStringContainsString('Upgrade the vendor PHP package to ' . $newest . ' or later (24 advisories)', stripslashes((new RemediationReportMarkdownRenderer())->render($plan)));
     }
 
     /** @return iterable<string, array{RemediationAction, string, int, int}> the second subject's action, what only it says, sections, entries */
