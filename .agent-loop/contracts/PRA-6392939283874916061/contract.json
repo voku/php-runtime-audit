@@ -1,0 +1,56 @@
+{
+    "acceptance_criteria": [
+        "The bundled catalog file holds the last day of security support for PHP 5.6 to 8.6, equal to the dates on php.net/eol.php and php.net/supported-versions.php on 2026-12-30, and names both pages as the source. The loader rejects a malformed branch or date, and still loads a catalog without this list.",
+        "The summary in REPORT.md shows, directly below the bottom line, one line per affected branch: for PHP 8.2.37 created on 2027-01-01 that support ended on 2026-12-31, created on 2026-12-30 or 2026-12-31 that it ends on 2026-12-31. 'Ends' is shown from 90 days before the last day; for PHP 8.3.38 on 2026-12-30 there is no such line. The compared day is the UTC day on which the report is created.",
+        "For a runtime that the report proves to be an upstream build, the line recommends moving to a supported PHP branch. For every other runtime or package it says that fixes can now only come from the distribution or package source, and asks the operator to confirm that support; it does not claim that the package gets no fixes.",
+        "A subject whose PHP version is missing or not readable in the report, or whose branch is not in the list, is counted as 'support status unknown' in the summary, never as supported.",
+        "The JSON plan has a new top-level list php_branch_support with one entry per assessed subject: subject_id, branch, security_support_until, status (supported, ending, ended or unknown) and whether the build is proven upstream. All existing fields stay as they are.",
+        "Patch verdicts, the counts and recommended actions per row, the proposed actions and requires_human_approval are the same as before for the existing test fixtures.",
+        "README.md describes the notice and the new field, and CHANGELOG.md names both under Unreleased."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "3dae3c7e7799660d160a3824a70abb3e1e7e209f",
+    "behavior_anchors": [],
+    "created_at": "2026-12-30T11:26:22+00:00",
+    "goal": "The remediation report tells the operator when php.net has ended, or is about to end, security support for the PHP branch of an audited runtime. Today a fully patched PHP 8.2.37 gets 'no upgrade is proposed' and 28 fixed advisories, without a word that php.net support for 8.2 ends on 2026-12-31.",
+    "kind": "task_contract",
+    "non_goals": [
+        "No detection of applications, frameworks or plugins (GLPI, WordPress, Symfony, npm packages) and none of their CVEs.",
+        "No support dates for Linux distributions or paid extended support; the report only points to them.",
+        "No change to the audit report that runs on the server (inventory JSON), and no release.",
+        "No network request: the dates are bundled and change only with a new release."
+    ],
+    "operating_prompt_manifest": "vendor/voku/agent-recall-compiler/resources/skills/agent-recall-consumer/operating-prompts.json",
+    "operating_prompts": [
+        {
+            "arguments": [],
+            "id": "test-driven-development"
+        }
+    ],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/Advisories/AdvisoryCatalog.php",
+        "src/Remediation",
+        "resources/advisories/php2shell/v1.json",
+        "tests/Advisories",
+        "tests/Remediation",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-6392939283874916061",
+    "updated_at": "2026-12-30T11:26:22+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}
