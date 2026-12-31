@@ -1,0 +1,22 @@
+{
+    "contract_revision": 1,
+    "contract_sha256": "sha256:d6a1b1d912ae4b0e47d57f05133d4d48033480e61c207f40ad90c50696037fc7",
+    "implementation_snapshot": "sha256:49b0ee6c0207b6a3b12aa8803a5ebb8964a27a692fc41936429eb804a55f6431",
+    "kind": "run_verification_receipt",
+    "obligations": [
+        {
+            "command": "git -c core.whitespace=-trailing-space,-space-before-tab,cr-at-eol diff --check '35cfe3cee261b2766026ebeedf001e4dc17c4a1a' -- 'CHANGELOG.md'",
+            "duration_ms": 6,
+            "executed_at": "2026-12-31T05:05:20+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish",
+            "status": "passed"
+        }
+    ],
+    "run_id": "run:QUICK-20261231-050304-e8c6:432969e6ff297746",
+    "schema_version": "1.1",
+    "source_session_id": "2026-12-31-quick-20261231-050304-e8c6-r1-ebec0fb8",
+    "task_id": "QUICK-20261231-050304-e8c6",
+    "verdict": "satisfied",
+    "verified_at": "2026-12-31T05:05:20+00:00"
+}

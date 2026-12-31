@@ -9,6 +9,20 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-31
+
+An early release. We recommend this update to everyone who uses the audit on Alpine or in containers:
+
+- The audit works on Alpine without installing anything. With 0.1.6 it ran no command there, except in a container without network, and all 34 advisories got "no verdict".
+- Alpine 3.25 is new in the list: its packages `php83`, `php84` and `php85` are compared with the fixes that Alpine published up to December 2026.
+- Docker usually refuses the isolation that the audit needs, unless the container has no network. The audit still runs no command there, but now reads the version of PHP from its file, and on Alpine also the package list. With 0.1.6, the report said that no PHP was found.
+
+Create the inventory and the report again, both with this release. Scripts need no change, unless they compare the text of the coverage entry `runtime.cli` or the report warnings. Where 0.1.6 could run its commands, on Debian, Ubuntu and RHEL, the verdicts are the same as before.
+
+Still without a verdict, except "not affected": the program of an Alpine package, such as `/usr/bin/php84` (read the row of the installed package instead), and images that build PHP themselves and add a virtual package with `php` in its name, such as the Alpine images of WordPress, Nextcloud and Composer. [`docs/containers.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/containers.md) has the details.
+
+The list has the same 34 advisories as 0.1.6, from October to 2026-12-17, and not older ones; [`docs/coverage.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/coverage.md) lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Added
 
 - Installed PHP packages of Alpine 3.25 (`php83`, `php84` and `php85`) get a verdict for the advisories of October, November and December that Alpine names. Before, they got "no verdict". The source is Alpine's security database, read on 2026-12-31. [`docs/coverage.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/coverage.md#packages-with-known-fixes) has the exact list (PRA-6392944438557014696).
@@ -21,7 +35,7 @@ for current delivery gates).
 
 ### Fixed
 
-- The audit works on Alpine without installing anything. It accepted `setpriv` only in `/usr/bin`, but Alpine has it in `/bin`, and its self-test used an option that the `setpriv` of busybox does not know. So no command ran, and all advisories got "no verdict" (PRA-6392944438557014696).
+- The audit works on Alpine without installing anything. It accepted `setpriv` only in `/usr/bin`, but Alpine has it in `/bin`, and its self-test used an option that the `setpriv` of busybox does not know. So no command ran, except in a container without network, and all advisories got "no verdict" (PRA-6392944438557014696).
 
 ## [0.1.6] - 2026-12-31
 

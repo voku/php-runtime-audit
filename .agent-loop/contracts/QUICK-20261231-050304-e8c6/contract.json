@@ -1,0 +1,49 @@
+{
+    "acceptance_criteria": [
+        "Surgical change applied within declared fast-path scope",
+        "Required verification passes"
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-31T05:03:04+00:00",
+    "approved_by": "fast-path-preapproval",
+    "approved_project_config": {
+        "committed": "sha256:53d0bd0d7dcc4f7d177829026f9f473fd8a5b5cd328c483a883de9a70ba33f1f",
+        "working_tree": "sha256:53d0bd0d7dcc4f7d177829026f9f473fd8a5b5cd328c483a883de9a70ba33f1f"
+    },
+    "authority_evidence": {
+        "status": "self_asserted"
+    },
+    "base_commit": "35cfe3cee261b2766026ebeedf001e4dc17c4a1a",
+    "behavior_anchors": [],
+    "created_at": "2026-12-31T05:03:04+00:00",
+    "goal": "Add the section 0.1.7 to CHANGELOG.md for the release",
+    "kind": "task_contract",
+    "non_goals": [
+        "No architectural refactoring",
+        "No modifications outside declared fast-path scope",
+        "No breaking changes"
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "fast-path-preapproval",
+    "recorded_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "CHANGELOG.md"
+    ],
+    "status": "approved",
+    "tags": [
+        "fast_path",
+        "micro_task",
+        "surgical"
+    ],
+    "task_id": "QUICK-20261231-050304-e8c6",
+    "updated_at": "2026-12-31T05:03:04+00:00",
+    "validation": [
+        "git -c core.whitespace=-trailing-space,-space-before-tab,cr-at-eol diff --check '35cfe3cee261b2766026ebeedf001e4dc17c4a1a' -- 'CHANGELOG.md'"
+    ]
+}
