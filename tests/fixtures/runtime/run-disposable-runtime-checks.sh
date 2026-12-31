@@ -91,20 +91,24 @@ run_fixture() {
     # without CAP_SYS_PTRACE, even when they run under the same container UID.
     # Keep this capability inside the disposable, network-disabled audit container.
     isolation=(--network none --security-opt no-new-privileges)
-    if [ "$commands" = sandboxed ]; then
+    if [ "$commands" != direct ]; then
         # A container without any network counts as isolated, so the audit runs its commands directly.
         # On a normal host it wraps each one in its own sandbox. Give this container an interface on a
-        # network without outside access, and what creating a user and network namespace needs.
+        # network without outside access.
         if [ -z "$sandbox_network" ]; then
             sandbox_network=$(docker_local network create --internal "pra-runtime-fixture-$$-$RANDOM")
         fi
-        isolation=(--network "$sandbox_network" --cap-add SYS_ADMIN
-            --security-opt seccomp=unconfined --security-opt apparmor=unconfined)
+        isolation=(--network "$sandbox_network")
+    fi
+    if [ "$commands" = sandboxed ]; then
+        # What creating a user and network namespace needs. With "files", the default seccomp profile
+        # refuses it, as in most containers with network access, so the audit reads only files.
+        isolation+=(--cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined)
     fi
     container=$(docker_local run --detach "${isolation[@]}" --cap-add SYS_PTRACE "${mounts[@]}" "$image")
     containers+=("$container")
     wait_until_ready "$container" "$process_name" "${pools[@]}"
-    if [ "$commands" = sandboxed ] && ! docker_local exec "$container" php -r 'require "/audit/vendor/autoload.php";
+    if [ "$commands" != direct ] && ! docker_local exec "$container" php -r 'require "/audit/vendor/autoload.php";
         exit(\voku\PhpRuntimeAudit\RuntimeInventory\NetworkIsolation::currentNamespaceIsIsolated() ? 1 : 0);'; then
         echo "The $label container is already isolated, so this run would not test the command sandbox." >&2
         exit 1
@@ -118,7 +122,7 @@ run_fixture() {
     docker_local exec --workdir /audit "$container" php -d register_argc_argv=1 bin/php-runtime-audit-inventory \
         >"$fixture_dir/$label.json"
     php "$project_root/tests/fixtures/runtime/assert-disposable-report.php" \
-        "$fixture_dir/$label.json" "$kind" "$expected_version_prefix"
+        "$fixture_dir/$label.json" "$kind" "$expected_version_prefix" "$commands"
 }
 
 # Immutable multi-platform upstream image references; no host ports are exposed.
@@ -140,6 +144,10 @@ run_fixture apache 'php:8.5-apache@sha256:7cd25eb48f9763dfeabe8fda3939897aca2001
 run_fixture fpm 'php:8.6-fpm@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7' php-fpm fpm-8.6 '8.6.'
 # The same image as the first run, but with every command in the audit's own sandbox, as on a normal host.
 run_fixture fpm 'php:8.2-fpm@sha256:77900c43ba8b8f2f61c73bcf68afbfb1b72a349052472e7640d402ef998754b3' php-fpm fpm-8.2-sandboxed '8.2.' sandboxed
+# Alpine: the sandbox with setpriv and unshare of busybox, and the same image where no command may run.
+alpine_fpm_image='php:8.4-fpm-alpine@sha256:d17ceb771c11fd5d5afa8c5a520224a0dc21fa9ed86800e5d7d0b5dd53305a8f'
+run_fixture fpm "$alpine_fpm_image" php-fpm fpm-8.4-alpine-sandboxed '8.4.' sandboxed
+run_fixture fpm "$alpine_fpm_image" php-fpm fpm-8.4-alpine-files '8.4.' files
 
 # Session-store scenarios (issue #38 slice 4): configuration-only inputs from
 # tests/fixtures/runtime/session-scenarios, mounted read-only into the same pinned, network-less

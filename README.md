@@ -37,7 +37,7 @@ curl -fLO "https://github.com/voku/php-runtime-audit/releases/latest/download/$f
 ./runtime-audit report --report REPORT.md < runtime-report.json > remediation-plan.json
 ```
 
-**3. Read `REPORT.md`.** The first screen says what to do. If the report says that a worker "references a deleted executable", it still runs the old file: restart PHP-FPM or Apache. After an update or a restart, run both commands again to check the result.
+**3. Read `REPORT.md`.** The first screen says what to do. If the report says that a worker "references a deleted executable", it still runs the old file. First check that the new PHP file exists and that its package is installed, then restart PHP-FPM or Apache. After an update or a restart, run both commands again to check the result.
 
 No server at hand? [Audit a Docker image](docs/containers.md#audit-an-image) instead. "Permission denied", PHP in a container, Alpine, or PHP 8.2 or newer already installed? See [Installation](docs/installation.md) and [Containers](docs/containers.md).
 
@@ -117,7 +117,7 @@ The full report also has the steps with prerequisites, risk and way back, the re
 
 | Question | `php -v` | Package list | Runtime Audit |
 |---|---|---|---|
-| Which PHP does the command line use? | yes | only what is installed | yes |
+| Which PHP does the command line use? | yes | only what is installed | yes, in the folders named in [What it checks](#what-it-checks) |
 | Which PHP does a running PHP-FPM worker use? | no | no | yes, or it says that it cannot tell |
 | Does the package have the fix, although its version looks old? | no | if you look up each advisory | yes, for the Debian and Ubuntu packages [on the list](docs/coverage.md#packages-with-known-fixes) |
 | Is an old worker still running after the update? | no | no | it never counts as fixed only because the package is new |
@@ -126,11 +126,11 @@ The full report also has the steps with prerequisites, risk and way back, the re
 ## What it checks
 
 - **PHP on Linux:** the command line, PHP-FPM, and Apache with `mod_php`.
-- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine 3.24, the list has the fixes that the distribution published up to December 2026; for Alpine 3.21 to 3.23, only those of the two October advisories. Packages of other distributions get "no verdict", unless the advisory does not affect their PHP branch. [The exact list](docs/coverage.md#packages-with-known-fixes)
+- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine 3.24 and 3.25, the list has the fixes that the distribution published up to December 2026; for Alpine 3.21 to 3.23, only those of the two October advisories. Packages of other distributions get "no verdict", unless the advisory does not affect their PHP branch. [The exact list](docs/coverage.md#packages-with-known-fixes)
 - **Your own builds** and the official Docker images: their PHP version is compared with the fixed release. This needs a server without any PHP package, and a package database of Debian, Ubuntu or Alpine; otherwise they are treated like packages of other distributions.
 - **Settings:** the session settings that matter for `CVE-2026-115560`.
 
-The audit checks the PHP binaries in `/usr/bin`, `/usr/sbin`, `/usr/local/bin`, `/usr/local/sbin` and `/opt/remi`. A PHP installation elsewhere, for example in `/opt/plesk`, gets no verdict. `REPORT.md` shows it only while it runs as PHP-FPM or as an Apache module; for PHP-FPM, only `runtime-report.json` has the path. When the search was incomplete, `REPORT.md` does not say so yet, only `runtime-report.json` (`runtime.discovery`).
+The audit checks the PHP binaries in `/usr/bin`, `/usr/sbin`, `/usr/local/bin`, `/usr/local/sbin` and `/opt/remi`. A PHP installation elsewhere, for example in `/opt/plesk`, gets no verdict. `REPORT.md` shows it only while it runs as PHP-FPM or as an Apache module; for PHP-FPM, only `runtime-report.json` has the path. An idle one is in neither file, unless its folder is in the `PATH` of the audit: then `runtime-report.json` has its path. When the search was incomplete, `REPORT.md` does not say so yet, only `runtime-report.json` (`runtime.discovery`).
 
 Not checked: your application, Composer packages, PECL extensions, and advisories that are not on the list. [Coverage and limits](docs/coverage.md) has the list of all 34 advisories and the exact rules.
 
@@ -159,7 +159,7 @@ Installed with Composer? The package does not contain these pages; they are [on 
 ## Security model
 
 - A version string, a response header or an HTTP 200 never proves that a running PHP is patched.
-- The audit runs only fixed commands, with time and size limits, and without network access. If it cannot isolate them, it does not run them.
+- The audit runs only fixed commands, with time and size limits, and without network access. If it cannot isolate them, it does not run them and only reads files.
 - Everything read from the server or from a report is treated as untrusted data.
 - It collects no credentials, runs no exploit, and never applies a proposal by itself.
 

@@ -1,0 +1,67 @@
+{
+    "acceptance_criteria": [
+        "Commands run in the sandbox with /usr/bin/setpriv or, where that is missing, /bin/setpriv, also when it is the one of busybox. In the official image php:8.4-cli-alpine with user namespaces allowed and nothing installed, PHP and the package query run there without network and with no_new_privs. Where the sandbox cannot be built, still no command runs.",
+        "Only when a command was withheld because of the sandbox, the version of a found PHP CLI or PHP-FPM binary is read from its file, without running it, and only if the file names exactly one version and this kind of PHP. The JSON marks it with version_origin read_from_file, and the CLI and PHP-FPM executable rows of REPORT.md say \"read from the file\". A binary that ran and failed is not replaced by its file.",
+        "When the package query was withheld on Alpine, the list is read from /lib/apk/db/installed. The rules for a verdict stay the same. A damaged file or one over 8 MiB leaves the packages unknown.",
+        "The official image php:8.4-cli-alpine gets the same verdicts in three cases: with network and the default Docker profile (read from files), with user namespaces allowed (busybox sandbox), and in the documented container without network.",
+        "The bundled list has the 92 fixed builds that secdb.alpinelinux.org names for php83, php84 and php85 of Alpine 3.25 against the listed advisories of October, November and December.",
+        "REPORT.md names the path of a PHP that was found but was not run and whose file does not tell the version. The coverage entry runtime.cli tells apart that no PHP was found and that its version could not be read. The warning about missing setpriv or unshare names the install command for Debian and Ubuntu, RHEL, and Alpine.",
+        "Inventory, report and plan of the 20 existing runtime fixtures stay the same as on the base commit, except for the time of the run, the digest of the advisory list with the observation id that follows from it, and the new runtime.cli text where it applies.",
+        "README.md, docs/containers.md, docs/installation.md, docs/coverage.md, docs/reading-the-report.md and the Unreleased part of CHANGELOG.md describe this. README.md also says to check that the PHP file exists before the restart, limits the command line answer in the comparison to the checked folders, and says that an idle PHP elsewhere is in neither file, unless its folder is in the PATH of the audit. docs/IMPLEMENTATION_PLAN.md names the new container runs.",
+        "The CI check tools/host-dogfood/assert-bounded-dpkg-on-real-host.php accepts unknown and not_affected on an Ubuntu host that refuses the sandbox, and still fails on every other verdict and on any verified_fixed."
+    ],
+    "acceptance_observations": [],
+    "approved_at": "2026-12-31T04:14:58+00:00",
+    "approved_by": "voku",
+    "approved_contract_sha256": "sha256:13cfd6cc74c09fd157b5de22cd5ef61ec581d457cde51a1f732f306753f5e419",
+    "authority_evidence": {
+        "status": "self_asserted"
+    },
+    "base_commit": "4e9474961808fd57e7b65240dbdc898f579e8f7c",
+    "behavior_anchors": [],
+    "created_at": "2026-12-31T04:14:12+00:00",
+    "goal": "The audit gives a verdict for PHP on Alpine without anything to install, and where no command may run it reads the PHP version, and on Alpine the package list, from the files instead of finding nothing.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Running PHP or any other command without the sandbox",
+        "Reading the package lists of Debian, Ubuntu and RHEL from files for a verdict; without a sandbox their packages stay unknown",
+        "Proving that a PHP program such as /usr/bin/php84 comes from its Alpine package; it stays no verdict, unless the advisory does not affect its PHP branch",
+        "PHP in folders that the audit does not check, and the other points of card PRA-6392943184999502464",
+        "Publishing a release"
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "recorded_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 2,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory",
+        "src/Remediation",
+        "resources/advisories/php2shell/v1.json",
+        "tests/RuntimeInventory",
+        "tests/Remediation",
+        "tests/Advisories",
+        "tests/fixtures/runtime",
+        "README.md",
+        "CHANGELOG.md",
+        "docs/containers.md",
+        "docs/coverage.md",
+        "docs/installation.md",
+        "docs/reading-the-report.md",
+        "docs/IMPLEMENTATION_PLAN.md",
+        "tools/host-dogfood/assert-bounded-dpkg-on-real-host.php"
+    ],
+    "status": "approved",
+    "tags": [],
+    "task_id": "PRA-6392944438557014696",
+    "updated_at": "2026-12-31T04:14:58+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}

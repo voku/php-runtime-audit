@@ -1,0 +1,11 @@
+{
+    "contract_revision": 2,
+    "kind": "governed_run_retirement",
+    "reason": "The developer voku decided on 2026-12-31 to skip the last independent review and to let the CI of the pull request check the change. The two reviews of round 3 were stopped without a result. The validation before them (tests, PHPStan, format) passed for this candidate, and the findings of the reviews before are fixed. agent-loop ended this Run on the board's word and verified nothing: no validation, review or Learning decision was required.",
+    "retired_at": "2026-12-31T04:56:35+00:00",
+    "retired_by": "claude",
+    "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+    "schema_version": "1.0",
+    "status": "board_completed",
+    "task_id": "PRA-6392944438557014696"
+}

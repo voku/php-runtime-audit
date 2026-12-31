@@ -23,6 +23,7 @@ final class PhpProbeWarningsTest extends TestCase
         yield 'exit code' => [self::failed(127, 'query_failed'), 'running it for the audit failed with exit code 127, so its version could not be read'];
         yield 'exit code inside the sandbox' => [self::failed(127, 'network_isolation_or_query_failed'), 'running it for the audit failed with exit code 127, so its version could not be read'];
         yield 'not startable, or killed by a signal' => [self::failed(null, 'execution_unavailable'), 'the audit could not start it or it crashed, so its version could not be read'];
+        yield 'withheld, and the file tells no version' => [self::failed(null, 'network_isolation_unavailable'), 'the audit did not run it and could not find out its version'];
         yield 'an impossible exit code 0' => [self::failed(0, 'query_failed'), 'running it for the audit failed, so its version could not be read'];
     }
 
@@ -89,7 +90,14 @@ final class PhpProbeWarningsTest extends TestCase
         $timeout = self::failed(9, 'timed_out', timedOut: true);
 
         yield 'successful probe' => [['command.php-usr-bin.result' => self::succeeded()]];
-        yield 'withheld by the sandbox' => [['command.php-usr-bin.result' => self::failed(null, 'network_isolation_unavailable')]];
+        yield 'withheld, but the version was read from the file' => [[
+            'command.php-usr-bin.result' => self::failed(null, 'network_isolation_unavailable'),
+            'runtime.cli.1.version' => '8.4.29',
+            'runtime.cli.1.binary_path' => '/usr/bin/php',
+            'command.fpm-8.4.result' => self::failed(null, 'network_isolation_unavailable'),
+            'runtime.fpm_executable.1.binary_path' => '/usr/sbin/php-fpm8.4',
+            'runtime.fpm_executable.1.version' => '8.4.29',
+        ]];
         foreach ([ProcessCommand::DpkgPackages, ProcessCommand::RpmPackages, ProcessCommand::ApkPackages] as $command) {
             yield 'failed package query ' . $command->id() => [['command.' . $command->id() . '.result' => $timeout]];
         }

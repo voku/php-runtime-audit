@@ -1,0 +1,232 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-31T04:14:58+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:13cfd6cc74c09fd157b5de22cd5ef61ec581d457cde51a1f732f306753f5e419",
+                "status": "verified"
+            },
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392944438557014696/contract.json",
+                "sha256": "sha256:f87b4425d8872375263e1a3ac28c11f09baf7cab80a7cc7a7d31deacda2d69a9"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-6392944438557014696",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "not_linked"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "Commands run in the sandbox with /usr/bin/setpriv or, where that is missing, /bin/setpriv, also when it is the one of busybox. In the official image php:8.4-cli-alpine with user namespaces allowed and nothing installed, PHP and the package query run there without network and with no_new_privs. Where the sandbox cannot be built, still no command runs.",
+                "Only when a command was withheld because of the sandbox, the version of a found PHP CLI or PHP-FPM binary is read from its file, without running it, and only if the file names exactly one version and this kind of PHP. The JSON marks it with version_origin read_from_file, and the CLI and PHP-FPM executable rows of REPORT.md say \"read from the file\". A binary that ran and failed is not replaced by its file.",
+                "When the package query was withheld on Alpine, the list is read from /lib/apk/db/installed. The rules for a verdict stay the same. A damaged file or one over 8 MiB leaves the packages unknown.",
+                "The official image php:8.4-cli-alpine gets the same verdicts in three cases: with network and the default Docker profile (read from files), with user namespaces allowed (busybox sandbox), and in the documented container without network.",
+                "The bundled list has the 92 fixed builds that secdb.alpinelinux.org names for php83, php84 and php85 of Alpine 3.25 against the listed advisories of October, November and December.",
+                "REPORT.md names the path of a PHP that was found but was not run and whose file does not tell the version. The coverage entry runtime.cli tells apart that no PHP was found and that its version could not be read. The warning about missing setpriv or unshare names the install command for Debian and Ubuntu, RHEL, and Alpine.",
+                "Inventory, report and plan of the 20 existing runtime fixtures stay the same as on the base commit, except for the time of the run, the digest of the advisory list with the observation id that follows from it, and the new runtime.cli text where it applies.",
+                "README.md, docs/containers.md, docs/installation.md, docs/coverage.md, docs/reading-the-report.md and the Unreleased part of CHANGELOG.md describe this. README.md also says to check that the PHP file exists before the restart, limits the command line answer in the comparison to the checked folders, and says that an idle PHP elsewhere is in neither file, unless its folder is in the PATH of the audit. docs/IMPLEMENTATION_PLAN.md names the new container runs.",
+                "The CI check tools/host-dogfood/assert-bounded-dpkg-on-real-host.php accepts unknown and not_affected on an Ubuntu host that refuses the sandbox, and still fails on every other verdict and on any verified_fixed."
+            ],
+            "content_sha256": "sha256:13cfd6cc74c09fd157b5de22cd5ef61ec581d457cde51a1f732f306753f5e419",
+            "goal": "The audit gives a verdict for PHP on Alpine without anything to install, and where no command may run it reads the PHP version, and on Alpine the package list, from the files instead of finding nothing.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392944438557014696/contract.json",
+                "sha256": "sha256:f87b4425d8872375263e1a3ac28c11f09baf7cab80a7cc7a7d31deacda2d69a9"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-6392944438557014696/contract.json",
+                "sha256": "sha256:f87b4425d8872375263e1a3ac28c11f09baf7cab80a7cc7a7d31deacda2d69a9"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:bb320e618c0ed3edf0e323af48d959dfbf8d567738e5458eef74a365d0a2a574",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/PRA-6392944438557014696/execution-plan.json",
+            "pipeline": {
+                "current_stage": "correctness-review",
+                "state": "in_progress"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [
+                "[missing-apk-cause] WARN When apk is not installed the file is never opened, but the warning says that it is damaged. (evidence: src/Remediation/RemediationPlanBuilder.php:93)",
+                "[ci-check-verdict] INFO The real-host CI check looks at patch_status only, so needs_investigation passes. Check the verdict too. (evidence: tools/host-dogfood/assert-bounded-dpkg-on-real-host.php:92)",
+                "[missing-apk] WARN The warning blames the package file when apk itself is missing. (evidence: src/Remediation/RemediationPlanBuilder.php:93)",
+                "[old-inventory] WARN With an inventory from 0.1.6 the report says that files were read, which that release did not do. Use a wording that is true for both. (evidence: src/Remediation/PhpProbeWarnings.php:97)",
+                "[root-without-namespaces] INFO The advice to run as root does not help where the kernel allows no user namespaces at all. The advice with the container does. (evidence: src/Remediation/RemediationPlanBuilder.php:89)",
+                "[test-row-without-effect] INFO The row for a record that is cut off before the version is refused for another reason. (evidence: tests/RuntimeInventory/WithheldCommandInventoryTest.php:210)",
+                "[virtual-php-packages] WARN The Alpine images of composer, adminer, wordpress, phpmyadmin and nextcloud have a virtual package with php in its name and get no patch verdict, as with 0.1.6. The docs do not say so. (evidence: docs/containers.md:62)",
+                "[virtual-names] INFO apk accepts more characters in the name of a virtual package than the reader. (evidence: src/RuntimeInventory/ApkInstalledDatabase.php:21)"
+            ],
+            "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:7a92b6c432dd2f3fc5ad81746550b071a854ed1113dac8ba302ab89e66eb84a7",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:6844497850c7f646b86ebc03051274d7ba7bfc4b6da0adc38200cabe252d9707"
+            },
+            "stale_entries": [
+                {
+                    "path": "src/Remediation/RemediationPlanBuilder.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "src/RuntimeInventory/RuntimeInventoryCollector.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tests/Remediation/RemediationPlanBuilderTest.php",
+                    "reason": "hash"
+                },
+                {
+                    "path": "tools/host-dogfood/assert-bounded-dpkg-on-real-host.php",
+                    "reason": "hash"
+                }
+            ],
+            "stale_entries_count": 4,
+            "state": "stale"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "097c69262205cc7504f716c9a63c0c4311489f395dde3327b92a08e9c7ae994b",
+            "compilation_id": "compilation.PRA-6392944438557014696.2026-12-31-041458.b5946b3a",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "1e159b2cba415823a8991160a6a0f834cf29bf09aa98fec7920e4911ab1e89c9",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392944438557014696/meta.json",
+                "sha256": "sha256:f9af99415c811131a20d0be512f9bd9e95b4304ca96518eb62e4cd0bb82df33c"
+            },
+            "state": "compiled"
+        },
+        "retirement": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "The developer voku decided on 2026-12-31 to skip the last independent review and to let the CI of the pull request check the change. The two reviews of round 3 were stopped without a result. The validation before them (tests, PHPStan, format) passed for this candidate, and the findings of the reviews before are fixed. agent-loop ended this Run on the board's word and verified nothing: no validation, review or Learning decision was required.",
+            "retired_at": "2026-12-31T04:56:35+00:00",
+            "retired_by": "claude",
+            "state": "retired",
+            "status": "board_completed"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-6392944438557014696/reviews/PRA-6392944438557014696.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "unavailable"
+        },
+        "session": {
+            "base_commit": "4e9474961808fd57e7b65240dbdc898f579e8f7c",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-31-pra-6392944438557014696-r2-1a8f6ae8",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-31-pra-6392944438557014696-r2-1a8f6ae8/session.json",
+                "sha256": "sha256:6cd74093937ab4015101f723a101c0be26fc121f6e376e870cd9d8834c70fb5b"
+            },
+            "state": "active",
+            "task_id": "PRA-6392944438557014696"
+        },
+        "verification": {
+            "action": "agent-loop pipeline stage PRA-6392944438557014696",
+            "action_invocation": {
+                "arguments": [
+                    "pipeline",
+                    "stage",
+                    "PRA-6392944438557014696"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:f5d9a334619bf5dd6207a02c0781ba28d877ca7a1d0dbd92933d9360dce70df8",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage correctness-review",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+    "schema_version": "1.0",
+    "state": "retired",
+    "task_id": "PRA-6392944438557014696"
+}

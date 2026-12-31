@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:4e4dd8d927a8fd2b288db8a9a4a6dcfed532412d",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bb320e618c0ed3edf0e323af48d959dfbf8d567738e5458eef74a365d0a2a574",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T04:52:59+00:00",
+    "reference": "execution-evidence:sha256:d2d2dd96743a26b125c97a0446359bb7c3662840eddb82b9e85a73ed45818a73",
+    "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+    "schema_version": "1.0",
+    "source_digest": "sha256:3f4b9edcab5a41072dd2f74181a002903129a9ba5a982f947bcd19ee508386d7",
+    "source_reference": "workspace-file:tests/fixtures/runtime/assert-disposable-report.php",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-6392944438557014696"
+}

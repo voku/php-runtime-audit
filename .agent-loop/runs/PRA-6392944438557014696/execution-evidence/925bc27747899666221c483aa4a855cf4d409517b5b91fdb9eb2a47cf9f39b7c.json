@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "4e9474961808fd57e7b65240dbdc898f579e8f7c",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bb320e618c0ed3edf0e323af48d959dfbf8d567738e5458eef74a365d0a2a574",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T04:15:05+00:00",
+    "reference": "execution-evidence:sha256:925bc27747899666221c483aa4a855cf4d409517b5b91fdb9eb2a47cf9f39b7c",
+    "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+    "schema_version": "1.0",
+    "source_digest": "sha256:525cebbab5f282e484d65609ed1466bb8c6c8ba12226e86b93349ee3a517cba6",
+    "source_reference": "workspace-file:tools/host-dogfood/assert-bounded-dpkg-on-real-host.php",
+    "stage_id": "investigate",
+    "task_id": "PRA-6392944438557014696"
+}

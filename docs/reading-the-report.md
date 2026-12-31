@@ -17,6 +17,8 @@
 
 A "runtime subject" is one PHP that the audit found: a running worker, a PHP binary, or an installed package. The id behind it, such as `worker-801-12350`, is the same in the JSON files.
 
+"Read from the file" behind a version means that the audit was not able to isolate its commands, so it did not run this PHP and read the version from its file. In `runtime-report.json`, the fact `version_origin` says `read_from_file` for it. [Containers](containers.md#how-the-audit-isolates-its-commands) explains when this happens.
+
 Entries share an action only when action, prerequisites, risk, way back, check and open questions are the same. The JSON plan still has one action per advisory and entry.
 
 ## The recommended action

@@ -9,7 +9,10 @@ use Throwable;
 /** Executes only allowlisted commands with bounded time/output and kernel network isolation. */
 final class SystemProcessRunner implements ProcessRunner
 {
-    private const SANDBOX_PREFIX = ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--'];
+    /** Alpine has its setpriv in /bin, from busybox or from the package setpriv. Both build the same sandbox. */
+    private const SETPRIV_PATHS = ['/usr/bin/setpriv', '/bin/setpriv'];
+
+    private const SANDBOX_PREFIX = ['--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--'];
 
     public const ERROR_SANDBOX_TOOLS_MISSING = 'network isolation tools are unavailable; command was not executed';
 
@@ -60,9 +63,9 @@ final class SystemProcessRunner implements ProcessRunner
             return $this->execute($argv, $command->timeoutSeconds(), $command->outputLimitBytes());
         }
 
-        // Fixed util-linux tools create a fresh network namespace with no external interfaces.
+        // Two fixed system tools create a fresh network namespace with no external interfaces.
         // NoNewPrivs is inherited across unshare/exec; user namespaces need no host privilege.
-        if (!is_executable('/usr/bin/setpriv') || !is_executable('/usr/bin/unshare')) {
+        if (!is_executable(self::setprivPath()) || !is_executable('/usr/bin/unshare')) {
             return new ProcessResult(null, '', error: self::ERROR_SANDBOX_TOOLS_MISSING);
         }
         if (!$this->sandboxIsAvailable()) {
@@ -107,7 +110,8 @@ final class SystemProcessRunner implements ProcessRunner
             if ($this->sandboxSelfTest !== null) {
                 $this->sandboxAvailable = ($this->sandboxSelfTest)();
             } else {
-                $selfTest = $this->execute(self::sandboxedArgv(['/usr/bin/setpriv', '--version']), 3.0, 4096);
+                // --dump only prints the state of the process; busybox does not know --version.
+                $selfTest = $this->execute(self::sandboxedArgv([self::setprivPath(), '--dump']), 3.0, 4096);
                 $this->sandboxAvailable = !self::isCleanRefusal($selfTest);
             }
         }
@@ -124,7 +128,23 @@ final class SystemProcessRunner implements ProcessRunner
      */
     public static function sandboxedArgv(array $argv): array
     {
-        return [...self::SANDBOX_PREFIX, ...$argv];
+        return [self::setprivPath(), ...self::SANDBOX_PREFIX, ...$argv];
+    }
+
+    /**
+     * The first path that can run, or the first one when none can.
+     *
+     * @param non-empty-list<string> $paths
+     */
+    public static function setprivPath(array $paths = self::SETPRIV_PATHS): string
+    {
+        foreach ($paths as $path) {
+            if (is_executable($path)) {
+                return $path;
+            }
+        }
+
+        return $paths[0];
     }
 
     public static function isCleanRefusal(ProcessResult $selfTest): bool

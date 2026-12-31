@@ -85,10 +85,16 @@ final class RemediationPlanBuilder
                     // Pick the cause by the collector's exact gap text; any other text (an older or
                     // edited report) keeps the wording that names both causes.
                     $warnings[] = match ($entry['gap'] ?? null) {
-                        RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so patch status is unknown. Install util-linux; on Alpine, use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
-                        RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed (user namespaces refused, or busybox setpriv), so patch status is unknown. Run as root with util-linux, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
-                        default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused), so patch status is unknown. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP => 'No command ran: setpriv or unshare is missing, so only files were read. Run apt install util-linux, dnf install util-linux or (Alpine) apk add busybox, or use a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        RuntimeInventoryCollector::COMMAND_ISOLATION_GAP => 'No command ran: the sandbox self-test failed, mostly because user namespaces are refused, so the audit read only files. Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
+                        default => 'No command ran: the sandbox could not be created (setpriv/unshare missing or user namespaces refused). Run as root on the host, or in a container with --network none --security-opt no-new-privileges (runtime.command_isolation).',
                     };
+                    if (($factsByKey['packages.state']['value'] ?? null) === 'unknown' && is_string($factsByKey['packages.manager']['value'] ?? null)) {
+                        $cause = $factsByKey['packages.manager']['value'] === 'apk' && isset($factsByKey['packages.file_observation.reason'])
+                            ? '/lib/apk/db/installed is damaged, over 8 MiB or not readable'
+                            : 'no command could read it';
+                        $warnings[] = 'The package list is unknown too: ' . $cause . '. Without it, most advisories stay "no verdict", also for a PHP that already has the fix (runtime.packages).';
+                    }
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.workers'
                     && is_string($entry['gap'] ?? null)

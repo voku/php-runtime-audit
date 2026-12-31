@@ -1,0 +1,16 @@
+{
+    "attempt": 2,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T04:01:47+00:00",
+    "reference": "execution-evidence:sha256:226b0f8c7b2022aaeea179dce665267b54c85ed4e1c20a2b452422671c380cd8",
+    "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+    "schema_version": "1.0",
+    "source_digest": "sha256:19a97c5a9516b134cfe7a81ed071c285d864f644dac1c08a831485110c38f367",
+    "source_reference": "workspace-file:docs/coverage.md",
+    "stage_id": "build",
+    "task_id": "PRA-6392944438557014696"
+}

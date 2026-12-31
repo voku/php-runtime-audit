@@ -37,17 +37,19 @@ final readonly class SubjectIdentity
 
         if (str_starts_with($subjectId, 'cli-')) {
             return self::resolveById($byKey, $subjectId, 'runtime.cli.', 'cli', static fn(string $p, array $f): string => sprintf(
-                'CLI binary %s (PHP %s)',
+                'CLI binary %s (PHP %s%s)',
                 self::value($f, $p . '.binary_path'),
                 self::value($f, $p . '.version'),
+                self::origin($f, $p),
             ), ['.version', '.binary_path'], ['cli']);
         }
 
         if (str_starts_with($subjectId, 'fpm-executable-')) {
             return self::resolveById($byKey, $subjectId, 'runtime.fpm_executable.', 'fpm-executable', static fn(string $p, array $f): string => sprintf(
-                'PHP-FPM executable %s (PHP %s)',
+                'PHP-FPM executable %s (PHP %s%s)',
                 self::value($f, $p . '.binary_path'),
                 self::value($f, $p . '.version'),
+                self::origin($f, $p),
             ), ['.binary_path', '.version'], ['fpm']);
         }
 
@@ -61,9 +63,10 @@ final readonly class SubjectIdentity
 
         if (str_starts_with($subjectId, 'worker-')) {
             return self::resolveById($byKey, $subjectId, 'worker.', 'worker', static fn(string $p, array $f): string => sprintf(
-                '%s worker (pid evidence; version %s)',
+                '%s worker (pid evidence; version %s%s)',
                 strtoupper(self::value($f, $p . '.kind')),
                 self::value($f, $p . '.version'),
+                self::origin($f, $p),
             ), ['.kind', '.version', '.executable_path']);
         }
 
@@ -195,6 +198,12 @@ final readonly class SubjectIdentity
             $manager === 'apk' && preg_match('/\Aphp[0-9]{2,3}\z/', $name) === 1 => ['cli'],
             default => null,
         };
+    }
+
+    /** @phpstan-param array<string, ReportFact> $facts */
+    private static function origin(array $facts, string $prefix): string
+    {
+        return ($facts[$prefix . '.version_origin']['value'] ?? null) === 'read_from_file' ? ', read from the file' : '';
     }
 
     /** @phpstan-param array<string, ReportFact> $facts */

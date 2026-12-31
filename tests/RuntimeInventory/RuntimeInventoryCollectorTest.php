@@ -725,12 +725,12 @@ final class RuntimeInventoryCollectorTest extends TestCase
         yield 'the sandbox self-test was refused' => [
             SystemProcessRunner::ERROR_SANDBOX_REFUSED,
             RuntimeInventoryCollector::COMMAND_ISOLATION_GAP,
-            ['self-test exited non-zero', 'host policy that restricts unprivileged user namespaces', '/usr/bin/setpriv is busybox (Alpine with a merged /usr)', 'as root on the host'],
+            ['self-test exited non-zero', 'host policy that restricts unprivileged user namespaces', 'as root on the host'],
         ];
         yield 'setpriv or unshare is not installed' => [
             SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING,
             RuntimeInventoryCollector::COMMAND_ISOLATION_TOOLS_MISSING_GAP,
-            ['/usr/bin/setpriv or /usr/bin/unshare is missing or not executable', 'On Debian, Ubuntu and RHEL, install util-linux', 'not at /usr/bin/setpriv unless /usr is merged', 'as root on the host'],
+            ['setpriv (/usr/bin or /bin) or /usr/bin/unshare is missing or not executable', 'Debian and Ubuntu: apt install util-linux.', 'RHEL: dnf install util-linux.', 'Alpine: apk add busybox, or /bin/busybox --install -s when only its links are missing.', 'as root on the host'],
         ];
         yield 'the query failed inside the sandbox' => ['network isolation or isolated command failed; facts are unavailable', null, []];
     }
