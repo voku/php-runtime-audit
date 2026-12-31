@@ -91,7 +91,7 @@ There are three ways to a verdict on a patch. The evidence names the one that wa
 
 **An upstream build** (`upstream_release`), for example an official Docker image
 
-- This applies only when the dpkg or apk database was read completely, has no package with `php` in its name, and the PHP belongs to no package. An rpm query lists only `php*` names, so it never qualifies.
+- This applies only when the dpkg or apk database was read completely, has no package with `php` in its name, and the PHP belongs to no package. A virtual package of Alpine, such as `.phpexts-rundeps`, does not count: its name starts with a dot and it has no files. An rpm query lists only `php*` names, so it never qualifies.
 - The plain version of PHP is then compared with the fixed release of its branch. Any other version label stays "no verdict".
 - The audit does not see patches that someone added to such a build.
 

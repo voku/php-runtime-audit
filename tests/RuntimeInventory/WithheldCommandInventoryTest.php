@@ -83,6 +83,86 @@ final class WithheldCommandInventoryTest extends TestCase
         self::assertStringNotContainsString('The package list is unknown', $markdown);
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function howTheListWasRead(): iterable
+    {
+        yield 'apk ran in the sandbox' => ['command'];
+        yield 'read from the file' => ['file'];
+    }
+
+    #[DataProvider('howTheListWasRead')]
+    public function test_a_virtual_package_with_php_in_its_name_does_not_hide_an_upstream_build(string $how): void
+    {
+        $this->writePhp('/usr/local/bin/php', 'cli', '8.4.29');
+        file_put_contents($this->root . '/lib/apk/db/installed', self::apkRecord('.phpexts-rundeps', '20261217.151420', false), FILE_APPEND);
+
+        $inventory = $this->collectWithList($how, ['.phpexts-rundeps-20261217.151420']);
+
+        self::assertSame('attempted', $inventory['package_inventory_state']);
+        self::assertSame(0, self::fact($inventory, 'packages.php_named_record_count')['value'] ?? null);
+        self::assertSame(1, self::fact($inventory, 'packages.virtual_php_named_record_count')['value'] ?? null);
+        self::assertSame(
+            ['package_database', 'file:/lib/apk/db/installed', 'sha256:' . hash_file('sha256', $this->root . '/lib/apk/db/installed')],
+            self::sourceOf($inventory, 'packages.virtual_php_named_record_count'),
+        );
+        self::assertSame(['verified_fixed' => 30, 'not_affected' => 3, 'needs_investigation' => 1], self::verdicts($inventory, 'cli-'));
+    }
+
+    /** @return iterable<string, array{string, string, list<string>}> */
+    public static function recordsThatStillCount(): iterable
+    {
+        $virtual = self::apkRecord('.phpexts-rundeps', '20261217.151420', false);
+        foreach (['command', 'file'] as $how) {
+            yield $how . ': no leading dot' => [$how, self::apkRecord('php-rundeps', '20261217.151420', false), ['php-rundeps-20261217.151420']];
+            yield $how . ': underscore' => [$how, self::apkRecord('_php-rundeps', '20261217.151420', false), ['_php-rundeps-20261217.151420']];
+            yield $how . ': leading dot, but files' => [$how, self::apkRecord('.php-local', '8.4.29-r0'), ['.php-local-8.4.29-r0']];
+            yield $how . ': the same line once with files' => [$how, $virtual . self::apkRecord('.phpexts-rundeps', '20261217.151420'), ['.phpexts-rundeps-20261217.151420']];
+        }
+        yield 'command: the database does not name it' => ['command', '', ['.phpexts-rundeps-20261217.151420']];
+        yield 'command: another version than in the database' => ['command', $virtual, ['.phpexts-rundeps-20261218.000000']];
+        yield 'command: damaged database' => ['command', substr($virtual, 0, -1), ['.phpexts-rundeps-20261217.151420']];
+    }
+
+    /** @param list<string> $lines */
+    #[DataProvider('recordsThatStillCount')]
+    public function test_another_record_with_php_in_its_name_still_counts(string $how, string $records, array $lines): void
+    {
+        $this->writePhp('/usr/local/bin/php', 'cli', '8.4.29');
+        file_put_contents($this->root . '/lib/apk/db/installed', $records, FILE_APPEND);
+
+        $inventory = $this->collectWithList($how, $lines);
+
+        self::assertSame(1, min(1, self::fact($inventory, 'packages.php_named_record_count')['value'] ?? 0));
+        self::assertNull(self::fact($inventory, 'packages.virtual_php_named_record_count'));
+        self::assertSame(['not_affected' => 3, 'unknown' => 31], self::verdicts($inventory, 'cli-'));
+    }
+
+    /**
+     * @param list<string> $lines what "apk info -v" prints besides musl
+     *
+     * @return RuntimeInventory
+     */
+    private function collectWithList(string $how, array $lines): array
+    {
+        if ($how === 'file') {
+            return $this->collect(SystemProcessRunner::ERROR_SANDBOX_REFUSED);
+        }
+
+        $runner = new class (implode("\n", ['musl-1.2.6-r4', ...$lines]) . "\n") implements ProcessRunner {
+            public function __construct(private readonly string $listing) {}
+
+            public function run(ProcessCommandSpec $command): ProcessResult
+            {
+                return match ($command->id()) {
+                    'apk-packages' => new ProcessResult(0, $this->listing),
+                    default => new ProcessResult(0, '{"version":"8.4.29","sapi":"cli","extensions":["Core"]}'),
+                };
+            }
+        };
+
+        return (new RuntimeInventoryCollector($runner, $this->root, '2026-12-31T00:00:00Z', '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin'))->collect();
+    }
+
     public function test_the_source_of_a_version_and_of_the_package_list_is_the_file(): void
     {
         $this->writePhp('/usr/bin/php84', 'cli', '8.4.29');
@@ -368,9 +448,12 @@ final class WithheldCommandInventoryTest extends TestCase
         return [$source['kind'] ?? null, $source['locator'] ?? null, $source['captured_digest'] ?? null];
     }
 
-    private static function apkRecord(string $name, string $version): string
+    /** A virtual package of "apk add --virtual" has no folders and no files. */
+    private static function apkRecord(string $name, string $version, bool $withFiles = true): string
     {
-        return self::APK_CHECKSUM . "P:" . $name . "\nV:" . $version . "\nA:x86_64\nF:usr/bin\nM:0:0:755\nR:" . $name . "\na:0:0:755\nZ:Q1fixture0123456789abcdefghij=\n\n";
+        $files = $withFiles ? "F:usr/bin\nM:0:0:755\nR:" . $name . "\na:0:0:755\nZ:Q1fixture0123456789abcdefghij=\n" : '';
+
+        return self::APK_CHECKSUM . "P:" . $name . "\nV:" . $version . "\nA:x86_64\n" . $files . "\n";
     }
 
     private static function apkRecordOfSize(int $bytes): string

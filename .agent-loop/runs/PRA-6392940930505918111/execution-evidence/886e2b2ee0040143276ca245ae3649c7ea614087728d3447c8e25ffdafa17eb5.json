@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T05:26:58+00:00",
+    "reference": "execution-evidence:sha256:886e2b2ee0040143276ca245ae3649c7ea614087728d3447c8e25ffdafa17eb5",
+    "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+    "schema_version": "1.0",
+    "source_digest": "sha256:5fbb77ae61d972e8c86b994a2d7904060391dd607a4cba6aa7774c6cf6c5fe40",
+    "source_reference": "workspace-file:src/RuntimeInventory/ApkInstalledDatabase.php",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-6392940930505918111"
+}

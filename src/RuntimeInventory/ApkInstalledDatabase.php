@@ -37,19 +37,51 @@ final class ApkInstalledDatabase
     /** @return string|null the lines that "apk info -v" prints, or null when the file is damaged */
     public static function packageListing(string $database): ?string
     {
+        $packages = self::packages($database);
+
+        return $packages === null ? null : implode('', array_map(static fn(array $package): string => $package[0] . "\n", $packages));
+    }
+
+    /**
+     * The lines of packageListing() that stand for a virtual package, as "apk add --virtual .name" makes it:
+     * its name starts with a dot and it has no folders and no files, so it cannot put a PHP on the system.
+     * Another package never counts as one, also without files, and a damaged file names none.
+     *
+     * @return list<string>
+     */
+    public static function virtualPackageLines(string $database): array
+    {
+        $virtual = [];
+        $other = [];
+        foreach (self::packages($database) ?? [] as [$line, $isVirtual]) {
+            if ($isVirtual) {
+                $virtual[] = $line;
+            } else {
+                $other[] = $line;
+            }
+        }
+
+        return array_values(array_diff($virtual, $other));
+    }
+
+    /** @return list<array{string, bool}>|null per record its "name-version" and whether it is virtual */
+    private static function packages(string $database): ?array
+    {
         if (!str_ends_with($database, "\n\n")) {
             return null;
         }
-        $listing = '';
+        $packages = [];
         foreach (explode("\n\n", substr($database, 0, -2)) as $record) {
             $previous = '';
             $package = [];
+            $hasFiles = false;
             foreach (explode("\n", $record) as $line) {
                 if (preg_match(self::LINE, $line) !== 1
                     || !str_contains(self::FIELDS_AFTER[$previous] ?? self::PACKAGE_FIELDS, $line[0])) {
                     return null;
                 }
                 $previous = $line[0];
+                $hasFiles = $hasFiles || $previous === 'F' || $previous === 'R';
                 if ($previous === 'C' || $previous === 'P' || $previous === 'V') {
                     if (isset($package[$previous])) {
                         return null;
@@ -60,9 +92,9 @@ final class ApkInstalledDatabase
             if (!isset($package['C'], $package['P'], $package['V'])) {
                 return null;
             }
-            $listing .= $package['P'] . '-' . $package['V'] . "\n";
+            $packages[] = [$package['P'] . '-' . $package['V'], !$hasFiles && str_starts_with($package['P'], '.')];
         }
 
-        return $listing;
+        return $packages;
     }
 }
