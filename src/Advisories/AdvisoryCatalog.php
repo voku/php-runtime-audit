@@ -10,8 +10,9 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 
 /**
  * @phpstan-type VendorRule array{vendor: string, release: string, package_names: list<string>, fixed_version: string, source_url: string, revision: string}
- * @phpstan-type AdvisoryMitigation array{setting: string, value: string, effect: string, source_url: string}
- * @phpstan-type AdvisoryDefinition array{cve: string, title: string, source_url: string, revision: string, fixed_upstream: array<string, string>, mitigations: list<AdvisoryMitigation>, vendor_rules: list<VendorRule>}
+ * @phpstan-type AdvisoryMitigation array{setting: string, value: string, effect: string, php_since: string|null, sapis: list<string>, source_url: string}
+ * @phpstan-type UnaffectedBranches array{branches: list<string>, statement: string}
+ * @phpstan-type AdvisoryDefinition array{cve: string, title: string, source_url: string, revision: string, fixed_upstream: array<string, string>, not_affected_upstream: UnaffectedBranches|null, mitigations: list<AdvisoryMitigation>, vendor_rules: list<VendorRule>}
  */
 final readonly class AdvisoryCatalog
 {
@@ -19,11 +20,16 @@ final readonly class AdvisoryCatalog
      * Catalog-level output must fit one observation's 256-source and 1024-fact limits with room
      * left for the inventory and some runtime targets in the 4 MiB report: every distinct source URL
      * (advisory, mitigation and vendor rule) can become one report source, and every advisory adds
-     * its as_of and fixed_upstream facts plus one fact per mitigation, whether or not any runtime
-     * target is assessed.
+     * its as_of and fixed_upstream facts, one for the branches it does not affect and one per
+     * mitigation, whether or not any runtime target is assessed.
      */
     public const MAX_DISTINCT_SOURCE_URLS = 96;
     public const MAX_CATALOG_FACTS = 256;
+
+    /** The kinds of PHP that a setting can be limited to, with their names. A setting that names none works for every kind. */
+    private const MITIGATION_SAPIS = ['fpm' => 'PHP-FPM', 'apache' => 'Apache module', 'cgi' => 'php-cgi'];
+
+    private const BRANCH_PATTERN = '/\A[1-9][0-9]?\.(?:0|[1-9][0-9]?)\z/';
 
     /** @phpstan-var list<AdvisoryDefinition> */
     public array $advisories;
@@ -84,7 +90,7 @@ final readonly class AdvisoryCatalog
             foreach ([...$advisory['mitigations'], ...$advisory['vendor_rules']] as $entry) {
                 $sourceUrls[$entry['source_url']] = true;
             }
-            $catalogFacts += 2 + count($advisory['mitigations']);
+            $catalogFacts += 2 + (int) ($advisory['not_affected_upstream'] !== null) + count($advisory['mitigations']);
         }
         if (count($sourceUrls) > self::MAX_DISTINCT_SOURCE_URLS || $catalogFacts > self::MAX_CATALOG_FACTS) {
             throw new InvalidArgumentException(sprintf(
@@ -120,7 +126,7 @@ final readonly class AdvisoryCatalog
         }
         $securitySupportUntil = [];
         foreach ($dates as $branch => $date) {
-            if (!is_string($branch) || preg_match('/\A[1-9][0-9]?\.(?:0|[1-9][0-9]?)\z/', $branch) !== 1
+            if (!is_string($branch) || preg_match(self::BRANCH_PATTERN, $branch) !== 1
                 || !is_string($date) || preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $date, $parts) !== 1
                 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
                 throw new InvalidArgumentException('PHP branch support date is invalid.');
@@ -159,7 +165,7 @@ final readonly class AdvisoryCatalog
         foreach ($fixedUpstream as $branch => $version) {
             // Branch support is data, not code: any major.minor branch is accepted as long as
             // its fixed version is a final release (no pre-release suffix) on that same branch.
-            if (!is_string($branch) || preg_match('/\A[1-9][0-9]?\.(?:0|[1-9][0-9]?)\z/', $branch) !== 1
+            if (!is_string($branch) || preg_match(self::BRANCH_PATTERN, $branch) !== 1
                 || !is_string($version) || preg_match('/\A[1-9][0-9]*\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z/', $version) !== 1
                 || !str_starts_with($version, $branch . '.')) {
                 throw new InvalidArgumentException('Upstream fixed-version entry is invalid.');
@@ -177,10 +183,25 @@ final readonly class AdvisoryCatalog
                 || !self::isSourceUrl($mitigation['source_url'])) {
                 throw new InvalidArgumentException('Advisory mitigation entry is invalid.');
             }
+            $phpSince = $mitigation['php_since'] ?? null;
+            $sapis = $mitigation['sapis'] ?? [];
+            if (($phpSince !== null && (!is_string($phpSince) || preg_match(self::BRANCH_PATTERN, $phpSince) !== 1))
+                || !is_array($sapis) || !array_is_list($sapis) || (array_key_exists('sapis', $mitigation) && $sapis === [])) {
+                throw new InvalidArgumentException('Advisory mitigation limit is invalid.');
+            }
+            $normalizedSapis = [];
+            foreach ($sapis as $sapi) {
+                if (!is_string($sapi) || !isset(self::MITIGATION_SAPIS[$sapi]) || in_array($sapi, $normalizedSapis, true)) {
+                    throw new InvalidArgumentException('Advisory mitigation limit is invalid.');
+                }
+                $normalizedSapis[] = $sapi;
+            }
             $mitigations[] = [
                 'setting' => $mitigation['setting'],
                 'value' => $mitigation['value'],
                 'effect' => $mitigation['effect'],
+                'php_since' => $phpSince,
+                'sapis' => $normalizedSapis,
                 'source_url' => $mitigation['source_url'],
             ];
         }
@@ -220,9 +241,54 @@ final readonly class AdvisoryCatalog
             'source_url' => $sourceUrl,
             'revision' => $revision,
             'fixed_upstream' => $normalizedFixedUpstream,
+            'not_affected_upstream' => array_key_exists('not_affected_upstream', $advisory)
+                ? self::validateUnaffectedBranches($advisory['not_affected_upstream'], $normalizedFixedUpstream)
+                : null,
             'mitigations' => $mitigations,
             'vendor_rules' => $vendorRules,
         ];
+    }
+
+    /**
+     * Which PHP can use a setting, in words; empty when every PHP can.
+     *
+     * @param array{php_since: string|null, sapis: list<string>, ...} $mitigation
+     */
+    public static function mitigationLimit(array $mitigation): string
+    {
+        $limits = array_map(static fn(string $sapi): string => self::MITIGATION_SAPIS[$sapi] ?? $sapi, $mitigation['sapis']);
+        if ($mitigation['php_since'] !== null) {
+            $limits[] = 'PHP ' . $mitigation['php_since'] . ' or later';
+        }
+
+        return implode(', ', $limits);
+    }
+
+    /**
+     * The PHP branches that the advisory leaves out of its affected versions, and why. A branch with an
+     * upstream fix is affected, so it cannot be one of them.
+     *
+     * @param array<string, string> $fixedUpstream
+     * @return UnaffectedBranches
+     */
+    private static function validateUnaffectedBranches(mixed $entry, array $fixedUpstream): array
+    {
+        $branches = is_array($entry) ? ($entry['branches'] ?? null) : null;
+        $statement = is_array($entry) ? ($entry['statement'] ?? null) : null;
+        if (!is_array($branches) || !array_is_list($branches) || $branches === []
+            || !is_string($statement) || trim($statement) === '' || strlen($statement) > 256) {
+            throw new InvalidArgumentException('Unaffected-branch entry is invalid.');
+        }
+        $normalized = [];
+        foreach ($branches as $branch) {
+            if (!is_string($branch) || preg_match(self::BRANCH_PATTERN, $branch) !== 1
+                || isset($fixedUpstream[$branch]) || in_array($branch, $normalized, true)) {
+                throw new InvalidArgumentException('Unaffected-branch entry is invalid.');
+            }
+            $normalized[] = $branch;
+        }
+
+        return ['branches' => $normalized, 'statement' => $statement];
     }
 
     /** Source URLs become report source locators, which the evidence schema caps at 256 bytes. */

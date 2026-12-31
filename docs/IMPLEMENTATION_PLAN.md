@@ -41,7 +41,7 @@ Read-only facts drive profile selection. Missing facts retain `unknown`. Project
 Define typed PHP models and JSON schemas:
 - `observation`: collector, schema version, timestamp, asset identity, source provenance, redaction state.
 - `applicability`: runtime/version, SAPI, OS/vendor, configuration, source of each fact, `true|false|unknown`.
-- `assessment`: `verified_fixed|potentially_affected|unknown|needs_investigation`, with reason, advisory revision and evidence IDs.
+- `assessment`: `verified_fixed|not_affected|potentially_affected|unknown|needs_investigation`, with reason, advisory revision and evidence IDs.
 - `coverage`: stable subject/check IDs, attempted/skipped/blocked state and precise gaps.
 - `finding`: `confirmed|needs_validation|rejected`, bounded observed impact and independently verified evidence.
 

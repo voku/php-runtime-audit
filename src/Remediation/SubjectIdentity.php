@@ -24,6 +24,8 @@ final readonly class SubjectIdentity
         public array $evidenceIds,
         /** The PHP or package version the report states for this subject, unchecked. */
         public ?string $version = null,
+        /** @var list<string>|null the kinds of PHP it is or contains (cli, fpm, apache, cgi), null if the report does not tell */
+        public ?array $sapis = null,
     ) {}
 
     /** @phpstan-param array<string, ReportFact> $byKey */
@@ -38,7 +40,7 @@ final readonly class SubjectIdentity
                 'CLI binary %s (PHP %s)',
                 self::value($f, $p . '.binary_path'),
                 self::value($f, $p . '.version'),
-            ), ['.version', '.binary_path']);
+            ), ['.version', '.binary_path'], ['cli']);
         }
 
         if (str_starts_with($subjectId, 'fpm-executable-')) {
@@ -46,7 +48,7 @@ final readonly class SubjectIdentity
                 'PHP-FPM executable %s (PHP %s)',
                 self::value($f, $p . '.binary_path'),
                 self::value($f, $p . '.version'),
-            ), ['.binary_path', '.version']);
+            ), ['.binary_path', '.version'], ['fpm']);
         }
 
         if (str_starts_with($subjectId, 'package-')) {
@@ -72,8 +74,9 @@ final readonly class SubjectIdentity
      * @phpstan-param array<string, ReportFact> $byKey
      * @phpstan-param callable(string, array<string, ReportFact>): string $label
      * @param list<string> $evidenceSuffixes
+     * @param list<string>|null $sapis null to read it from the kind of the worker
      */
-    private static function resolveById(array $byKey, string $subjectId, string $prefix, string $kind, callable $label, array $evidenceSuffixes): self
+    private static function resolveById(array $byKey, string $subjectId, string $prefix, string $kind, callable $label, array $evidenceSuffixes, ?array $sapis = null): self
     {
         foreach ($byKey as $key => $fact) {
             $key = (string) $key; // PHP turns a numeric array key into an integer.
@@ -90,8 +93,11 @@ final readonly class SubjectIdentity
             }
 
             $version = $byKey[$itemPrefix . '.version']['value'] ?? null;
+            if ($sapis === null && ($byKey[$itemPrefix . '.kind']['value'] ?? null) === 'fpm') {
+                $sapis = ['fpm'];
+            }
 
-            return new self($kind, SafeText::plain($label($itemPrefix, $byKey)), $evidenceIds, is_string($version) ? $version : null);
+            return new self($kind, SafeText::plain($label($itemPrefix, $byKey)), $evidenceIds, is_string($version) ? $version : null, $sapis);
         }
 
         return new self('unknown', 'No matching runtime fact was found for this subject.', []);
@@ -133,6 +139,7 @@ final readonly class SubjectIdentity
                 )),
                 $evidenceIds,
                 $versionFact['value'],
+                self::packageSapis($nameFact['value'], $byKey['packages.manager']['value'] ?? null),
             );
         }
 
@@ -164,10 +171,30 @@ final readonly class SubjectIdentity
                     ? sprintf('Apache PHP module %s', $modulePath)
                     : 'An Apache worker\'s loaded PHP module (path not recorded).'),
                 $evidenceIds,
+                sapis: ['apache'],
             );
         }
 
         return new self('unknown', 'No matching Apache worker was found for this subject.', []);
+    }
+
+    /**
+     * The kinds of PHP that a package contains, read from its name. Red Hat and Remi put php-cgi into
+     * the package of the command line; Debian and Ubuntu have a package of its own for it. A name such
+     * as php84 is the command line only on Alpine; elsewhere such a package can have the Apache module.
+     *
+     * @return list<string>|null
+     */
+    private static function packageSapis(string $name, mixed $manager): ?array
+    {
+        return match (true) {
+            str_starts_with($name, 'libapache2-mod-php') => ['apache'],
+            preg_match('/\Aphp[0-9.]*-(?:php-)?fpm\z/', $name) === 1 => ['fpm'],
+            preg_match('/\Aphp[0-9.]*-(?:php-)?cgi\z/', $name) === 1 => ['cgi'],
+            preg_match('/\Aphp[0-9.]*-(?:php-)?cli\z/', $name) === 1 => $manager === 'dpkg' ? ['cli'] : ['cli', 'cgi'],
+            $manager === 'apk' && preg_match('/\Aphp[0-9]{2,3}\z/', $name) === 1 => ['cli'],
+            default => null,
+        };
     }
 
     /** @phpstan-param array<string, ReportFact> $facts */

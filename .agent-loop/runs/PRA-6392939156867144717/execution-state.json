@@ -1,0 +1,893 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+    "history": [
+        {
+            "accepted_at": "2026-12-31T00:40:16+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T00:40:16+00:00",
+                "artifact_references": [],
+                "candidate_revision": "9cafecc454c7d31e0fce1342f10463ecc1688ef1",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "9cafecc454c7d31e0fce1342f10463ecc1688ef1",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:b91a7859",
+                "summary": "Prototype on a copy of the base commit: the PHP branch in the cited version decides 'not affected' for five November advisories (GHSA pages read on 2026-12-31); settings get a PHP version and a kind of PHP. All 20 runtime fixtures were compared before and after: 317 results change from no verdict to not affected, nothing else.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T00:43:05+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T00:43:05+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:eb50bb81963d82dc07ec429d4a753970bfcb769d676d0e6924008a000bc174d3",
+                    "execution-evidence:sha256:92d4dfe75f146f096d500c5728439d89ac6645e1945a8e56704faaad9d9e1ea0",
+                    "execution-evidence:sha256:5eb9f10ea5441e0e61dfd88a5fae58a46c4f48a8bdff6692dc9f641d79b0f531",
+                    "execution-evidence:sha256:0418d3a29b7aaa6321c125a9a2c75ac43cd505d567c7fbeaf099fd93501bf5d7",
+                    "execution-evidence:sha256:bee8caaf67097c3b39d43005b83079defb3eb5dad55e390d7cb26e87637025bc",
+                    "execution-evidence:sha256:c7236a6e95b90cfcb4dfebbe78e54e81c3f07670bf25b6b251c15c07e65da0e6",
+                    "execution-evidence:sha256:cb7106df39e1a626c347c38ae70fa76636ffe38036842e11ad622a2c7dc10051",
+                    "execution-evidence:sha256:72268c99f38a58497e0ffba2144494d4ced77ceadc98e32376ea13a05677c7a1",
+                    "execution-evidence:sha256:54fbba842112b63e024f210792edc60b22cc999aaa1d71ae886da6ecb081b540",
+                    "execution-evidence:sha256:caff8b3123af27e09ab916e2bbe634901d2f880c45dbc5d453c9cf45def29825",
+                    "execution-evidence:sha256:25bfbc9ba51241e8b7ab9bae59c3fd5dffde13f27b3ed45dc5398cdb91c39090",
+                    "execution-evidence:sha256:98c37d162a5af84b7232700e987438ec50048b62cf4cfcb0607c415b8c127f8b",
+                    "execution-evidence:sha256:278d67ca133e3aec0e78e222e1a6b84c7abd41af7acf776d76cd7890fea25b74",
+                    "execution-evidence:sha256:5bfc94178ebd0fdf5e0e1e1d54cdceab4a651eb16f3e393cd9b99a3b72b86509",
+                    "execution-evidence:sha256:aade86df02e2c7f72fc0e6ccd555a2ebb2532fb53532b9542c9206d02d4aded4",
+                    "execution-evidence:sha256:3f3496a39867dcff0b475c79c37f34acefcab8e27d201aa98c091ec12ca31b55",
+                    "execution-evidence:sha256:f8b0932eac6f9bf93e1c0b00d69121ebae598b37c3d3d9f785717396988110b9",
+                    "execution-evidence:sha256:aa89b60d7b66283bad1c427ca03a3310fa3ee5f0370c04f012486ea5719b3ed5",
+                    "execution-evidence:sha256:4580823e8703a819746145f4fb863f51840acad8fd55d778e9c46030853a7508",
+                    "execution-evidence:sha256:0b8e1365cc27b2db58964c642b9bb5255fd96e884a246a63dde7c20bb811d39b",
+                    "execution-evidence:sha256:43967c7dcb472fd75ea97111d36bf0ec7ec302bb6f9407df4d6d7bb6275b31c0",
+                    "execution-evidence:sha256:0af831376fed86c2632e8f063a4739771bd6c6a5e39a77b14d5ed0bf98adbb2b",
+                    "execution-evidence:sha256:408b0b804d2fa625ad7da8233e6f7a89cbd0ca2dfde098ad04c42ef4b8b05b13",
+                    "execution-evidence:sha256:ab0b5aa75bc20f7feb90e660c57e39a1dbe3d1ac662d5d27ad149118ba298488",
+                    "execution-evidence:sha256:20459f81daff20595f1a9403a4ff211f3c0b7765fef347fc07ed52fd17496dfc",
+                    "execution-evidence:sha256:4672bcd8c2fb869c7e53aeda88e2ac39e8760b8768b59a20a310ff80f83fe929",
+                    "execution-evidence:sha256:378c46cfaa5ec77e2119e100b3008247f29b1722c5329bc60fe7408cd4334b3c",
+                    "execution-evidence:sha256:86dd3d7ea7cff3e9e6f91bc2a4288aaa164dc742180bfe9e4e335ceb99dddbdc"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:eb50bb81963d82dc07ec429d4a753970bfcb769d676d0e6924008a000bc174d3",
+                    "execution-evidence:sha256:92d4dfe75f146f096d500c5728439d89ac6645e1945a8e56704faaad9d9e1ea0",
+                    "execution-evidence:sha256:5eb9f10ea5441e0e61dfd88a5fae58a46c4f48a8bdff6692dc9f641d79b0f531",
+                    "execution-evidence:sha256:0418d3a29b7aaa6321c125a9a2c75ac43cd505d567c7fbeaf099fd93501bf5d7",
+                    "execution-evidence:sha256:bee8caaf67097c3b39d43005b83079defb3eb5dad55e390d7cb26e87637025bc",
+                    "execution-evidence:sha256:c7236a6e95b90cfcb4dfebbe78e54e81c3f07670bf25b6b251c15c07e65da0e6",
+                    "execution-evidence:sha256:cb7106df39e1a626c347c38ae70fa76636ffe38036842e11ad622a2c7dc10051",
+                    "execution-evidence:sha256:72268c99f38a58497e0ffba2144494d4ced77ceadc98e32376ea13a05677c7a1",
+                    "execution-evidence:sha256:54fbba842112b63e024f210792edc60b22cc999aaa1d71ae886da6ecb081b540",
+                    "execution-evidence:sha256:caff8b3123af27e09ab916e2bbe634901d2f880c45dbc5d453c9cf45def29825",
+                    "execution-evidence:sha256:25bfbc9ba51241e8b7ab9bae59c3fd5dffde13f27b3ed45dc5398cdb91c39090",
+                    "execution-evidence:sha256:98c37d162a5af84b7232700e987438ec50048b62cf4cfcb0607c415b8c127f8b",
+                    "execution-evidence:sha256:278d67ca133e3aec0e78e222e1a6b84c7abd41af7acf776d76cd7890fea25b74",
+                    "execution-evidence:sha256:5bfc94178ebd0fdf5e0e1e1d54cdceab4a651eb16f3e393cd9b99a3b72b86509",
+                    "execution-evidence:sha256:aade86df02e2c7f72fc0e6ccd555a2ebb2532fb53532b9542c9206d02d4aded4",
+                    "execution-evidence:sha256:3f3496a39867dcff0b475c79c37f34acefcab8e27d201aa98c091ec12ca31b55",
+                    "execution-evidence:sha256:f8b0932eac6f9bf93e1c0b00d69121ebae598b37c3d3d9f785717396988110b9",
+                    "execution-evidence:sha256:aa89b60d7b66283bad1c427ca03a3310fa3ee5f0370c04f012486ea5719b3ed5",
+                    "execution-evidence:sha256:4580823e8703a819746145f4fb863f51840acad8fd55d778e9c46030853a7508",
+                    "execution-evidence:sha256:0b8e1365cc27b2db58964c642b9bb5255fd96e884a246a63dde7c20bb811d39b",
+                    "execution-evidence:sha256:43967c7dcb472fd75ea97111d36bf0ec7ec302bb6f9407df4d6d7bb6275b31c0",
+                    "execution-evidence:sha256:0af831376fed86c2632e8f063a4739771bd6c6a5e39a77b14d5ed0bf98adbb2b",
+                    "execution-evidence:sha256:408b0b804d2fa625ad7da8233e6f7a89cbd0ca2dfde098ad04c42ef4b8b05b13",
+                    "execution-evidence:sha256:ab0b5aa75bc20f7feb90e660c57e39a1dbe3d1ac662d5d27ad149118ba298488",
+                    "execution-evidence:sha256:20459f81daff20595f1a9403a4ff211f3c0b7765fef347fc07ed52fd17496dfc",
+                    "execution-evidence:sha256:4672bcd8c2fb869c7e53aeda88e2ac39e8760b8768b59a20a310ff80f83fe929",
+                    "execution-evidence:sha256:378c46cfaa5ec77e2119e100b3008247f29b1722c5329bc60fe7408cd4334b3c",
+                    "execution-evidence:sha256:86dd3d7ea7cff3e9e6f91bc2a4288aaa164dc742180bfe9e4e335ceb99dddbdc"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:ac65254b",
+                "summary": "Catalog entries for unaffected branches and setting limits, new verdict not_affected through evaluator, evidence model, plan and REPORT.md, settings filtered by PHP version and kind, tests and docs.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T00:44:47+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T00:44:47+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:cb7bcc6b8c016368c8010b354f958931aad2a3f0b78bbe0f8fb930a34601ee52",
+                    "execution-evidence:sha256:35e80356e6d20e8857682d706274159fa0ee65df0587f5b3825ace09c742afd5",
+                    "execution-evidence:sha256:3b2691923fd5a948f14db4b628214ba78b6a4b4e649fefa42091924613e7426b"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:a6b53991e062097df9b37fc027a3f228ecf3f82ffe75df417514e6fa45aa682c",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": [
+                    "execution-evidence:sha256:cb7bcc6b8c016368c8010b354f958931aad2a3f0b78bbe0f8fb930a34601ee52",
+                    "execution-evidence:sha256:35e80356e6d20e8857682d706274159fa0ee65df0587f5b3825ace09c742afd5",
+                    "execution-evidence:sha256:3b2691923fd5a948f14db4b628214ba78b6a4b4e649fefa42091924613e7426b"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:06:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:06:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:350c5e1133789f545fae9c8b09f1b9b2e7075943d2c7c31c8f9bc8cbdefc63dc",
+                    "execution-evidence:sha256:7b7a8c9fcc6ec718bf83020cc18ad03afb31e0aac05c45c7f783643d2df9f601",
+                    "execution-evidence:sha256:8b0faf2011e12c92e21409149600fd78458d3ab1649321e814b2cefe2d2cc437",
+                    "execution-evidence:sha256:3a2744b3d01e7a599466821efec33fc300b38418eae9bb0ced871e3226daed65",
+                    "execution-evidence:sha256:18f93882f815eeee37fc273a98d29cbd1b44bb870d4b141813efa498149d8b6f",
+                    "execution-evidence:sha256:923ce0a28ba06407a5049159c8e7580219e7fba72a85782eaafca188e5dd9837",
+                    "execution-evidence:sha256:ac0ef31be5efaa06970269679d99f20016c90c0be792913bf6698e9027953151",
+                    "execution-evidence:sha256:a321eecf9dbbc5ff26bfe53d4476163cc816f1bd0507596ccc8ba2a6eb62f176",
+                    "execution-evidence:sha256:6cd5a11fe6f815324a9a66c29bbe0f614f66e0d513eba4c866b43e417ea10242",
+                    "execution-evidence:sha256:42369c14b661aebc598d228a6ca3def050db5dbfa73712d3fd6e37f59d1480f3",
+                    "execution-evidence:sha256:e5130054bd56e1a2cf86d1603fd9f51205e8a873ccdb1eceb5090d8cf918dbc3",
+                    "execution-evidence:sha256:6930614d111b8876066bbbf9ee3602d04b5e44805cf2983bdccc15f1e0e6bc13",
+                    "execution-evidence:sha256:096f9040e9fb5f4752e19aa831be205fe1b55e94c8efcfd707d77625dcf94743",
+                    "execution-evidence:sha256:e9157ea292ef56b3c6098d62d68a61c34448272f3efa833b4de24086ef6dd580",
+                    "execution-evidence:sha256:ef88763c0010147f521cbaed1b0a73ab3776ae58dd2dc9fee735faabe9cab05f",
+                    "execution-evidence:sha256:08405f3c9523b559ac2b0901f3530bf104565753abe9c0ace9fba83423729e4f",
+                    "execution-evidence:sha256:5dcec4525f70d07d0b6e15843229ea83af2f3a19a6868eece4ff83cde1de8569",
+                    "execution-evidence:sha256:fd4f40013b9edc28c83e967701d6f84287577a824c8838c6ec389b72c5f69268",
+                    "execution-evidence:sha256:a1d1579d871703315b05113e4f00e4149508c611312c5b55a3076a587a213900",
+                    "execution-evidence:sha256:e3ac7c0efbff1545dfe16ee55b80c2cba5cf8f20af0bdabcf3a0ddee40ad1818",
+                    "execution-evidence:sha256:b354695aa71746ba03cedc1fc9d48f702f0a9ffddb97ae20e691e659e2878376",
+                    "execution-evidence:sha256:59df92105d768f71f23d071ba6620454b298d7fd8b36e93367dcf304862b5fc4",
+                    "execution-evidence:sha256:4693022358053350c3a70b51b0508e31cf1b5d62e3afe0ed08127ebd19c1ddfa",
+                    "execution-evidence:sha256:6a04de1f30060db0ed5c40a3b8e80aca88b6c57e95cd845b2956fc43ada2c0ae",
+                    "execution-evidence:sha256:e76dad06484045f3f1135f50228dd0332bc5381126279808c36f6468b667998f",
+                    "execution-evidence:sha256:92a7d52d121e7d09e43497115c772741d1029ae1e4fcc38796ad2d6c7311bb08",
+                    "execution-evidence:sha256:9877ddb57dc620d0a2f89f1e2d4aaf5df833413d40d08f45f2339f0937e86acd",
+                    "execution-evidence:sha256:c28b3239e82c02ca84d0bbd3b25be7a9d20eee6e184f52e06c1b61f7604733a7"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:350c5e1133789f545fae9c8b09f1b9b2e7075943d2c7c31c8f9bc8cbdefc63dc",
+                    "execution-evidence:sha256:7b7a8c9fcc6ec718bf83020cc18ad03afb31e0aac05c45c7f783643d2df9f601",
+                    "execution-evidence:sha256:8b0faf2011e12c92e21409149600fd78458d3ab1649321e814b2cefe2d2cc437",
+                    "execution-evidence:sha256:3a2744b3d01e7a599466821efec33fc300b38418eae9bb0ced871e3226daed65",
+                    "execution-evidence:sha256:18f93882f815eeee37fc273a98d29cbd1b44bb870d4b141813efa498149d8b6f",
+                    "execution-evidence:sha256:923ce0a28ba06407a5049159c8e7580219e7fba72a85782eaafca188e5dd9837",
+                    "execution-evidence:sha256:ac0ef31be5efaa06970269679d99f20016c90c0be792913bf6698e9027953151",
+                    "execution-evidence:sha256:a321eecf9dbbc5ff26bfe53d4476163cc816f1bd0507596ccc8ba2a6eb62f176",
+                    "execution-evidence:sha256:6cd5a11fe6f815324a9a66c29bbe0f614f66e0d513eba4c866b43e417ea10242",
+                    "execution-evidence:sha256:42369c14b661aebc598d228a6ca3def050db5dbfa73712d3fd6e37f59d1480f3",
+                    "execution-evidence:sha256:e5130054bd56e1a2cf86d1603fd9f51205e8a873ccdb1eceb5090d8cf918dbc3",
+                    "execution-evidence:sha256:6930614d111b8876066bbbf9ee3602d04b5e44805cf2983bdccc15f1e0e6bc13",
+                    "execution-evidence:sha256:096f9040e9fb5f4752e19aa831be205fe1b55e94c8efcfd707d77625dcf94743",
+                    "execution-evidence:sha256:e9157ea292ef56b3c6098d62d68a61c34448272f3efa833b4de24086ef6dd580",
+                    "execution-evidence:sha256:ef88763c0010147f521cbaed1b0a73ab3776ae58dd2dc9fee735faabe9cab05f",
+                    "execution-evidence:sha256:08405f3c9523b559ac2b0901f3530bf104565753abe9c0ace9fba83423729e4f",
+                    "execution-evidence:sha256:5dcec4525f70d07d0b6e15843229ea83af2f3a19a6868eece4ff83cde1de8569",
+                    "execution-evidence:sha256:fd4f40013b9edc28c83e967701d6f84287577a824c8838c6ec389b72c5f69268",
+                    "execution-evidence:sha256:a1d1579d871703315b05113e4f00e4149508c611312c5b55a3076a587a213900",
+                    "execution-evidence:sha256:e3ac7c0efbff1545dfe16ee55b80c2cba5cf8f20af0bdabcf3a0ddee40ad1818",
+                    "execution-evidence:sha256:b354695aa71746ba03cedc1fc9d48f702f0a9ffddb97ae20e691e659e2878376",
+                    "execution-evidence:sha256:59df92105d768f71f23d071ba6620454b298d7fd8b36e93367dcf304862b5fc4",
+                    "execution-evidence:sha256:4693022358053350c3a70b51b0508e31cf1b5d62e3afe0ed08127ebd19c1ddfa",
+                    "execution-evidence:sha256:6a04de1f30060db0ed5c40a3b8e80aca88b6c57e95cd845b2956fc43ada2c0ae",
+                    "execution-evidence:sha256:e76dad06484045f3f1135f50228dd0332bc5381126279808c36f6468b667998f",
+                    "execution-evidence:sha256:92a7d52d121e7d09e43497115c772741d1029ae1e4fcc38796ad2d6c7311bb08",
+                    "execution-evidence:sha256:9877ddb57dc620d0a2f89f1e2d4aaf5df833413d40d08f45f2339f0937e86acd",
+                    "execution-evidence:sha256:c28b3239e82c02ca84d0bbd3b25be7a9d20eee6e184f52e06c1b61f7604733a7"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "context_id": "a4d8d65902dd58748",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1779"
+                        ],
+                        "id": "F1",
+                        "message": "rationale() prints a setting without its php_since and sapis, so the JSON recommends fatal_error_backtraces for PHP 8.2 and cgi.fix_pathinfo for an FPM worker. Fix: add the limit to the text and a test.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:736"
+                        ],
+                        "id": "F2",
+                        "message": "The re-check of not_affected does not compare the cited version with the own version of the subject. Fix: also downgrade when the own version is on another branch.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/coverage.md:87",
+                            "docs/coverage.md:88"
+                        ],
+                        "id": "F3",
+                        "message": "Two sentences say that some runtimes stay no verdict, without the exception for unaffected branches. Fix: name the exception.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1398"
+                        ],
+                        "id": "F4",
+                        "message": "The Debian metapackage php-cli 2:8.2+93 keeps /usr/bin/php at no verdict. This is on the safe side.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1516"
+                        ],
+                        "id": "F5",
+                        "message": "The comment says that the affected code is missing in the whole branch, which is wrong for CVE-2026-129474. Fix: say that the advisory counts no release of the branch as affected.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "CHANGELOG.md:19"
+                        ],
+                        "id": "F6",
+                        "message": "The changelog leaves out that a setting is also shown when the PHP version is unknown. Fix: add it.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:1b50f115",
+                "summary": "Verdicts, settings table and JSON lists are right. The free-text advice in the rationale lost the PHP version and kind of the settings.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:06:27+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:06:27+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:862b25340c44760499f5f6419e83882caf7c51e856faac60785b61b94a0f1293",
+                    "execution-evidence:sha256:2cb7f4b145dbc4746a3be0665c4bb1381f9db836589b7ca23eb63605dfa397a2",
+                    "execution-evidence:sha256:1a6dd2ac1f94ea8a22a4d7bbb5207cfb907971f1d700aacd188da97c4088ceea",
+                    "execution-evidence:sha256:bc8941046a64132bd907524c49a14828613942590efca3e2fc0088e26c53cc9b",
+                    "execution-evidence:sha256:85412d1ea049e4ae534475041cd07e55d77c18cce152d759ce0294ea19e44f7a",
+                    "execution-evidence:sha256:00c893f2c54117662fd3b422965c80467c35ec0bcd960144684cff7791fb218e",
+                    "execution-evidence:sha256:fad1299da40cc3d689f6bef06690a1db8caf6d3552b710502725562ec4ff93bc",
+                    "execution-evidence:sha256:77808ce3cdb09810b419763eec15b1e6ea1ae9447f2bc3af2b2ff42c6a371acb",
+                    "execution-evidence:sha256:15f9c3ff62f02246e190e050c72ee8ce3ae97581c471e943a581031215bc7404",
+                    "execution-evidence:sha256:b6d849abe9d29960d95554b2c331c58bec5a2cd01c9ff3508b700da234133d67",
+                    "execution-evidence:sha256:bdff9500c24e278f7624795fba5380474a789d3d949d7da76fbced0472cf1a41",
+                    "execution-evidence:sha256:17d7fd0f7e6f690d1d15a041ac997799fe720075192a751defa7af5179b5e54e",
+                    "execution-evidence:sha256:6631eec86fbc579d8c8cb014fd2325bc2184de8b3eb9bfa43e5321ddc90dfe0b",
+                    "execution-evidence:sha256:e20cc1572740d692c7c7311bf12b78c20886bede2f0ffbf824f14de75c5a2dee",
+                    "execution-evidence:sha256:b60f78e9b9c4e090756a44acd7f09c13147485828fc1e399efec9185592d14cc",
+                    "execution-evidence:sha256:4bc87c88fcb20ea0002c9025b7dd1d8d4f4f1068016be1fc47c383ba0a432b82",
+                    "execution-evidence:sha256:20db6b7ff38b6db016cbadba3ae29379a34bd5665ae453585bd5fe490072a2e8",
+                    "execution-evidence:sha256:70ef90bff9ecd07411354c2d40570289fa86334398860324cc056aa9250b74f0",
+                    "execution-evidence:sha256:12d536446fb87646205f3ef92090e7b9ab707cb82c6e975c2dd5671309ac378e",
+                    "execution-evidence:sha256:bebfde48ffd6ae4cc329ed3e12a38552bc4990b3ff174608b28e27dea8980ce9",
+                    "execution-evidence:sha256:db01e4b7e0e2823043e3c9cce37e6f99b343fa3903c734d31907b9e3b5cc72db",
+                    "execution-evidence:sha256:6196f44407c120fbc8616c0b7edd598448700f3fb35b80805bba6345e5b2224d",
+                    "execution-evidence:sha256:853b71caa8dc6bdf7361cd74671a010a0e2715b3e7a9a0f1768871f4496d7b5a",
+                    "execution-evidence:sha256:c2732bc88ba8697af6d08c248967592c6c16f555368439c391cd7fe28bb5d4f9",
+                    "execution-evidence:sha256:ff191d3a672a28f2b5524ad236fbd49615185f5641f199c7a6ee5b3e9df938d4",
+                    "execution-evidence:sha256:c9bf32336abcf3c49f9c735bc3dada434460310e958b25fbb072ffcb20379290",
+                    "execution-evidence:sha256:ad454a2b18ef12c7c779e01167ffd1eabb57965ce3b365a9612828ac3a6802be",
+                    "execution-evidence:sha256:39b2da1f4ce647c070c79100ea1e06f0b7dca1cbea9716b79c5ba29dd21d8e2a"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:862b25340c44760499f5f6419e83882caf7c51e856faac60785b61b94a0f1293",
+                    "execution-evidence:sha256:2cb7f4b145dbc4746a3be0665c4bb1381f9db836589b7ca23eb63605dfa397a2",
+                    "execution-evidence:sha256:1a6dd2ac1f94ea8a22a4d7bbb5207cfb907971f1d700aacd188da97c4088ceea",
+                    "execution-evidence:sha256:bc8941046a64132bd907524c49a14828613942590efca3e2fc0088e26c53cc9b",
+                    "execution-evidence:sha256:85412d1ea049e4ae534475041cd07e55d77c18cce152d759ce0294ea19e44f7a",
+                    "execution-evidence:sha256:00c893f2c54117662fd3b422965c80467c35ec0bcd960144684cff7791fb218e",
+                    "execution-evidence:sha256:fad1299da40cc3d689f6bef06690a1db8caf6d3552b710502725562ec4ff93bc",
+                    "execution-evidence:sha256:77808ce3cdb09810b419763eec15b1e6ea1ae9447f2bc3af2b2ff42c6a371acb",
+                    "execution-evidence:sha256:15f9c3ff62f02246e190e050c72ee8ce3ae97581c471e943a581031215bc7404",
+                    "execution-evidence:sha256:b6d849abe9d29960d95554b2c331c58bec5a2cd01c9ff3508b700da234133d67",
+                    "execution-evidence:sha256:bdff9500c24e278f7624795fba5380474a789d3d949d7da76fbced0472cf1a41",
+                    "execution-evidence:sha256:17d7fd0f7e6f690d1d15a041ac997799fe720075192a751defa7af5179b5e54e",
+                    "execution-evidence:sha256:6631eec86fbc579d8c8cb014fd2325bc2184de8b3eb9bfa43e5321ddc90dfe0b",
+                    "execution-evidence:sha256:e20cc1572740d692c7c7311bf12b78c20886bede2f0ffbf824f14de75c5a2dee",
+                    "execution-evidence:sha256:b60f78e9b9c4e090756a44acd7f09c13147485828fc1e399efec9185592d14cc",
+                    "execution-evidence:sha256:4bc87c88fcb20ea0002c9025b7dd1d8d4f4f1068016be1fc47c383ba0a432b82",
+                    "execution-evidence:sha256:20db6b7ff38b6db016cbadba3ae29379a34bd5665ae453585bd5fe490072a2e8",
+                    "execution-evidence:sha256:70ef90bff9ecd07411354c2d40570289fa86334398860324cc056aa9250b74f0",
+                    "execution-evidence:sha256:12d536446fb87646205f3ef92090e7b9ab707cb82c6e975c2dd5671309ac378e",
+                    "execution-evidence:sha256:bebfde48ffd6ae4cc329ed3e12a38552bc4990b3ff174608b28e27dea8980ce9",
+                    "execution-evidence:sha256:db01e4b7e0e2823043e3c9cce37e6f99b343fa3903c734d31907b9e3b5cc72db",
+                    "execution-evidence:sha256:6196f44407c120fbc8616c0b7edd598448700f3fb35b80805bba6345e5b2224d",
+                    "execution-evidence:sha256:853b71caa8dc6bdf7361cd74671a010a0e2715b3e7a9a0f1768871f4496d7b5a",
+                    "execution-evidence:sha256:c2732bc88ba8697af6d08c248967592c6c16f555368439c391cd7fe28bb5d4f9",
+                    "execution-evidence:sha256:ff191d3a672a28f2b5524ad236fbd49615185f5641f199c7a6ee5b3e9df938d4",
+                    "execution-evidence:sha256:c9bf32336abcf3c49f9c735bc3dada434460310e958b25fbb072ffcb20379290",
+                    "execution-evidence:sha256:ad454a2b18ef12c7c779e01167ffd1eabb57965ce3b365a9612828ac3a6802be",
+                    "execution-evidence:sha256:39b2da1f4ce647c070c79100ea1e06f0b7dca1cbea9716b79c5ba29dd21d8e2a"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:a343c531522873759949aac25a88de940d98b018",
+                "context_id": "aa280ac8492208444",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1779"
+                        ],
+                        "id": "BS-1",
+                        "message": "rationale() prints settings without the limit that moved out of the value text. Fix: add the limit, leave the advice out for not_affected, add a test.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:145",
+                            "src/Remediation/RemediationReportMarkdownRenderer.php:622"
+                        ],
+                        "id": "BS-4",
+                        "message": "PHP entries beyond the size or target limit have no action, so their settings are left out with the words no PHP found here. Fix: leave no setting out when the report says that not every entry was assessed, and add a test.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:736"
+                        ],
+                        "id": "BS-2",
+                        "message": "The cited version is not compared with the own version of the subject, also when that version is stated twice. Fix: require an unambiguous own version on such a branch.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1535"
+                        ],
+                        "id": "BS-3",
+                        "message": "A worker with an unreadable exe link gets upstream verdicts but no not_affected, so the container check can fail. Fix: drop the extra deleted condition.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:1530"
+                        ],
+                        "id": "BS-6",
+                        "message": "A package with a known version stays no verdict when a neighbour package is half-configured. Fix: do not require the complete package list here.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:794",
+                            "src/Remediation/RemediationReportMarkdownRenderer.php:606",
+                            "src/Remediation/SubjectIdentity.php:193"
+                        ],
+                        "id": "BS-7",
+                        "message": "Tests miss: an uncited version, a setting that is both shown and left out, ambiguous facts in the settings filter, and the Remi package names. Fix: add them.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationReportMarkdownRenderer.php:622"
+                        ],
+                        "id": "BS-5",
+                        "message": "Settings are also left out when no command could run. The line names them and says that the audit can miss a PHP, so nothing needs to change.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:07015187",
+                "summary": "Two blocking gaps: the rationale text lost the limits of the settings, and the left-out line is untrue when a found PHP was not assessed.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:11:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:11:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:81570c55707f719825fb6faa717e764718b936d64e5b34f34e0f198814225265",
+                    "execution-evidence:sha256:96b76e7a489a1e57e2246d5c29d61b17f0301ce939eec6f1986b1e25f80b61de",
+                    "execution-evidence:sha256:636d4984cc588e76be98b7d901a01ee72d1675ad395c7d1be133353ee48f1b6e",
+                    "execution-evidence:sha256:e2e496ce664ff6e790487810b05165d40a525e0014604c05a7011465345b4961",
+                    "execution-evidence:sha256:ac0296e638140d623682f4586958fa3c65b852be02750d2b012963ca52adc292",
+                    "execution-evidence:sha256:9993f4b8034bf76f2ba56baf26e01efb07f618ec7bf08253b9870c020b797c98",
+                    "execution-evidence:sha256:44246e6ca0c172138ca59a727f0b8cb00a7f33b56210a1fd7eb322e319d40eab",
+                    "execution-evidence:sha256:43c1e0e4f2a2f83ed4ab960e44f7b4dbdeee1b5a35f85f0b87fb26ba2d82b7bb",
+                    "execution-evidence:sha256:9ad09379f996a4bcd2298b4039e751e2fe3cef02c3c563e31df746e1a5a1c774",
+                    "execution-evidence:sha256:fb7685285b9e8d54add587fdf61cb1a2acef3f37a822330f37e3663b328bb7d3",
+                    "execution-evidence:sha256:dd509da464d88ebf86b59f8708d4fa099e16acc0da5898c9dbe09a125e79fbab",
+                    "execution-evidence:sha256:5ef061a52d4d1e13808a8eb7c82c23d54eea0faada0f3791eda8030a68d05ca7",
+                    "execution-evidence:sha256:0f8d339821594b831b10827a4588322bbfddb746ef36c8b692bc2026bb107163",
+                    "execution-evidence:sha256:ee532342e23d5c3aba892fd7441a819f2f52cc2dec1b555e2ba7916adcb95e0b",
+                    "execution-evidence:sha256:ba88d0c7a528409553c27a369cc2a32829a5000463b0aa654ad7e6458cd0ccf9",
+                    "execution-evidence:sha256:77d7a3828e980574bc7e4e7c27fdbf491a9ba5e2d89f509633190d7fa7eb358c",
+                    "execution-evidence:sha256:a89ca0d3b9a3e3c159b95eb55432d2930eeb33bbe61c6013245c3c72b5bf5dc0",
+                    "execution-evidence:sha256:534c05b08e34f361b5d121451379ea1ba8d76a6fb459d5fb4802c05fda19a8f5",
+                    "execution-evidence:sha256:26bc29fb08f3d02ceaf0dd899f7c27776ab45222687e0ac0278052da24420c71",
+                    "execution-evidence:sha256:210b34e9d3846b8a96ff38053d6d1b268a3a54ec5db3195a9a36f74838f98af8",
+                    "execution-evidence:sha256:e6b77f1f8f71208f48d057e53cfc5e402a5f5ba08c347e5e49cec2b9240282fe",
+                    "execution-evidence:sha256:27e877a0cf618f360b332d97a4ff64808b0dac22aa0b7638d0accc41a0219d6a",
+                    "execution-evidence:sha256:263daad25c3723e6421791fb45ac59c45823539c1e73f520654fff6a8d5fc231",
+                    "execution-evidence:sha256:465df8615c0c8d78ce3225b0b7848f57ea972aab0c6b37078dd5dd791d2ea8dc",
+                    "execution-evidence:sha256:602eaa00c7f60c1e76b229db4d8806ac81a548a515f1cb7ad1105e097608e73f",
+                    "execution-evidence:sha256:5fc53f55a5383bfbe33e712bb8ffcb7864a6b3b5a57a45a76a24296bdebdd683",
+                    "execution-evidence:sha256:4bc713dddf6589bcd44e27d920e2aff613a46b000457393d0283b1093c6e18f9",
+                    "execution-evidence:sha256:ba791aca07dd5dab0ff2f2ccbb66e5b576594e3539338bfb43656e7d05f5468e"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:81570c55707f719825fb6faa717e764718b936d64e5b34f34e0f198814225265",
+                    "execution-evidence:sha256:96b76e7a489a1e57e2246d5c29d61b17f0301ce939eec6f1986b1e25f80b61de",
+                    "execution-evidence:sha256:636d4984cc588e76be98b7d901a01ee72d1675ad395c7d1be133353ee48f1b6e",
+                    "execution-evidence:sha256:e2e496ce664ff6e790487810b05165d40a525e0014604c05a7011465345b4961",
+                    "execution-evidence:sha256:ac0296e638140d623682f4586958fa3c65b852be02750d2b012963ca52adc292",
+                    "execution-evidence:sha256:9993f4b8034bf76f2ba56baf26e01efb07f618ec7bf08253b9870c020b797c98",
+                    "execution-evidence:sha256:44246e6ca0c172138ca59a727f0b8cb00a7f33b56210a1fd7eb322e319d40eab",
+                    "execution-evidence:sha256:43c1e0e4f2a2f83ed4ab960e44f7b4dbdeee1b5a35f85f0b87fb26ba2d82b7bb",
+                    "execution-evidence:sha256:9ad09379f996a4bcd2298b4039e751e2fe3cef02c3c563e31df746e1a5a1c774",
+                    "execution-evidence:sha256:fb7685285b9e8d54add587fdf61cb1a2acef3f37a822330f37e3663b328bb7d3",
+                    "execution-evidence:sha256:dd509da464d88ebf86b59f8708d4fa099e16acc0da5898c9dbe09a125e79fbab",
+                    "execution-evidence:sha256:5ef061a52d4d1e13808a8eb7c82c23d54eea0faada0f3791eda8030a68d05ca7",
+                    "execution-evidence:sha256:0f8d339821594b831b10827a4588322bbfddb746ef36c8b692bc2026bb107163",
+                    "execution-evidence:sha256:ee532342e23d5c3aba892fd7441a819f2f52cc2dec1b555e2ba7916adcb95e0b",
+                    "execution-evidence:sha256:ba88d0c7a528409553c27a369cc2a32829a5000463b0aa654ad7e6458cd0ccf9",
+                    "execution-evidence:sha256:77d7a3828e980574bc7e4e7c27fdbf491a9ba5e2d89f509633190d7fa7eb358c",
+                    "execution-evidence:sha256:a89ca0d3b9a3e3c159b95eb55432d2930eeb33bbe61c6013245c3c72b5bf5dc0",
+                    "execution-evidence:sha256:534c05b08e34f361b5d121451379ea1ba8d76a6fb459d5fb4802c05fda19a8f5",
+                    "execution-evidence:sha256:26bc29fb08f3d02ceaf0dd899f7c27776ab45222687e0ac0278052da24420c71",
+                    "execution-evidence:sha256:210b34e9d3846b8a96ff38053d6d1b268a3a54ec5db3195a9a36f74838f98af8",
+                    "execution-evidence:sha256:e6b77f1f8f71208f48d057e53cfc5e402a5f5ba08c347e5e49cec2b9240282fe",
+                    "execution-evidence:sha256:27e877a0cf618f360b332d97a4ff64808b0dac22aa0b7638d0accc41a0219d6a",
+                    "execution-evidence:sha256:263daad25c3723e6421791fb45ac59c45823539c1e73f520654fff6a8d5fc231",
+                    "execution-evidence:sha256:465df8615c0c8d78ce3225b0b7848f57ea972aab0c6b37078dd5dd791d2ea8dc",
+                    "execution-evidence:sha256:602eaa00c7f60c1e76b229db4d8806ac81a548a515f1cb7ad1105e097608e73f",
+                    "execution-evidence:sha256:5fc53f55a5383bfbe33e712bb8ffcb7864a6b3b5a57a45a76a24296bdebdd683",
+                    "execution-evidence:sha256:4bc713dddf6589bcd44e27d920e2aff613a46b000457393d0283b1093c6e18f9",
+                    "execution-evidence:sha256:ba791aca07dd5dab0ff2f2ccbb66e5b576594e3539338bfb43656e7d05f5468e"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:38474b6e",
+                "summary": "Repair of both reviews. F1/BS-1: the rationale names which PHP can use a setting, and a PHP that is not affected gets no setting advice. BS-4: no setting is left out when the report could not assess every subject. F2/BS-2: a not_affected claim also needs the subject's own version on such a branch. BS-3: an unreadable exe link no longer blocks the answer. F3, F5, F6: texts corrected. BS-7: tests added and checked with broken variants. BS-6 disputed: an existing test keeps packages of an incomplete dpkg list at no verdict, because the version of a half-installed package is not reliable; now covered by a test and the docs. F4 and BS-5 need no change. Suite, PHPStan and format check pass; before/after still changes only 317 results from no verdict to not affected.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:12:49+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:12:49+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:1aef757e3eeb131266a08cb0170fcd606d7ac567cb47b12830b845f72f19abce",
+                    "execution-evidence:sha256:23e407a0ae6c68addea914c09ff52c7d344627b53d6cae0aeaa8721fe223a5a5",
+                    "execution-evidence:sha256:0d0cecd5ad39c0f23a9a2c2291fe5b5f5591509afc438725995dbd6bd63230d1"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:7acb3c182b9e6292304bf84f6946d0117d65cdd48279f0966ad498105cc6aad3",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": [
+                    "execution-evidence:sha256:1aef757e3eeb131266a08cb0170fcd606d7ac567cb47b12830b845f72f19abce",
+                    "execution-evidence:sha256:23e407a0ae6c68addea914c09ff52c7d344627b53d6cae0aeaa8721fe223a5a5",
+                    "execution-evidence:sha256:0d0cecd5ad39c0f23a9a2c2291fe5b5f5591509afc438725995dbd6bd63230d1"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:23:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:23:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:5e24232d3b0ffcd49578db1e8e6e4083871e93e697797db67d8037d5ec7e1318",
+                    "execution-evidence:sha256:503c431d4969d4105107e5b95b8cee8e3d0d9a2f768bf12634792d64bebc40a2",
+                    "execution-evidence:sha256:a8b4000132a89b3bcea76137b5296c4abf6ce1208e8b607e5c7652f4251417bc",
+                    "execution-evidence:sha256:35fec9695f8e5e46fbb602b52f8793949f47d09722e841d8962ec5f3a8182080",
+                    "execution-evidence:sha256:317b3033857e2aee18519f2e0aba20f3668d1ecd18ed31fbd60c55105ff0794f",
+                    "execution-evidence:sha256:8ec1da0a0f742a1b8b77c6b59ec2562efaa407eecfe5cc47cecc5aa1f3753041",
+                    "execution-evidence:sha256:5819c3e26f4013aa3d3e3d71073007ab2f45da074f49d80a44aad499c8ce09b7",
+                    "execution-evidence:sha256:24bc7eba9cd98613921630e640bac06a5ba35bab7840dc0ad8eb252914149b97",
+                    "execution-evidence:sha256:c10d611dba6194d6e2262cb3afc00e0f7fccaac7f50745467bb5a13860f2c6cd",
+                    "execution-evidence:sha256:9995c28900e9b59bfb221004f46648cf09db3738ddeb8c22bc999d7e01d4c785",
+                    "execution-evidence:sha256:d26f9538de06484f901549a25093e1b42d34e38a1a273eba3aea9582c0bc9c36",
+                    "execution-evidence:sha256:a1aff5fd3dd78a9062b0561c9e28db1ee8023a660b66a8cacb9d6ddf10fea5f4",
+                    "execution-evidence:sha256:b172656facff1f446eb9832355cd8e75754eb32d9cb67b6b88318ec12048c6e2",
+                    "execution-evidence:sha256:e9ec5b8ef95a1d966b0b89813882338db133d30d49a408eba031dcfa97012400",
+                    "execution-evidence:sha256:ed7c285760d7a8a0327b7e127e422b5ee763658d413b727e541fdb98475f29dc",
+                    "execution-evidence:sha256:6ff24e6ced799b9d0c8d4999138387482b2715c5d973441d5d84cfd00cdf4383",
+                    "execution-evidence:sha256:0d0588a2f049cfca066f934b71620caf898bd999f965c2624ac8d034e1c54046",
+                    "execution-evidence:sha256:db7d14236f48011f0b74127736b09d2eced9dfbe7bd4fb4d633177a58b11dd31",
+                    "execution-evidence:sha256:452af05a736e3c032b5fc7fe5253b2c26bae783de91a9ce6886dc40c2151dd9e",
+                    "execution-evidence:sha256:73616ee7780e8b4297b2c847b1acaaaf30df8635c4c59b4a2cbbdabd0d85b925",
+                    "execution-evidence:sha256:5d140da590ded202de4975b4ce8b60f6256ceabc44667fe4e1f0dc6f15bce667",
+                    "execution-evidence:sha256:edf95332a2ac19df0a4d6757242072749c02561c709784a4acb6268d5f1022d1",
+                    "execution-evidence:sha256:b4b3592d8e73c6d2e2e8d1f626086399662e24cc1fa6b477f80611b3314c35ac",
+                    "execution-evidence:sha256:ba6528db6092b34e47c8da6d57e5de01b67e1e5ecd0e572c3f742b74aba62b12",
+                    "execution-evidence:sha256:3d0d706f8fa08dc2ad7dee32de37952f5e7ff4a9b6e46c27596c94166ad615a4",
+                    "execution-evidence:sha256:8a4ebc6ce2276d6e9bd0101e8eea02973b278663b6f2d2842e44329d73be8508",
+                    "execution-evidence:sha256:2fc1e057edea6a81dfb52cd6b9e86b49352f41b4899a241f9efe2596842f5c3d",
+                    "execution-evidence:sha256:8aaae16b411e748e232c1c3c3b616a61af1ccafe7fabc0b283d878b8b30ee2f7"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:5e24232d3b0ffcd49578db1e8e6e4083871e93e697797db67d8037d5ec7e1318",
+                    "execution-evidence:sha256:503c431d4969d4105107e5b95b8cee8e3d0d9a2f768bf12634792d64bebc40a2",
+                    "execution-evidence:sha256:a8b4000132a89b3bcea76137b5296c4abf6ce1208e8b607e5c7652f4251417bc",
+                    "execution-evidence:sha256:35fec9695f8e5e46fbb602b52f8793949f47d09722e841d8962ec5f3a8182080",
+                    "execution-evidence:sha256:317b3033857e2aee18519f2e0aba20f3668d1ecd18ed31fbd60c55105ff0794f",
+                    "execution-evidence:sha256:8ec1da0a0f742a1b8b77c6b59ec2562efaa407eecfe5cc47cecc5aa1f3753041",
+                    "execution-evidence:sha256:5819c3e26f4013aa3d3e3d71073007ab2f45da074f49d80a44aad499c8ce09b7",
+                    "execution-evidence:sha256:24bc7eba9cd98613921630e640bac06a5ba35bab7840dc0ad8eb252914149b97",
+                    "execution-evidence:sha256:c10d611dba6194d6e2262cb3afc00e0f7fccaac7f50745467bb5a13860f2c6cd",
+                    "execution-evidence:sha256:9995c28900e9b59bfb221004f46648cf09db3738ddeb8c22bc999d7e01d4c785",
+                    "execution-evidence:sha256:d26f9538de06484f901549a25093e1b42d34e38a1a273eba3aea9582c0bc9c36",
+                    "execution-evidence:sha256:a1aff5fd3dd78a9062b0561c9e28db1ee8023a660b66a8cacb9d6ddf10fea5f4",
+                    "execution-evidence:sha256:b172656facff1f446eb9832355cd8e75754eb32d9cb67b6b88318ec12048c6e2",
+                    "execution-evidence:sha256:e9ec5b8ef95a1d966b0b89813882338db133d30d49a408eba031dcfa97012400",
+                    "execution-evidence:sha256:ed7c285760d7a8a0327b7e127e422b5ee763658d413b727e541fdb98475f29dc",
+                    "execution-evidence:sha256:6ff24e6ced799b9d0c8d4999138387482b2715c5d973441d5d84cfd00cdf4383",
+                    "execution-evidence:sha256:0d0588a2f049cfca066f934b71620caf898bd999f965c2624ac8d034e1c54046",
+                    "execution-evidence:sha256:db7d14236f48011f0b74127736b09d2eced9dfbe7bd4fb4d633177a58b11dd31",
+                    "execution-evidence:sha256:452af05a736e3c032b5fc7fe5253b2c26bae783de91a9ce6886dc40c2151dd9e",
+                    "execution-evidence:sha256:73616ee7780e8b4297b2c847b1acaaaf30df8635c4c59b4a2cbbdabd0d85b925",
+                    "execution-evidence:sha256:5d140da590ded202de4975b4ce8b60f6256ceabc44667fe4e1f0dc6f15bce667",
+                    "execution-evidence:sha256:edf95332a2ac19df0a4d6757242072749c02561c709784a4acb6268d5f1022d1",
+                    "execution-evidence:sha256:b4b3592d8e73c6d2e2e8d1f626086399662e24cc1fa6b477f80611b3314c35ac",
+                    "execution-evidence:sha256:ba6528db6092b34e47c8da6d57e5de01b67e1e5ecd0e572c3f742b74aba62b12",
+                    "execution-evidence:sha256:3d0d706f8fa08dc2ad7dee32de37952f5e7ff4a9b6e46c27596c94166ad615a4",
+                    "execution-evidence:sha256:8a4ebc6ce2276d6e9bd0101e8eea02973b278663b6f2d2842e44329d73be8508",
+                    "execution-evidence:sha256:2fc1e057edea6a81dfb52cd6b9e86b49352f41b4899a241f9efe2596842f5c3d",
+                    "execution-evidence:sha256:8aaae16b411e748e232c1c3c3b616a61af1ccafe7fabc0b283d878b8b30ee2f7"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "context_id": "afe378be919ad8e54",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "findings": [
+                    {
+                        "evidence": [
+                            "docs/coverage.md:87",
+                            "src/Advisories/AdvisoryEvaluator.php:1405"
+                        ],
+                        "id": "W1",
+                        "message": "With the Debian metapackage php-cli (2:8.2+93) installed, /usr/bin/php stays no verdict even on an unaffected branch, and the sentence does not say so. Fix: name the case, or ignore a package version without a PHP release.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:74"
+                        ],
+                        "id": "W2",
+                        "message": "A package list cut at 256 PHP packages does not count as not every PHP assessed, so a setting can be called left out. Fix: also read packages.truncated.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/reading-the-report.md:42",
+                            "CHANGELOG.md:19"
+                        ],
+                        "id": "I1",
+                        "message": "The sentence about a report without room holds only for advisories that are open for an assessed entry, and the changelog leaves this case out.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:748"
+                        ],
+                        "id": "I2",
+                        "message": "A claim for a subject without a version of its own can still cite the version of another subject. A report editor can change the version anyway, so no change is needed.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:0e519617",
+                "summary": "The repair fixes both blocking findings of round one and breaks no acceptance criterion; the 20 fixtures change only from no verdict to not affected.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:23:20+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:23:20+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:22728bec95bdcd9f7170a54ed73976f2d2b6c1b30c277855b33e0ab46c2784ae",
+                    "execution-evidence:sha256:1c7bede63b529fd19cac1695c6bdafb93adc8e5fb1d407ba36594124f48b9615",
+                    "execution-evidence:sha256:0ac782a86ac63d644d0aeac18a137083c49311c25278bc59ff4cf36190f39008",
+                    "execution-evidence:sha256:baab3d4e2d1f3f107585c40caa4490bfd0b1d362d41485b534a0bb3ed0863237",
+                    "execution-evidence:sha256:4f094c513bb2ac3c422c9409bb81660a83ae55f97c39266a691af79c5819f3ad",
+                    "execution-evidence:sha256:04d8c0d3bade115a22f511a97fdfe352d61d8fde37775be324a7c5a95f10e3c0",
+                    "execution-evidence:sha256:c37b7c06b7d8dff77de0e972990e7374a30b3c5874c6677f6cf99442a267d87b",
+                    "execution-evidence:sha256:4496c1b7dd92c49fb2f08efa966524c5a753c2389a22d13686161bd92522e782",
+                    "execution-evidence:sha256:bdc635e05865ff72fa3268a0a08c81ae3a0542fc97786e8a5145f3c7acefad9f",
+                    "execution-evidence:sha256:ede83a451e67955ae4ce4c7623b1ba37ad52c7f83df2d48dfe9c1d6f48487c68",
+                    "execution-evidence:sha256:c8b457846acac0bb6a55dfab64fc70f0c939bf443af5b5b88cf9a34baee1287e",
+                    "execution-evidence:sha256:5af6b475e2a85c0aa76b65b59714e95ebc32ed205c684bcf53212688db81a046",
+                    "execution-evidence:sha256:e33b56875e60d2a4cac6dc62f30a11d0773dd659fb7a2f9c8bd7de0e7545c3d0",
+                    "execution-evidence:sha256:70dbce8b545cd7c807dd77cf0538d664cd34ecc640c9b78b4e222bdc245580f3",
+                    "execution-evidence:sha256:0100dbd033f6aa8fcdb79af57de72780e77e6d7c126dbbf189d27aad7d911cc0",
+                    "execution-evidence:sha256:345bb04528e96511ce124a54813a9c2774286b463b5c0794d0047cd8cf72fd7a",
+                    "execution-evidence:sha256:8b4db64a61e2ad396cbbd436d810f64d4f6b8582c8aa08d62089d20d210c388e",
+                    "execution-evidence:sha256:efac3956bb8246466a51b31d370eaf0f90631787b82712fafca88873d4f453bd",
+                    "execution-evidence:sha256:bddac6f6ed1073354ca514990c2d39e7f9a347d57e663e71c0a3c915f85c189e",
+                    "execution-evidence:sha256:2415f7d21a1e48cb4a0bb149a9ab1cd2c3b65873b7c78c5da8c677b1a7325f80",
+                    "execution-evidence:sha256:4afa45b820f19af6149011e267f4b967b1e833a14f94a5c023d8ecad90e49d80",
+                    "execution-evidence:sha256:b61480515ae32b3c353767027f27a6a0b5a6e1e61b706b4c4652aa006560ad18",
+                    "execution-evidence:sha256:040ff54fef6334c070fa60b52ba5a9e35fe3834709bbceb66aa699842ab00fb7",
+                    "execution-evidence:sha256:73b3b46a9ae7f5f42dd9e2fe5be8c2cf6b38ae57475108bbc17df5459cedaa52",
+                    "execution-evidence:sha256:54295ac2ec2733d8acbad88939aaf93df731e62dfd74430587e3151646051792",
+                    "execution-evidence:sha256:0feb0369ede59d5d9e6b32f8aab673875a5781d6277fc73ed5c13a515df8173f",
+                    "execution-evidence:sha256:7a7855b2ace5b25298999585f74d1ed44834fde0998e41739d2f9b740305f2c9",
+                    "execution-evidence:sha256:76ecdf7ed6629e5806d7a99f66efa8b5c4b92f0be9a250333869766e62aaf899"
+                ],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:22728bec95bdcd9f7170a54ed73976f2d2b6c1b30c277855b33e0ab46c2784ae",
+                    "execution-evidence:sha256:1c7bede63b529fd19cac1695c6bdafb93adc8e5fb1d407ba36594124f48b9615",
+                    "execution-evidence:sha256:0ac782a86ac63d644d0aeac18a137083c49311c25278bc59ff4cf36190f39008",
+                    "execution-evidence:sha256:baab3d4e2d1f3f107585c40caa4490bfd0b1d362d41485b534a0bb3ed0863237",
+                    "execution-evidence:sha256:4f094c513bb2ac3c422c9409bb81660a83ae55f97c39266a691af79c5819f3ad",
+                    "execution-evidence:sha256:04d8c0d3bade115a22f511a97fdfe352d61d8fde37775be324a7c5a95f10e3c0",
+                    "execution-evidence:sha256:c37b7c06b7d8dff77de0e972990e7374a30b3c5874c6677f6cf99442a267d87b",
+                    "execution-evidence:sha256:4496c1b7dd92c49fb2f08efa966524c5a753c2389a22d13686161bd92522e782",
+                    "execution-evidence:sha256:bdc635e05865ff72fa3268a0a08c81ae3a0542fc97786e8a5145f3c7acefad9f",
+                    "execution-evidence:sha256:ede83a451e67955ae4ce4c7623b1ba37ad52c7f83df2d48dfe9c1d6f48487c68",
+                    "execution-evidence:sha256:c8b457846acac0bb6a55dfab64fc70f0c939bf443af5b5b88cf9a34baee1287e",
+                    "execution-evidence:sha256:5af6b475e2a85c0aa76b65b59714e95ebc32ed205c684bcf53212688db81a046",
+                    "execution-evidence:sha256:e33b56875e60d2a4cac6dc62f30a11d0773dd659fb7a2f9c8bd7de0e7545c3d0",
+                    "execution-evidence:sha256:70dbce8b545cd7c807dd77cf0538d664cd34ecc640c9b78b4e222bdc245580f3",
+                    "execution-evidence:sha256:0100dbd033f6aa8fcdb79af57de72780e77e6d7c126dbbf189d27aad7d911cc0",
+                    "execution-evidence:sha256:345bb04528e96511ce124a54813a9c2774286b463b5c0794d0047cd8cf72fd7a",
+                    "execution-evidence:sha256:8b4db64a61e2ad396cbbd436d810f64d4f6b8582c8aa08d62089d20d210c388e",
+                    "execution-evidence:sha256:efac3956bb8246466a51b31d370eaf0f90631787b82712fafca88873d4f453bd",
+                    "execution-evidence:sha256:bddac6f6ed1073354ca514990c2d39e7f9a347d57e663e71c0a3c915f85c189e",
+                    "execution-evidence:sha256:2415f7d21a1e48cb4a0bb149a9ab1cd2c3b65873b7c78c5da8c677b1a7325f80",
+                    "execution-evidence:sha256:4afa45b820f19af6149011e267f4b967b1e833a14f94a5c023d8ecad90e49d80",
+                    "execution-evidence:sha256:b61480515ae32b3c353767027f27a6a0b5a6e1e61b706b4c4652aa006560ad18",
+                    "execution-evidence:sha256:040ff54fef6334c070fa60b52ba5a9e35fe3834709bbceb66aa699842ab00fb7",
+                    "execution-evidence:sha256:73b3b46a9ae7f5f42dd9e2fe5be8c2cf6b38ae57475108bbc17df5459cedaa52",
+                    "execution-evidence:sha256:54295ac2ec2733d8acbad88939aaf93df731e62dfd74430587e3151646051792",
+                    "execution-evidence:sha256:0feb0369ede59d5d9e6b32f8aab673875a5781d6277fc73ed5c13a515df8173f",
+                    "execution-evidence:sha256:7a7855b2ace5b25298999585f74d1ed44834fde0998e41739d2f9b740305f2c9",
+                    "execution-evidence:sha256:76ecdf7ed6629e5806d7a99f66efa8b5c4b92f0be9a250333869766e62aaf899"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "context_id": "ab89d21a138286513",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:149"
+                        ],
+                        "id": "BS2-1",
+                        "message": "When only identical workers are omitted, the table shows settings that no PHP on the host can use. Fix: resolve the omitted subjects from the facts instead of dropping all facts.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "docs/reading-the-report.md:42",
+                            "src/Remediation/RemediationPlanBuilder.php:169"
+                        ],
+                        "id": "BS2-2",
+                        "message": "When every assessed entry is not affected and the omitted one is not, the settings of that advisory are named nowhere, unlike the sentence in the reading guide says. Fix: limit the sentence to advisories that are open for an assessed entry.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:748"
+                        ],
+                        "id": "BS2-3",
+                        "message": "No test covers the re-check for a pool worker that has its version from the master. Fix: add a plan test with rhel10-fpm-pool-override.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:748"
+                        ],
+                        "id": "BS2-4",
+                        "message": "An edited report can let an Apache module cite the version of the command line. Fix: accept a missing own version only for workers.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:4d374027",
+                "summary": "No blocking finding: the repair has no unsafe side effect on rationale length, report size, deleted workers or the container check scripts.",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T01:23:22+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T01:23:22+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392939156867144717",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:8397bca658ce084a47c98f37ca8898662cca92b1354c77c96cc17738c3cbd49a",
+                    "execution-evidence:sha256:a16ad4825978e2de0a0c82b74b910434fe3abbe470c4bbf7d3f348c5b0b71a60",
+                    "execution-evidence:sha256:c990d0fe0c359e818d2e252bc133d1d47677b12258bce691ebb9fe333f42d75a"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:9cafecc454c7d31e0fce1342f10463ecc1688ef1:461a7eece9cf6e208c1eeafa8492183044031a4a",
+                "consistency_references": [
+                    "execution-evidence:sha256:8acf7357035dc29750f793bde3beecc58b4ccb9cf96ddf1b007015e85523a527"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:c316397394ac08036cb75515360cf651c2c1e5bf74228f56f0c19ba606fe0bb0",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:7efdb92f655de04d3efa76b9902bdfad20511bbb57268edd11ff39882b89515c",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392939156867144717: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392939156867144717 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392939156867144717:448fa085f071bda1 binds active Session 2026-12-31-pra-6392939156867144717-r1-f031e048 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392939156867144717 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:860a378736018047e42e245b9e2b7ef0a64a120838d62a40decf46ce02b78960)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:2e5efe7583a95b77f0349ec9908b21995581a17b95cfbc5c4e6192d68eb99462)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 2 passed it on this candidate; execution-evidence:sha256:90b016902205bc60ffa3749742c87052b73148781770f295c6b7bf23105dc897)",
+                "task_id": "PRA-6392939156867144717",
+                "validation_references": [
+                    "execution-evidence:sha256:8397bca658ce084a47c98f37ca8898662cca92b1354c77c96cc17738c3cbd49a",
+                    "execution-evidence:sha256:a16ad4825978e2de0a0c82b74b910434fe3abbe470c4bbf7d3f348c5b0b71a60",
+                    "execution-evidence:sha256:c990d0fe0c359e818d2e252bc133d1d47677b12258bce691ebb9fe333f42d75a"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392939156867144717:448fa085f071bda1",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392939156867144717"
+}

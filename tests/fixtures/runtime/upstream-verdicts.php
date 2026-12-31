@@ -6,14 +6,15 @@ declare(strict_types=1);
  * Shared by the disposable-runtime assertions. The official PHP images are built from source on a
  * Debian base whose package database holds no PHP package, so every patch verdict they produce
  * must rest on the upstream-release basis and agree with comparing the runtime's own version with
- * the catalogued upstream fix. A comparable version on a listed branch must not stay unknown.
+ * the catalogued upstream fix. A comparable version on a listed branch must not stay unknown, and
+ * neither must a version on a branch that the advisory leaves out of its affected versions.
  */
 
 /**
  * @param array<string, mixed> $factsByKey
  * @param array<string, mixed> $factValuesById
  * @param list<array<mixed>> $assessments
- * @return array{upstream: int, unknown: int} counts of upstream verdicts and unknowns checked
+ * @return array{upstream: int, not_affected: int, unknown: int} counts of upstream verdicts, unaffected branches and unknowns checked
  */
 function assertUpstreamReleaseVerdicts(array $factsByKey, array $factValuesById, array $assessments): array
 {
@@ -22,7 +23,7 @@ function assertUpstreamReleaseVerdicts(array $factsByKey, array $factValuesById,
         || ($factsByKey['packages.truncated'] ?? null) !== false) {
         throw new RuntimeException('Expected a complete package inventory without any PHP-named package for a source-built image.');
     }
-    $counts = ['upstream' => 0, 'unknown' => 0];
+    $counts = ['upstream' => 0, 'not_affected' => 0, 'unknown' => 0];
     foreach ($assessments as $assessment) {
         $recordId = $assessment['record_id'] ?? null;
         $subjectId = $assessment['subject_id'] ?? null;
@@ -50,6 +51,15 @@ function assertUpstreamReleaseVerdicts(array $factsByKey, array $factValuesById,
                 throw new RuntimeException(sprintf('%s: PHP %s against upstream fix %s must be %s, got %s.', $recordId, $version, $fixed, $expected, $patchStatus));
             }
             ++$counts['upstream'];
+            continue;
+        }
+        $unaffected = $factsByKey['advisory.' . $cve . '.not_affected_upstream'] ?? null;
+        $leftOut = $branch !== null && is_array($unaffected) && is_array($unaffected['branches'] ?? null) && in_array($branch, $unaffected['branches'], true);
+        if ($leftOut !== ($patchStatus === 'not_affected')) {
+            throw new RuntimeException(sprintf('%s: PHP %s got %s, which does not match the branches that the advisory leaves out.', $recordId, json_encode($version), json_encode($patchStatus)));
+        }
+        if ($leftOut) {
+            ++$counts['not_affected'];
             continue;
         }
         if (($basis['patch_basis'] ?? null) === 'upstream_release' && $fixed !== null) {

@@ -11,10 +11,13 @@ for current delivery gates).
 
 ### Added
 
-- Installed PHP packages of RHEL 10 and Alpine 3.24 get a verdict for the advisories of November and December too, as far as the distribution has published a fixed build. Before, the list had only the two October advisories, for RHEL 10 and for `php82` of Alpine 3.21 and 3.22. The October advisories are now also covered for `php83` and `php84` of Alpine 3.22 to 3.24, and for `php85` of 3.23 and 3.24. [`docs/coverage.md`](docs/coverage.md#packages-with-known-fixes) has the exact list. Sources are Red Hat's errata and Alpine's security database, read on 2026-12-30. Running PHP processes on RHEL and Alpine still get "no verdict" (#53).
+- Installed PHP packages of RHEL 10 and Alpine 3.24 get a verdict for the advisories of November and December too, as far as the distribution has published a fixed build. Before, the list had only the two October advisories, for RHEL 10 and for `php82` of Alpine 3.21 and 3.22. The October advisories are now also covered for `php83` and `php84` of Alpine 3.22 to 3.24, and for `php85` of 3.23 and 3.24. [`docs/coverage.md`](docs/coverage.md#packages-with-known-fixes) has the exact list. Sources are Red Hat's errata and Alpine's security database, read on 2026-12-30. Running PHP processes on RHEL and Alpine still get "no verdict" for them, unless the advisory does not affect their PHP branch (#53).
+- "Not affected" is a new result, `not_affected` in the JSON files. Five of the November advisories leave out older PHP branches: `CVE-2026-129474`, `CVE-2026-129182` and `CVE-2026-129438` do not affect PHP 8.2 to 8.4, `CVE-2026-129501` not PHP 8.2 and 8.3, and `CVE-2026-129481` not PHP 8.2. Before, they got "no verdict" there. The version of the PHP is enough for this result, so running processes and packages of every distribution get it too. [`docs/coverage.md`](docs/coverage.md#how-a-verdict-is-reached) has the rules (PRA-6392939156867144717).
 
 ### Changed
 
+- `REPORT.md` shows a recommended PHP setting only when a PHP on this server can use it, or when its version or kind is unknown. The new column "Only for" names the PHP version or the kind of PHP (PHP-FPM, Apache module, `php-cgi`). For example, `fatal_error_backtraces` exists only since PHP 8.5. The settings that fit no PHP on the server are named in one line below the table. The JSON plan has the new fields `php_since` and `sapis`, and the list `mitigations_left_out` (PRA-6392939156867144717).
+- For scripts: both tables with counts in `REPORT.md` have the new column "Not affected", and the JSON files can have the new value `not_affected` for `verdict`, `patch_status` and `kind`, and `upstream_branch` for `patch_basis` (PRA-6392939156867144717).
 - When the advisories need different RHEL or Alpine builds, `REPORT.md` names the build with the newest PHP release, as it already did for Debian and Ubuntu. Before, it named none (#53).
 
 ### Fixed

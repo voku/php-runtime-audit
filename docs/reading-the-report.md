@@ -31,13 +31,15 @@ Every proposal needs the approval of a person. No proposal applies itself, and n
 
 ## Settings that help
 
-The table lists the settings that the advisories name, for each advisory that is not fixed for every entry. The most effective ones come first:
+The table lists the settings that the advisories name, for each advisory that is still open for at least one entry. The most effective ones come first:
 
 | Effect | Meaning |
 |---|---|
 | removes the described problem | According to the advisory, the described attack does not work with this setting. |
 | needed even after the update | The update alone is not enough. |
 | only limits the problem | It reduces the damage or closes one of several ways. |
+
+"Only for" says which PHP can use the setting: a kind (PHP-FPM, the Apache module or `php-cgi`), a PHP version, or both. An empty cell means every PHP. The table leaves out a setting that fits none of the open entries, for example `fatal_error_backtraces` on a server with PHP 8.3 only, and names it in the line below. When the version or the kind of an entry is unknown, its settings stay in the table. When the report has no room to assess every entry, the table leaves out no setting.
 
 The settings do not replace the update. The audit does not check which of them are already set on the server, and it changes none. If an advisory has several rows, one of them alone may not be enough: see its source. Rows of different advisories can contradict each other, and some have a cost, for example `pm.max_requests = 1`. Test a change before production.
 
@@ -60,7 +62,8 @@ The dates for PHP 5.6 to 8.6 are part of the tool and come from php.net ([ended]
 | `actions[].upgrade` | `from` and `to`, for an upstream build (`upgrade_php_release`). |
 | `actions[].fixed_build` | The fixed package version, for `upgrade_package`. |
 | `actions[].configuration_review_required` | Set when the update alone does not solve the advisory. |
-| `mitigations` | The settings from above, with `cve`, `setting`, `value`, `effect` and `source_url`. `effect` is `blocks-described-vector`, `required-for-explicit-enable` or `partial`. |
+| `mitigations` | The settings from above, with `cve`, `setting`, `value`, `effect`, `php_since`, `sapis` and `source_url`. `effect` is `blocks-described-vector`, `required-for-explicit-enable` or `partial`. `php_since` is the first PHP branch with the setting, or `null`. `sapis` has `fpm`, `apache` or `cgi`; an empty list means every kind. |
+| `mitigations_left_out` | The same for the settings that fit no open entry. |
 | `php_branch_support` | One entry per runtime subject with `subject_id`, `branch`, `security_support_until`, `status` (`supported`, `ending`, `ended` or `unknown`) and `proven_upstream_build`. |
 | `warnings` | The warnings of `REPORT.md` in full length. |
 
@@ -68,6 +71,6 @@ The dates for PHP 5.6 to 8.6 are part of the tool and come from php.net ([ended]
 
 ## How far you can trust it
 
-The report command treats its input as untrusted. It skips malformed records and warns about them, and it cleans and shortens every text before it reaches `REPORT.md`. A `verified_fixed` result without matching evidence in the same report is downgraded to "no verdict" with a warning.
+The report command treats its input as untrusted. It skips malformed records and warns about them, and it cleans and shortens every text before it reaches `REPORT.md`. A `verified_fixed` or `not_affected` result without matching evidence in the same report is downgraded to "no verdict" with a warning.
 
 "Fixed" is about the patch only. Whether someone attacked the server before is a separate question that the audit does not answer.

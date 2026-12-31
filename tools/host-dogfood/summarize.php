@@ -60,7 +60,7 @@ $counts = $summary['verdict_counts'] ?? null;
 if (!is_array($counts)) {
     throw new RuntimeException('Missing verdict counts.');
 }
-$allowedVerdicts = ['unknown', 'verified_fixed', 'potentially_affected', 'needs_investigation'];
+$allowedVerdicts = ['unknown', 'verified_fixed', 'not_affected', 'potentially_affected', 'needs_investigation'];
 foreach ($counts as $key => $count) {
     if (!in_array($key, $allowedVerdicts, true) || !is_int($count)) {
         throw new RuntimeException('Unexpected verdict category/count.');

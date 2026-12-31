@@ -22,6 +22,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * different proposal, and the settings that help until the update.
  *
  * @phpstan-import-type RuntimeInventory from RuntimeInventoryCollector
+ * @phpstan-import-type OpenMitigation from RemediationPlan
  */
 final class RemediationReportLayoutTest extends TestCase
 {
@@ -29,9 +30,9 @@ final class RemediationReportLayoutTest extends TestCase
     public static function hosts(): iterable
     {
         foreach (glob(dirname(__DIR__) . '/fixtures/runtime/*/commands.json') ?: [] as $file) {
-            // The RHEL host with two pools has the most sections: upgrade, review, no verdict and fixed.
+            // The RHEL host with two pools has the most sections: upgrade, review, no verdict, not affected and fixed.
             $name = basename(dirname($file));
-            yield $name => [$name, 0, $name === 'rhel10-fpm-pool-override' ? 220 : 200];
+            yield $name => [$name, 0, $name === 'rhel10-fpm-pool-override' ? 230 : 210];
         }
         // The fixture has 5 subjects.
         yield 'a host with 42 subjects' => ['debian-fpm', 37, 250];
@@ -64,8 +65,8 @@ final class RemediationReportLayoutTest extends TestCase
                 $version = $action->upgradeTo ?? $action->fixedBuild;
                 self::assertTrue($version === null || in_array($version, explode(', ', stripslashes($row[2])), true), $row[0] . ' names the version its proposals name');
             }
-            self::assertSame(count($subjects), array_sum(array_map(intval(...), array_slice($row, 3, 4))), 'the four counts cover every subject');
-            self::assertSame((string) $actions[0]->sourceUrl, stripslashes($row[7]));
+            self::assertSame(count($subjects), array_sum(array_map(intval(...), array_slice($row, 3, 5))), 'the five counts cover every subject');
+            self::assertSame((string) $actions[0]->sourceUrl, stripslashes($row[8]));
         }
     }
 
@@ -140,10 +141,10 @@ final class RemediationReportLayoutTest extends TestCase
             self::action(subjectId: 'cli-dddd', kind: RemediationActionKind::NoActionRequired),
         ]);
 
-        self::assertStringContainsString("\n| CVE-2024-0001 | Title | 8.2.37, 8.3.38 | 3 | 0 | 0 | 1 |  |\n", $markdown);
-        self::assertStringContainsString("\n| CVE-2024-0001 | Title |  | 0 | 0 | 0 | 1 |  |\n", self::render([self::action(kind: RemediationActionKind::NoActionRequired)]));
+        self::assertStringContainsString("\n| CVE-2024-0001 | Title | 8.2.37, 8.3.38 | 3 | 0 | 0 | 0 | 1 |  |\n", $markdown);
+        self::assertStringContainsString("\n| CVE-2024-0001 | Title |  | 0 | 0 | 0 | 0 | 1 |  |\n", self::render([self::action(kind: RemediationActionKind::NoActionRequired)]));
         // An empty cell beside a source would look like "no fix exists".
-        self::assertMatchesRegularExpression('/^\| CVE-2026-129474 \| [^|]+ \| see source \| 0 \| 0 \| 5 \| 0 \| https:/m', self::render($this->planFor('debian-fpm-vulnerable')->actions));
+        self::assertMatchesRegularExpression('/^\| CVE-2026-129474 \| [^|]+ \| see source \| 0 \| 0 \| 0 \| 5 \| 0 \| https:/m', self::render($this->planFor('debian-fpm-vulnerable')->actions));
     }
 
     public function test_an_open_question_about_one_advisory_is_asked_once_for_all_of_them(): void
@@ -207,21 +208,26 @@ final class RemediationReportLayoutTest extends TestCase
         $plan = $this->planFor('container-fpm-upstream');
         $open = [];
         foreach ($plan->actions as $action) {
-            if ($action->kind !== RemediationActionKind::NoActionRequired) {
+            if (!in_array($action->kind, [RemediationActionKind::NoActionRequired, RemediationActionKind::NotAffected], true)) {
                 $open[$action->cve] = true;
             }
         }
         $expected = [];
         $meanings = ['blocks-described-vector' => 'removes the described problem', 'required-for-explicit-enable' => 'needed even after the update', 'partial' => 'only limits the problem'];
         $fixed = 0;
+        $leftOut = [];
         foreach ($meanings as $effect => $meaning) {
             foreach ($catalog->advisories as $advisory) {
                 foreach ($advisory['mitigations'] as $mitigation) {
                     self::assertArrayHasKey($mitigation['effect'], $meanings);
                     if ($mitigation['effect'] === $effect) {
-                        isset($open[$advisory['cve']])
-                            ? $expected[] = [$mitigation['setting'], $mitigation['value'], $meaning, $advisory['cve']]
-                            : ++$fixed;
+                        // The fixture has PHP-FPM and the command line of PHP 8.3.
+                        $fits = !in_array($mitigation['php_since'], ['8.4', '8.5', '8.6'], true) && in_array($mitigation['sapis'], [[], ['fpm']], true);
+                        match (true) {
+                            !isset($open[$advisory['cve']]) => ++$fixed,
+                            $fits => $expected[] = [$mitigation['setting'], $mitigation['value'], self::limit($mitigation), $meaning, $advisory['cve']],
+                            default => $leftOut[] = $mitigation['setting'],
+                        };
                     }
                 }
             }
@@ -234,7 +240,82 @@ final class RemediationReportLayoutTest extends TestCase
 
         self::assertCount(count($expected), $plan->mitigations);
         self::assertSame($plan->mitigations, $plan->toArray()['mitigations']);
-        self::assertSame(['cve', 'setting', 'value', 'effect', 'source_url'], array_keys($plan->mitigations[0]));
+        self::assertSame(['cve', 'setting', 'value', 'effect', 'php_since', 'sapis', 'source_url'], array_keys($plan->mitigations[0]));
+        self::assertSame(['cgi.fix_pathinfo', 'ignore_user_abort'], $leftOut);
+        self::assertSame($leftOut, array_column($plan->mitigationsLeftOut, 'setting'));
+        self::assertSame($plan->mitigationsLeftOut, $plan->toArray()['mitigations_left_out']);
+        self::assertStringContainsString("\nLeft out, because no PHP found here both fits and still needs them: cgi.fix_pathinfo (php-cgi), ignore_user_abort (Apache module). ", stripslashes($section));
+    }
+
+    /** @param array{php_since: string|null, sapis: list<string>, ...} $mitigation */
+    private static function limit(array $mitigation): string
+    {
+        return implode(', ', [
+            ...array_map(static fn(string $sapi): string => ['fpm' => 'PHP-FPM', 'apache' => 'Apache module', 'cgi' => 'php-cgi'][$sapi], $mitigation['sapis']),
+            ...($mitigation['php_since'] === null ? [] : ['PHP ' . $mitigation['php_since'] . ' or later']),
+        ]);
+    }
+
+    /** @return iterable<string, array{string, list<string>, list<string>}> fixture, settings that are shown, settings that are left out */
+    public static function settingsPerHost(): iterable
+    {
+        $fpm = ['pm.max_requests', 'pm.status_path', 'catch_workers_output', 'request_terminate_timeout', 'emergency_restart_threshold', 'nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse'];
+        yield 'PHP-FPM 8.2 on Debian' => ['debian-fpm', [...array_diff($fpm, ['pm.max_requests']), 'opcache.jit', 'opcache.enable'], ['fatal_error_backtraces', 'cgi.fix_pathinfo', 'ignore_user_abort']];
+        // Red Hat's php package is the Apache module and its php-cli package has php-cgi too, so neither is ruled out.
+        yield 'PHP-FPM 8.3 on RHEL' => ['rhel10-fpm', [...$fpm, 'cgi.fix_pathinfo', 'ignore_user_abort'], ['fatal_error_backtraces']];
+        yield 'PHP-FPM 8.5' => ['debian-php85-fpm', [...$fpm, 'fatal_error_backtraces', 'zend.exception_ignore_args'], ['cgi.fix_pathinfo', 'ignore_user_abort']];
+        yield 'Apache module whose version is unknown' => ['ubuntu-apache', ['ignore_user_abort', 'fatal_error_backtraces', 'zend.exception_ignore_args', 'opcache.jit'], ['cgi.fix_pathinfo']];
+        yield 'a worker whose version is unknown' => ['deleted-worker', [...$fpm, 'fatal_error_backtraces', 'zend.exception_ignore_args'], ['cgi.fix_pathinfo', 'ignore_user_abort']];
+    }
+
+    /**
+     * @param list<string> $shown
+     * @param list<string> $leftOut
+     */
+    #[DataProvider('settingsPerHost')]
+    public function test_a_setting_is_shown_only_where_the_php_version_and_kind_can_use_it(string $fixture, array $shown, array $leftOut): void
+    {
+        $plan = $this->planFor($fixture);
+        $section = self::section((new RemediationReportMarkdownRenderer())->render($plan), 'Settings that help until you have updated');
+        $rows = array_map(stripslashes(...), array_column(self::rows($section), 0));
+
+        self::assertSame([], array_diff($shown, $rows));
+        self::assertSame([], array_intersect($leftOut, $rows));
+        self::assertSame([], array_diff($leftOut, array_column($plan->mitigationsLeftOut, 'setting')));
+        foreach ($leftOut as $setting) {
+            self::assertStringContainsString($setting, stripslashes(substr($section, (int) strpos($section, "\nLeft out, "))));
+        }
+    }
+
+    public function test_a_host_that_can_use_no_setting_gets_the_left_out_line_without_a_table(): void
+    {
+        $leftOut = ['cve' => 'CVE-2024-0001', 'setting' => 'cgi.fix_pathinfo', 'value' => '0', 'effect' => 'partial', 'php_since' => '8.5', 'sapis' => ['cgi'], 'source_url' => 'https://example.com/'];
+        $section = self::section((new RemediationReportMarkdownRenderer())->render(new RemediationPlan('2026-12-30T00:00:00+00:00', null, [self::action()], [], mitigationsLeftOut: [$leftOut])), 'Settings that help until you have updated');
+
+        self::assertStringNotContainsString('|', $section);
+        self::assertStringContainsString('still needs them: cgi.fix_pathinfo (php-cgi, PHP 8.5 or later).', stripslashes($section));
+    }
+
+    public function test_a_setting_in_the_table_is_not_called_left_out(): void
+    {
+        $setting = ['cve' => 'CVE-2024-0001', 'setting' => 'opcache.jit', 'value' => 'disable', 'effect' => 'partial', 'php_since' => null, 'sapis' => ['fpm'], 'source_url' => 'https://example.com/'];
+        $leftOut = [[...$setting, 'cve' => 'CVE-2024-0002', 'sapis' => ['cgi']], [...$setting, 'setting' => 'cgi.fix_pathinfo', 'sapis' => ['cgi']]];
+        $plan = new RemediationPlan('2026-12-30T00:00:00+00:00', null, [self::action()], [], mitigations: [$setting], mitigationsLeftOut: $leftOut);
+        $section = self::section((new RemediationReportMarkdownRenderer())->render($plan), 'Settings that help until you have updated');
+
+        self::assertCount(1, self::rows($section));
+        self::assertStringContainsString('still needs them: cgi.fix_pathinfo (php-cgi).', stripslashes($section));
+    }
+
+    public function test_a_not_affected_subject_gets_no_check_and_no_approval(): void
+    {
+        $markdown = self::render([self::action(kind: RemediationActionKind::NotAffected, reason: 'Not this branch.')]);
+
+        self::assertStringContainsString("\n### 1. Not affected, no action: 1 runtime subject\n", $markdown);
+        self::assertStringContainsString("\n- **Why:** Not this branch.\n", $markdown);
+        self::assertStringNotContainsString('**Check afterwards:**', $markdown);
+        self::assertStringNotContainsString('**Approval:**', $markdown);
+        self::assertStringContainsString("\n| CVE-2024-0001 | Title |  | 0 | 0 | 0 | 1 | 0 |  |\n", $markdown);
     }
 
     public function test_an_advisory_that_is_open_for_one_subject_keeps_its_mitigations(): void
@@ -367,7 +448,7 @@ final class RemediationReportLayoutTest extends TestCase
             self::action(subjectId: 'cli-cccc', kind: RemediationActionKind::AwaitVendorEvidence, subjectLabel: $text . 'C', why: $text, reason: null),
         ];
         $mitigations = static fn(string $text): array => [
-            ['cve' => 'CVE-2024-0001', 'setting' => $text, 'value' => $text, 'effect' => $text, 'source_url' => 'https://example.com/'],
+            ['cve' => 'CVE-2024-0001', 'setting' => $text, 'value' => $text, 'effect' => $text, 'php_since' => $text, 'sapis' => [$text], 'source_url' => 'https://example.com/'],
         ];
 
         self::assertSame(
@@ -445,7 +526,7 @@ final class RemediationReportLayoutTest extends TestCase
 
     /**
      * @param list<RemediationAction> $actions
-     * @param list<array{cve: string, setting: string, value: string, effect: string, source_url: string}> $mitigations
+     * @param list<OpenMitigation> $mitigations
      */
     private static function render(array $actions, array $mitigations = []): string
     {

@@ -35,6 +35,7 @@ final class HostDogfoodSummaryTest extends TestCase
         self::assertSame(['runtime.workers', 'advisory.assessment_targets', 'advisory.assessment-budget'], $summary['blocked_check_ids']);
         self::assertSame(4, $summary['coverage_blocked']);
         self::assertSame(3, $summary['omitted_subject_count']);
+        self::assertSame(['unknown' => 30, 'not_affected' => 4], $summary['verdict_counts']);
         self::assertSame(strlen($json), $summary['inventory_bytes']);
         self::assertSame(RuntimeAuditReportBuilder::MAX_REPORT_BYTES, $summary['inventory_byte_limit']);
         self::assertStringNotContainsString('secret', $stdout . $stderr);
@@ -64,7 +65,7 @@ final class HostDogfoodSummaryTest extends TestCase
                 'web_worker_count' => 1,
                 'assessment_count' => 34,
                 'omitted_subject_count' => $omittedSubjects,
-                'verdict_counts' => ['unknown' => 34],
+                'verdict_counts' => ['unknown' => 30, 'not_affected' => 4],
             ],
             'records' => [
                 ['record_type' => 'observation', 'facts' => [['key' => 'packages.php', 'value' => '8.3.6-0ubuntu0 in /srv/secret-app']]],

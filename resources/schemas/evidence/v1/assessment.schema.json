@@ -11,8 +11,8 @@
     "record_id": {"$ref": "#/$defs/id"},
     "subject_id": {"$ref": "#/$defs/id"},
     "assessed_at": {"$ref": "#/$defs/timestamp"},
-    "verdict": {"enum": ["verified_fixed", "potentially_affected", "unknown", "needs_investigation"]},
-    "patch_status": {"enum": ["verified_fixed", "potentially_affected", "unknown"]},
+    "verdict": {"enum": ["verified_fixed", "not_affected", "potentially_affected", "unknown", "needs_investigation"]},
+    "patch_status": {"enum": ["verified_fixed", "not_affected", "potentially_affected", "unknown"]},
     "patch_evidence_ids": {"$ref": "#/$defs/evidence_ids"},
     "compromise_evidence": {"$ref": "#/$defs/compromise"},
     "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
@@ -21,6 +21,10 @@
     {
       "if": {"properties": {"verdict": {"const": "verified_fixed"}}, "required": ["verdict"]},
       "then": {"properties": {"patch_status": {"const": "verified_fixed"}}}
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "not_affected"}}, "required": ["verdict"]},
+      "then": {"properties": {"patch_status": {"const": "not_affected"}}}
     },
     {
       "if": {"properties": {"verdict": {"const": "potentially_affected"}}, "required": ["verdict"]},
@@ -32,6 +36,10 @@
     },
     {
       "if": {"properties": {"patch_status": {"const": "verified_fixed"}}, "required": ["patch_status"]},
+      "then": {"properties": {"patch_evidence_ids": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"patch_status": {"const": "not_affected"}}, "required": ["patch_status"]},
       "then": {"properties": {"patch_evidence_ids": {"minItems": 1}}}
     },
     {

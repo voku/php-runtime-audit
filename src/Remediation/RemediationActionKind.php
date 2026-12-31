@@ -11,6 +11,7 @@ namespace voku\PhpRuntimeAudit\Remediation;
 enum RemediationActionKind: string
 {
     case NoActionRequired = 'no_action_required';
+    case NotAffected = 'not_affected';
     case UpgradePackage = 'upgrade_package';
     case UpgradePhpRelease = 'upgrade_php_release';
     case VerifyWorkerIdentity = 'verify_worker_identity';

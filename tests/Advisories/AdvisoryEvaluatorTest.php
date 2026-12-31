@@ -1005,21 +1005,21 @@ final class AdvisoryEvaluatorTest extends TestCase
     {
         $fixed = ['verified_fixed' => 2];
         $samePhp = 'has the same PHP release as the sourced fixed vendor package build ';
-        yield 'RHEL 10 php with the December erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.38-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], 'matches the exact sourced fixed vendor package build'];
-        yield 'RHEL 10 php with the November erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.37-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
-        yield 'RHEL 10 php8.4 with the December erratum' => ['rhel10-fpm', '10.3', 'php8.4', '8.4.29-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]]];
-        yield 'RHEL 10 build of extended support with the same PHP release' => ['rhel10-fpm', '10.2', 'php', '8.3.38-1.el10_2', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
-        yield 'RHEL 10 rebuild of the same PHP release' => ['rhel10-fpm', '10.3', 'php-cli', '8.3.38-2.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
-        yield 'RHEL 10 backport under an older PHP release' => ['rhel10-fpm', '10.0', 'php', '8.3.19-1.el10_0.2', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['potentially_affected' => 13, 'unknown' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
-        yield 'RHEL 10 release candidate' => ['rhel10-fpm', '10.3', 'php', '8.3.38-0.1.RC1.el10_3', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
-        yield 'RHEL 9 has no rule' => ['rhel10-fpm', '9.8', 'php', '8.3.38-1.el9', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
-        yield 'Alpine 3.24 php84 with the December fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 15]]];
-        yield 'Alpine 3.24 php84 rebuild' => ['alpine-fpm', '3.24.2', 'php84-fpm', '8.4.29-r1', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 15]], $samePhp . '8.4.29-r0'];
-        yield 'Alpine 3.24 php84 with the November fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.28-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['potentially_affected' => 15]]];
-        yield 'Alpine 3.24 php84 release candidate' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29_rc1-r0', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
-        yield 'Alpine 3.24 php83, no December fix published' => ['alpine-fpm', '3.24.2', 'php83', '8.3.37-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['unknown' => 15]]];
-        yield 'Alpine 3.23 php84, only October fixes published' => ['alpine-fpm', '3.23.4', 'php84', '8.4.27-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
-        yield 'Alpine 3.23 php84 below the October fixes' => ['alpine-fpm', '3.23.4', 'php84', '8.4.26-r0', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+        yield 'RHEL 10 php with the December erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.38-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'not_affected' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], 'matches the exact sourced fixed vendor package build'];
+        yield 'RHEL 10 php with the November erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.37-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'not_affected' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 php8.4 with the December erratum' => ['rhel10-fpm', '10.3', 'php8.4', '8.4.29-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'not_affected' => 3], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 build of extended support with the same PHP release' => ['rhel10-fpm', '10.2', 'php', '8.3.38-1.el10_2', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'not_affected' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
+        yield 'RHEL 10 rebuild of the same PHP release' => ['rhel10-fpm', '10.3', 'php-cli', '8.3.38-2.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'not_affected' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
+        yield 'RHEL 10 backport under an older PHP release' => ['rhel10-fpm', '10.0', 'php', '8.3.19-1.el10_0.2', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['potentially_affected' => 13, 'not_affected' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 release candidate' => ['rhel10-fpm', '10.3', 'php', '8.3.38-0.1.RC1.el10_3', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 13, 'not_affected' => 4], '2026-12-17' => ['unknown' => 15]]];
+        yield 'RHEL 9 has no rule' => ['rhel10-fpm', '9.8', 'php', '8.3.38-1.el9', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 13, 'not_affected' => 4], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.24 php84 with the December fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'not_affected' => 3], '2026-12-17' => ['verified_fixed' => 15]]];
+        yield 'Alpine 3.24 php84 rebuild' => ['alpine-fpm', '3.24.2', 'php84-fpm', '8.4.29-r1', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'not_affected' => 3], '2026-12-17' => ['verified_fixed' => 15]], $samePhp . '8.4.29-r0'];
+        yield 'Alpine 3.24 php84 with the November fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.28-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'not_affected' => 3], '2026-12-17' => ['potentially_affected' => 15]]];
+        yield 'Alpine 3.24 php84 release candidate' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29_rc1-r0', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 14, 'not_affected' => 3], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.24 php83, no December fix published' => ['alpine-fpm', '3.24.2', 'php83', '8.3.37-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'not_affected' => 4], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.23 php84, only October fixes published' => ['alpine-fpm', '3.23.4', 'php84', '8.4.27-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['unknown' => 14, 'not_affected' => 3], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.23 php84 below the October fixes' => ['alpine-fpm', '3.23.4', 'php84', '8.4.26-r0', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['unknown' => 14, 'not_affected' => 3], '2026-12-17' => ['unknown' => 15]]];
     }
 
     /** @return iterable<string, array{string, string, string}> package, fixed build, advisory */
@@ -1127,9 +1127,8 @@ final class AdvisoryEvaluatorTest extends TestCase
 
         $otherBranch = $this->assessmentForSubject($evaluation, 'CVE-2026-129474', $worker);
         self::assertNotNull($otherBranch);
-        self::assertSame('unknown', $otherBranch['patch_status']);
-        self::assertStringStartsWith('This advisory revision lists upstream fixes only for PHP 8.5, 8.6, not for the 8.3 branch', $otherBranch['rationale']);
-        self::assertSame([], $otherBranch['patch_evidence_ids']);
+        self::assertSame('not_affected', $otherBranch['patch_status']);
+        self::assertStringStartsWith('PHP 8.3 is outside the affected versions of this advisory. PHP 8.2 to 8.4 contain the underlying error', $otherBranch['rationale']);
 
         $facts = $this->factMap($evaluation);
         self::assertSame('true', $facts['advisory.CVE-2024-8928.' . $worker . '.applicability'] ?? null);
@@ -1230,8 +1229,185 @@ final class AdvisoryEvaluatorTest extends TestCase
         [, $evaluation] = $this->evaluateInventory($inventory);
 
         self::assertNotSame([], $evaluation['assessments']);
+        $facts = $this->factMap($evaluation);
         foreach ($evaluation['assessments'] as $assessment) {
-            self::assertSame('unknown', $assessment['patch_status'], $assessment['record_id']);
+            // The branch alone answers these advisories, so they need no upstream build, but a plain version.
+            $cve = explode(':', $assessment['record_id'])[1];
+            $byBranch = $mutation !== 'dev-version' && in_array($cve, self::UNAFFECTED['8.3'], true);
+            self::assertSame($byBranch ? 'not_affected' : 'unknown', $assessment['patch_status'], $assessment['record_id']);
+            $basis = $facts['advisory.' . $cve . '.' . $assessment['subject_id'] . '.assessment_basis'] ?? null;
+            self::assertIsArray($basis);
+            self::assertSame($byBranch, $basis['patch_basis'] === 'upstream_branch', $assessment['record_id']);
+        }
+    }
+
+    /** The advisories that leave a PHP branch out of their affected versions, read from their GHSA pages on 2026-12-31. */
+    private const UNAFFECTED = [
+        '8.2' => ['CVE-2026-129474', 'CVE-2026-129182', 'CVE-2026-129481', 'CVE-2026-129501', 'CVE-2026-129438'],
+        '8.3' => ['CVE-2026-129474', 'CVE-2026-129182', 'CVE-2026-129501', 'CVE-2026-129438'],
+        '8.4' => ['CVE-2026-129474', 'CVE-2026-129182', 'CVE-2026-129438'],
+        '8.5' => [],
+        '' => [],
+    ];
+
+    /** @return iterable<string, array{string, array<string, string>}> fixture, branch of each subject by the start of its id */
+    public static function branchesOfSubjects(): iterable
+    {
+        yield 'Debian packages, with a CLI of unknown package version' => ['debian-fpm', ['worker-' => '8.2', 'fpm-executable-' => '8.2', 'cli-' => '8.2', 'package-' => '8.2']];
+        yield 'RHEL packages' => ['rhel10-fpm', ['worker-' => '8.3', 'fpm-executable-' => '8.3', 'cli-' => '8.3', 'package-' => '8.3']];
+        yield 'a release without any vendor rule' => ['rocky9-fpm', ['worker-' => '8.3', 'fpm-executable-' => '8.3', 'cli-' => '8.3', 'package-' => '8.3']];
+        yield 'Alpine packages' => ['alpine-fpm', ['worker-' => '8.2', 'fpm-executable-' => '8.2', 'cli-' => '8.2', 'package-' => '8.2']];
+        yield 'an upstream build' => ['container-fpm-upstream', ['worker-' => '8.3', 'fpm-executable-' => '8.3', 'cli-' => '8.3']];
+        yield 'PHP 8.5' => ['debian-php85-fpm', ['worker-' => '8.5', 'fpm-executable-' => '8.5', 'cli-' => '8.5', 'package-' => '8.5']];
+        yield 'an Apache module that shows no version' => ['ubuntu-apache', ['apache-' => '', 'cli-' => '8.3', 'package-' => '8.3']];
+        yield 'a worker whose binary was deleted' => ['deleted-worker', ['worker-' => '', 'fpm-executable-' => '', 'cli-' => '8.2', 'package-' => '8.2']];
+        yield 'a worker that runs another binary' => ['debian-fpm-process-executable-mismatch', ['worker-' => '', 'fpm-executable-' => '8.2', 'cli-' => '8.2', 'package-' => '8.2']];
+    }
+
+    /** @param array<string, string> $branches */
+    #[DataProvider('branchesOfSubjects')]
+    public function test_an_advisory_that_leaves_the_php_branch_out_is_not_affected_for_every_known_version(string $fixture, array $branches): void
+    {
+        [, $evaluation] = $this->evaluate($fixture);
+        $facts = $this->factMap($evaluation);
+        $actual = [];
+        foreach ($evaluation['assessments'] as $assessment) {
+            $cve = explode(':', $assessment['record_id'])[1];
+            $kind = $assessment['subject_id'];
+            foreach (array_keys($branches) as $prefix) {
+                $kind = str_starts_with($assessment['subject_id'], $prefix) ? $prefix : $kind;
+            }
+            $actual[$kind][$assessment['subject_id']] ??= [];
+            if ($assessment['patch_status'] !== 'not_affected') {
+                self::assertNotSame('not_affected', $assessment['verdict']);
+                continue;
+            }
+            $actual[$kind][$assessment['subject_id']][] = $cve;
+            self::assertSame('not_affected', $assessment['verdict']);
+            self::assertContains('fact.advisory.' . $cve . '.not_affected_upstream', $assessment['patch_evidence_ids']);
+            self::assertSame('false', $facts['advisory.' . $cve . '.' . $assessment['subject_id'] . '.applicability'] ?? null);
+            $basis = $facts['advisory.' . $cve . '.' . $assessment['subject_id'] . '.assessment_basis'] ?? null;
+            self::assertIsArray($basis);
+            self::assertSame($fixture === 'container-fpm-upstream' ? 'upstream_release' : 'upstream_branch', $basis['patch_basis']);
+            self::assertContains($basis['runtime_fact_id'], $assessment['patch_evidence_ids']);
+        }
+
+        self::assertEqualsCanonicalizing(array_keys($branches), array_keys($actual));
+        foreach ($branches as $kind => $branch) {
+            foreach ($actual[$kind] ?? [] as $subjectId => $cves) {
+                self::assertSame(self::UNAFFECTED[$branch], $cves, $subjectId);
+            }
+        }
+    }
+
+    public function test_packages_get_no_answer_from_the_branch_when_the_package_list_is_incomplete(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $inventory['package_inventory_state'] = 'incomplete';
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        $statuses = [];
+        foreach ($evaluation['assessments'] as $assessment) {
+            if (str_starts_with($assessment['record_id'], 'assessment:CVE-2026-129501:')) {
+                $statuses[explode('-', $assessment['subject_id'])[0]][] = $assessment['patch_status'];
+            }
+        }
+        self::assertSame(['unknown', 'unknown'], $statuses['package'] ?? null, 'the version of a half-installed package is not reliable');
+        self::assertSame(['not_affected'], $statuses['worker'] ?? null, 'a running PHP states its own version');
+    }
+
+    public function test_a_worker_whose_executable_link_is_unreadable_gets_the_answers_of_its_version(): void
+    {
+        $inventory = $this->collectInventory('container-fpm-upstream');
+        foreach ([[null, 'not_affected'], [true, 'unknown']] as [$deleted, $expected]) {
+            foreach ($inventory['workers'] as $index => $worker) {
+                $inventory['workers'][$index]['executable_deleted'] = $deleted;
+            }
+            [, $evaluation] = $this->evaluateInventory($inventory);
+            $worker = $this->assessmentMap($evaluation)['CVE-2026-129501'];
+            self::assertStringStartsWith('worker-', $worker['subject_id']);
+            self::assertSame($expected, $worker['patch_status']);
+        }
+    }
+
+    public function test_the_rationale_names_which_php_can_use_a_setting(): void
+    {
+        [, $evaluation] = $this->evaluate('debian-fpm');
+        $guidance = [
+            'CVE-2026-109619' => ' fatal_error_backtraces=0 (only for PHP 8.5 or later; partial; ',
+            'CVE-2026-129538' => ' cgi.fix_pathinfo=0, if the routing of the application still works with it (only for php-cgi; blocks-described-vector; ',
+            'CVE-2026-150690' => ' opcache.enable=0 in the server configuration (blocks-described-vector; ',
+        ];
+        $seen = [];
+        foreach ($evaluation['assessments'] as $assessment) {
+            $cve = explode(':', $assessment['record_id'])[1];
+            if ($assessment['patch_status'] === 'not_affected') {
+                self::assertStringNotContainsString('mitigation guidance', $assessment['rationale'], 'a PHP that is not affected needs no setting');
+                $seen['not_affected'] = true;
+            } elseif (isset($guidance[$cve])) {
+                self::assertStringContainsString($guidance[$cve], $assessment['rationale']);
+                $seen[$cve] = true;
+            }
+        }
+        self::assertCount(4, $seen);
+    }
+
+    public function test_a_rule_of_the_vendor_goes_before_the_branches_that_the_advisory_leaves_out(): void
+    {
+        $data = json_decode((string) file_get_contents(AdvisoryCatalog::defaultPath()), true, 32, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertIsArray($data['advisories']);
+        foreach ($data['advisories'] as $index => $advisory) {
+            if (is_array($advisory) && $advisory['cve'] === 'CVE-2026-129474') {
+                $data['advisories'][$index] = [...$advisory, 'vendor_rules' => [[
+                    'vendor' => 'debian',
+                    'release' => 'bookworm',
+                    'package_names' => ['php8.2-fpm'],
+                    'fixed_version' => '8.2.99-1~deb12u1',
+                    'source_url' => 'https://example.invalid/synthetic-test-rule',
+                    'revision' => '2026-11-19',
+                ]]];
+            }
+        }
+        $path = sys_get_temp_dir() . '/pra-advisory-catalog-' . bin2hex(random_bytes(8)) . '.json';
+        file_put_contents($path, json_encode($data, JSON_THROW_ON_ERROR));
+        try {
+            $catalog = AdvisoryCatalog::load($path);
+        } finally {
+            unlink($path);
+        }
+        $inventory = $this->collectInventory('debian-fpm');
+        [, $evaluation] = $this->evaluateInventory($inventory, $catalog);
+
+        $statuses = [];
+        foreach ($inventory['packages'] as $package) {
+            $subjectId = 'package-' . substr(hash('sha256', $package['name'] . "\0" . $package['version'] . "\0" . ($package['architecture'] ?? '')), 0, 20);
+            $statuses[$package['name']] = $this->assessmentForSubject($evaluation, 'CVE-2026-129474', $subjectId)['patch_status'] ?? null;
+        }
+        self::assertSame('potentially_affected', $statuses['php8.2-fpm'] ?? null);
+        self::assertContains('not_affected', $statuses, 'a package without a rule still gets the answer of its branch');
+    }
+
+    public function test_a_runtime_version_that_contradicts_its_package_gets_no_answer_from_the_branch(): void
+    {
+        $inventory = $this->collectInventory('synthetic-debian-integrity');
+        $change = static function (string $version) use ($inventory): array {
+            foreach ($inventory['facts'] as $index => $fact) {
+                if ($fact['key'] === 'worker.1.version') {
+                    $inventory['facts'][$index]['value'] = $version;
+                }
+            }
+            foreach ($inventory['workers'] as $index => $worker) {
+                $inventory['workers'][$index]['version'] = $version;
+            }
+
+            return $inventory;
+        };
+        foreach (['8.2.35' => 'not_affected', '8.4.20' => 'unknown'] as $version => $expected) {
+            [, $evaluation] = $this->evaluateInventory($change($version));
+            $worker = $this->assessmentMap($evaluation)['CVE-2026-129474'];
+            self::assertStringStartsWith('worker-', $worker['subject_id']);
+            self::assertSame($expected, $worker['patch_status'], $version);
         }
     }
 
@@ -2783,7 +2959,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $catalog = AdvisoryCatalog::load();
         $catalogFacts = 1;
         foreach ($catalog->advisories as $advisory) {
-            $catalogFacts += 2 + count($advisory['mitigations']);
+            $catalogFacts += 2 + (int) ($advisory['not_affected_upstream'] !== null) + count($advisory['mitigations']);
         }
         $inventory = $this->collectInventory('debian-fpm');
         [, $unbudgeted] = $this->evaluateInventory($inventory, $catalog);
@@ -2895,7 +3071,7 @@ final class AdvisoryEvaluatorTest extends TestCase
         $catalog = AdvisoryCatalog::load();
         $catalogFacts = 1;
         foreach ($catalog->advisories as $advisory) {
-            $catalogFacts += 2 + count($advisory['mitigations']);
+            $catalogFacts += 2 + (int) ($advisory['not_affected_upstream'] !== null) + count($advisory['mitigations']);
         }
         // Past one observation's fact limit, but inside 4 MiB: a valid chunked report.
         $inventory = $this->withPaddingFacts($this->collectInventory('debian-fpm'), RuntimeAuditReportBuilder::MAX_FACTS_PER_OBSERVATION - $catalogFacts + 1);

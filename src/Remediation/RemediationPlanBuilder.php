@@ -20,6 +20,7 @@ use voku\PhpRuntimeAudit\RuntimeInventory\RuntimeInventoryCollector;
  * record that fails validation is skipped and recorded as a warning rather than guessed at.
  *
  * @phpstan-import-type AdvisoryDefinition from AdvisoryCatalog
+ * @phpstan-import-type OpenMitigation from RemediationPlan
  * @phpstan-type ReportFact array{fact_id: string, key: string, value: mixed, source_id: string}
  */
 final class RemediationPlanBuilder
@@ -70,12 +71,14 @@ final class RemediationPlanBuilder
             $advisoriesByCve[$advisory['cve']] = $advisory;
         }
 
+        $everySubjectAssessed = true;
         foreach ($records as $record) {
             if (!is_array($record) || ($record['record_type'] ?? null) !== 'coverage' || !is_array($record['entries'] ?? null)) {
                 continue;
             }
             foreach ($record['entries'] as $entry) {
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment-budget' && ($entry['status'] ?? null) !== 'attempted') {
+                    $everySubjectAssessed = false;
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment budget, so some subjects have no proposals here. See the advisory.assessment-budget coverage entry; absence of a proposal is not evidence of safety.';
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'runtime.command_isolation' && ($entry['status'] ?? null) !== 'attempted') {
@@ -102,6 +105,7 @@ final class RemediationPlanBuilder
                     );
                 }
                 if (is_array($entry) && ($entry['check_id'] ?? null) === 'advisory.assessment_targets' && ($entry['status'] ?? null) !== 'attempted') {
+                    $everySubjectAssessed = false;
                     $warnings[] = 'Not every runtime subject was assessed: the report hit its assessment target limit, so some subjects have no proposals here. See the advisory.assessment_targets coverage entry; absence of a proposal is not evidence of safety.';
                 }
             }
@@ -141,32 +145,49 @@ final class RemediationPlanBuilder
             $warnings,
             $skippedEvidence ? null : self::advisoriesAsOf($facts),
             $branchSupport,
-            $this->openMitigations($actions),
+            // A PHP that was found but not assessed can be the one that a setting fits, so then none is left out.
+            ...$this->openMitigations($actions, $everySubjectAssessed ? $unambiguousFacts : []),
         );
     }
 
     /**
-     * The settings that the catalog names for every advisory that is still open for at least one subject.
+     * The settings that the catalog names for every advisory that is still open for at least one subject:
+     * first those that fit one of these subjects, then those that fit none of them. A setting fits when the
+     * PHP branch has it and when it works for this kind of PHP. What the report does not tell, or tells
+     * twice, never leaves a setting out.
      *
      * @param list<RemediationAction> $actions
-     * @return list<array{cve: string, setting: string, value: string, effect: string, source_url: string}>
+     * @param array<string, ReportFact> $factsByKey
+     * @return array{list<OpenMitigation>, list<OpenMitigation>}
      */
-    private function openMitigations(array $actions): array
+    private function openMitigations(array $actions, array $factsByKey): array
     {
+        $subjects = [];
         $open = [];
         foreach ($actions as $action) {
-            if ($action->kind !== RemediationActionKind::NoActionRequired) {
-                $open[$action->cve] = true;
+            if (!in_array($action->kind, [RemediationActionKind::NoActionRequired, RemediationActionKind::NotAffected], true)) {
+                $open[$action->cve][] = $subjects[$action->subjectId] ??= SubjectIdentity::resolveIndexed($factsByKey, $action->subjectId);
             }
         }
-        $mitigations = [];
+        $fitting = [];
+        $leftOut = [];
         foreach ($this->catalog->advisories as $advisory) {
             foreach (isset($open[$advisory['cve']]) ? $advisory['mitigations'] : [] as $mitigation) {
-                $mitigations[] = ['cve' => $advisory['cve'], ...$mitigation];
+                $fits = false;
+                foreach ($open[$advisory['cve']] as $subject) {
+                    $branch = self::versionBranch($subject->version);
+                    $fits = $fits || (($mitigation['php_since'] === null || $branch === null || version_compare($branch, $mitigation['php_since'], '>='))
+                        && ($mitigation['sapis'] === [] || $subject->sapis === null || array_intersect($mitigation['sapis'], $subject->sapis) !== []));
+                }
+                if ($fits) {
+                    $fitting[] = ['cve' => $advisory['cve'], ...$mitigation];
+                } else {
+                    $leftOut[] = ['cve' => $advisory['cve'], ...$mitigation];
+                }
             }
         }
 
-        return $mitigations;
+        return [$fitting, $leftOut];
     }
 
     /**
@@ -491,6 +512,17 @@ final class RemediationPlanBuilder
             $safeRationale = 'The source assessment claims a fixed build without consistent verified patch status and citable patch evidence in this report.';
             $basisReason = $safeRationale;
         }
+        if ($verdict === 'not_affected' && ($patchStatus !== 'not_affected' || isset($duplicateAssessmentBasisKeys[$assessmentBasisKey])
+            || !$this->provesUnaffectedBranch($assessmentBasisKey, $advisory, $identity->version, $validPatchEvidenceIds, $factsById, $duplicateFactIds))) {
+            $warnings[] = sprintf(
+                '%s claims not_affected for %s without evidence for a PHP branch that the advisory leaves out, or with an inconsistent patch status; the remediation recommendation was downgraded to unknown.',
+                $cve,
+                $subjectId,
+            );
+            $verdict = 'unknown';
+            $safeRationale = 'The source assessment claims that this PHP is not affected, without consistent and citable evidence for its PHP branch in this report.';
+            $basisReason = $safeRationale;
+        }
         if ($verdict === 'potentially_affected' && $upstreamRelease !== null && !$upstreamFixed) {
             return new RemediationAction(
                 $actionId,
@@ -541,6 +573,25 @@ final class RemediationPlanBuilder
                 'Not applicable.',
                 'Re-run the audit after any future change and confirm patch_status remains verified_fixed.',
                 $verifiedFixedUnknowns,
+                false,
+                $basisReason,
+                sourceUrl: $advisory['source_url'] ?? null,
+            ),
+            'not_affected' => new RemediationAction(
+                $actionId,
+                $subjectId,
+                $identity->label,
+                $cve,
+                $advisoryTitle,
+                RemediationActionKind::NotAffected,
+                sprintf('%s (%s): the advisory leaves the PHP branch of this subject out of its affected versions. %s', $advisoryTitle, $cve, $safeRationale),
+                $validEvidenceIds,
+                [],
+                'No remediation action is required for this subject: the advisory does not count its PHP branch as affected.',
+                'None; this is a no-action recommendation.',
+                'Not applicable.',
+                'Re-run the audit after a change to another PHP branch, because the answer depends on the branch.',
+                ['Whether a vendor or a local patch added the affected code to this build, and whether someone attacked this host before.'],
                 false,
                 $basisReason,
                 sourceUrl: $advisory['source_url'] ?? null,
@@ -662,37 +713,95 @@ final class RemediationPlanBuilder
      */
     private function upstreamReleaseBasis(string $assessmentBasisKey, ?array $advisory, array $citedFactIds, array $factsById, array $duplicateFactIds): ?array
     {
-        if ($advisory === null) {
-            return null;
-        }
-        $cited = [];
-        foreach ($citedFactIds as $factId) {
-            // Two cited facts with one key cannot both be trusted, so a repeated key proves nothing.
-            if (isset($duplicateFactIds[$factId]) || isset($cited[$factsById[$factId]['key']])) {
-                return null;
-            }
-            $cited[$factsById[$factId]['key']] = $factsById[$factId];
-        }
-        $basis = $cited[$assessmentBasisKey]['value'] ?? null;
-        if ($basis instanceof \stdClass) {
-            $basis = get_object_vars($basis);
-        }
-        if (!is_array($basis) || ($basis['patch_basis'] ?? null) !== 'upstream_release'
-            || ($basis['source_url'] ?? null) !== $advisory['source_url'] || !self::hasVisibleText($basis['reason'] ?? null)
+        $cited = self::citedFactsByKey($citedFactIds, $factsById, $duplicateFactIds);
+        $basis = self::upstreamBasis($assessmentBasisKey, $advisory, $cited);
+        if ($advisory === null || $basis === null || ($basis['patch_basis'] ?? null) !== 'upstream_release'
             || !self::inventoryHasNoPhpPackage($cited, $basis['package_manager'] ?? null)) {
             return null;
         }
-        $runtimeFactId = $basis['runtime_fact_id'] ?? null;
-        $runtime = is_string($runtimeFactId) && in_array($runtimeFactId, $citedFactIds, true)
-            && str_ends_with($factsById[$runtimeFactId]['key'], '.version')
-            ? $factsById[$runtimeFactId]['value']
-            : null;
+        $runtime = self::citedRuntimeVersion($basis, $citedFactIds, $factsById);
         if (!is_string($runtime) || preg_match('/\A([0-9]{1,3}\.[0-9]{1,3})\.[0-9]{1,4}\z/', $runtime, $matches) !== 1) {
             return null;
         }
         $fixed = $advisory['fixed_upstream'][$matches[1]] ?? null;
 
         return $fixed === null ? null : ['runtime' => $runtime, 'fixed' => $fixed];
+    }
+
+    /**
+     * Whether the cited version is on a PHP branch that the trusted catalog lists as not affected, and
+     * the subject's own version, where the report has one, on such a branch too. The branch alone
+     * decides this, so unlike a fix it needs no proof of the package.
+     *
+     * @phpstan-param AdvisoryDefinition|null $advisory
+     * @param list<string> $citedFactIds
+     * @param array<string, ReportFact> $factsById
+     * @param array<string, true> $duplicateFactIds
+     */
+    private function provesUnaffectedBranch(string $assessmentBasisKey, ?array $advisory, ?string $ownVersion, array $citedFactIds, array $factsById, array $duplicateFactIds): bool
+    {
+        $basis = self::upstreamBasis($assessmentBasisKey, $advisory, self::citedFactsByKey($citedFactIds, $factsById, $duplicateFactIds));
+        $branches = $advisory['not_affected_upstream']['branches'] ?? [];
+
+        return $basis !== null && in_array($basis['patch_basis'] ?? null, ['upstream_branch', 'upstream_release'], true)
+            && in_array(self::versionBranch(self::citedRuntimeVersion($basis, $citedFactIds, $factsById)), $branches, true)
+            && ($ownVersion === null || in_array(self::versionBranch($ownVersion), $branches, true));
+    }
+
+    /**
+     * The cited facts by key, or none at all when one of them is ambiguous: two cited facts with one
+     * key cannot both be trusted, so a repeated key proves nothing.
+     *
+     * @param list<string> $citedFactIds
+     * @param array<string, ReportFact> $factsById
+     * @param array<string, true> $duplicateFactIds
+     * @return array<string, ReportFact>
+     */
+    private static function citedFactsByKey(array $citedFactIds, array $factsById, array $duplicateFactIds): array
+    {
+        $cited = [];
+        foreach ($citedFactIds as $factId) {
+            if (isset($duplicateFactIds[$factId]) || isset($cited[$factsById[$factId]['key']])) {
+                return [];
+            }
+            $cited[$factsById[$factId]['key']] = $factsById[$factId];
+        }
+
+        return $cited;
+    }
+
+    /**
+     * The cited assessment basis, when it rests on the advisory's own upstream source and gives a reason.
+     *
+     * @phpstan-param AdvisoryDefinition|null $advisory
+     * @param array<string, ReportFact> $cited
+     * @return array<mixed>|null
+     */
+    private static function upstreamBasis(string $assessmentBasisKey, ?array $advisory, array $cited): ?array
+    {
+        $basis = $cited[$assessmentBasisKey]['value'] ?? null;
+        if ($basis instanceof \stdClass) {
+            $basis = get_object_vars($basis);
+        }
+
+        return $advisory !== null && is_array($basis) && ($basis['source_url'] ?? null) === $advisory['source_url'] && self::hasVisibleText($basis['reason'] ?? null)
+            ? $basis
+            : null;
+    }
+
+    /**
+     * @param array<mixed> $basis
+     * @param list<string> $citedFactIds
+     * @param array<string, ReportFact> $factsById
+     */
+    private static function citedRuntimeVersion(array $basis, array $citedFactIds, array $factsById): mixed
+    {
+        $runtimeFactId = $basis['runtime_fact_id'] ?? null;
+
+        return is_string($runtimeFactId) && in_array($runtimeFactId, $citedFactIds, true)
+            && str_ends_with($factsById[$runtimeFactId]['key'], '.version')
+            ? $factsById[$runtimeFactId]['value']
+            : null;
     }
 
     /**

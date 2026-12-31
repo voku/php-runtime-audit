@@ -47,11 +47,17 @@ final readonly class Assessment implements EvidenceRecord
         if ($patchStatus === PatchStatus::VerifiedFixed && $patchEvidenceIds === []) {
             throw new InvalidArgumentException('verified_fixed patch_status requires patch evidence.');
         }
+        if ($patchStatus === PatchStatus::NotAffected && $patchEvidenceIds === []) {
+            throw new InvalidArgumentException('not_affected patch_status requires patch evidence.');
+        }
         if ($patchStatus === PatchStatus::PotentiallyAffected && $patchEvidenceIds === []) {
             throw new InvalidArgumentException('potentially_affected patch_status requires patch evidence.');
         }
         if ($verdict === AssessmentVerdict::VerifiedFixed && $patchStatus !== PatchStatus::VerifiedFixed) {
             throw new InvalidArgumentException('verified_fixed verdict requires matching patch_status.');
+        }
+        if ($verdict === AssessmentVerdict::NotAffected && $patchStatus !== PatchStatus::NotAffected) {
+            throw new InvalidArgumentException('not_affected verdict requires matching patch_status.');
         }
         if ($verdict === AssessmentVerdict::PotentiallyAffected && $patchStatus !== PatchStatus::PotentiallyAffected) {
             throw new InvalidArgumentException('potentially_affected requires matching patch_status.');
