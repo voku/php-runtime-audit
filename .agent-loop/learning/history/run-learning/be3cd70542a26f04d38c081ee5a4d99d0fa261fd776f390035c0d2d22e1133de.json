@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+    "decision": "follow_up_required",
+    "decided_by": "claude",
+    "decided_at": "2026-12-31T02:43:21+00:00",
+    "reason": null,
+    "finding_ids": [],
+    "follow_up_ref": "PRA-6392943184999502464",
+    "contract_revision": 2,
+    "implementation_snapshot": "sha256:899677da5adbf4aa52604f6d5c288cc0c97b7fd6b591410c1c21257b7f8b5e9c",
+    "validation_evidence_sha256": "sha256:24be41583f86217c25ea4ca8fec6f9af9c7ae8c7953354b82ef0361d2776a8be",
+    "review_evidence_sha256": "sha256:d721fd488aa609e488ed3d930bb67e9bbec370790eb5229142844915e1afba49"
+}

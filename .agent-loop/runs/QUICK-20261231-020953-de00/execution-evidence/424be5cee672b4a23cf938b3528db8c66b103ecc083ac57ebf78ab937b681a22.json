@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:e44d35cecd71131f703c57e103d487839ddc1a98:9204d9d39a0950e4d86000b323054f97e1c8c609",
+    "contract_revision": 2,
+    "evidence_kind": "validation",
+    "execution_plan_digest": "sha256:228ee08863c3080480b04f132f77770031e90efa87a52a40f191519a89cdaab9",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T02:28:41+00:00",
+    "reference": "execution-evidence:sha256:424be5cee672b4a23cf938b3528db8c66b103ecc083ac57ebf78ab937b681a22",
+    "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+    "schema_version": "1.0",
+    "source_digest": "sha256:a3f75af71c70173af91e1f816dc6735e5edda27588150f4da7c0d0b3dfc048a7",
+    "source_reference": "vendor/bin/phpunit --do-not-cache-result --no-coverage tests/Advisories/DocumentationTest.php",
+    "stage_id": "pre-review-validation",
+    "task_id": "QUICK-20261231-020953-de00"
+}
