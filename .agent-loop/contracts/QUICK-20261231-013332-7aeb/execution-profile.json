@@ -1,0 +1,13 @@
+{
+    "contract_revision": 1,
+    "contract_source": {
+        "path": ".agent-loop/contracts/QUICK-20261231-013332-7aeb/contract.json",
+        "sha256": "sha256:d95b833322394bc4d25878232adbf7219cbe8793ffe7c29ef906cd8725f74ada"
+    },
+    "kind": "execution_profile_selection",
+    "profile": "manual",
+    "schema_version": "1.0",
+    "selected_at": "2026-12-31T01:33:32+00:00",
+    "selected_by": "fast-path-preapproval",
+    "task_id": "QUICK-20261231-013332-7aeb"
+}
