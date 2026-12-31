@@ -1,0 +1,22 @@
+{
+    "contract_revision": 2,
+    "contract_sha256": "sha256:85c942a9796f8dae24285773bbfc0af2967951f5437c9d167afe675f5082ed48",
+    "implementation_snapshot": "sha256:899677da5adbf4aa52604f6d5c288cc0c97b7fd6b591410c1c21257b7f8b5e9c",
+    "kind": "run_verification_receipt",
+    "obligations": [
+        {
+            "command": "vendor/bin/phpunit --do-not-cache-result --no-coverage tests/Advisories/DocumentationTest.php",
+            "duration_ms": null,
+            "executed_at": "2026-12-31T02:43:13+00:00",
+            "exit_code": 0,
+            "recorded_by": "agent-loop.finish.reused",
+            "status": "passed"
+        }
+    ],
+    "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+    "schema_version": "1.1",
+    "source_session_id": "2026-12-31-quick-20261231-020953-de00-r2-63524880",
+    "task_id": "QUICK-20261231-020953-de00",
+    "verdict": "satisfied",
+    "verified_at": "2026-12-31T02:43:22+00:00"
+}

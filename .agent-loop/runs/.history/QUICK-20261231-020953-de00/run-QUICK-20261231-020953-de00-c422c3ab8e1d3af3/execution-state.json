@@ -1,0 +1,17 @@
+{
+    "attention": null,
+    "candidate_revision": "e44d35cecd71131f703c57e103d487839ddc1a98",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:50ea1068c57e921d28af95d43faea5e19560365c9753ad778986313067484f9c",
+    "history": [],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:QUICK-20261231-020953-de00:c422c3ab8e1d3af3",
+    "schema_version": "1.0",
+    "task_id": "QUICK-20261231-020953-de00"
+}

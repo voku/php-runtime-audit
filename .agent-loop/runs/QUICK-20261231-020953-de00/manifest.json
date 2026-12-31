@@ -1,0 +1,201 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "none",
+    "next_action_invocation": null,
+    "next_action_kind": "none",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-31T02:28:16+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:5a80337418d987d6a92c68bb896500c594fed0d99427ea6a919d2076285ee9dc",
+                "status": "verified"
+            },
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/QUICK-20261231-020953-de00/contract.json",
+                "sha256": "sha256:85c942a9796f8dae24285773bbfc0af2967951f5437c9d167afe675f5082ed48"
+            },
+            "state": "current"
+        },
+        "board": {
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "state": "ad_hoc_task"
+        },
+        "closure": {
+            "amendment_action": "agent-loop workflow plan QUICK-20261231-020953-de00 --by <planner> --file <task-context-file> --goal <goal> --validation <command> --supersede",
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:899677da5adbf4aa52604f6d5c288cc0c97b7fd6b591410c1c21257b7f8b5e9c",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+            "source": {
+                "path": ".agent-loop/runs/QUICK-20261231-020953-de00/verification.json",
+                "sha256": "sha256:883e8a88c804f8c5c55ad6eda292a2ba3eabd3a410f32e42bb48e91c56a834dc"
+            },
+            "state": "closed"
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "The quick start runs as written on x86_64 and picks the arm64 file on ARM",
+                "The prompt lets an agent audit a server and explain the result without changing the server, and names what the audit did not see",
+                "Every claim about the tool matches docs/ and the behavior of the released executable",
+                "All relative links work, and the README stays within 200 lines"
+            ],
+            "content_sha256": "sha256:5a80337418d987d6a92c68bb896500c594fed0d99427ea6a919d2076285ee9dc",
+            "goal": "The README sells the tool honestly and gets a new user to a result fast: a quick start that finds the right download by itself, a ready prompt for AI agents, a comparison with php -v and the package list, current badges, and ways to help the project",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/QUICK-20261231-020953-de00/contract.json",
+                "sha256": "sha256:85c942a9796f8dae24285773bbfc0af2967951f5437c9d167afe675f5082ed48"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/QUICK-20261231-020953-de00/contract.json",
+                "sha256": "sha256:85c942a9796f8dae24285773bbfc0af2967951f5437c9d167afe675f5082ed48"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:228ee08863c3080480b04f132f77770031e90efa87a52a40f191519a89cdaab9",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/QUICK-20261231-020953-de00/execution-plan.json",
+            "pipeline": {
+                "state": "complete"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "decided_at": "2026-12-31T02:43:21+00:00",
+            "decided_by": "claude",
+            "decision": "follow_up_required",
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+            "source": {
+                "path": ".agent-loop/learning/history/run-learning/be3cd70542a26f04d38c081ee5a4d99d0fa261fd776f390035c0d2d22e1133de.json",
+                "sha256": "sha256:80c2ca28431d81ad43567a6a625303076bd7f4c22315ab8bc50687ccd3093449"
+            },
+            "state": "decided"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:f5ca1e27cf894914894712a76ca99fe493064e503ba68188e858bbb74d02061e",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:3d05d0f77d9905f663607960722da75f86131525e3bd6d68086d4ded14eb58aa"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "e6341f234bb1ef31d2d0fb7fdc9a72face511bc3d3150cf294abaefd4aa5895f",
+            "compilation_id": "compilation.QUICK-20261231-020953-de00.2026-12-31-022816.2155e1eb",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "58d9b8a5708b81806cfcd61c9b8b4c5b7b79dc57f51a08310276b7c61b50f243",
+            "source": {
+                "path": ".agent-loop/recall/QUICK-20261231-020953-de00/meta.json",
+                "sha256": "sha256:bd4147a3a842e64de8c38fdd2b6399877d1cfac59c960891388689c49b39b80a"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "source": {
+                "path": ".agent-loop/recall/QUICK-20261231-020953-de00/reviews/QUICK-20261231-020953-de00.blindspots.json",
+                "sha256": "sha256:d721fd488aa609e488ed3d930bb67e9bbec370790eb5229142844915e1afba49"
+            },
+            "state": "ok"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "e44d35cecd71131f703c57e103d487839ddc1a98",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-31-quick-20261231-020953-de00-r2-63524880",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-31-quick-20261231-020953-de00-r2-63524880/session.json",
+                "sha256": "sha256:e3ba91e36f8ae5f4a6a8ff9715d54fc05458223be908fd4b0e210c456966f970"
+            },
+            "state": "done",
+            "task_id": "QUICK-20261231-020953-de00"
+        },
+        "verification": {
+            "contract_revision": 2,
+            "implementation_snapshot": "sha256:899677da5adbf4aa52604f6d5c288cc0c97b7fd6b591410c1c21257b7f8b5e9c",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+            "source": {
+                "path": ".agent-loop/runs/QUICK-20261231-020953-de00/verification.json",
+                "sha256": "sha256:883e8a88c804f8c5c55ad6eda292a2ba3eabd3a410f32e42bb48e91c56a834dc"
+            },
+            "source_session_id": "2026-12-31-quick-20261231-020953-de00-r2-63524880",
+            "state": "passed"
+        }
+    },
+    "run_id": "run:QUICK-20261231-020953-de00:6eead9f4ce3d6b83",
+    "schema_version": "1.0",
+    "state": "complete",
+    "task_id": "QUICK-20261231-020953-de00"
+}
