@@ -1,0 +1,49 @@
+{
+    "acceptance_criteria": [
+        "A record of /lib/apk/db/installed does not count as a PHP package only if its name starts with a dot and it has no files. Every other record with php in its name still counts, and so does every record when the file is damaged, too large or not readable.",
+        "In wordpress:fpm-alpine and nextcloud:fpm-alpine the PHP of the image gets upstream release verdicts, both in a container without network and, read from the files, in a container with the default Docker profile.",
+        "docs/containers.md no longer says that these images get no verdict, and the CHANGELOG describes the change under Unreleased."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "f5af6c729ae504e73f47c953e8e614e9321aa3ef",
+    "behavior_anchors": [],
+    "created_at": "2026-12-31T05:15:50+00:00",
+    "goal": "Alpine images that only have a virtual package with php in its name, such as the official WordPress and Nextcloud images, get the same verdicts for their PHP as the plain official PHP image.",
+    "kind": "task_contract",
+    "non_goals": [
+        "Matching the program of an Alpine package such as /usr/bin/php84 with its package",
+        "A virtual package whose name has no leading dot; it still counts as a PHP package",
+        "The other points of the card: the dpkg status file, the reason text without a package list and a removed /sbin/apk",
+        "Preparing or publishing a release"
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "src/RuntimeInventory",
+        "tests/RuntimeInventory",
+        "tests/Advisories",
+        "tests/Remediation",
+        "tests/fixtures/runtime",
+        "docs/containers.md",
+        "docs/coverage.md",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "candidate",
+    "tags": [],
+    "task_id": "PRA-6392940930505918111",
+    "updated_at": "2026-12-31T05:15:50+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}
