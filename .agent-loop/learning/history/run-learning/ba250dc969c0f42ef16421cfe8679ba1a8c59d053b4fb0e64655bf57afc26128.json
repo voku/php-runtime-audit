@@ -1,0 +1,15 @@
+{
+    "schema_version": "1.0",
+    "kind": "run_learning_decision",
+    "run_id": "run:QUICK-20261231-052722-c4b9:b8f5a88b5d5f6849",
+    "decision": "no_durable_learning",
+    "decided_by": "fast-path-auto-close",
+    "decided_at": "2026-12-31T05:27:26+00:00",
+    "reason": "Fast-path micro-task completed within declared surgical bounds.",
+    "finding_ids": [],
+    "follow_up_ref": null,
+    "contract_revision": 1,
+    "implementation_snapshot": "sha256:571ee925561ce146e862a9a3f38de8a614f8e9cee80ca125f11ba179a657c7b1",
+    "validation_evidence_sha256": "sha256:393e36d3e8e0b61a33a8460327a76dae1ac7e32030307a1d3b98bcf0e93c00e2",
+    "review_evidence_sha256": "sha256:86305b8ff686a08ef2205125d042e9fc5940d4e47882c0f2737c502efb18bf91"
+}
