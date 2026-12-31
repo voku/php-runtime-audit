@@ -23,6 +23,9 @@ try {
         throw new RuntimeException('Expected a bounded container report with real web workers and separate compromise uncertainty.');
     }
     $expectedVersionPrefix = isset($argv[3]) && $argv[3] !== '' ? $argv[3] : null;
+    // "files": the container refuses the command sandbox, so the audit must have read only files.
+    $readFromFiles = ($argv[4] ?? '') === 'files';
+    $noCommandRan = false;
     $facts = [];
     $factValuesById = [];
     $assessments = [];
@@ -40,6 +43,9 @@ try {
                 }
             }
         }
+        if (($record['record_type'] ?? null) === 'coverage' && is_array($record['entries'] ?? null)) {
+            $noCommandRan = $noCommandRan || in_array('runtime.command_isolation', array_column($record['entries'], 'check_id'), true);
+        }
         if (($record['record_type'] ?? null) === 'assessment') {
             if (!is_array($record['compromise_evidence'] ?? null)
                 || ($record['compromise_evidence']['status'] ?? null) !== 'unknown') {
@@ -47,6 +53,9 @@ try {
             }
             $assessments[] = $record;
         }
+    }
+    if ($noCommandRan !== $readFromFiles) {
+        throw new RuntimeException($readFromFiles ? 'Expected a container that refuses the command sandbox.' : 'Expected the audit to run its commands.');
     }
     $workerSeen = false;
     $fpmWorkerVersionMatches = $expectedVersionPrefix === null || $argv[2] !== 'fpm';
@@ -56,6 +65,10 @@ try {
     foreach ($facts as $key => $value) {
         if (preg_match('/^worker\.([0-9]+)\.kind$/D', $key, $matches) === 1 && $value === $argv[2]) {
             $workerSeen = true;
+            $fromFile = ($facts['worker.' . $matches[1] . '.version_origin'] ?? null) === 'read_from_file';
+            if ($fromFile !== ($readFromFiles && is_string($facts['worker.' . $matches[1] . '.version'] ?? null))) {
+                throw new RuntimeException('The origin of a worker version is wrong.');
+            }
             if ($expectedVersionPrefix !== null && $argv[2] === 'fpm') {
                 // FPM's own binary is invoked directly, so the collector records a full
                 // dotted version (e.g. "8.2.35") in worker.N.version.
@@ -66,8 +79,12 @@ try {
         }
         if (preg_match('/^runtime\.cli\.[0-9]+\.version$/D', $key) === 1 && is_string($value)) {
             $cliSeen = true;
-            $extensions = $facts[substr($key, 0, -strlen('version')) . 'extensions'] ?? null;
-            if (!is_array($extensions) || $extensions === []) {
+            $prefix = substr($key, 0, -strlen('version'));
+            if ((($facts[$prefix . 'version_origin'] ?? null) === 'read_from_file') !== $readFromFiles) {
+                throw new RuntimeException('The origin of the version of the real PHP CLI ' . $value . ' is wrong.');
+            }
+            $extensions = $facts[$prefix . 'extensions'] ?? null;
+            if (!$readFromFiles && (!is_array($extensions) || $extensions === [])) {
                 throw new RuntimeException('Expected the extension list of the real PHP CLI ' . $value . '.');
             }
             if ($expectedVersionPrefix !== null) {

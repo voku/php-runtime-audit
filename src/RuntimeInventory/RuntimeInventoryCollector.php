@@ -33,10 +33,10 @@ use voku\PhpRuntimeAudit\Evidence\DuplicateJsonKeyGuard;
 final class RuntimeInventoryCollector
 {
     /** The sandbox tools exist, but establishing the sandbox failed (a clean non-zero self-test exit). */
-    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: its self-test exited non-zero, most often because user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces, or because /usr/bin/setpriv is busybox (Alpine with a merged /usr), which cannot run it. Run the audit as root on the host with util-linux, or in a container started with --network none and --security-opt no-new-privileges.';
+    public const COMMAND_ISOLATION_GAP = 'Commands were not run because the command sandbox (setpriv and unshare with a new user and network namespace) could not be established: its self-test exited non-zero, most often because user namespaces were refused, for example by a container seccomp profile or a host policy that restricts unprivileged user namespaces. Run the audit as root on the host, or in a container started with --network none and --security-opt no-new-privileges.';
 
-    /** /usr/bin/setpriv or /usr/bin/unshare is not installed (or not executable), so no sandbox was attempted. */
-    public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because /usr/bin/setpriv or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. On Debian, Ubuntu and RHEL, install util-linux and run the audit as root on the host. Alpine puts setpriv in /bin (busybox or its setpriv package), not at /usr/bin/setpriv unless /usr is merged, so there run the audit in a container started with --network none and --security-opt no-new-privileges.';
+    /** setpriv or unshare is not installed (or not executable), so no sandbox was attempted. */
+    public const COMMAND_ISOLATION_TOOLS_MISSING_GAP = 'Commands were not run because setpriv (/usr/bin or /bin) or /usr/bin/unshare is missing or not executable, so the command sandbox (a new user and network namespace) could not be built. Debian and Ubuntu: apt install util-linux. RHEL: dnf install util-linux. Alpine: apk add busybox, or /bin/busybox --install -s when only its links are missing. Then run the audit as root on the host, or run it in a container started with --network none and --security-opt no-new-privileges.';
 
     /** The scan stopped at MAX_PROCESSES processes or MAX_WORKERS PHP-FPM and Apache processes. */
     public const WORKER_LIMIT_GAP = 'The process or worker scan reached its configured limit; some workers may be omitted.';
@@ -49,6 +49,8 @@ final class RuntimeInventoryCollector
 
     private const MAX_FILE_BYTES = 1_048_576;
     private const MAX_CONFIG_FILE_BYTES = 262_144;
+    private const APK_DATABASE = '/lib/apk/db/installed';
+    private const MAX_APK_DATABASE_BYTES = 8_388_608;
     private const MAX_CONFIG_FILES = 64;
     private const MAX_CONFIGURED_EXTENSIONS = 512;
     private const MAX_CONFIG_TREE_ENTRIES = 2048;
@@ -104,6 +106,8 @@ final class RuntimeInventoryCollector
     /** @var list<string> fact keys of commands the runner withheld because the sandbox was unavailable */
     private array $isolationUnavailableFactKeys = [];
     private bool $isolationToolsMissing = false;
+    /** @var array<string, array{version: string, sha256: string}> read from the file, by the id of a command that was withheld */
+    private array $fileVersions = [];
     private bool $cliProbeIncomplete = false;
     private bool $fpmProbeIncomplete = false;
     private int $pathDirectoriesInspected = 0;
@@ -157,6 +161,7 @@ final class RuntimeInventoryCollector
         $this->runtimeDiscoveryIncomplete = false;
         $this->isolationUnavailableFactKeys = [];
         $this->isolationToolsMissing = false;
+        $this->fileVersions = [];
         $this->cliProbeIncomplete = false;
         $this->fpmProbeIncomplete = false;
         $this->pathDirectoriesInspected = 0;
@@ -328,9 +333,16 @@ final class RuntimeInventoryCollector
                 // A complete (empty) inventory, not a failed query.
                 $result = new ProcessResult(0, '');
             }
+            $errorCategory = $this->commandErrorCategory($result);
             if ($isRuntimeProbe) {
                 $probedRuntimePaths[$realPath] = true;
-                if (!$result->succeeded()) {
+                // Only a command that was withheld is replaced by its file: one that ran and failed is a contradiction.
+                $fileVersion = $errorCategory === 'network_isolation_unavailable'
+                    ? PhpBinaryVersion::read($realPath, $command->isFpm() ? 'fpm' : 'cli')
+                    : null;
+                if ($fileVersion !== null && self::safePhpVersion($fileVersion['version']) !== null) {
+                    $this->fileVersions[$command->id()] = $fileVersion;
+                } elseif (!$result->succeeded()) {
                     $this->runtimeDiscoveryIncomplete = true;
                 }
             }
@@ -345,7 +357,6 @@ final class RuntimeInventoryCollector
             if ($command instanceof DiscoveredPhpCommand) {
                 $this->addFact('command.' . $command->id() . '.path', $path, $source);
             }
-            $errorCategory = $this->commandErrorCategory($result);
             $this->addFact('command.' . $command->id() . '.result', [
                 'succeeded' => $result->succeeded(),
                 'exit_code' => $rawExitCode,
@@ -675,6 +686,10 @@ final class RuntimeInventoryCollector
                 continue;
             }
             $result = $this->processResults[$command->id()] ?? null;
+            if (isset($this->fileVersions[$command->id()])) {
+                $this->addCliRuntime($runtimes, $command, $this->fileVersions[$command->id()]['version'], 'cli', null);
+                continue;
+            }
             if ($result === null || !$result->succeeded()) {
                 continue;
             }
@@ -703,25 +718,53 @@ final class RuntimeInventoryCollector
                 $this->runtimeDiscoveryIncomplete = true;
                 $this->cliProbeIncomplete = true;
             }
-            $sourceId = $this->sourceIdFor('argv:' . $command->id());
-            $runtime = [
-                'id' => 'cli-' . substr(hash('sha256', $command->executablePath()), 0, 20),
-                'kind' => 'cli',
-                'binary_path' => $command->executablePath(),
-                'version' => $version,
-                'sapi' => $sapi,
-                'extensions' => $extensions,
-            ];
-            $runtimes[] = $runtime;
-            $prefix = 'runtime.cli.' . count($runtimes);
-            $this->addFact($prefix . '.version', $version, $sourceId);
-            $this->addFact($prefix . '.id', $runtime['id'], $sourceId);
-            $this->addFact($prefix . '.sapi', $sapi, $sourceId);
-            $this->addFact($prefix . '.binary_path', $command->executablePath(), $sourceId);
-            $this->addFact($prefix . '.extensions', $extensions, $sourceId);
+            $this->addCliRuntime($runtimes, $command, $version, $sapi, $extensions);
         }
 
         return $runtimes;
+    }
+
+    /**
+     * @param list<RuntimeCli> $runtimes
+     * @param 'cli' $sapi
+     * @param list<string>|null $extensions
+     */
+    private function addCliRuntime(array &$runtimes, ProcessCommandSpec $command, string $version, string $sapi, ?array $extensions): void
+    {
+        $sourceId = $this->versionSourceId($command);
+        $runtime = [
+            'id' => 'cli-' . substr(hash('sha256', $command->executablePath()), 0, 20),
+            'kind' => 'cli',
+            'binary_path' => $command->executablePath(),
+            'version' => $version,
+            'sapi' => $sapi,
+            'extensions' => $extensions,
+        ];
+        $runtimes[] = $runtime;
+        $prefix = 'runtime.cli.' . count($runtimes);
+        $this->addFact($prefix . '.version', $version, $sourceId);
+        $this->addFact($prefix . '.id', $runtime['id'], $sourceId);
+        $this->addFact($prefix . '.sapi', $sapi, $sourceId);
+        $this->addFact($prefix . '.binary_path', $command->executablePath(), $sourceId);
+        $this->addFact($prefix . '.extensions', $extensions, $sourceId);
+        $this->recordVersionReadFromFile($prefix, $command, $sourceId);
+    }
+
+    /** The output of the command, or the file when the command was withheld and the file was read instead. */
+    private function versionSourceId(ProcessCommandSpec $command): string
+    {
+        $fileVersion = $this->fileVersions[$command->id()] ?? null;
+
+        return $fileVersion === null
+            ? $this->sourceIdFor('argv:' . $command->id())
+            : $this->addSource('file', 'file:' . $command->executablePath(), null, 'sha256:' . $fileVersion['sha256']);
+    }
+
+    private function recordVersionReadFromFile(string $prefix, ProcessCommandSpec $command, string $sourceId): void
+    {
+        if (isset($this->fileVersions[$command->id()])) {
+            $this->addFact($prefix . '.version_origin', 'read_from_file', $sourceId);
+        }
     }
 
     /**
@@ -760,7 +803,7 @@ final class RuntimeInventoryCollector
             $executableId = 'fpm-executable-' . substr(hash('sha256', $command->executablePath()), 0, 20);
             $version = $this->fpmVersionForPath($command->executablePath());
             $prefix = 'runtime.fpm_executable.' . (count($executables) + 1);
-            $sourceId = $this->sourceIdFor('argv:' . $command->id());
+            $sourceId = $this->versionSourceId($command);
             $executable = [
                 'id' => $executableId,
                 'binary_path' => $command->executablePath(),
@@ -770,6 +813,7 @@ final class RuntimeInventoryCollector
             $this->addFact($prefix . '.id', $executableId, $sourceId);
             $this->addFact($prefix . '.binary_path', $executable['binary_path'], $sourceId);
             $this->addFact($prefix . '.version', $version, $sourceId);
+            $this->recordVersionReadFromFile($prefix, $command, $sourceId);
         }
 
         return $executables;
@@ -788,7 +832,7 @@ final class RuntimeInventoryCollector
             || $this->isFile('/var/lib/rpm/Packages')) {
             $manager = 'rpm';
             $command = ProcessCommand::RpmPackages;
-        } elseif ($this->isFile('/lib/apk/db/installed')) {
+        } elseif ($this->isFile(self::APK_DATABASE)) {
             $manager = 'apk';
             $command = ProcessCommand::ApkPackages;
         }
@@ -801,8 +845,22 @@ final class RuntimeInventoryCollector
         }
 
         $result = $this->processResults[$command->id()] ?? null;
+        $source = null;
+        if ($manager === 'apk' && $result !== null && $this->commandErrorCategory($result) === 'network_isolation_unavailable') {
+            // "apk info -v" only prints this file, so where it must not run, the file gives the same list.
+            $database = $this->readFile(self::APK_DATABASE, self::MAX_APK_DATABASE_BYTES);
+            $listing = $database === null ? null : ApkInstalledDatabase::packageListing($database);
+            if ($listing !== null) {
+                $result = new ProcessResult(0, $listing);
+                $source = $this->addSource('package_database', 'file:' . self::APK_DATABASE, $database);
+            } else {
+                $fileSource = $this->addSource('package_database', 'file:' . self::APK_DATABASE, null);
+                $this->addFact('packages.file_observation.state', 'unknown', $fileSource);
+                $this->addFact('packages.file_observation.reason', 'The file is damaged, over 8 MiB or not readable.', $fileSource);
+            }
+        }
         if ($result === null || !$result->succeeded()) {
-            // A failed/blocked command cannot prove a package is installed or loaded.
+            // For dpkg and rpm, a failed/blocked command cannot prove a package is installed or loaded.
             // Retain independently bounded, local-file-only facts for diagnosis without
             // feeding them into worker provenance or changing the unknown verdict.
             if ($manager === 'dpkg') {
@@ -821,7 +879,7 @@ final class RuntimeInventoryCollector
                     $this->addFact('packages.file_observation.reason', $exception->getMessage(), $fileSource);
                 }
             }
-            $source = $this->sourceIdFor('argv:' . $command->id());
+            $source ??= $this->sourceIdFor('argv:' . $command->id());
             $this->addFact('packages.manager', $manager, $source);
             $this->addFact('packages.state', 'unknown', $source);
             return ['manager' => $manager, 'state' => 'unknown', 'packages' => []];
@@ -913,7 +971,7 @@ final class RuntimeInventoryCollector
                 ));
             }
         }
-        $source = $this->sourceIdFor('argv:' . $command->id());
+        $source ??= $this->sourceIdFor('argv:' . $command->id());
         $inventoryState = $this->packageInventoryIncomplete ? 'incomplete' : 'attempted';
         $this->addFact('packages.state', $inventoryState, $source);
         $this->addFact('packages.incomplete', $this->packageInventoryIncomplete, $source);
@@ -1126,6 +1184,10 @@ final class RuntimeInventoryCollector
             $this->addFact($prefix . '.executable_path', $executable, $source);
             $this->addFact($prefix . '.executable_deleted', $deleted, $source);
             $this->addFact($prefix . '.version', $version, $source);
+            $fpmCommand = $version === null ? null : $this->fpmCommandForPath($executable);
+            if ($fpmCommand !== null) {
+                $this->recordVersionReadFromFile($prefix, $fpmCommand, $this->versionSourceId($fpmCommand));
+            }
             if (is_string($commandSource)) {
                 $this->addFact($prefix . '.fpm_configuration_path', $worker['fpm_configuration_path'], $commandSource);
                 $this->addFact($prefix . '.fpm_configuration_state', $worker['fpm_configuration_state'], $commandSource);
@@ -1252,7 +1314,7 @@ final class RuntimeInventoryCollector
                 'status' => $runtimes === [] ? 'blocked' : 'attempted',
                 // One stable identity fact per runtime keeps coverage bounded while all runtime facts remain in observations.
                 'evidence_ids' => $runtimes === [] ? [] : $cliEvidenceIds,
-                'gap' => $runtimes === [] ? 'No allowlisted PHP CLI binary produced a valid runtime report.' : null,
+                'gap' => $runtimes === [] ? $this->missingCliGap() : null,
             ],
             [
                 'check_id' => 'runtime.packages',
@@ -1297,6 +1359,17 @@ final class RuntimeInventoryCollector
         }
 
         return $coverage;
+    }
+
+    private function missingCliGap(): string
+    {
+        foreach ($this->phpCommands as $command) {
+            if ($command->isPhpCli() && isset($this->processResults[$command->id()])) {
+                return 'A PHP CLI binary was found, but its version could not be read.';
+            }
+        }
+
+        return 'No PHP CLI binary was found that the audit accepts.';
     }
 
     /** @return list<string> */
@@ -2250,26 +2323,31 @@ final class RuntimeInventoryCollector
 
     private function fpmVersionForPath(?string $path): ?string
     {
-        if ($path === null) {
+        $command = $this->fpmCommandForPath($path);
+        if ($command === null) {
             return null;
         }
+        $result = $this->processResults[$command->id()] ?? null;
+        if ($result === null || !$result->succeeded()) {
+            return $this->fileVersions[$command->id()]['version'] ?? null;
+        }
+        $version = self::parseFpmProbeOutput($result->stdout);
+        if ($version !== null) {
+            return $version;
+        }
+
+        $this->fpmProbeIncomplete = true;
+        $this->runtimeDiscoveryIncomplete = true;
+
+        return null;
+    }
+
+    private function fpmCommandForPath(?string $path): ?ProcessCommandSpec
+    {
         foreach ($this->phpCommands as $command) {
-            if (!$command->isFpm() || $command->executablePath() !== $path) {
-                continue;
+            if ($command->isFpm() && $command->executablePath() === $path) {
+                return $command;
             }
-            $result = $this->processResults[$command->id()] ?? null;
-            if ($result === null || !$result->succeeded()) {
-                return null;
-            }
-            $version = self::parseFpmProbeOutput($result->stdout);
-            if ($version !== null) {
-                return $version;
-            }
-
-            $this->fpmProbeIncomplete = true;
-            $this->runtimeDiscoveryIncomplete = true;
-
-            return null;
         }
 
         return null;
@@ -2717,13 +2795,13 @@ final class RuntimeInventoryCollector
         $this->facts[] = ['fact_id' => $id, 'key' => $key, 'value' => $value, 'source_id' => $sourceId];
     }
 
-    private function addSource(string $kind, string $locator, ?string $content): string
+    private function addSource(string $kind, string $locator, ?string $content, ?string $digest = null): string
     {
         if (isset($this->sourceByLocator[$locator])) {
             return $this->sourceByLocator[$locator];
         }
         $sourceId = 'source.' . substr(hash('sha256', $locator), 0, 20);
-        $digest = $content === null ? null : 'sha256:' . hash('sha256', $content);
+        $digest ??= $content === null ? null : 'sha256:' . hash('sha256', $content);
         $this->sources[] = [
             'source_id' => $sourceId,
             'kind' => $kind,

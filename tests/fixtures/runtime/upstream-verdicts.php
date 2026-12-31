@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Shared by the disposable-runtime assertions. The official PHP images are built from source on a
- * Debian base whose package database holds no PHP package, so every patch verdict they produce
+ * Debian or Alpine base whose package database holds no PHP package, so every patch verdict they produce
  * must rest on the upstream-release basis and agree with comparing the runtime's own version with
  * the catalogued upstream fix. A comparable version on a listed branch must not stay unknown, and
  * neither must a version on a branch that the advisory leaves out of its affected versions.

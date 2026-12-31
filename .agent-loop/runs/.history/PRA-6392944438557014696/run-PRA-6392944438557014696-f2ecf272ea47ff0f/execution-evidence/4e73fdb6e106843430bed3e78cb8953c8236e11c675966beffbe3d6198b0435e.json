@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T03:48:31+00:00",
+    "reference": "execution-evidence:sha256:4e73fdb6e106843430bed3e78cb8953c8236e11c675966beffbe3d6198b0435e",
+    "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+    "schema_version": "1.0",
+    "source_digest": "sha256:cfaa3e7069a2f52f06e27e6ce99fb560e03eb6cb969e9801fcd9367478f8995a",
+    "source_reference": "workspace-file:src/RuntimeInventory/PhpBinaryVersion.php",
+    "stage_id": "build",
+    "task_id": "PRA-6392944438557014696"
+}

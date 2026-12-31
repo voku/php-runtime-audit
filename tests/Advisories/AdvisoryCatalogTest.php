@@ -283,6 +283,22 @@ final class AdvisoryCatalogTest extends TestCase
             '8.5.12-r0' => [$alpine('3.24'), '2026-12-28', self::OCTOBER],
             '8.5.13-r0' => [$alpine('3.24'), '2026-12-28', $november],
         ]];
+        // Read on 2026-12-31.
+        yield 'Alpine 3.25 php83' => ['alpine', '3.25', 'php83', [
+            '8.3.36-r0' => [$alpine('3.25'), '2026-12-28', self::OCTOBER],
+            '8.3.37-r0' => [$alpine('3.25'), '2026-12-28', self::NOVEMBER_PHP83],
+            '8.3.38-r0' => [$alpine('3.25'), '2026-12-28', $december],
+        ]];
+        yield 'Alpine 3.25 php84' => ['alpine', '3.25', 'php84', [
+            '8.4.27-r0' => [$alpine('3.25'), '2026-12-28', self::OCTOBER],
+            '8.4.28-r0' => [$alpine('3.25'), '2026-12-28', $november],
+            '8.4.29-r0' => [$alpine('3.25'), '2026-12-28', $december],
+        ]];
+        yield 'Alpine 3.25 php85' => ['alpine', '3.25', 'php85', [
+            '8.5.12-r0' => [$alpine('3.25'), '2026-12-28', self::OCTOBER],
+            '8.5.13-r0' => [$alpine('3.25'), '2026-12-28', $november],
+            '8.5.14-r0' => [$alpine('3.25'), '2026-12-28', $december],
+        ]];
     }
 
     /** @param array<string, array{string, string, list<string>}> $expected fixed build => [source, revision, CVEs] */

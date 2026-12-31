@@ -61,13 +61,14 @@ Distributions fix PHP without changing its upstream version. So a package gets a
 | Debian 12 (bookworm) and 13 (trixie) | every advisory that lists a fix for the PHP version of this release |
 | Ubuntu 24.04 (noble), 26.04 (resolute) and 26.10 (stonking) | every advisory that lists a fix for the PHP version of this release |
 | RHEL 10 (`php` with PHP 8.3, and `php8.4`) | the advisories of October, November and December that Red Hat lists in its errata |
+| Alpine 3.25 (`php83`, `php84`, `php85`) | October, November and December |
 | Alpine 3.24 (`php84`) | October, November and December |
 | Alpine 3.24 (`php83`, `php85`) | October and November |
 | Alpine 3.23 (`php83`, `php84`, `php85`) and 3.22 (`php82`, `php83`, `php84`) | only the two October advisories |
 | Alpine 3.21 (`php82`) | only the two October advisories |
 | Everything else | none, so the result is "no verdict", or "not affected" where the advisory leaves out the PHP branch |
 
-This is what Red Hat and Alpine had published on 2026-12-30. Where a fixed build is missing, the package can be vulnerable: Alpine, for example, had none for PHP 8.3 and 8.5 against the December advisories.
+This is what Red Hat and Alpine had published on 2026-12-30, and for Alpine 3.25 on 2026-12-31. Where a fixed build is missing, the package can be vulnerable: Alpine 3.24, for example, had none for PHP 8.3 and 8.5 against the December advisories. For `php85`, Alpine does not name `CVE-2026-129474`, `CVE-2026-129182` and `CVE-2026-129438`, so these three stay "no verdict".
 
 The audit does not know yet when only the packages of a distribution are not affected, so these advisories stay "no verdict" too. Red Hat says so for RHEL 10 and `CVE-2026-151113`, `CVE-2026-150630`, `CVE-2026-151112` and `CVE-2026-150185`.
 
@@ -85,7 +86,7 @@ There are three ways to a verdict on a patch. The evidence names the one that wa
 - Red Hat's extended support can also ship a fix under an older PHP release, for example `8.3.19-1.el10_0.2`. The audit does not know these builds and says that they need an upgrade.
 - An installed package proves nothing about a running worker. For Debian and Ubuntu, the audit compares the MD5 of the loaded executable with the list that dpkg has for the package. For an Apache module without a version in its name (`libphp.so`), it looks for the one package that lists this file.
 - `/usr/bin/phpX.Y` on Debian and Ubuntu is proven in the same way with the package `phpX.Y-cli`. The link `/usr/bin/php` and binaries elsewhere, such as in `/usr/local/bin`, stay "no verdict", unless the advisory does not affect their PHP branch.
-- For RPM and Alpine, the audit cannot match the running file yet, so running processes stay "no verdict", unless the advisory does not affect their PHP branch.
+- For RPM and Alpine, the audit cannot match a PHP file with its package yet. So running processes and binaries such as `/usr/bin/php84` stay "no verdict", unless the advisory does not affect their PHP branch.
 - All this trusts the local package database. It cannot prove that nobody manipulated the host.
 
 **An upstream build** (`upstream_release`), for example an official Docker image
@@ -101,6 +102,8 @@ There are three ways to a verdict on a patch. The evidence names the one that wa
 - When the list has a fixed build of the distribution for this package and advisory, that build decides instead. For an upstream build, `patch_basis` stays `upstream_release`.
 - The audit does not see code that a distribution or somebody else moved into an older branch.
 - `CVE-2026-129474` is special: PHP 8.2 to 8.4 contain the underlying error, but php-src knows no way to trigger it remotely there, so its advisory does not count them as affected. The report says so in the reason.
+
+**When no command may run**, the audit reads the PHP version from the file, and on Alpine also the package list. The same three ways apply to these facts. A version text in a file proves as much as the output of `php -v`: it is what the binary says about itself. [Containers](containers.md#how-the-audit-isolates-its-commands) has the details.
 
 When details of a process contradict each other, for example its name, its binary and its version, the audit reports no version for it.
 

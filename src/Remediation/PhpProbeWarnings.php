@@ -89,9 +89,12 @@ final class PhpProbeWarnings
         if ($succeeded === true) {
             return self::versionWasUnreadable($command, $factsByKey) ? 'it gave no usable version data when the audit ran it' : null;
         }
-        // A withheld command never ran; the runtime.command_isolation warning already says why.
-        if ($succeeded !== false || ($result['error_category'] ?? null) === 'network_isolation_unavailable') {
+        if ($succeeded !== false) {
             return null;
+        }
+        // A withheld command never ran; the runtime.command_isolation warning already says why.
+        if (($result['error_category'] ?? null) === 'network_isolation_unavailable') {
+            return self::recordedVersion($command, $factsByKey) === null ? 'the audit did not run it and could not find out its version' : null;
         }
         $exitCode = $result['exit_code'] ?? null;
 
@@ -113,17 +116,25 @@ final class PhpProbeWarnings
         if (($factsByKey['runtime.discovery.' . $kind . '_probe_incomplete']['value'] ?? null) !== true) {
             return false;
         }
+
+        return self::recordedVersion($command, $factsByKey) === null;
+    }
+
+    /**
+     * The collector records a CLI runtime only once its version was read.
+     *
+     * @param array<string, ReportFact> $factsByKey
+     */
+    private static function recordedVersion(ProcessCommandSpec $command, array $factsByKey): mixed
+    {
         $pattern = $command->isFpm() ? '/\Aruntime\.fpm_executable\.\d+\.binary_path\z/' : '/\Aruntime\.cli\.\d+\.binary_path\z/';
         foreach ($factsByKey as $fact) {
             if ($fact['value'] === $command->executablePath() && preg_match($pattern, $fact['key']) === 1) {
-                $version = $factsByKey[substr($fact['key'], 0, -strlen('binary_path')) . 'version']['value'] ?? null;
-
-                return $version === null;
+                return $factsByKey[substr($fact['key'], 0, -strlen('binary_path')) . 'version']['value'] ?? null;
             }
         }
 
-        // The collector records a CLI runtime only once its version was read.
-        return true;
+        return null;
     }
 
     private static function warning(ProcessCommandSpec $command, string $cause): string

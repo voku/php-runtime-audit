@@ -636,8 +636,8 @@ final class RemediationPlanBuilderTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function sandboxCauses(): iterable
     {
-        yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed (user namespaces refused, or busybox setpriv)'];
-        yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Install util-linux; on Alpine, use a container with --network none'];
+        yield 'user namespaces refused' => [SystemProcessRunner::ERROR_SANDBOX_REFUSED, 'the sandbox self-test failed, mostly because user namespaces are refused, so the audit read only files'];
+        yield 'setpriv or unshare missing' => [SystemProcessRunner::ERROR_SANDBOX_TOOLS_MISSING, 'Run apt install util-linux, dnf install util-linux or (Alpine) apk add busybox, or use a container with --network none'];
     }
 
     #[DataProvider('sandboxCauses')]
@@ -654,6 +654,7 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertStringContainsString($cause, $isolationWarnings[0]);
         self::assertStringContainsString('--network none --security-opt no-new-privileges', $isolationWarnings[0]);
         self::assertLessThanOrEqual(256, strlen($isolationWarnings[0]), 'REPORT.md truncates warnings at 256 bytes; the fix must stay visible');
+        self::assertCount(1, array_filter($plan->warnings, static fn(string $warning): bool => str_starts_with($warning, 'The package list is unknown too: no command could read it.')));
         self::assertNotSame([], $plan->actions);
         foreach ($plan->actions as $action) {
             self::assertNotContains($action->kind, [RemediationActionKind::NoActionRequired, RemediationActionKind::UpgradePackage, RemediationActionKind::UpgradePhpRelease], 'no verdict without command facts');

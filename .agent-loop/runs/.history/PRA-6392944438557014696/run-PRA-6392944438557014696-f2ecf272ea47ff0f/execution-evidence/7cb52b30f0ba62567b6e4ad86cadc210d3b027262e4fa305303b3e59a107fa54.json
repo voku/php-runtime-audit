@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+    "contract_revision": 1,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T03:58:12+00:00",
+    "reference": "execution-evidence:sha256:7cb52b30f0ba62567b6e4ad86cadc210d3b027262e4fa305303b3e59a107fa54",
+    "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+    "schema_version": "1.0",
+    "source_digest": "sha256:a6cc59b5a1f89d9f38bc9741a8f1dbe0ecc82d9362ae69c37bb18273e43c3e84",
+    "source_reference": "workspace-file:tests/fixtures/runtime/run-disposable-runtime-checks.sh",
+    "stage_id": "blindspot-review",
+    "task_id": "PRA-6392944438557014696"
+}

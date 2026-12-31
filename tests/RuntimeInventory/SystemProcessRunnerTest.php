@@ -94,7 +94,7 @@ final class SystemProcessRunnerTest extends TestCase
     {
         self::requireTheSandboxPath();
         $execute = new \ReflectionMethod(SystemProcessRunner::class, 'execute');
-        $boundary = $execute->invoke(new SystemProcessRunner(), SystemProcessRunner::sandboxedArgv(['/usr/bin/setpriv', '--version']), 3.0, 4096);
+        $boundary = $execute->invoke(new SystemProcessRunner(), SystemProcessRunner::sandboxedArgv(['/usr/bin/setpriv', '--dump']), 3.0, 4096);
         self::assertInstanceOf(ProcessResult::class, $boundary);
 
         $result = (new SystemProcessRunner())->run(ProcessCommand::DpkgPackages);
@@ -110,10 +110,33 @@ final class SystemProcessRunnerTest extends TestCase
     public function test_the_sandbox_wraps_the_whole_command_after_its_fixed_prefix(): void
     {
         self::assertSame(
-            ['/usr/bin/setpriv', '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', '/usr/bin/dpkg-query', '-W', '--', '--flag-looking-argument'],
+            [SystemProcessRunner::setprivPath(), '--no-new-privs', '/usr/bin/unshare', '--user', '--map-root-user', '--net', '--', '/usr/bin/dpkg-query', '-W', '--', '--flag-looking-argument'],
             SystemProcessRunner::sandboxedArgv(['/usr/bin/dpkg-query', '-W', '--', '--flag-looking-argument']),
             'no new privileges, then a new user and network namespace, and "--" before the target so its arguments are never options',
         );
+    }
+
+    public function test_setpriv_is_the_first_path_that_can_run(): void
+    {
+        $folder = sys_get_temp_dir() . '/pra-setpriv-' . bin2hex(random_bytes(6));
+        mkdir($folder);
+        $paths = [$folder . '/usr-bin', $folder . '/bin'];
+        try {
+            self::assertSame($paths[0], SystemProcessRunner::setprivPath($paths), 'none');
+            file_put_contents($paths[1], 'fixture');
+            self::assertSame($paths[0], SystemProcessRunner::setprivPath($paths), 'the second one is not executable');
+            chmod($paths[1], 0755);
+            self::assertSame($paths[1], SystemProcessRunner::setprivPath($paths), 'only the second one, as on Alpine');
+            file_put_contents($paths[0], 'fixture');
+            chmod($paths[0], 0755);
+            self::assertSame($paths[0], SystemProcessRunner::setprivPath($paths), 'both');
+        } finally {
+            foreach (array_filter($paths, is_file(...)) as $path) {
+                unlink($path);
+            }
+            rmdir($folder);
+        }
+        self::assertContains(SystemProcessRunner::setprivPath(), ['/usr/bin/setpriv', '/bin/setpriv']);
     }
 
     public function test_missing_sandbox_tools_have_their_own_error_and_withhold_the_command(): void
@@ -124,7 +147,7 @@ final class SystemProcessRunnerTest extends TestCase
         if (!is_executable('/usr/bin/dpkg-query') || is_link('/usr/bin/dpkg-query')) {
             self::markTestSkipped('/usr/bin/dpkg-query is unavailable on this platform.');
         }
-        if (is_executable('/usr/bin/setpriv') && is_executable('/usr/bin/unshare')) {
+        if (is_executable(SystemProcessRunner::setprivPath()) && is_executable('/usr/bin/unshare')) {
             self::markTestSkipped('setpriv and unshare are installed on this platform.');
         }
 
@@ -138,7 +161,7 @@ final class SystemProcessRunnerTest extends TestCase
     public static function selfTestOutcomes(): iterable
     {
         yield 'the namespace was refused' => [new ProcessResult(1, '', "unshare: unshare failed: Operation not permitted\n"), true];
-        yield 'the boundary was established' => [new ProcessResult(0, "setpriv from util-linux 2.39.3\n"), false];
+        yield 'the boundary was established' => [new ProcessResult(0, "uid: 0\neuid: 0\n"), false];
         yield 'the self-test timed out' => [new ProcessResult(null, '', '', true), false];
         yield 'the self-test output was truncated' => [new ProcessResult(1, '', '', false, true), false];
         yield 'the self-test could not be started' => [new ProcessResult(null, '', error: 'allowlisted command could not be started'), false];

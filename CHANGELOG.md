@@ -9,6 +9,20 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Added
+
+- Installed PHP packages of Alpine 3.25 (`php83`, `php84` and `php85`) get a verdict for the advisories of October, November and December that Alpine names. Before, they got "no verdict". The source is Alpine's security database, read on 2026-12-31. [`docs/coverage.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/coverage.md#packages-with-known-fixes) has the exact list (PRA-6392944438557014696).
+- Where the audit cannot isolate its commands, it still runs none, but it now reads the version of PHP from the PHP file, and on Alpine also the package list. For example, an official Alpine image in a container with network access gets the same verdicts as without network. Before, the report said that no PHP was found. `REPORT.md` marks such an entry with "read from the file", and the JSON report has the new fact `version_origin`. On Debian, Ubuntu and RHEL, the packages stay unknown, so there this is only enough for "not affected" (PRA-6392944438557014696).
+
+### Changed
+
+- When no command ran, the report warning names the command that installs the missing tools on Debian, Ubuntu, RHEL and Alpine, and says that only files were read. When the package list is unknown because of this, a second warning says that this is why most results are "no verdict" (PRA-6392944438557014696).
+- When `REPORT.md` cannot tell the version of a PHP that the audit found but did not run, it names its path. The coverage entry `runtime.cli` now has different texts for "no PHP was found" and "its version could not be read" (PRA-6392944438557014696).
+
+### Fixed
+
+- The audit works on Alpine without installing anything. It accepted `setpriv` only in `/usr/bin`, but Alpine has it in `/bin`, and its self-test used an option that the `setpriv` of busybox does not know. So no command ran, and all advisories got "no verdict" (PRA-6392944438557014696).
+
 ## [0.1.6] - 2026-12-31
 
 An early release. We recommend this update to everyone who audits RHEL 10, Alpine 3.24 or PHP 8.2 to 8.4:

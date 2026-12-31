@@ -1,0 +1,626 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+    "contract_revision": 1,
+    "current_attempt": 3,
+    "current_stage_id": "build",
+    "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+    "history": [
+        {
+            "accepted_at": "2026-12-31T03:48:30+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T03:48:30+00:00",
+                "artifact_references": [],
+                "candidate_revision": "4e9474961808fd57e7b65240dbdc898f579e8f7c",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "4e9474961808fd57e7b65240dbdc898f579e8f7c",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:30b35833",
+                "summary": "Checked in real Alpine 3.25 containers: busybox builds the sandbox, only the self-test option was unknown to it; the version text in the PHP file and /lib/apk/db/installed give the same data as the commands.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T03:48:31+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T03:48:31+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:694e6acea6c2a679cefc675cdb13a013146fc64eb7209bc0eb1a24b627cf51bd",
+                    "execution-evidence:sha256:49fb5933af09019471ad729c3d6cf6a7bf5bb3b2c4cc7b52d64052b4c4b375c6",
+                    "execution-evidence:sha256:f1a011db4524a167fd6d1b9e092e0da10b871c25bb55b14ed5d99c679319cfd2",
+                    "execution-evidence:sha256:755fe10957b022fd8a4e93ff5d180596527225d8b3ec2f6ad9294d1980ce0a32",
+                    "execution-evidence:sha256:edf0d388e0053ff818b761e6a9a7e4731a2bcc92b178e6b97eaa50c37de2a9ee",
+                    "execution-evidence:sha256:f05299f91b3f6204ca22aea2b8d25f432988cbae3caad22b7fc8a4b29dba8171",
+                    "execution-evidence:sha256:8557227b347dd623ed982dd4de69f6c393a52d4f8012a3a698991064c4a745e9",
+                    "execution-evidence:sha256:230251e0a196af90f49caad7f3ca49721904cec85580d7aebc811bc8f1d6ac4d",
+                    "execution-evidence:sha256:fdaa5e7b10aa1031cd9e396d39e097a448168e08cca7ba3f37e0b07783576a9a",
+                    "execution-evidence:sha256:6a02d955a5bf84ba5cf24b590ad58e0da7e726285e1acbca4187307591b4fa2c",
+                    "execution-evidence:sha256:dd1e75af69ba380e9c30fa698d4e94497c5e5cd3c3c5b2d612ad4355146c24e6",
+                    "execution-evidence:sha256:a471c796f2562c1cf716abf6f3145c99aaf471d66f33afd916d1aaaac004d43a",
+                    "execution-evidence:sha256:b66d2cf7cce558d80c75974fd69ba8ab8f49c56974c19c90e3cdbcc8443ac208",
+                    "execution-evidence:sha256:b5bd7330616fcce5f58401251c10266a4ed3a2f1066d1f3c4d8f00fe7b5c9c16",
+                    "execution-evidence:sha256:7355322ea4b3ad64230950d888fd825c6c007e41eecc26bc0f6caa8723bb8932",
+                    "execution-evidence:sha256:3b3a929820a2e63de44ea5f5579b323c350355728cfe016b553e44934b784545",
+                    "execution-evidence:sha256:f8fe0ed0ff74e4aac243dfe22f1f35b4c3ca3222645818bf18348bab9e15e4c4",
+                    "execution-evidence:sha256:f5f3fc820db2c31e35c8dbbe53d75e7be6170ed707f94c39698db429e7899733",
+                    "execution-evidence:sha256:4e73fdb6e106843430bed3e78cb8953c8236e11c675966beffbe3d6198b0435e",
+                    "execution-evidence:sha256:e72fb024ea045976b364b126b6fed109a5f2241abee1d04eb3a0fcf511fb943d",
+                    "execution-evidence:sha256:7a8a25266aec2d652171c221929c4e6fb353eea2ae3148f8e374f26182753b37"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:694e6acea6c2a679cefc675cdb13a013146fc64eb7209bc0eb1a24b627cf51bd",
+                    "execution-evidence:sha256:49fb5933af09019471ad729c3d6cf6a7bf5bb3b2c4cc7b52d64052b4c4b375c6",
+                    "execution-evidence:sha256:f1a011db4524a167fd6d1b9e092e0da10b871c25bb55b14ed5d99c679319cfd2",
+                    "execution-evidence:sha256:755fe10957b022fd8a4e93ff5d180596527225d8b3ec2f6ad9294d1980ce0a32",
+                    "execution-evidence:sha256:edf0d388e0053ff818b761e6a9a7e4731a2bcc92b178e6b97eaa50c37de2a9ee",
+                    "execution-evidence:sha256:f05299f91b3f6204ca22aea2b8d25f432988cbae3caad22b7fc8a4b29dba8171",
+                    "execution-evidence:sha256:8557227b347dd623ed982dd4de69f6c393a52d4f8012a3a698991064c4a745e9",
+                    "execution-evidence:sha256:230251e0a196af90f49caad7f3ca49721904cec85580d7aebc811bc8f1d6ac4d",
+                    "execution-evidence:sha256:fdaa5e7b10aa1031cd9e396d39e097a448168e08cca7ba3f37e0b07783576a9a",
+                    "execution-evidence:sha256:6a02d955a5bf84ba5cf24b590ad58e0da7e726285e1acbca4187307591b4fa2c",
+                    "execution-evidence:sha256:dd1e75af69ba380e9c30fa698d4e94497c5e5cd3c3c5b2d612ad4355146c24e6",
+                    "execution-evidence:sha256:a471c796f2562c1cf716abf6f3145c99aaf471d66f33afd916d1aaaac004d43a",
+                    "execution-evidence:sha256:b66d2cf7cce558d80c75974fd69ba8ab8f49c56974c19c90e3cdbcc8443ac208",
+                    "execution-evidence:sha256:b5bd7330616fcce5f58401251c10266a4ed3a2f1066d1f3c4d8f00fe7b5c9c16",
+                    "execution-evidence:sha256:7355322ea4b3ad64230950d888fd825c6c007e41eecc26bc0f6caa8723bb8932",
+                    "execution-evidence:sha256:3b3a929820a2e63de44ea5f5579b323c350355728cfe016b553e44934b784545",
+                    "execution-evidence:sha256:f8fe0ed0ff74e4aac243dfe22f1f35b4c3ca3222645818bf18348bab9e15e4c4",
+                    "execution-evidence:sha256:f5f3fc820db2c31e35c8dbbe53d75e7be6170ed707f94c39698db429e7899733",
+                    "execution-evidence:sha256:4e73fdb6e106843430bed3e78cb8953c8236e11c675966beffbe3d6198b0435e",
+                    "execution-evidence:sha256:e72fb024ea045976b364b126b6fed109a5f2241abee1d04eb3a0fcf511fb943d",
+                    "execution-evidence:sha256:7a8a25266aec2d652171c221929c4e6fb353eea2ae3148f8e374f26182753b37"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:171b0aa7",
+                "summary": "The audit accepts /bin/setpriv, also the one of busybox. When a command is withheld, the PHP version is read from the PHP file and the Alpine package list from its file. 92 rules for Alpine 3.25, clearer report texts, docs and README. 1211 tests, PHPStan and format check pass; five real Alpine container runs checked; the 20 fixtures are unchanged.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T03:50:39+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T03:50:39+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:b7e6ccf9c5847ed9f2d45129548a42fde97a28e0d00e91f240ac10eeb239161e",
+                    "execution-evidence:sha256:5faf3d01e089d1a16bd866230f628bac6d731411a8235405aacab47651f4bce3",
+                    "execution-evidence:sha256:97434921f60f8b33969159e21480cf2b4dfc3e5a2c37ad3c416036ccc3f05672"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:39f11b73a8e670366f8054a016199106e981b0ae0e18493aa9690d78ffff3768",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": [
+                    "execution-evidence:sha256:b7e6ccf9c5847ed9f2d45129548a42fde97a28e0d00e91f240ac10eeb239161e",
+                    "execution-evidence:sha256:5faf3d01e089d1a16bd866230f628bac6d731411a8235405aacab47651f4bce3",
+                    "execution-evidence:sha256:97434921f60f8b33969159e21480cf2b4dfc3e5a2c37ad3c416036ccc3f05672"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T03:57:51+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T03:57:51+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:d1b2a56b0ca35f97d31152ed620c2a3df3c7a7a6d3287a424ef711a3d498ef85",
+                    "execution-evidence:sha256:2c96bd2d67f638c987b34f614f242ba010ee9048a0606ea944ff8e315f52c415",
+                    "execution-evidence:sha256:b09c41a4c299da2fb8a29173d7a7da48866a1c037de43f946f37ab01848bd4a8"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:d1b2a56b0ca35f97d31152ed620c2a3df3c7a7a6d3287a424ef711a3d498ef85",
+                    "execution-evidence:sha256:2c96bd2d67f638c987b34f614f242ba010ee9048a0606ea944ff8e315f52c415",
+                    "execution-evidence:sha256:b09c41a4c299da2fb8a29173d7a7da48866a1c037de43f946f37ab01848bd4a8"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "context_id": "a46e18f08b8d3d8de",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:989"
+                        ],
+                        "id": "damaged-apk-database",
+                        "message": "A cut or partly zeroed /lib/apk/db/installed is accepted as a complete list and can give verified_fixed. Return null unless the file ends with an empty line, every line is a letter, a colon and a value, and every record has one checksum, one name and one version.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "README.md:133"
+                        ],
+                        "id": "readme-idle-php",
+                        "message": "An idle PHP elsewhere is named in runtime-report.json when its folder is in PATH, so the sentence that no gap names it is false. Limit the sentence.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/PhpBinaryVersion.php:54"
+                        ],
+                        "id": "second-version-text",
+                        "message": "A second header text with another form is ignored. Return null then, and also when preg_match_all fails.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:429f065d",
+                "summary": "Sandbox and the 92 rules are correct. A damaged Alpine package file is accepted as complete, and one README sentence is false when the folder of an idle PHP is in PATH.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T03:58:12+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T03:58:12+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:8918c6ac450a470317947453ebdc300fedc169430aa3b5e15993f3c3b20e94bd",
+                    "execution-evidence:sha256:058df4fafef3ab3e771975e3bc6d3dd65690dbb6a6fea14876207d7644aec8a8",
+                    "execution-evidence:sha256:047395f1781f667ac949fd43e4a066bf474e6a92813615394d77c5442c1f9d08",
+                    "execution-evidence:sha256:7cb52b30f0ba62567b6e4ad86cadc210d3b027262e4fa305303b3e59a107fa54"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:8918c6ac450a470317947453ebdc300fedc169430aa3b5e15993f3c3b20e94bd",
+                    "execution-evidence:sha256:058df4fafef3ab3e771975e3bc6d3dd65690dbb6a6fea14876207d7644aec8a8",
+                    "execution-evidence:sha256:047395f1781f667ac949fd43e4a066bf474e6a92813615394d77c5442c1f9d08",
+                    "execution-evidence:sha256:7cb52b30f0ba62567b6e4ad86cadc210d3b027262e4fa305303b3e59a107fa54"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:32bfe3f8c9d0f96ac44ce3719d58bcae4fed5a02",
+                "context_id": "a6b74d9bc083c738d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:989"
+                        ],
+                        "id": "damaged-apk-database-real",
+                        "message": "One broken line in /lib/apk/db/installed makes apk refuse the file, but the audit reads it as complete and reports 30 Fixed. Check the form of every line and record.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:993"
+                        ],
+                        "id": "virtual-package-name",
+                        "message": "apk accepts virtual packages such as _build-deps, but the name pattern does not, so the whole list is rejected. Allow _ and + as the first character.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:88"
+                        ],
+                        "id": "debian-cause",
+                        "message": "Without a package list the report does not say that this is why most results have no verdict. Add this to the warnings when the package list is unknown.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "README.md:133"
+                        ],
+                        "id": "readme-idle-php-path",
+                        "message": "runtime-report.json names an idle PHP when its folder is in PATH. Correct the sentence.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:2340"
+                        ],
+                        "id": "worker-origin",
+                        "message": "A running PHP-FPM worker does not show that its version came from the file. Add version_origin and the text in the row.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "tests/fixtures/runtime/run-disposable-runtime-checks.sh:135"
+                        ],
+                        "id": "no-real-alpine-test",
+                        "message": "The container checks use no Alpine image. Add php:8.4-fpm-alpine with the busybox sandbox and with a normal network.",
+                        "severity": "WARN"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:f5e5388f",
+                "summary": "The feature works in every real container that was tried. A damaged Alpine package file still gives Fixed, a valid virtual package name rejects the whole list, and on Debian images nothing links the many results without a verdict to the missing package list.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T04:01:47+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T04:01:47+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:27a47ede869270c0820384e43d3084fe00c2c39d05831e7db85b2155fdd1aa6a",
+                    "execution-evidence:sha256:3a7a1fbdb38f4f72150af823f1a0bb42500c30dce306d24f0306dcd8b3d09c91",
+                    "execution-evidence:sha256:7af409a17bf50a1aae67a33d8d68b98c3277e751f3d2a5de3e837372c527f296",
+                    "execution-evidence:sha256:226b0f8c7b2022aaeea179dce665267b54c85ed4e1c20a2b452422671c380cd8",
+                    "execution-evidence:sha256:76d5e2585d9036dfd002c36f68bd6bcadca860bdf75639a08e6e18664a0aa3ad",
+                    "execution-evidence:sha256:a050a19a9a5ea3ae5458744d6cbc65803e7e6b3becfc56a7c717c4f7dcc167b6",
+                    "execution-evidence:sha256:20f754e719acc1850b0e4d629545b905d989b818c45e00da6031d73243aadde8",
+                    "execution-evidence:sha256:fce691f56c830db391edc390709ffd25430a3fc77732e78d8f9a3bac9eee45c3",
+                    "execution-evidence:sha256:472fa3efc6c78b8223ea4c2c40c6cbc6371ef25796f70b2f9ca53835858076db",
+                    "execution-evidence:sha256:5653c147c8e66dccd2a206f64fe6972d14ca6ac85795dde9ae48e4ba7176bc6e",
+                    "execution-evidence:sha256:88f076772ad50ad22509b014861cf366854ba4e3d805648b3c412e1fd2ee1bb0",
+                    "execution-evidence:sha256:76d08cd524a9cdf209a7e6144eea9c763c96caf7cb388d62c1d7eab8d8731b06",
+                    "execution-evidence:sha256:2e9c6d658e72743aed5c2760756b808e0b069d51277d23d349bba5265774f67e",
+                    "execution-evidence:sha256:f4d53cf883f739b7654b0aa2f6049f123a9c3ad97e0aa20ec4c98629f66c5de5",
+                    "execution-evidence:sha256:b8b4c17fc96d4158737fdc3bd217755e7874920054632b689c33b6552e180a7b",
+                    "execution-evidence:sha256:e6c4c7ebd637f386d083694fd5e251412e98d2741ed3d3bea7962f2fec25e344",
+                    "execution-evidence:sha256:0b099d91a004d8466f0990f76a726d15cf441683800cf13ff0a2b2bc66d544cf",
+                    "execution-evidence:sha256:39fbc4f25afb9c637531085e01ef67bc617e904a97322a16c0619a836187ccd7",
+                    "execution-evidence:sha256:e196a99ccf502181c72e845d6978db7ca4900499990a78cfdc6a4ecd582d545d",
+                    "execution-evidence:sha256:ca93e6513596244a0f0eb0affaf219b84d0ab7bb38f5a2eec50eb992aa48603c",
+                    "execution-evidence:sha256:59d4b36fffe6347c0a969565afab34bd4abc56386b966ded7a0d31556cc505a8",
+                    "execution-evidence:sha256:ae96f153fad2555d755bb14923ad611e873339210b65021429991f7ea7dfc4c4",
+                    "execution-evidence:sha256:9a5d52b0e03df3a7820250d10089ebea5e1cbd1d988293c4ea69c968d7c2ab63",
+                    "execution-evidence:sha256:62469b33ba48b60d6590b2fa20bceead8297717092068f689a62b8beaa995f2a"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:27a47ede869270c0820384e43d3084fe00c2c39d05831e7db85b2155fdd1aa6a",
+                    "execution-evidence:sha256:3a7a1fbdb38f4f72150af823f1a0bb42500c30dce306d24f0306dcd8b3d09c91",
+                    "execution-evidence:sha256:7af409a17bf50a1aae67a33d8d68b98c3277e751f3d2a5de3e837372c527f296",
+                    "execution-evidence:sha256:226b0f8c7b2022aaeea179dce665267b54c85ed4e1c20a2b452422671c380cd8",
+                    "execution-evidence:sha256:76d5e2585d9036dfd002c36f68bd6bcadca860bdf75639a08e6e18664a0aa3ad",
+                    "execution-evidence:sha256:a050a19a9a5ea3ae5458744d6cbc65803e7e6b3becfc56a7c717c4f7dcc167b6",
+                    "execution-evidence:sha256:20f754e719acc1850b0e4d629545b905d989b818c45e00da6031d73243aadde8",
+                    "execution-evidence:sha256:fce691f56c830db391edc390709ffd25430a3fc77732e78d8f9a3bac9eee45c3",
+                    "execution-evidence:sha256:472fa3efc6c78b8223ea4c2c40c6cbc6371ef25796f70b2f9ca53835858076db",
+                    "execution-evidence:sha256:5653c147c8e66dccd2a206f64fe6972d14ca6ac85795dde9ae48e4ba7176bc6e",
+                    "execution-evidence:sha256:88f076772ad50ad22509b014861cf366854ba4e3d805648b3c412e1fd2ee1bb0",
+                    "execution-evidence:sha256:76d08cd524a9cdf209a7e6144eea9c763c96caf7cb388d62c1d7eab8d8731b06",
+                    "execution-evidence:sha256:2e9c6d658e72743aed5c2760756b808e0b069d51277d23d349bba5265774f67e",
+                    "execution-evidence:sha256:f4d53cf883f739b7654b0aa2f6049f123a9c3ad97e0aa20ec4c98629f66c5de5",
+                    "execution-evidence:sha256:b8b4c17fc96d4158737fdc3bd217755e7874920054632b689c33b6552e180a7b",
+                    "execution-evidence:sha256:e6c4c7ebd637f386d083694fd5e251412e98d2741ed3d3bea7962f2fec25e344",
+                    "execution-evidence:sha256:0b099d91a004d8466f0990f76a726d15cf441683800cf13ff0a2b2bc66d544cf",
+                    "execution-evidence:sha256:39fbc4f25afb9c637531085e01ef67bc617e904a97322a16c0619a836187ccd7",
+                    "execution-evidence:sha256:e196a99ccf502181c72e845d6978db7ca4900499990a78cfdc6a4ecd582d545d",
+                    "execution-evidence:sha256:ca93e6513596244a0f0eb0affaf219b84d0ab7bb38f5a2eec50eb992aa48603c",
+                    "execution-evidence:sha256:59d4b36fffe6347c0a969565afab34bd4abc56386b966ded7a0d31556cc505a8",
+                    "execution-evidence:sha256:ae96f153fad2555d755bb14923ad611e873339210b65021429991f7ea7dfc4c4",
+                    "execution-evidence:sha256:9a5d52b0e03df3a7820250d10089ebea5e1cbd1d988293c4ea69c968d7c2ab63",
+                    "execution-evidence:sha256:62469b33ba48b60d6590b2fa20bceead8297717092068f689a62b8beaa995f2a"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "context_id": "6498c74f-d12d-5ae0-bfd8-73f2c6703d16",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "build",
+                "submission_id": "submission:build:2:4ccfce3a",
+                "summary": "All findings of both reviews are fixed: the Alpine package file is read only when every line and record has the right form; virtual packages such as _build-deps are accepted; a second version text in a PHP file makes it unknown; running workers are marked; a warning explains the missing package list; the README sentence is limited; the container checks run a real Alpine image with the busybox sandbox and with files only.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T04:03:29+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T04:03:29+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:c6bd79ffa27c4c26c6497c418052b9c2c54ab3319da916463e25787a37494baa",
+                    "execution-evidence:sha256:68839ceb4a1b1318edbb33c786c49142ec90cd924e0dfb6e810edfdb22024aeb",
+                    "execution-evidence:sha256:fcb174209c9ea7fa9d4de1f70c111e883defc7aa41cb62dbaf689265f17591db"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:1459a6caa0a306ee76b460b5f9c68b066379babc241f386c7d536a6fa2f73983",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": [
+                    "execution-evidence:sha256:c6bd79ffa27c4c26c6497c418052b9c2c54ab3319da916463e25787a37494baa",
+                    "execution-evidence:sha256:68839ceb4a1b1318edbb33c786c49142ec90cd924e0dfb6e810edfdb22024aeb",
+                    "execution-evidence:sha256:fcb174209c9ea7fa9d4de1f70c111e883defc7aa41cb62dbaf689265f17591db"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T04:12:11+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T04:12:11+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:b8982b1d0a496fad6258a33fa759bfa335b1cbd993e30ff512a8a801f79b482f",
+                    "execution-evidence:sha256:3282f1feb163d5d9ba4f2158d0d35d9657c96ad86fd5b6f5686e33eb06bbdde8",
+                    "execution-evidence:sha256:b2c6c0beec847740ee24ef5630bf7e07949471dbe23902d29e259cc4e2f3a2a0"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "correctness-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:b8982b1d0a496fad6258a33fa759bfa335b1cbd993e30ff512a8a801f79b482f",
+                    "execution-evidence:sha256:3282f1feb163d5d9ba4f2158d0d35d9657c96ad86fd5b6f5686e33eb06bbdde8",
+                    "execution-evidence:sha256:b2c6c0beec847740ee24ef5630bf7e07949471dbe23902d29e259cc4e2f3a2a0"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "context_id": "a45770e315a57c529",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "findings": [
+                    {
+                        "evidence": [
+                            "docs/containers.md:48"
+                        ],
+                        "id": "real-host-check-old-rule",
+                        "message": "tools/host-dogfood/assert-bounded-dpkg-on-real-host.php line 90 rejects not_affected. Reproduced with php 8.3 in an Ubuntu 24.04 like container. Accept unknown and not_affected, keep the check that verified_fixed is 0. This needs a scope decision.",
+                        "severity": "FAIL"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/PhpBinaryVersion.php:15"
+                        ],
+                        "id": "php-file-limit",
+                        "message": "The 64 MiB limit for PHP files is not documented.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:88"
+                        ],
+                        "id": "busybox-links",
+                        "message": "apk add busybox does nothing when only the links are missing; busybox --install -s restores them.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "changes_required",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:2:4acb4e3c",
+                "summary": "The CI check tools/host-dogfood/assert-bounded-dpkg-on-real-host.php still demands that every patch status is unknown on a host without user namespaces. With the version from the file, advisories that leave the PHP branch out are not affected there, so the Ubuntu 24.04 job of this pull request would fail. The file is outside the approved scope.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T04:12:21+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T04:12:21+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:461897fa11112f974d84ceeb975ee0c09027c7cd731329731afbc12683cce43e",
+                    "execution-evidence:sha256:a8996d1211e0145f097767c545a95b013809bdddc9e20194621e3aff2cda40ad",
+                    "execution-evidence:sha256:81fe546735a49e11185452e70f67adf3d10dd4b11d432bd7987c422d797faf37",
+                    "execution-evidence:sha256:52ac31692413c0a0f8a95bc8b445c61d783da152779a548e03485f84668d46cb",
+                    "execution-evidence:sha256:ac4c970f99e86ba34ed4c9f2494145518b3eda17ec7c93216f8b1e5ae3f1c56f",
+                    "execution-evidence:sha256:115c1e6ed0ded8aa3b0c31b1972afb83d81f0900cf4f8cecba367337844d7e2d",
+                    "execution-evidence:sha256:06f7ca6f9b20baa2e6e4768cb2975489f5d879f12da53d5e360d9d7235a10600",
+                    "execution-evidence:sha256:3137372bd2fb38eb8d88b2eda19e5e18f88099fa13e3303d2e74c9c3b9c71995",
+                    "execution-evidence:sha256:01016bcd1d8c859f27f7a57e97b91130a73ea737399a6edb19c93770557c4bc7",
+                    "execution-evidence:sha256:548a0d9afe53419b818eb8310bfc02ff641580b6cbbef3d7adae8afbb2f24e6f",
+                    "execution-evidence:sha256:9343753ed49cbfdd101cefcbd4ba7b24e3a525458bcdd50ab17d143d8b715557",
+                    "execution-evidence:sha256:d731d4655017178cd841a35c115ea1b5d6f4f60a6ccd494f928a919a60e56825",
+                    "execution-evidence:sha256:d8f7f8f1709257fb85f7ca42d576a453c4aa02e9b0ac1f1c3962f75af8200895",
+                    "execution-evidence:sha256:7d758146baed0bce0fb9520e6571e126d90677867ffc7c28788fbf81ff7f2d5c",
+                    "execution-evidence:sha256:50d59a096c1dd385c56d1f741d47a3a3ffa1dd30c291b8aa24e07b0c4cf0774d",
+                    "execution-evidence:sha256:339873dceeb37b908af4fb081edfeac9af2ef6b63905cf954767f21e6a07ac97",
+                    "execution-evidence:sha256:a6497ed6fe7f3b802af9c17c2d0ea1efa2ea4fa44f5269fdf023c4abafa9a951",
+                    "execution-evidence:sha256:9ddf515b5fa9355edcb3931496617d23d7f4ee178fde91bc819e26c4f771bb55",
+                    "execution-evidence:sha256:edc1a0433e720a739416defaabeb5d89077eb452b55d71be2e1589e983a7264b",
+                    "execution-evidence:sha256:8674081d3464a51d9faa602692feac29659cff8bd1ac34756c363b1d1839bed7",
+                    "execution-evidence:sha256:35cc7d558e269f63a4d82d525a4aec72728351799ee8caf386497f9972711288",
+                    "execution-evidence:sha256:4e26a0ccf636b7983c0eaa3cf77d9326aef823b8e4780cd008e150e4f4fa7548",
+                    "execution-evidence:sha256:d192ecbc8487b5edea6aa901e502551852edc82e26fc202c452529d81be93cc2",
+                    "execution-evidence:sha256:13d354b82a42e76025ea044830f4de2670abad36298b91261f8e7378ba1af37f"
+                ],
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392944438557014696",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:461897fa11112f974d84ceeb975ee0c09027c7cd731329731afbc12683cce43e",
+                    "execution-evidence:sha256:a8996d1211e0145f097767c545a95b013809bdddc9e20194621e3aff2cda40ad",
+                    "execution-evidence:sha256:81fe546735a49e11185452e70f67adf3d10dd4b11d432bd7987c422d797faf37",
+                    "execution-evidence:sha256:52ac31692413c0a0f8a95bc8b445c61d783da152779a548e03485f84668d46cb",
+                    "execution-evidence:sha256:ac4c970f99e86ba34ed4c9f2494145518b3eda17ec7c93216f8b1e5ae3f1c56f",
+                    "execution-evidence:sha256:115c1e6ed0ded8aa3b0c31b1972afb83d81f0900cf4f8cecba367337844d7e2d",
+                    "execution-evidence:sha256:06f7ca6f9b20baa2e6e4768cb2975489f5d879f12da53d5e360d9d7235a10600",
+                    "execution-evidence:sha256:3137372bd2fb38eb8d88b2eda19e5e18f88099fa13e3303d2e74c9c3b9c71995",
+                    "execution-evidence:sha256:01016bcd1d8c859f27f7a57e97b91130a73ea737399a6edb19c93770557c4bc7",
+                    "execution-evidence:sha256:548a0d9afe53419b818eb8310bfc02ff641580b6cbbef3d7adae8afbb2f24e6f",
+                    "execution-evidence:sha256:9343753ed49cbfdd101cefcbd4ba7b24e3a525458bcdd50ab17d143d8b715557",
+                    "execution-evidence:sha256:d731d4655017178cd841a35c115ea1b5d6f4f60a6ccd494f928a919a60e56825",
+                    "execution-evidence:sha256:d8f7f8f1709257fb85f7ca42d576a453c4aa02e9b0ac1f1c3962f75af8200895",
+                    "execution-evidence:sha256:7d758146baed0bce0fb9520e6571e126d90677867ffc7c28788fbf81ff7f2d5c",
+                    "execution-evidence:sha256:50d59a096c1dd385c56d1f741d47a3a3ffa1dd30c291b8aa24e07b0c4cf0774d",
+                    "execution-evidence:sha256:339873dceeb37b908af4fb081edfeac9af2ef6b63905cf954767f21e6a07ac97",
+                    "execution-evidence:sha256:a6497ed6fe7f3b802af9c17c2d0ea1efa2ea4fa44f5269fdf023c4abafa9a951",
+                    "execution-evidence:sha256:9ddf515b5fa9355edcb3931496617d23d7f4ee178fde91bc819e26c4f771bb55",
+                    "execution-evidence:sha256:edc1a0433e720a739416defaabeb5d89077eb452b55d71be2e1589e983a7264b",
+                    "execution-evidence:sha256:8674081d3464a51d9faa602692feac29659cff8bd1ac34756c363b1d1839bed7",
+                    "execution-evidence:sha256:35cc7d558e269f63a4d82d525a4aec72728351799ee8caf386497f9972711288",
+                    "execution-evidence:sha256:4e26a0ccf636b7983c0eaa3cf77d9326aef823b8e4780cd008e150e4f4fa7548",
+                    "execution-evidence:sha256:d192ecbc8487b5edea6aa901e502551852edc82e26fc202c452529d81be93cc2",
+                    "execution-evidence:sha256:13d354b82a42e76025ea044830f4de2670abad36298b91261f8e7378ba1af37f"
+                ],
+                "attempt": 2,
+                "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:7e93dd9bc250aad1078ba7a4e3094ccc7098a54d",
+                "context_id": "af0cd4f5c3cee0cc7",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:0f2d0cce1653350862a6e0f19e685aa019648cbeef36ba544d4fc6c161cae08b",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Remediation/RemediationPlanBuilder.php:93"
+                        ],
+                        "id": "alpine-list-cause",
+                        "message": "On Alpine the second warning blames a missing command, although the file replaces the command there. The list is unknown because the file is damaged, over 8 MiB or not readable. Say that when packages.manager is apk.",
+                        "severity": "WARN"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/PhpBinaryVersion.php:17"
+                        ],
+                        "id": "php-file-limit-undocumented",
+                        "message": "A PHP file over 64 MiB is not read, and no document says so.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/PhpBinaryVersion.php:20"
+                        ],
+                        "id": "version-text-at-end",
+                        "message": "A second version text without a closing NUL byte at the very end of the file is not noticed.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "src/RuntimeInventory/RuntimeInventoryCollector.php:848"
+                        ],
+                        "id": "source-order",
+                        "message": "Two entries of the internal sources array changed places for two fixtures. The printed JSON is the same.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:2:781cc09f",
+                "summary": "The points of the first review are solved. The three Alpine cases give the same verdict for all 34 advisories, the 92 rules match the live secdb file, no command runs outside the sandbox, and 12 deliberate faults were all caught by the tests. One WARN about a warning text, four INFO.",
+                "task_id": "PRA-6392944438557014696",
+                "validation_references": []
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392944438557014696:f2ecf272ea47ff0f",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392944438557014696"
+}

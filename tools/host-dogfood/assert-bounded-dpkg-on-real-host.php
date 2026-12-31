@@ -86,8 +86,11 @@ $assessments = array_filter($report['records'], static fn (array $record): bool 
 if ($assessments === [] || ($report['summary']['verdict_counts']['verified_fixed'] ?? null) !== 0) {
     throw new RuntimeException('Expected non-vacuous security assessments without verified_fixed verdicts.');
 }
+// The version from the PHP file is enough for "not affected", when an advisory leaves the PHP branch
+// out. Everything else needs the package list, which no command could read here.
 foreach ($assessments as $record) {
-    if (($record['patch_status'] ?? null) !== 'unknown') {
+    if (!in_array($record['patch_status'] ?? null, ['unknown', 'not_affected'], true)
+        || !in_array($record['verdict'] ?? null, ['unknown', 'not_affected'], true)) {
         throw new RuntimeException('Package metadata must not establish a verified running-runtime patch status.');
     }
 }
@@ -104,6 +107,6 @@ echo json_encode([
     'assessments' => count($assessments),
     'verified_fixed' => 0,
     'loaded_worker_verified' => false,
-    'patch_status' => 'unknown',
+    'not_affected' => $report['summary']['verdict_counts']['not_affected'],
     'promotion_from_file_metadata' => false,
 ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT), "\n";

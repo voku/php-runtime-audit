@@ -28,7 +28,7 @@ gh attestation verify runtime-audit --repo voku/php-runtime-audit
 
 ## Required rights
 
-Run the audit as root, or as an account with the same read access to `/proc` and to the package database. It needs `/usr/bin/setpriv` and `/usr/bin/unshare` from util-linux to run its few commands without network access. [Containers](containers.md) explains what happens without them.
+Run the audit as root, or as an account with the same read access to `/proc` and to the package database. It needs `setpriv` and `unshare` to run its few commands without network access. Debian, Ubuntu and RHEL have them in the package util-linux, Alpine in busybox, so usually nothing needs to be installed. [Containers](containers.md#how-the-audit-isolates-its-commands) explains what happens without them.
 
 Apart from the output files that you name, the audit writes nothing to disk. It changes no package and restarts no service. The executable ignores the `php.ini` of the server and writes no temporary files.
 
@@ -36,7 +36,7 @@ Apart from the output files that you name, the audit writes nothing to disk. It 
 
 **"Permission denied" although the file is executable.** Its folder is probably on a `noexec` mount, often `/tmp` or `/home`. Copy the file to another folder, for example `/usr/local/sbin`.
 
-**`REPORT.md` says "No command ran".** The audit could not isolate its commands, so it did not run them. The report warning names the cause; [Containers](containers.md) has the solutions.
+**`REPORT.md` says "No command ran".** The audit could not isolate its commands, so it did not run them and only read files. On Debian, Ubuntu and RHEL, most results stay "no verdict" then. The report warning names the cause; [Containers](containers.md#how-the-audit-isolates-its-commands) has the solutions.
 
 **`REPORT.md` says "PHP-FPM worker version unknown".** The kernel did not let the audit read the worker. On a host, run it as root. In a container, see [PHP-FPM in a container](containers.md#audit-the-php-fpm-workers-of-an-image).
 

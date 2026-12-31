@@ -1,0 +1,16 @@
+{
+    "attempt": 3,
+    "candidate_revision": "git-tree-v1:4e9474961808fd57e7b65240dbdc898f579e8f7c:0dcf8c47bcd6dba28b5e232a85fbf2fdce3f5746",
+    "contract_revision": 2,
+    "evidence_kind": "artifact",
+    "execution_plan_digest": "sha256:bb320e618c0ed3edf0e323af48d959dfbf8d567738e5458eef74a365d0a2a574",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T04:54:22+00:00",
+    "reference": "execution-evidence:sha256:58cf0716b9d1f855284fe96be93a3b5bc203be8afc54d2c5cc83232569ac255a",
+    "run_id": "run:PRA-6392944438557014696:a86a2303ff929734",
+    "schema_version": "1.0",
+    "source_digest": "sha256:5292a2f7fb576f4bb03a913a190aa7a26bf510793d78e1cfbb69c4d5f9edc7db",
+    "source_reference": "workspace-file:tests/RuntimeInventory/WithheldCommandInventoryTest.php",
+    "stage_id": "build",
+    "task_id": "PRA-6392944438557014696"
+}
