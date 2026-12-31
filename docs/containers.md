@@ -63,4 +63,4 @@ Nothing needs to be installed: busybox has `setpriv` and `unshare`. This also co
 
 The audit cannot match a PHP binary of an Alpine package, such as `/usr/bin/php84`, with its package yet. Read the row of the installed package instead.
 
-Some images build PHP themselves and add a virtual package with `php` in its name, such as `.phpexts-rundeps`. The audit counts it as a PHP package, so the PHP of these images gets no verdict yet, except "not affected". The Alpine images of WordPress, Nextcloud, Composer, Adminer and phpMyAdmin are examples.
+Some images build PHP themselves and add a virtual package with `php` in its name, such as `.phpexts-rundeps`. A virtual package has no files. The audit does not count it as a PHP package if its name also starts with a dot, so the PHP of these images gets the same verdicts as in the official PHP image. A virtual package whose name has no leading dot still counts, and then the PHP gets no verdict, except "not affected".

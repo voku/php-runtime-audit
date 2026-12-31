@@ -846,6 +846,7 @@ final class RuntimeInventoryCollector
 
         $result = $this->processResults[$command->id()] ?? null;
         $source = null;
+        $database = null;
         if ($manager === 'apk' && $result !== null && $this->commandErrorCategory($result) === 'network_isolation_unavailable') {
             // "apk info -v" only prints this file, so where it must not run, the file gives the same list.
             $database = $this->readFile(self::APK_DATABASE, self::MAX_APK_DATABASE_BYTES);
@@ -897,10 +898,22 @@ final class RuntimeInventoryCollector
         $packageLines = $packageOutput === '' ? [] : preg_split('/\r?\n/', $packageOutput);
         // Every record whose name mentions PHP, before any parsing or name filter: zero means no
         // package of any naming scheme (ea-php82, php74-php-fpm, ...) can provide a PHP runtime.
+        // One exception: a virtual package of apk, such as .phpexts-rundeps in images that build PHP
+        // themselves, has no files and so provides nothing. Only the database says that it has none.
+        $virtualLines = [];
+        if ($manager === 'apk') {
+            $database ??= $this->readFile(self::APK_DATABASE, self::MAX_APK_DATABASE_BYTES);
+            $virtualLines = $database === null ? [] : array_fill_keys(ApkInstalledDatabase::virtualPackageLines($database), true);
+        }
         $phpNamedRecordCount = 0;
+        $virtualPhpNamedRecordCount = 0;
         foreach ($packageLines ?: [] as $line) {
             if (stripos((string) strtok($line, "\t"), 'php') !== false) {
-                ++$phpNamedRecordCount;
+                if (isset($virtualLines[trim($line)])) {
+                    ++$virtualPhpNamedRecordCount;
+                } else {
+                    ++$phpNamedRecordCount;
+                }
             }
         }
         foreach ($packageLines ?: [] as $line) {
@@ -980,6 +993,10 @@ final class RuntimeInventoryCollector
         $this->addFact('packages.manager', $manager, $source);
         $this->addFact('packages.inventory_count', count($packages), $source);
         $this->addFact('packages.php_named_record_count', $phpNamedRecordCount, $source);
+        if ($virtualPhpNamedRecordCount > 0) {
+            $databaseSource = $this->addSource('package_database', 'file:' . self::APK_DATABASE, $database);
+            $this->addFact('packages.virtual_php_named_record_count', $virtualPhpNamedRecordCount, $databaseSource);
+        }
         $this->packageInventoryTruncated = count($packages) > 256;
         $this->addFact('packages.truncated', $this->packageInventoryTruncated, $source);
         foreach (array_slice($packages, 0, 256) as $index => $package) {

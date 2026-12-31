@@ -1,0 +1,16 @@
+{
+    "attempt": 1,
+    "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+    "contract_revision": 1,
+    "evidence_kind": "validation",
+    "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+    "kind": "execution_evidence",
+    "recorded_at": "2026-12-31T05:22:43+00:00",
+    "reference": "execution-evidence:sha256:9aedb287c72c51a4f837391f102c9c0ea73fbbfc6a8ecc03f8cc715e489c2762",
+    "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+    "schema_version": "1.0",
+    "source_digest": "sha256:c1e7c2bc4edc99d0bbe49e468403e37fda098f75d38405c9a64dffd18c314848",
+    "source_reference": "composer --no-plugins analyse",
+    "stage_id": "pre-review-validation",
+    "task_id": "PRA-6392940930505918111"
+}

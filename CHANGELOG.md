@@ -9,6 +9,10 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Fixed
+
+- On Alpine, the PHP of images such as the official WordPress and Nextcloud images gets the same verdicts as in the official PHP image. These images have a virtual package with `php` in its name, such as `.phpexts-rundeps`, which the audit counted as a PHP package. So their PHP got no verdict, except "not affected" (PRA-6392940930505918111).
+
 ## [0.1.7] - 2026-12-31
 
 An early release. We recommend this update to everyone who uses the audit on Alpine or in containers:

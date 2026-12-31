@@ -1,0 +1,298 @@
+{
+    "attention": null,
+    "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+    "contract_revision": 1,
+    "current_attempt": 0,
+    "current_stage_id": null,
+    "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+    "history": [
+        {
+            "accepted_at": "2026-12-31T05:18:48+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:18:48+00:00",
+                "artifact_references": [],
+                "candidate_revision": "f5af6c729ae504e73f47c953e8e614e9321aa3ef",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "investigate",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": "build",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "f5af6c729ae504e73f47c953e8e614e9321aa3ef",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "investigate",
+                "submission_id": "submission:investigate:1:e462b499",
+                "summary": "In the real images wordpress:fpm-alpine and nextcloud:fpm-alpine the only record with php in its name is a virtual package (.wordpress-phpexts-rundeps, .nextcloud-phpext-rundeps) with S:0, I:0 and no F: or R: lines. RuntimeInventoryCollector::collectPackages() counts every listing line with php in it as packages.php_named_record_count, and AdvisoryEvaluator::isUpstreamBuild() needs 0. Plan: ApkInstalledDatabase names the records that start with a dot and have no files; the collector reads the database also when apk info ran, and does not count exactly those lines.",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T05:21:14+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:21:14+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "build",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": "pre-review-validation",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "context_id": "host-builder-6498c74f",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "outcome": "completed",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "build",
+                "submission_id": "submission:build:1:bd595645",
+                "summary": "ApkInstalledDatabase::virtualPackageLines() names the records that start with a dot and have no folders or files; the collector does not count exactly those lines as PHP-named records and records packages.virtual_php_named_record_count. Tests for both ways of reading the list, docs and changelog updated. In wordpress, nextcloud, composer, adminer and phpmyadmin images the new code gives verdicts, the released code none.",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T05:22:53+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:22:53+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "pre-review-validation",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": "correctness-review",
+                "validation_references": [
+                    "execution-evidence:sha256:3426bc3fcb7ed099a3227b4a41d2bae245858f4724a6a954b108175b09978999",
+                    "execution-evidence:sha256:9aedb287c72c51a4f837391f102c9c0ea73fbbfc6a8ecc03f8cc715e489c2762",
+                    "execution-evidence:sha256:3ca3a1112a7a66de62b99d984a77d111b142c52fc84ee9fa2fee985673f00fd9"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "pre-review-validation",
+                "submission_id": "deterministic:sha256:68a690118b4552708e86aa8e7e184209d53e085398373509c89d94635bb972ae",
+                "summary": "[OK] composer --no-plugins test\n\n[OK] composer --no-plugins analyse\n\n[OK] composer --no-plugins format-check",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": [
+                    "execution-evidence:sha256:3426bc3fcb7ed099a3227b4a41d2bae245858f4724a6a954b108175b09978999",
+                    "execution-evidence:sha256:9aedb287c72c51a4f837391f102c9c0ea73fbbfc6a8ecc03f8cc715e489c2762",
+                    "execution-evidence:sha256:3ca3a1112a7a66de62b99d984a77d111b142c52fc84ee9fa2fee985673f00fd9"
+                ]
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T05:26:58+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:26:58+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:7a7942f76ccee1f5e1fe9a3a7a2e2434f9f973a1b71c432605fb9c08558ff0e3",
+                    "execution-evidence:sha256:299f7666eeddd393de33059187208a9e08508b8146eb5a734605571dacbe1812",
+                    "execution-evidence:sha256:38f71253a1c9b2a8e27a854ce5f8ac27221f6c130ffec86a33fa0f5191cef35f",
+                    "execution-evidence:sha256:2876740ca074c58289424257430fd7de27f661de4b9294c478107234d79114a9",
+                    "execution-evidence:sha256:563d079ca4e07070cb7500d2b23ab5621287f82544bb2a4711cec5fc4cca7468",
+                    "execution-evidence:sha256:de8146e45fdde0d4f9d4ef10f3a08f5509d2b51b7b630b0e18c4bfe01cb2506f"
+                ],
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "correctness-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": "blindspot-review",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:7a7942f76ccee1f5e1fe9a3a7a2e2434f9f973a1b71c432605fb9c08558ff0e3",
+                    "execution-evidence:sha256:299f7666eeddd393de33059187208a9e08508b8146eb5a734605571dacbe1812",
+                    "execution-evidence:sha256:38f71253a1c9b2a8e27a854ce5f8ac27221f6c130ffec86a33fa0f5191cef35f",
+                    "execution-evidence:sha256:2876740ca074c58289424257430fd7de27f661de4b9294c478107234d79114a9",
+                    "execution-evidence:sha256:563d079ca4e07070cb7500d2b23ab5621287f82544bb2a4711cec5fc4cca7468",
+                    "execution-evidence:sha256:de8146e45fdde0d4f9d4ef10f3a08f5509d2b51b7b630b0e18c4bfe01cb2506f"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "context_id": "a98955d1cfc1c3df8",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "findings": [
+                    {
+                        "evidence": [
+                            "docs/containers.md:66"
+                        ],
+                        "id": "docs-virtual-definition",
+                        "message": "docs/containers.md defines a virtual package as having a leading dot and then speaks of virtual packages without one.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "tests/RuntimeInventory/WithheldCommandInventoryTest.php:107"
+                        ],
+                        "id": "test-database-too-large",
+                        "message": "With apk running, only the damaged database is tested, not the too large or unreadable one.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "correctness-review",
+                "submission_id": "submission:correctness-review:1:c50d990a",
+                "summary": "No way found for a real PHP package to stop being counted within the acceptance rule. Real images and tests checked. Two INFO findings.",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T05:26:58+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:26:58+00:00",
+                "artifact_references": [
+                    "execution-evidence:sha256:2c2beb0f858c7b592452613742da1e9364aefac813d73489b11e90ffb494b626",
+                    "execution-evidence:sha256:43f8a5f63572794d2bdfb68a5d27a5af0388e9f0f8e8b73f356443f8729e1759",
+                    "execution-evidence:sha256:80aa1321f861cbf9a5c6bae14b44562bfc5b1d55a29655dadae5ae90dc50ad99",
+                    "execution-evidence:sha256:886e2b2ee0040143276ca245ae3649c7ea614087728d3447c8e25ffdafa17eb5",
+                    "execution-evidence:sha256:b8ead84da9985c1e62267502b88fb4617b2e7f3f34a3a7cecf937f148f8d13dc",
+                    "execution-evidence:sha256:ea7d5c8c45ac694edee6c37201463cb8d5609ef8b6b6e4485b6ec3ea469ad4ae"
+                ],
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "blindspot-review",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": "verify",
+                "validation_references": []
+            },
+            "result": {
+                "artifact_references": [
+                    "execution-evidence:sha256:2c2beb0f858c7b592452613742da1e9364aefac813d73489b11e90ffb494b626",
+                    "execution-evidence:sha256:43f8a5f63572794d2bdfb68a5d27a5af0388e9f0f8e8b73f356443f8729e1759",
+                    "execution-evidence:sha256:80aa1321f861cbf9a5c6bae14b44562bfc5b1d55a29655dadae5ae90dc50ad99",
+                    "execution-evidence:sha256:886e2b2ee0040143276ca245ae3649c7ea614087728d3447c8e25ffdafa17eb5",
+                    "execution-evidence:sha256:b8ead84da9985c1e62267502b88fb4617b2e7f3f34a3a7cecf937f148f8d13dc",
+                    "execution-evidence:sha256:ea7d5c8c45ac694edee6c37201463cb8d5609ef8b6b6e4485b6ec3ea469ad4ae"
+                ],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "context_id": "ab6c342b0f714b723",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "findings": [
+                    {
+                        "evidence": [
+                            "src/Advisories/AdvisoryEvaluator.php:193"
+                        ],
+                        "id": "virtual-fact-not-cited",
+                        "message": "Assessments cite the PHP-named record count but not the virtual record count.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "docs/containers.md:66"
+                        ],
+                        "id": "docs-virtual-definition-2",
+                        "message": "The sentence about the leading dot in docs/containers.md contradicts itself.",
+                        "severity": "INFO"
+                    },
+                    {
+                        "evidence": [
+                            "tests/fixtures/runtime/run-disposable-runtime-checks.sh:147"
+                        ],
+                        "id": "ci-no-real-virtual-image",
+                        "message": "No CI step audits a real image with a virtual package; unit tests guard the fix.",
+                        "severity": "INFO"
+                    }
+                ],
+                "outcome": "pass",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "blindspot-review",
+                "submission_id": "submission:blindspot-review:1:55cba5f2",
+                "summary": "No effect on other distributions, tools or CI assertions found. Tests, PHPStan and format pass. Three INFO findings.",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": []
+            }
+        },
+        {
+            "accepted_at": "2026-12-31T05:27:02+00:00",
+            "handoff": {
+                "accepted_at": "2026-12-31T05:27:02+00:00",
+                "artifact_references": [],
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "from_stage": "verify",
+                "kind": "execution_handoff",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "schema_version": "1.0",
+                "task_id": "PRA-6392940930505918111",
+                "to_stage": null,
+                "validation_references": [
+                    "execution-evidence:sha256:6952248af659c0521e3bd91a3d9304961218085d28e62ec79d49fc23daae1be0",
+                    "execution-evidence:sha256:75f08ead4b5ca8e2d9e96b4173fb5bccc165b8a2f7c1e4c487112097cef98a32",
+                    "execution-evidence:sha256:b8ab55bdd5f8928051a45347edf3280e2dd93110a557d56c4443f3702c17e585"
+                ]
+            },
+            "result": {
+                "artifact_references": [],
+                "attempt": 1,
+                "candidate_revision": "git-tree-v1:f5af6c729ae504e73f47c953e8e614e9321aa3ef:ac4f95ab0fb7152a7a2f95a2a9394b59318990fe",
+                "consistency_references": [
+                    "execution-evidence:sha256:38dfbec43edec7570e03ff83d9811837620ebe5d03070f1650ebbd5aece00ee6"
+                ],
+                "contract_revision": 1,
+                "execution_plan_digest": "sha256:80fa7cd60df999dabd3795c08953c031a78b4579bc5d17a786b2e30262b3e703",
+                "outcome": "pass",
+                "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+                "stage_id": "verify",
+                "submission_id": "deterministic:sha256:2431e9c8aa620b254fc02102b48231312293578fea02ecffd136ac66e92b7f42",
+                "summary": "agent-loop verify - cross-package consistency check\n\nScoped to task PRA-6392940930505918111: unrelated task-local drift will not fail this run.\n\n[OK] package delegates: board, learn, map, recall, review, session, workflow commands all resolve to an installed package\n[SKIP] tasks: no directory at /home/user/php-runtime-audit/.agent-loop/tasks\n[OK] board: task PRA-6392940930505918111 and board-wide policy verified (delegated to voku/agent-kanban)\n[OK] governed run: run:PRA-6392940930505918111:50b58df37eaa4753 binds active Session 2026-12-31-pra-6392940930505918111-r1-40f6ffb1 to approved Contract revision 1\n[OK] sessions: 1 session(s) parsed, 1 active and consistent\n[OK] learning root: validated /home/user/php-runtime-audit/.agent-loop/learning (0 finding(s), 0 proposal(s), outcome/decision history parsed)\n[OK] task scope: PRA-6392940930505918111 has an exact task Markdown or durable Contract\n\n[OK] agent-loop verify: no drift detected.\n\n[REUSED] composer --no-plugins test (pre-review-validation attempt 1 passed it on this candidate; execution-evidence:sha256:839576fa085f1eae6c1a371e8e20fc0a3bbb36e9f9617521bff5e7ecd824d50a)\n\n[REUSED] composer --no-plugins analyse (pre-review-validation attempt 1 passed it on this candidate; execution-evidence:sha256:0de3d4e9f7da3f76c1f424f360b1b68a2daba6cd2b69590396f1e27b044f6463)\n\n[REUSED] composer --no-plugins format-check (pre-review-validation attempt 1 passed it on this candidate; execution-evidence:sha256:9d96a26cbd2a589f8ffa8a7d94416eea0aac3a0c2977609847fce7a94d519a77)",
+                "task_id": "PRA-6392940930505918111",
+                "validation_references": [
+                    "execution-evidence:sha256:6952248af659c0521e3bd91a3d9304961218085d28e62ec79d49fc23daae1be0",
+                    "execution-evidence:sha256:75f08ead4b5ca8e2d9e96b4173fb5bccc165b8a2f7c1e4c487112097cef98a32",
+                    "execution-evidence:sha256:b8ab55bdd5f8928051a45347edf3280e2dd93110a557d56c4443f3702c17e585"
+                ]
+            }
+        }
+    ],
+    "kind": "governed_execution_state",
+    "last_attention_id": null,
+    "recovery_history": [],
+    "routed_review_attention_ids": [],
+    "routed_validation_attention_ids": [],
+    "run_id": "run:PRA-6392940930505918111:50b58df37eaa4753",
+    "schema_version": "1.0",
+    "task_id": "PRA-6392940930505918111"
+}
