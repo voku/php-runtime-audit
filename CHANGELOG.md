@@ -9,6 +9,19 @@ for current delivery gates).
 
 ## [Unreleased]
 
+### Added
+
+- Installed PHP packages of RHEL 10 and Alpine 3.24 get a verdict for the advisories of November and December too, as far as the distribution has published a fixed build. Before, the list had only the two October advisories, for RHEL 10 and for `php82` of Alpine 3.21 and 3.22. The October advisories are now also covered for `php83` and `php84` of Alpine 3.22 to 3.24, and for `php85` of 3.23 and 3.24. [`docs/coverage.md`](docs/coverage.md#packages-with-known-fixes) has the exact list. Sources are Red Hat's errata and Alpine's security database, read on 2026-12-30. Running PHP processes on RHEL and Alpine still get "no verdict" (#53).
+
+### Changed
+
+- When the advisories need different RHEL or Alpine builds, `REPORT.md` names the build with the newest PHP release, as it already did for Debian and Ubuntu. Before, it named none (#53).
+
+### Fixed
+
+- A fully updated RHEL 10.3 server no longer gets "no verdict" for the two October advisories. The audit did not recognise newer builds such as `8.3.38-1.el10_3`, because of the underscore (#53).
+- Another build of the same PHP release, such as `8.4.29-r1` on Alpine or `8.3.38-2.el10_3` on RHEL, counts as fixed when this PHP release has the upstream fix. Before, it got "no verdict" (#53).
+
 ## [0.1.5] - 2026-12-30
 
 An early release. We recommend this update to everyone, for three reasons:

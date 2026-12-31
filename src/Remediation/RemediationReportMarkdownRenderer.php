@@ -362,39 +362,51 @@ final class RemediationReportMarkdownRenderer
     }
 
     /**
-     * One build that covers every package upgrade: the highest by dpkg ordering when every rule is
-     * Debian's or Ubuntu's, otherwise only a build that all of them share. Null when any is unnamed.
+     * One build that covers every package upgrade. Debian's and Ubuntu's builds are ordered the dpkg way. Builds of
+     * another vendor are ordered by their PHP release only, so the newest release must have one build. Null when any
+     * build is unnamed, when the vendors differ, or when there is no such build.
      *
      * @param non-empty-list<RemediationAction> $actions
      */
     private static function packageUpgradeTarget(array $actions): ?string
     {
         $target = null;
-        $dpkg = true;
-        $equal = true;
+        $ambiguous = false;
+        $vendor = $actions[0]->fixedBuildVendor;
+        $dpkg = in_array($vendor, ['debian', 'ubuntu'], true);
         foreach ($actions as $action) {
-            if ($action->fixedBuild === null) {
+            if ($action->fixedBuild === null || $action->fixedBuildVendor !== $vendor) {
                 return null;
             }
-            $dpkg = $dpkg && in_array($action->fixedBuildVendor, ['debian', 'ubuntu'], true);
-            if ($target === null) {
+            if ($target === null || $action->fixedBuild === $target) {
                 $target = $action->fixedBuild;
                 continue;
             }
-            if ($action->fixedBuild === $target) {
-                continue;
-            }
-            $equal = false;
-            $order = DpkgVersion::compare($action->fixedBuild, $target);
+            $order = $dpkg ? DpkgVersion::compare($action->fixedBuild, $target) : self::comparePhpReleases($action->fixedBuild, $target);
             if ($order === null) {
                 return null;
             }
             if ($order > 0) {
                 $target = $action->fixedBuild;
+                $ambiguous = false;
+            } elseif ($order === 0 && !$dpkg) {
+                $ambiguous = true;
             }
         }
 
-        return $equal || $dpkg ? $target : null;
+        return $ambiguous ? null : $target;
+    }
+
+    /** Null when a build has no PHP release, or when the two are of different branches. */
+    private static function comparePhpReleases(string $first, string $second): ?int
+    {
+        if (preg_match('/\A(?:[0-9]+:)?(([0-9]+\.[0-9]+)\.[0-9]+)/', $first, $a) !== 1
+            || preg_match('/\A(?:[0-9]+:)?(([0-9]+\.[0-9]+)\.[0-9]+)/', $second, $b) !== 1
+            || $a[2] !== $b[2]) {
+            return null;
+        }
+
+        return version_compare($a[1], $b[1]);
     }
 
     private static function bucket(RemediationActionKind $kind): string

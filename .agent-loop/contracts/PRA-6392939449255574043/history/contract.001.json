@@ -1,0 +1,52 @@
+{
+    "acceptance_criteria": [
+        "For each advisory, tests pin the fixed builds of RHEL 10 (php and php8.4) and of Alpine 3.21 to 3.24 as Red Hat's errata and Alpine's security database name them. Where the vendor has published no fixed build, there is no rule and the result stays 'no verdict'.",
+        "A RHEL 10 package php 8.3.38-1.el10_3 or php8.4 8.4.29-1.el10_3 and an Alpine 3.24 package php84 8.4.29-r0 count as fixed for every advisory that has a rule for them; the package of the release before needs an upgrade for the December advisories.",
+        "On RHEL and Alpine, another build of the same PHP release (8.4.29-r1, 8.3.38-2.el10_3, or 8.3.38-1.el10_2 of the extended support) counts as fixed when that PHP release has the upstream fix. A pre-release such as 8.4.29_rc1-r0 and a build with an older PHP release than the upstream fix never do.",
+        "When the needed RHEL or Alpine builds differ in their PHP release, REPORT.md and the JSON plan name the newest of them. Today they name none. Builds that differ only in the vendor's build number still name none.",
+        "The reports of the existing Debian and Ubuntu fixtures and of upstream builds keep their verdicts, actions and texts.",
+        "docs/coverage.md, README.md and CHANGELOG.md say which RHEL and Alpine releases are covered and up to which advisories."
+    ],
+    "acceptance_observations": [],
+    "approved_at": null,
+    "approved_by": null,
+    "base_commit": "b9d923191bda1a0a92b48970ad234a7fca00e681",
+    "behavior_anchors": [],
+    "created_at": "2026-12-30T23:12:48+00:00",
+    "goal": "Close the last point of issue 53: packages of RHEL 10 and Alpine get a verdict for the advisories of November and December 2026 too. Today the audit knows their fixed builds only for the two October advisories, so a fully updated RHEL 10 or Alpine 3.24 server gets 'no verdict' for all others.",
+    "kind": "task_contract",
+    "non_goals": [
+        "RHEL 7, 8 and 9 with their module streams, rebuilds such as Rocky Linux and AlmaLinux, and Alpine edge.",
+        "Match a running PHP process to its RHEL or Alpine package; running processes there stay 'no verdict'.",
+        "Record which PHP versions an advisory does not affect, change the table of settings, or make a release."
+    ],
+    "operating_prompt_manifest": null,
+    "operating_prompts": [],
+    "planned_by": "claude",
+    "rejected_at": null,
+    "rejected_by": null,
+    "rejection_reason": null,
+    "revision": 1,
+    "schema_version": "1.0",
+    "scope": [
+        "resources/advisories",
+        "src/Advisories/AdvisoryEvaluator.php",
+        "src/Remediation/RemediationPlanBuilder.php",
+        "tests/Advisories",
+        "tests/Remediation",
+        "tests/RuntimeInventory",
+        "tests/fixtures/runtime",
+        "docs",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "status": "superseded",
+    "tags": [],
+    "task_id": "PRA-6392939449255574043",
+    "updated_at": "2026-12-30T23:13:44+00:00",
+    "validation": [
+        "composer --no-plugins test",
+        "composer --no-plugins analyse",
+        "composer --no-plugins format-check"
+    ]
+}

@@ -39,7 +39,15 @@
         {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.36-1.el10_2", "source_url": "https://access.redhat.com/errata/RHSA-2026:87070", "revision": "2026-10-21"},
         {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.27-1.el10_2", "source_url": "https://access.redhat.com/errata/RHSA-2026:87071", "revision": "2026-10-21"},
         {"vendor": "alpine", "release": "3.21", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.21/community.json", "revision": "2026-10-22"},
-        {"vendor": "alpine", "release": "3.22", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-10-23"}
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-10-23"},
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-12-04"},
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-12-04"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.12-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.12-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -61,7 +69,15 @@
         {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.36-1.el10_2", "source_url": "https://access.redhat.com/errata/RHSA-2026:87070", "revision": "2026-10-21"},
         {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.27-1.el10_2", "source_url": "https://access.redhat.com/errata/RHSA-2026:87071", "revision": "2026-10-21"},
         {"vendor": "alpine", "release": "3.21", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.21/community.json", "revision": "2026-10-22"},
-        {"vendor": "alpine", "release": "3.22", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-10-23"}
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php82", "php82-fpm"], "fixed_version": "8.2.35-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-10-23"},
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-12-04"},
+        {"vendor": "alpine", "release": "3.22", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.22/community.json", "revision": "2026-12-04"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.23", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.12-r0", "source_url": "https://secdb.alpinelinux.org/v3.23/community.json", "revision": "2026-12-18"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.36-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.27-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.12-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -80,7 +96,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-115560", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -98,7 +119,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-126714", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -115,7 +141,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129289", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -132,7 +163,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129496", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -177,7 +213,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129481", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -194,7 +235,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129291", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.8", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.8/changelog", "revision": "2026-12-07"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.4", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.4/changelog", "revision": "2026-12-07"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.4", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.4/changelog", "revision": "2026-12-07"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -211,7 +257,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-127960", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -226,7 +277,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128064", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -241,7 +297,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128090", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -256,7 +317,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-15353", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -271,7 +337,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129506", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -284,7 +355,10 @@
       "vendor_rules": [
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129501", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -313,7 +387,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129292", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -330,7 +409,12 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129538", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.14", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.14/changelog", "revision": "2026-11-19"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.2", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.2/changelog", "revision": "2026-11-19"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.37-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:102300", "revision": "2026-11-23"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.28-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:100821", "revision": "2026-11-20"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php83", "php83-fpm"], "fixed_version": "8.3.37-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.28-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php85", "php85-fpm"], "fixed_version": "8.5.13-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -345,7 +429,8 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151113", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -362,7 +447,8 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -382,7 +468,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2024-8928", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -399,7 +488,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150739", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -414,7 +506,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150387", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -429,7 +524,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151070", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -444,7 +542,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151083", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -463,7 +564,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -480,7 +584,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150690", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -495,7 +602,8 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151112", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -510,7 +618,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150728", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -525,7 +636,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151055", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -540,7 +654,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-151056", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -557,7 +674,10 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-128988", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php", "php-cli", "php-fpm", "php-common"], "fixed_version": "8.3.38-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118123", "revision": "2026-12-17"},
+        {"vendor": "rhel", "release": "10", "package_names": ["php8.4", "php8.4-cli", "php8.4-fpm", "php8.4-common"], "fixed_version": "8.4.29-1.el10_3", "source_url": "https://access.redhat.com/errata/RHSA-2026:118126", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     },
     {
@@ -572,7 +692,8 @@
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.29-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150185", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "noble", "package_names": ["php8.3-cli", "php8.3-fpm", "php8.3-cgi", "libapache2-mod-php8.3"], "fixed_version": "8.3.6-0ubuntu0.24.04.15", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.3/php8.3_8.3.6-0ubuntu0.24.04.15/changelog", "revision": "2026-12-17"},
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.9", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.9/changelog", "revision": "2026-12-17"},
-        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"}
+        {"vendor": "ubuntu", "release": "stonking", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.9-0ubuntu2.5", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.9-0ubuntu2.5/changelog", "revision": "2026-12-17"},
+        {"vendor": "alpine", "release": "3.24", "package_names": ["php84", "php84-fpm"], "fixed_version": "8.4.29-r0", "source_url": "https://secdb.alpinelinux.org/v3.24/community.json", "revision": "2026-12-28"}
       ]
     }
   ]

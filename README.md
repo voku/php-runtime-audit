@@ -71,7 +71,7 @@ The full report also has the steps with prerequisites, risk and way back, the re
 ## What it checks
 
 - **PHP on Linux:** the command line, PHP-FPM, and Apache with `mod_php`.
-- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine, the list has only the fixes of the two October advisories; packages of other distributions get "no verdict".
+- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine 3.24, the list has the fixes that the distribution published up to December 2026; for Alpine 3.21 to 3.23, only those of the two October advisories. Packages of other distributions get "no verdict". [The exact list](docs/coverage.md#packages-with-known-fixes)
 - **Your own builds** and the official Docker images: their PHP version is compared with the fixed release. This needs a server without any PHP package, and a package database of Debian, Ubuntu or Alpine; otherwise the answer is "no verdict".
 - **Settings:** the session settings that matter for `CVE-2026-115560`.
 

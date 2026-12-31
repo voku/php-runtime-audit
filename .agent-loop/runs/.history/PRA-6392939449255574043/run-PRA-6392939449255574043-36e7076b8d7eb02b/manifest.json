@@ -1,0 +1,207 @@
+{
+    "disagreements": [],
+    "mode": "governed",
+    "next_action": "agent-loop pipeline stage PRA-6392939449255574043",
+    "next_action_invocation": {
+        "arguments": [
+            "pipeline",
+            "stage",
+            "PRA-6392939449255574043"
+        ],
+        "executable": "agent-loop",
+        "template": false
+    },
+    "next_action_kind": "command",
+    "references": {
+        "approval": {
+            "approval_carried_from_revision": null,
+            "approved_at": "2026-12-30T23:16:11+00:00",
+            "approved_by": "voku",
+            "authority_evidence": {
+                "status": "self_asserted"
+            },
+            "content_binding": {
+                "contract_sha256": "sha256:fb1c4277543e21836b11a565716e93bab11f892db56000cd50d102b515636dd4",
+                "status": "verified"
+            },
+            "contract_revision": 2,
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "recorded_by": "claude",
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392939449255574043/contract.json",
+                "sha256": "sha256:3aed31be30e6122215744742585f4bfd7c38d931d6bdce03a09b1790850112f7"
+            },
+            "state": "current"
+        },
+        "board": {
+            "card_id": "PRA-6392939449255574043",
+            "configuration": {
+                "mode": "json",
+                "source": {
+                    "path": ".agent-loop/todo/kanban.config.json",
+                    "sha256": "sha256:3c671de7928c7029fc557657eb0598b212f74bac2ebf4653645c6c4bf9e8b9ab"
+                }
+            },
+            "lane": "DOING",
+            "observation_mode": "checked",
+            "owner": "agent-kanban",
+            "revision": "35c9c80f8ff31b080eeca30b2626f25c312fdb32bae34921f2f15110ca0d839b",
+            "source": {
+                "path": ".agent-loop/todo/cards/PRA-6392939449255574043.md",
+                "sha256": "sha256:35c9c80f8ff31b080eeca30b2626f25c312fdb32bae34921f2f15110ca0d839b"
+            },
+            "state": "linked",
+            "status": ""
+        },
+        "contract": {
+            "acceptance_criteria": [
+                "For each advisory, tests pin the fixed builds of RHEL 10 (php and php8.4) and of Alpine 3.21 to 3.24 as Red Hat's errata and Alpine's security database name them. Where the vendor has published no fixed build, there is no rule and the result stays 'no verdict'.",
+                "A RHEL 10 package php 8.3.38-1.el10_3 or php8.4 8.4.29-1.el10_3 and an Alpine 3.24 package php84 8.4.29-r0 count as fixed for every advisory that has a rule for them, the two of October included; the package of the PHP release before needs an upgrade for the December advisories.",
+                "On RHEL and Alpine, another build of the same PHP release (8.4.29-r1, 8.3.38-2.el10_3, or 8.3.38-1.el10_2 of the extended support) counts as fixed when that PHP release has the upstream fix. A pre-release such as 8.4.29_rc1-r0 and a build with an older PHP release than the upstream fix never do.",
+                "When the needed RHEL or Alpine builds differ in their PHP release, REPORT.md and the JSON plan name the newest of them. Today they name none. Builds that differ only in the vendor's build number still name none.",
+                "The reports of the existing Debian and Ubuntu fixtures and of upstream builds keep their verdicts, actions and texts.",
+                "docs/coverage.md, README.md and CHANGELOG.md say which RHEL and Alpine releases are covered and up to which advisories."
+            ],
+            "content_sha256": "sha256:fb1c4277543e21836b11a565716e93bab11f892db56000cd50d102b515636dd4",
+            "goal": "Close the last point of issue 53: packages of RHEL 10 and Alpine get a verdict for the advisories of November and December 2026 too. Today a fully updated RHEL 10.3 or Alpine 3.24 server gets 'no verdict' for all 34 advisories: the list has only the October builds of RHEL 10 and Alpine 3.21 and 3.22, and even those are not recognised in a newer RHEL build, because of the underscore in el10_3.",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "rejected_at": null,
+            "rejected_by": null,
+            "rejection_kind": null,
+            "rejection_reason": null,
+            "revision": 2,
+            "run_revision": 2,
+            "source": {
+                "path": ".agent-loop/contracts/PRA-6392939449255574043/contract.json",
+                "sha256": "sha256:3aed31be30e6122215744742585f4bfd7c38d931d6bdce03a09b1790850112f7"
+            },
+            "state": "approved"
+        },
+        "edit": {
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "state": "none"
+        },
+        "execution_contract": {
+            "contract_revision": 2,
+            "contract_source": {
+                "path": ".agent-loop/contracts/PRA-6392939449255574043/contract.json",
+                "sha256": "sha256:3aed31be30e6122215744742585f4bfd7c38d931d6bdce03a09b1790850112f7"
+            },
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "required": false,
+            "state": "not_required"
+        },
+        "execution_plan": {
+            "digest": "sha256:3ca93b51ec85749df16becfa19ba1b2e17e060b021ea25439c4c815ae94f2c88",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "path": ".agent-loop/runs/PRA-6392939449255574043/execution-plan.json",
+            "pipeline": {
+                "current_stage": "investigate",
+                "state": "in_progress"
+            },
+            "profile": "standard",
+            "source": "execution_plan",
+            "stages": [
+                "investigate",
+                "build",
+                "pre-review-validation",
+                "correctness-review",
+                "blindspot-review",
+                "verify"
+            ],
+            "state": "prepared"
+        },
+        "learning": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "review_observations": [],
+            "run_id": "run:PRA-6392939449255574043:36e7076b8d7eb02b",
+            "state": "missing"
+        },
+        "map": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/php-symbols.json",
+            "snapshot": "sha256:8cea43fb000abc515b9acfe7f182aba1a8d91009fbf4063ea1e3b7506bea1e9b",
+            "source": {
+                "path": ".agent-loop/map/php-symbols.json",
+                "sha256": "sha256:bb348bdf13dde7d1705e0bc239402fa6ef33178e83f6c50d980c12a0a96999d8"
+            },
+            "state": "ready"
+        },
+        "outcome_lineage": {
+            "observation_mode": "checked",
+            "owner": "agent-learning",
+            "run_id": "run:PRA-6392939449255574043:36e7076b8d7eb02b",
+            "state": "run_bound"
+        },
+        "recall": {
+            "bundle_sha256": "e5d4571c537b6aa0373d95a0021c157f111d71f8de258fb8afea322820602417",
+            "compilation_id": "compilation.PRA-6392939449255574043.2026-12-30-231611.a77067a8",
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "snapshot_sha256": "789fbaed30f8726a0667e572223f3a6bd058d95b41a2dd561c0d6f88ab358735",
+            "source": {
+                "path": ".agent-loop/recall/PRA-6392939449255574043/meta.json",
+                "sha256": "sha256:0ce65b7383ca763a028d1b6ff7699bf2325551aac09baeb6334e54016ca1dd32"
+            },
+            "state": "compiled"
+        },
+        "review": {
+            "observation_mode": "checked",
+            "owner": "agent-recall-compiler",
+            "path": ".agent-loop/recall/PRA-6392939449255574043/reviews/PRA-6392939449255574043.blindspots.json",
+            "state": "missing"
+        },
+        "search_index": {
+            "observation_mode": "checked",
+            "owner": "agent-map",
+            "path": ".agent-loop/map/search.sqlite",
+            "state": "missing"
+        },
+        "session": {
+            "base_commit": "b9d923191bda1a0a92b48970ad234a7fca00e681",
+            "ephemeral": false,
+            "observation_mode": "checked",
+            "owner": "agent-session",
+            "session_id": "2026-12-30-pra-6392939449255574043-r2-3f0ef549",
+            "source": {
+                "path": ".agent-loop/sessions/2026-12-30-pra-6392939449255574043-r2-3f0ef549/session.json",
+                "sha256": "sha256:e2d83da80b896687e0882ba99c107400e32028f9aec4cbf21d45680312f09815"
+            },
+            "state": "active",
+            "task_id": "PRA-6392939449255574043"
+        },
+        "verification": {
+            "action": "agent-loop pipeline stage PRA-6392939449255574043",
+            "action_invocation": {
+                "arguments": [
+                    "pipeline",
+                    "stage",
+                    "PRA-6392939449255574043"
+                ],
+                "executable": "agent-loop",
+                "template": false
+            },
+            "gate": "execution_review",
+            "implementation_snapshot": "sha256:48406c3ed15b70469906813a2d7b78d9af39e35dfdf707c4af67be383cd9ac41",
+            "observation_mode": "checked",
+            "owner": "agent-loop",
+            "reason": "independent review pipeline is incomplete at stage investigate",
+            "recall_outcome_draft": null,
+            "repair_action": null,
+            "repair_invocation": null,
+            "state": "blocked",
+            "validation_failed": false
+        }
+    },
+    "run_id": "run:PRA-6392939449255574043:36e7076b8d7eb02b",
+    "schema_version": "1.0",
+    "state": "incomplete",
+    "task_id": "PRA-6392939449255574043"
+}

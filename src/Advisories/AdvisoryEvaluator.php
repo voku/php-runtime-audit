@@ -1398,7 +1398,7 @@ final class AdvisoryEvaluator
             ];
         }
         if ($rule !== null && $target['package_version'] !== null) {
-            $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager']);
+            $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager'], $advisory);
             if ($comparison === null) {
                 return [
                     'verdict' => 'unknown',
@@ -1413,6 +1413,11 @@ final class AdvisoryEvaluator
                     'reason' => 'The installed vendor package is newer than the sourced fixed build ' . $rule['fixed_version'] . ', but it is neither a later revision of that same vendor build line nor a release at or above the upstream fix, so it may be another vendor\'s build without the backport.',
                 ];
             }
+            $relation = match (true) {
+                $comparison === 0 => 'matches',
+                $inventory['package_manager'] !== 'dpkg' && $packageUpstream === $this->upstreamVersion($rule['fixed_version']) => 'has the same PHP release as',
+                default => 'is newer than',
+            };
             if ($comparison >= 0 && (!$target['provenance_verified'] || $target['provenance_fact_id'] === null)) {
                 $identityGap = match ($target['kind']) {
                     'package' => 'the package subject does not prove a running runtime maps to that package',
@@ -1423,7 +1428,7 @@ final class AdvisoryEvaluator
                 return [
                     'verdict' => 'unknown',
                     'patch_status' => 'unknown',
-                    'reason' => 'The installed package ' . ($comparison === 0 ? 'matches' : 'is newer than') . ' the sourced fixed build, but ' . $identityGap . '. Package inventory and matching upstream versions alone cannot prove a running fix.',
+                    'reason' => 'The installed package ' . $relation . ' the sourced fixed build, but ' . $identityGap . '. Package inventory and matching upstream versions alone cannot prove a running fix.',
                 ];
             }
             if ($comparison === 0) {
@@ -1442,7 +1447,7 @@ final class AdvisoryEvaluator
                     'verdict' => 'verified_fixed',
                     'patch_status' => 'verified_fixed',
                     'reason' => match ($target['kind']) {
-                        'package' => 'The installed package inventory is newer than the sourced fixed vendor package build ' . $rule['fixed_version'] . ' for this package subject; this does not prove a running worker maps to that package.',
+                        'package' => 'The installed package inventory ' . $relation . ' the sourced fixed vendor package build ' . $rule['fixed_version'] . ' for this package subject; this does not prove a running worker maps to that package.',
                         'cli' => 'The CLI executable on disk matches the dpkg manifest of a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release; CLI processes already running are not covered.',
                         default => 'The running web worker maps to a vendor package build newer than the sourced fixed build ' . $rule['fixed_version'] . ' for the identified release.',
                     },
@@ -1581,7 +1586,7 @@ final class AdvisoryEvaluator
             return 'unknown';
         }
 
-        $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager']);
+        $comparison = $this->compareVendorVersions($target['package_version'], $rule['fixed_version'], $inventory['package_manager'], $advisory);
         if ($comparison === null) {
             return 'unknown';
         }
@@ -1606,14 +1611,7 @@ final class AdvisoryEvaluator
     {
         $installed = trim($installed);
         $fixed = trim($fixed);
-        $installedUpstream = $this->upstreamVersion($installed);
-        $branch = $this->versionBranch($installed);
-        $upstreamFix = $branch !== null ? ($advisory['fixed_upstream'][$branch] ?? null) : null;
-        // Only a plain final release can vouch for the upstream fix: a pre-release label (8.2.20~rc1,
-        // 8.2.20RC1) is not the release, and a rollback label (8.2.37+really8.2.35) ships older code.
-        // A letters-only repack suffix such as +dfsg is allowed.
-        $finalRelease = preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:\+(?!really)[a-z]+)?(?:-[0-9A-Za-z.+~]+)?\z/', $installed) === 1;
-        if ($finalRelease && $installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=')) {
+        if ($this->releaseHasUpstreamFix($installed, $advisory)) {
             return true;
         }
         if (preg_match('/\A(.*[^0-9])([0-9]+)\z/', $installed, $installedParts) !== 1
@@ -1626,7 +1624,33 @@ final class AdvisoryEvaluator
             && (int) $installedParts[2] > (int) $fixedParts[2];
     }
 
-    private function compareVendorVersions(string $installed, string $fixed, ?string $packageManager): ?int
+    /**
+     * Whether the package is a plain final PHP release at or above the upstream fix of its branch. Then every build of
+     * it has the fix, whoever built it.
+     *
+     * @phpstan-param AdvisoryDefinition $advisory
+     */
+    private function releaseHasUpstreamFix(string $installed, array $advisory): bool
+    {
+        // Only a plain final release can vouch for the upstream fix: a pre-release label (8.2.20~rc1, 8.2.20RC1,
+        // 8.2.20_rc1-r0, 8.2.20-0.1.RC1.el10 or 8.2.20-0.1.20261201git.el10) is not the release, and a rollback label
+        // (8.2.37+really8.2.35) ships older code. A letters-only repack suffix such as +dfsg is allowed.
+        if (preg_match('/\A(?:[0-9]+:)?[0-9]+\.[0-9]+\.[0-9]+(?:\+(?!really)[a-z]+)?(?:-(?!0\.[0-9A-Za-z.+~_]*(?i:rc|alpha|beta|dev|git|snap|20[0-9]{6})|[0-9.]+(?i:rc|alpha|beta))[0-9A-Za-z.+~_]+)?\z/', $installed) !== 1) {
+            return false;
+        }
+        $installedUpstream = $this->upstreamVersion($installed);
+        $upstreamFix = $advisory['fixed_upstream'][$this->versionBranch($installed) ?? ''] ?? null;
+
+        return $installedUpstream !== null && $upstreamFix !== null && version_compare($installedUpstream, $upstreamFix, '>=');
+    }
+
+    /**
+     * Negative when the installed build is below the sourced fixed build, 0 when it is that build, positive when it is
+     * above it, and null when the two cannot be ordered.
+     *
+     * @phpstan-param AdvisoryDefinition $advisory
+     */
+    private function compareVendorVersions(string $installed, string $fixed, ?string $packageManager, array $advisory): ?int
     {
         $installed = trim($installed);
         $fixed = trim($fixed);
@@ -1652,8 +1676,13 @@ final class AdvisoryEvaluator
             }
 
             // Same upstream release, different vendor build: only dpkg's documented ordering is
-            // implemented; any other package manager's builds stay uncomparable.
-            return $packageManager === 'dpkg' ? DpkgVersion::compare($installed, $fixed) : null;
+            // implemented. Elsewhere the build number is not compared, but it does not matter
+            // either when the PHP release itself has the upstream fix.
+            if ($packageManager === 'dpkg') {
+                return DpkgVersion::compare($installed, $fixed);
+            }
+
+            return $this->releaseHasUpstreamFix($installed, $advisory) ? 1 : null;
         }
 
         return version_compare($installedUpstream, $fixedUpstream);

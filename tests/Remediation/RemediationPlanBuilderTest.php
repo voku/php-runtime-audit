@@ -1124,7 +1124,11 @@ final class RemediationPlanBuilderTest extends TestCase
     {
         yield 'Debian builds are ordered the dpkg way' => ['debian', ['8.2.35-1~deb12u1', '8.2.37-1~deb12u1', '8.2.36-1~deb12u1'], '8.2.37-1\~deb12u1'];
         yield 'equal RHEL builds are named' => ['rhel', ['8.3.36-1.el10_2', '8.3.36-1.el10_2'], '8.3.36-1.el10\_2'];
-        yield 'differing RHEL builds have no dpkg order, so none is named' => ['rhel', ['8.3.36-1.el10_2', '8.3.37-1.el10_2'], null];
+        yield 'the RHEL build with the newest PHP release is named' => ['rhel', ['8.3.36-1.el10_2', '8.3.38-1.el10_3', '8.3.37-1.el10_3'], '8.3.38-1.el10\_3'];
+        yield 'the Alpine build with the newest PHP release is named' => ['alpine', ['8.4.9-r0', '8.4.10-r0'], '8.4.10-r0'];
+        yield 'RHEL builds of one PHP release have no order, so none is named' => ['rhel', ['8.3.36-1.el10_2', '8.3.37-1.el10_2', '8.3.37-1.el10_3'], null];
+        yield 'two builds of an older PHP release do not matter' => ['rhel', ['8.3.37-1.el10_2', '8.3.37-1.el10_3', '8.3.38-1.el10_3'], '8.3.38-1.el10\_3'];
+        yield 'RHEL builds of different PHP branches name none' => ['rhel', ['8.3.38-1.el10_3', '8.4.29-1.el10_3'], null];
     }
 
     /** @param list<string> $builds */

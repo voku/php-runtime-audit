@@ -626,6 +626,10 @@ final class AdvisoryEvaluatorTest extends TestCase
         self::assertIsArray($catalogData['advisories'] ?? null);
         $template = $catalogData['advisories'][0] ?? null;
         self::assertIsArray($template);
+        self::assertIsArray($template['vendor_rules'] ?? null);
+        // Only the rules this Debian host can match: 63 copies of all rules are more than the catalog file may hold.
+        $template['vendor_rules'] = array_values(array_filter($template['vendor_rules'], static fn(mixed $rule): bool => is_array($rule) && ($rule['vendor'] ?? null) === 'debian'));
+        self::assertNotSame([], $template['vendor_rules']);
         $catalogData['advisories'] = [];
         // 63 copies of the two-mitigation template: 253 catalog facts, the most the catalog accepts.
         for ($index = 0; $index < 63; ++$index) {
@@ -977,6 +981,13 @@ final class AdvisoryEvaluatorTest extends TestCase
         yield 'Debian rollback label naming the upstream fix' => ['8.2.37+really8.2.35-1~deb12u2', '8.2.35-1~deb12u1', false];
         yield 'letters-only repack suffix at the upstream fix' => ['8.2.36+dfsg-1', '8.2.7-1ubuntu0.1', true];
         yield 'version-bearing suffix at the upstream fix' => ['8.2.36+8.2.30-1', '8.2.7-1ubuntu0.1', false];
+        yield 'RPM build at the upstream fix, with an underscore in its release' => ['8.2.36-1.el10_3', '8.2.7-1.el10_2', true];
+        yield 'Alpine build at the upstream fix' => ['8.2.36-r0', '8.2.35-r0', true];
+        yield 'Alpine release candidate of the upstream fix' => ['8.2.36_rc1-r0', '8.2.35-r0', false];
+        yield 'RPM release candidate of the upstream fix' => ['8.2.36-0.1.RC1.el10_3', '8.2.35-1.el10_2', false];
+        yield 'RPM snapshot before the upstream fix' => ['8.2.36-0.1.20261201git.el10', '8.2.35-1.el10_2', false];
+        yield 'RPM release candidate without a leading zero' => ['8.2.36-1.RC1.el10_3', '8.2.35-1.el10_2', false];
+        yield 'RPM build below the upstream fix' => ['8.2.35-1.el10_3', '8.2.34-1.el10_2', false];
     }
 
     #[DataProvider('newerVendorBuilds')]
@@ -987,6 +998,112 @@ final class AdvisoryEvaluatorTest extends TestCase
         $method = new \ReflectionMethod(AdvisoryEvaluator::class, 'newerBuildCoversFix');
 
         self::assertSame($covers, $method->invoke(new AdvisoryEvaluator(), $installed, $fixed, $advisory));
+    }
+
+    /** @return iterable<string, array{string, string, string, string, array<string, array<string, int>>, 5?: string}> fixture, OS version, package, version, revision => patch status => advisories, reason */
+    public static function rhelAndAlpinePackages(): iterable
+    {
+        $fixed = ['verified_fixed' => 2];
+        $samePhp = 'has the same PHP release as the sourced fixed vendor package build ';
+        yield 'RHEL 10 php with the December erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.38-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], 'matches the exact sourced fixed vendor package build'];
+        yield 'RHEL 10 php with the November erratum' => ['rhel10-fpm', '10.3', 'php', '8.3.37-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 php8.4 with the December erratum' => ['rhel10-fpm', '10.3', 'php8.4', '8.4.29-1.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 build of extended support with the same PHP release' => ['rhel10-fpm', '10.2', 'php', '8.3.38-1.el10_2', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
+        yield 'RHEL 10 rebuild of the same PHP release' => ['rhel10-fpm', '10.3', 'php-cli', '8.3.38-2.el10_3', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['verified_fixed' => 11, 'unknown' => 4]], $samePhp . '8.3.38-1.el10_3'];
+        yield 'RHEL 10 backport under an older PHP release' => ['rhel10-fpm', '10.0', 'php', '8.3.19-1.el10_0.2', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['potentially_affected' => 13, 'unknown' => 4], '2026-12-17' => ['potentially_affected' => 11, 'unknown' => 4]]];
+        yield 'RHEL 10 release candidate' => ['rhel10-fpm', '10.3', 'php', '8.3.38-0.1.RC1.el10_3', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+        yield 'RHEL 9 has no rule' => ['rhel10-fpm', '9.8', 'php', '8.3.38-1.el9', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.24 php84 with the December fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 15]]];
+        yield 'Alpine 3.24 php84 rebuild' => ['alpine-fpm', '3.24.2', 'php84-fpm', '8.4.29-r1', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['verified_fixed' => 15]], $samePhp . '8.4.29-r0'];
+        yield 'Alpine 3.24 php84 with the November fixes' => ['alpine-fpm', '3.24.2', 'php84', '8.4.28-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 14, 'unknown' => 3], '2026-12-17' => ['potentially_affected' => 15]]];
+        yield 'Alpine 3.24 php84 release candidate' => ['alpine-fpm', '3.24.2', 'php84', '8.4.29_rc1-r0', ['2026-10-21' => ['unknown' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.24 php83, no December fix published' => ['alpine-fpm', '3.24.2', 'php83', '8.3.37-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['verified_fixed' => 13, 'unknown' => 4], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.23 php84, only October fixes published' => ['alpine-fpm', '3.23.4', 'php84', '8.4.27-r0', ['2026-10-21' => $fixed, '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+        yield 'Alpine 3.23 php84 below the October fixes' => ['alpine-fpm', '3.23.4', 'php84', '8.4.26-r0', ['2026-10-21' => ['potentially_affected' => 2], '2026-11-19' => ['unknown' => 17], '2026-12-17' => ['unknown' => 15]]];
+    }
+
+    /** @return iterable<string, array{string, string, string}> package, fixed build, advisory */
+    public static function buildsNamedByRedHatErrata(): iterable
+    {
+        // Every erratum of RHEL 10 for the listed advisories, extended support included, with one of its advisories.
+        // Without RHSA-2026:88561: 8.3.19-1.el10_0.2 has the October fixes under an older PHP release.
+        yield 'RHSA-2026:87070' => ['php', '8.3.36-1.el10_2', 'CVE-2026-109618'];
+        yield 'RHSA-2026:87071' => ['php8.4', '8.4.27-1.el10_2', 'CVE-2026-109618'];
+        yield 'RHSA-2026:98609' => ['php8.4', '8.4.27-2.el10_3.1', 'CVE-2026-109619'];
+        yield 'RHSA-2026:100821' => ['php8.4', '8.4.28-1.el10_3', 'CVE-2026-129501'];
+        yield 'RHSA-2026:101251' => ['php8.4', '8.4.28-1.el10_2', 'CVE-2026-129501'];
+        yield 'RHSA-2026:102300' => ['php', '8.3.37-1.el10_3', 'CVE-2026-115560'];
+        yield 'RHSA-2026:102302' => ['php', '8.3.37-1.el10_2', 'CVE-2026-115560'];
+        yield 'RHSA-2026:102934' => ['php', '8.3.37-1.el10_0', 'CVE-2026-115560'];
+        yield 'RHSA-2026:118123' => ['php', '8.3.38-1.el10_3', 'CVE-2026-150690'];
+        yield 'RHSA-2026:118126' => ['php8.4', '8.4.29-1.el10_3', 'CVE-2026-150690'];
+        yield 'RHSA-2026:118858' => ['php8.4', '8.4.29-1.el10_2', 'CVE-2026-150690'];
+        yield 'RHSA-2026:118859' => ['php', '8.3.38-1.el10_2', 'CVE-2026-150690'];
+        yield 'RHSA-2026:119021' => ['php', '8.3.38-1.el10_0', 'CVE-2026-150690'];
+    }
+
+    #[DataProvider('buildsNamedByRedHatErrata')]
+    public function test_every_fixed_build_that_red_hat_names_counts_as_fixed(string $package, string $build, string $cve): void
+    {
+        $evaluator = new AdvisoryEvaluator();
+        $advisory = array_column(AdvisoryCatalog::load()->advisories, null, 'cve')[$cve];
+        $rules = array_values(array_filter(
+            $advisory['vendor_rules'],
+            static fn(array $rule): bool => $rule['vendor'] === 'rhel' && in_array($package, $rule['package_names'], true),
+        ));
+        self::assertCount(1, $rules);
+        $comparison = (new \ReflectionMethod($evaluator, 'compareVendorVersions'))->invoke($evaluator, $build, $rules[0]['fixed_version'], 'rpm', $advisory);
+
+        self::assertContains($comparison, [0, 1]);
+        self::assertTrue($comparison === 0 || (new \ReflectionMethod($evaluator, 'newerBuildCoversFix'))->invoke($evaluator, $build, $rules[0]['fixed_version'], $advisory));
+    }
+
+    /** @param array<string, array<string, int>> $expected */
+    #[DataProvider('rhelAndAlpinePackages')]
+    public function test_packages_of_rhel_and_alpine_are_compared_with_the_sourced_builds(string $fixture, string $osVersion, string $name, string $version, array $expected, string $reason = ''): void
+    {
+        $inventory = $this->collectInventory($fixture);
+        $inventory['distribution_version'] = $osVersion;
+        $sourceId = null;
+        foreach ($inventory['facts'] as $position => $fact) {
+            if ($fact['key'] === 'os.version_id') {
+                $inventory['facts'][$position]['value'] = $osVersion;
+            }
+            if ($fact['key'] === 'package.0.version') {
+                $sourceId = $fact['source_id'];
+            }
+        }
+        self::assertIsString($sourceId);
+        $package = ['name' => $name, 'version' => $version, 'architecture' => 'x86_64'];
+        $index = count($inventory['packages']);
+        $inventory['packages'][] = $package;
+        foreach ($package as $field => $value) {
+            $inventory['facts'][] = [
+                'fact_id' => 'fact.package.' . $index . '.' . $field,
+                'key' => 'package.' . $index . '.' . $field,
+                'value' => $value,
+                'source_id' => $sourceId,
+            ];
+        }
+
+        [, $evaluation] = $this->evaluateInventory($inventory);
+
+        $subjectId = 'package-' . substr(hash('sha256', $name . "\0" . $version . "\0" . 'x86_64'), 0, 20);
+        $revisions = array_column(AdvisoryCatalog::load()->advisories, 'revision', 'cve');
+        $actual = [];
+        $reasons = '';
+        foreach ($evaluation['assessments'] as $assessment) {
+            if ($assessment['subject_id'] === $subjectId) {
+                $revision = $revisions[explode(':', $assessment['record_id'])[1]];
+                $actual[$revision][$assessment['patch_status']] = ($actual[$revision][$assessment['patch_status']] ?? 0) + 1;
+                $reasons .= $assessment['rationale'] . "\n";
+            }
+        }
+
+        self::assertEquals($expected, $actual);
+        if ($reason !== '') {
+            self::assertStringContainsString($reason, $reasons);
+        }
     }
 
     public function test_upstream_build_on_a_package_database_without_php_is_compared_with_the_upstream_fix(): void
