@@ -9,6 +9,16 @@ for current delivery gates).
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-31
+
+An early release. We recommend this update to everyone who audits Alpine images that build PHP themselves, such as the official images of WordPress, Nextcloud, Composer, Adminer and phpMyAdmin. With 0.1.7 and before, their PHP got no verdict, except "not affected". It now gets the same verdicts as the official PHP image.
+
+Create the inventory and the report again, both with this release. Scripts need no change. The JSON report has the new fact `packages.virtual_php_named_record_count` for these images. Where no image has a virtual package with `php` in its name, the verdicts are the same as with 0.1.7.
+
+Still without a verdict, except "not affected": the program of an Alpine package, such as `/usr/bin/php84` (read the row of the installed package instead), and images with a virtual package with `php` in its name that has no leading dot. [`docs/containers.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/containers.md) has the details.
+
+The list has the same 34 advisories as 0.1.7, from October to 2026-12-17, and not older ones; [`docs/coverage.md`](https://github.com/voku/php-runtime-audit/blob/main/docs/coverage.md) lists them. What the audit cannot verify stays `unknown`. Most servers need only `runtime-audit-linux-x86_64`, or `runtime-audit-linux-arm64` on ARM: one file that needs no installed PHP. The README explains the first steps.
+
 ### Fixed
 
 - On Alpine, the PHP of images such as the official WordPress and Nextcloud images gets the same verdicts as in the official PHP image. These images have a virtual package with `php` in its name, such as `.phpexts-rundeps`, which the audit counted as a PHP package. So their PHP got no verdict, except "not affected" (PRA-6392940930505918111).
