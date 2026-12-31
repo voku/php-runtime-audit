@@ -137,6 +137,12 @@ final class AdvisoryEvaluator
                 $advisory['fixed_upstream'],
                 $mainSourceId,
             );
+            $unaffectedBranchesFact = $advisory['not_affected_upstream'] === null ? null : $this->addFact(
+                $facts,
+                'advisory.' . $advisory['cve'] . '.not_affected_upstream',
+                $advisory['not_affected_upstream'],
+                $mainSourceId,
+            );
             foreach ($advisory['mitigations'] as $mitigationIndex => $mitigation) {
                 $mitigationSourceId = $this->addAdvisorySource(
                     $sources,
@@ -151,6 +157,8 @@ final class AdvisoryEvaluator
                         'setting' => $mitigation['setting'],
                         'value' => $mitigation['value'],
                         'effect' => $mitigation['effect'],
+                        'php_since' => $mitigation['php_since'],
+                        'sapis' => $mitigation['sapis'],
                         'as_of' => $catalog->asOf,
                         'revision' => $advisory['revision'],
                         'source_url' => $mitigation['source_url'],
@@ -209,8 +217,14 @@ final class AdvisoryEvaluator
                         'package_manager' => $inventory['package_manager'],
                         'upstream_fixed_fact_id' => $fixedUpstreamFact,
                         // Which kind of evidence a patch verdict rests on: a sourced vendor
-                        // fixed-build rule, or the upstream release of a package-free build.
-                        'patch_basis' => $rule !== null ? 'vendor_rule' : ($upstreamBuild ? 'upstream_release' : null),
+                        // fixed-build rule, the upstream release of a package-free build, or only the
+                        // PHP branch, when the advisory does not affect that branch at all.
+                        'patch_basis' => match (true) {
+                            $rule !== null => 'vendor_rule',
+                            $upstreamBuild => 'upstream_release',
+                            $basis['patch_status'] === 'not_affected' => 'upstream_branch',
+                            default => null,
+                        },
                         'reason' => $basis['reason'],
                     ],
                     $sourceId,
@@ -240,6 +254,7 @@ final class AdvisoryEvaluator
                     $catalogFactId,
                     $asOfFact,
                     $fixedUpstreamFact,
+                    $basis['patch_status'] === 'not_affected' ? $unaffectedBranchesFact : null,
                     $applicabilityFact,
                     $basisFact,
                 ] as $evidenceId) {
@@ -256,7 +271,7 @@ final class AdvisoryEvaluator
                     'assessed_at' => $observedAt,
                     'verdict' => $basis['verdict'],
                     'patch_status' => $basis['patch_status'],
-                    'patch_evidence_ids' => in_array($basis['patch_status'], ['verified_fixed', 'potentially_affected'], true) ? $evidenceIds : [],
+                    'patch_evidence_ids' => $basis['patch_status'] !== 'unknown' ? $evidenceIds : [],
                     'compromise_evidence' => ['status' => 'unknown', 'evidence_ids' => []],
                     'rationale' => $this->rationale($advisory, $catalog->asOf, $target, $basis, $rule),
                 ];
@@ -1380,13 +1395,6 @@ final class AdvisoryEvaluator
             ];
         }
 
-        if ($target['package'] !== null && $target['package_version'] === null) {
-            return [
-                'verdict' => 'unknown',
-                'patch_status' => 'unknown',
-                'reason' => 'The active runtime has a package identity but its installed package version is unavailable.',
-            ];
-        }
         $runtimeUpstream = $this->upstreamVersion($version);
         $packageUpstream = $this->upstreamVersion($target['package_version']);
         if ($target['package_version'] !== null
@@ -1395,6 +1403,22 @@ final class AdvisoryEvaluator
                 'verdict' => 'unknown',
                 'patch_status' => 'unknown',
                 'reason' => 'The running worker version and installed package version do not identify the same upstream release; package status cannot prove the loaded code version.',
+            ];
+        }
+        $unaffectedBranch = $rule === null ? $this->unaffectedBranch($advisory, $target) : null;
+        if ($unaffectedBranch !== null) {
+            return [
+                'verdict' => 'not_affected',
+                'patch_status' => 'not_affected',
+                'reason' => 'PHP ' . $unaffectedBranch['branch'] . ' is outside the affected versions of this advisory. ' . $unaffectedBranch['statement'],
+            ];
+        }
+
+        if ($target['package'] !== null && $target['package_version'] === null) {
+            return [
+                'verdict' => 'unknown',
+                'patch_status' => 'unknown',
+                'reason' => 'The active runtime has a package identity but its installed package version is unavailable.',
             ];
         }
         if ($rule !== null && $target['package_version'] !== null) {
@@ -1489,6 +1513,36 @@ final class AdvisoryEvaluator
     }
 
     /**
+     * The branch of a runtime or package that the advisory leaves out of its affected versions. The
+     * advisory counts no release of this branch as affected, so this needs no fixed build and no proof
+     * of the package: every build of the branch gives the same answer. A sourced rule of the vendor
+     * goes first, because a vendor can fix what upstream does not count as affected.
+     *
+     * Call this only after the checks for a deleted, unknown or contradictory version.
+     *
+     * @phpstan-param AdvisoryDefinition $advisory
+     * @phpstan-param RuntimeTarget $target
+     * @return array{branch: string, statement: string}|null
+     */
+    private function unaffectedBranch(array $advisory, array $target): ?array
+    {
+        $trusted = match ($target['kind']) {
+            // A half-installed package makes the whole list unreliable, see provenance_verified.
+            'package' => $target['provenance_verified'],
+            'fpm' => ($target['worker_namespace_verified'] ?? false) === true,
+            default => true,
+        };
+        $branch = $this->versionBranch($target['version']);
+        if ($advisory['not_affected_upstream'] === null || !$trusted || $target['version'] === null
+            || $branch === null || $this->upstreamVersion($target['version']) !== trim($target['version'])
+            || !in_array($branch, $advisory['not_affected_upstream']['branches'], true)) {
+            return null;
+        }
+
+        return ['branch' => $branch, 'statement' => $advisory['not_affected_upstream']['statement']];
+    }
+
+    /**
      * An upstream build is one no installed package can provide: the package database was read
      * completely and holds no PHP package, and the runtime itself carries no package identity.
      * No vendor backports fixes into such a build, so its PHP version is its released code version.
@@ -1571,6 +1625,10 @@ final class AdvisoryEvaluator
         if ($advisory['cve'] === 'CVE-2026-115560') {
             // The collector does not inspect .user.ini/Apache directory overrides or application code.
             return 'unknown';
+        }
+
+        if ($rule === null && $this->patchAssessment($inventory, $target, null, $advisory)['patch_status'] === 'not_affected') {
+            return 'false';
         }
 
         if ($rule === null && $this->isUpstreamBuild($inventory, $target)) {
@@ -1719,11 +1777,16 @@ final class AdvisoryEvaluator
         $source = ' Source: ' . ($rule['source_url'] ?? $advisory['source_url']) . ' (revision ' . ($rule['revision'] ?? $advisory['revision']) . '; pack as of ' . $asOf . ').';
         $guidance = [];
         foreach ($advisory['mitigations'] as $mitigation) {
-            $guidance[] = $mitigation['setting'] . '=' . $mitigation['value'] . ' (' . $mitigation['effect'] . '; ' . $mitigation['source_url'] . ')';
+            $limit = AdvisoryCatalog::mitigationLimit($mitigation);
+            $guidance[] = $mitigation['setting'] . '=' . $mitigation['value'] . ' (' . ($limit !== '' ? 'only for ' . $limit . '; ' : '')
+                . $mitigation['effect'] . '; ' . $mitigation['source_url'] . ')';
         }
-        $mitigations = $guidance === []
-            ? ' No mitigation guidance is encoded for this advisory revision.'
-            : ' Advisory mitigation guidance: ' . implode('; ', $guidance) . '. These measures are path-specific and do not establish a fixed patch or absence of compromise.';
+        $mitigations = match (true) {
+            // A PHP that is not affected needs none of the settings.
+            $basis['patch_status'] === 'not_affected' => '',
+            $guidance === [] => ' No mitigation guidance is encoded for this advisory revision.',
+            default => ' Advisory mitigation guidance: ' . implode('; ', $guidance) . '. These measures are path-specific and do not establish a fixed patch or absence of compromise.',
+        };
         $rationale = $basis['reason'] . $version . $package . $source . $mitigations;
 
         $rationale = substr($rationale, 0, 1999);

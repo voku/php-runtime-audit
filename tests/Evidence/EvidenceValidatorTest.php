@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Tests\Evidence;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use InvalidArgumentException;
 use voku\PhpRuntimeAudit\Evidence\Assessment;
@@ -263,6 +264,38 @@ final class EvidenceValidatorTest extends TestCase
         } catch (InvalidArgumentException $exception) {
             self::assertStringContainsString('patch evidence', $exception->getMessage());
         }
+    }
+
+    public function test_a_not_affected_assessment_round_trips(): void
+    {
+        $data = [...$this->fixtureData('assessment.valid.json'), 'verdict' => 'not_affected', 'patch_status' => 'not_affected'];
+        $result = (new EvidenceValidator())->validate(json_encode($data, JSON_THROW_ON_ERROR));
+
+        self::assertTrue($result->valid, implode('; ', $result->errors));
+        self::assertInstanceOf(Assessment::class, $result->record);
+        self::assertSame(AssessmentVerdict::NotAffected, $result->record->verdict);
+        self::assertSame(PatchStatus::NotAffected, $result->record->patchStatus);
+        self::assertSame($data['patch_evidence_ids'], $result->record->toArray()['patch_evidence_ids']);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, string}> */
+    public static function inconsistentNotAffectedAssessments(): iterable
+    {
+        yield 'no evidence' => [['verdict' => 'not_affected', 'patch_status' => 'not_affected', 'patch_evidence_ids' => []], 'requires patch evidence'];
+        yield 'no evidence below another verdict' => [['verdict' => 'needs_investigation', 'patch_status' => 'not_affected', 'patch_evidence_ids' => []], 'requires patch evidence'];
+        yield 'another patch status' => [['verdict' => 'not_affected', 'patch_status' => 'unknown'], 'requires matching patch_status'];
+    }
+
+    /** @param array<string, mixed> $changes */
+    #[DataProvider('inconsistentNotAffectedAssessments')]
+    public function test_schema_and_model_reject_an_inconsistent_not_affected_assessment(array $changes, string $message): void
+    {
+        $data = [...$this->fixtureData('assessment.valid.json'), ...$changes];
+
+        self::assertFalse((new EvidenceValidator())->validate(json_encode($data, JSON_THROW_ON_ERROR))->valid);
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+        Assessment::fromArray($data);
     }
 
     public function test_material_confirmed_findings_need_independent_verification_evidence(): void

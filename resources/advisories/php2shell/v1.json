@@ -58,7 +58,7 @@
       "fixed_upstream": {"8.2": "8.2.35", "8.3": "8.3.36", "8.4": "8.4.27", "8.5": "8.5.12"},
       "mitigations": [
         {"setting": "session.upload_progress.enabled", "value": "0", "effect": "partial", "source_url": "https://www.php.net/archive/2026.php#2026-10-21-5"},
-        {"setting": "fatal_error_backtraces", "value": "0 on PHP 8.5", "effect": "partial", "source_url": "https://www.php.net/archive/2026.php#2026-10-21-5"}
+        {"setting": "fatal_error_backtraces", "value": "0", "effect": "partial", "php_since": "8.5", "source_url": "https://www.php.net/archive/2026.php#2026-10-21-5"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.35-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-109619", "revision": "2026-10-25"},
@@ -134,7 +134,7 @@
       "revision": "2026-11-19",
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
-        {"setting": "nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse", "value": "off (the front end closes its backend connection after every request)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6"}
+        {"setting": "nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse", "value": "off (the front end closes its backend connection after every request)", "effect": "blocks-described-vector", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129289", "revision": "2026-11-19"},
@@ -177,9 +177,10 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2",
       "revision": "2026-11-19",
       "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
+      "not_affected_upstream": {"branches": ["8.2", "8.3", "8.4"], "statement": "PHP 8.2 to 8.4 contain the underlying error, but the advisory knows no way to trigger it remotely there. It needs a PCNTL signal handler or another component that inspects an interrupted call."},
       "mitigations": [
-        {"setting": "zend.exception_ignore_args", "value": "1 in the configuration used by the affected workers", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"},
-        {"setting": "fatal_error_backtraces", "value": "0 on PHP 8.5", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"}
+        {"setting": "zend.exception_ignore_args", "value": "1 in the configuration used by the affected workers", "effect": "blocks-described-vector", "php_since": "7.4", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"},
+        {"setting": "fatal_error_backtraces", "value": "0", "effect": "blocks-described-vector", "php_since": "8.5", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-8mjj-2r7p-4hg2"}
       ],
       "vendor_rules": [
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
@@ -192,8 +193,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m",
       "revision": "2026-11-19",
       "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
+      "not_affected_upstream": {"branches": ["8.2", "8.3", "8.4"], "statement": "The affected code came with the backtraces of fatal errors in PHP 8.5.0."},
       "mitigations": [
-        {"setting": "fatal_error_backtraces", "value": "0, and request-specific configuration must not re-enable it", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m"}
+        {"setting": "fatal_error_backtraces", "value": "0, and request-specific configuration must not re-enable it", "effect": "partial", "php_since": "8.5", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-2fjv-p558-g82m"}
       ],
       "vendor_rules": [
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
@@ -206,8 +208,9 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7",
       "revision": "2026-11-19",
       "fixed_upstream": {"8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
+      "not_affected_upstream": {"branches": ["8.2"], "statement": "The affected session field came with PHP 8.3.0."},
       "mitigations": [
-        {"setting": "pm.max_requests", "value": "1 for PHP-FPM pools (performance cost)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7"}
+        {"setting": "pm.max_requests", "value": "1 (performance cost)", "effect": "partial", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-g3vh-838c-65v7"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129481", "revision": "2026-11-19"},
@@ -228,7 +231,7 @@
       "revision": "2026-11-19",
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
-        {"setting": "catch_workers_output", "value": "no in affected pools", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jm4m-qfqx-967m"}
+        {"setting": "catch_workers_output", "value": "no in affected pools", "effect": "blocks-described-vector", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-jm4m-qfqx-967m"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129291", "revision": "2026-11-19"},
@@ -250,7 +253,7 @@
       "revision": "2026-11-19",
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
-        {"setting": "request_terminate_timeout", "value": "a bounded PHP-FPM request timeout (limits exposure, does not remove the parsing behaviour)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mmf9-xm3v-hg2x"}
+        {"setting": "request_terminate_timeout", "value": "a bounded request timeout (limits exposure, does not remove the parsing behaviour)", "effect": "partial", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mmf9-xm3v-hg2x"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-127960", "revision": "2026-11-19"},
@@ -351,6 +354,7 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-x8r7-mg3g-74hg",
       "revision": "2026-11-19",
       "fixed_upstream": {"8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
+      "not_affected_upstream": {"branches": ["8.2", "8.3"], "statement": "The affected XML serializer came with the new DOM classes in PHP 8.4.0."},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "debian", "release": "trixie", "package_names": ["php8.4-cli", "php8.4-fpm", "php8.4-cgi", "libapache2-mod-php8.4"], "fixed_version": "8.4.28-1~deb13u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129501", "revision": "2026-11-19"},
@@ -367,6 +371,7 @@
       "source_url": "https://github.com/php/php-src/security/advisories/GHSA-mg3p-mxj9-g2mm",
       "revision": "2026-11-19",
       "fixed_upstream": {"8.5": "8.5.13", "8.6": "8.6.0"},
+      "not_affected_upstream": {"branches": ["8.2", "8.3", "8.4"], "statement": "The affected URI extension came with PHP 8.5.0."},
       "mitigations": [],
       "vendor_rules": [
         {"vendor": "ubuntu", "release": "resolute", "package_names": ["php8.5-cli", "php8.5-fpm", "php8.5-cgi", "libapache2-mod-php8.5"], "fixed_version": "8.5.4-0ubuntu1.6", "source_url": "https://changelogs.ubuntu.com/changelogs/pool/main/p/php8.5/php8.5_8.5.4-0ubuntu1.6/changelog", "revision": "2026-11-19"},
@@ -380,7 +385,7 @@
       "revision": "2026-11-19",
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
-        {"setting": "pm.status_path", "value": "disabled, or its full HTML output not used", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-3mg3-cr28-46gc"}
+        {"setting": "pm.status_path", "value": "disabled, or its full HTML output not used", "effect": "blocks-described-vector", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-3mg3-cr28-46gc"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129292", "revision": "2026-11-19"},
@@ -402,7 +407,7 @@
       "revision": "2026-11-19",
       "fixed_upstream": {"8.2": "8.2.36", "8.3": "8.3.37", "8.4": "8.4.28", "8.5": "8.5.13", "8.6": "8.6.0"},
       "mitigations": [
-        {"setting": "cgi.fix_pathinfo", "value": "0 for php-cgi (PHP-FPM and Apache mod_php are not affected)", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-5j3f-64r7-f564"}
+        {"setting": "cgi.fix_pathinfo", "value": "0, if the routing of the application still works with it", "effect": "blocks-described-vector", "sapis": ["cgi"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-5j3f-64r7-f564"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.36-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-129538", "revision": "2026-11-19"},
@@ -440,7 +445,7 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [
-        {"setting": "ignore_user_abort", "value": "1 (removes only the trigger where the client closes the connection)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r"}
+        {"setting": "ignore_user_abort", "value": "1 (removes only the trigger where the client closes the connection)", "effect": "partial", "sapis": ["apache"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150630", "revision": "2026-12-17"},
@@ -555,9 +560,9 @@
       "revision": "2026-12-17",
       "fixed_upstream": {"8.2": "8.2.37", "8.3": "8.3.38", "8.4": "8.4.29", "8.5": "8.5.14", "8.6": "8.6.1"},
       "mitigations": [
-        {"setting": "opcache.jit", "value": "disable", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
-        {"setting": "opcache.jit_buffer_size", "value": "0", "effect": "blocks-described-vector", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
-        {"setting": "emergency_restart_threshold", "value": "set together with emergency_restart_interval, so PHP-FPM restarts by itself once workers crash (clears the stale data only then)", "effect": "partial", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"}
+        {"setting": "opcache.jit", "value": "disable", "effect": "blocks-described-vector", "php_since": "8.0", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
+        {"setting": "opcache.jit_buffer_size", "value": "0", "effect": "blocks-described-vector", "php_since": "8.0", "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"},
+        {"setting": "emergency_restart_threshold", "value": "set together with emergency_restart_interval, so PHP-FPM restarts by itself once workers crash (clears the stale data only then)", "effect": "partial", "sapis": ["fpm"], "source_url": "https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m"}
       ],
       "vendor_rules": [
         {"vendor": "debian", "release": "bookworm", "package_names": ["php8.2-cli", "php8.2-fpm", "php8.2-cgi", "libapache2-mod-php8.2"], "fixed_version": "8.2.37-1~deb12u1", "source_url": "https://security-tracker.debian.org/tracker/CVE-2026-150691", "revision": "2026-12-17"},

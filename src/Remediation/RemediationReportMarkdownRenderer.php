@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace voku\PhpRuntimeAudit\Remediation;
 
+use voku\PhpRuntimeAudit\Advisories\AdvisoryCatalog;
 use voku\PhpRuntimeAudit\Advisories\AdvisoryEvaluator;
 use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
 
@@ -14,6 +15,8 @@ use voku\PhpRuntimeAudit\Advisories\DpkgVersion;
  * the update, then one section per distinct proposal and one table of all advisories. Nothing that
  * several runtime subjects share is repeated, so the length follows the number of different results.
  * The JSON plan keeps one action per assessment; this rendering only groups them.
+ *
+ * @phpstan-import-type OpenMitigation from RemediationPlan
  */
 final class RemediationReportMarkdownRenderer
 {
@@ -31,6 +34,9 @@ final class RemediationReportMarkdownRenderer
         'partial' => 'only limits the problem',
     ];
 
+    /** The results of a subject or an advisory, in the order of the table columns. */
+    private const NO_RESULTS = ['upgrade' => 0, 'review' => 0, 'no_verdict' => 0, 'not_affected' => 0, 'fixed' => 0];
+
     /**
      * How the evaluator appends a configuration-exposure note to an assessment's patch reason, in
      * both of its forms ("assessed separately" and "assessed separately, also needs investigation").
@@ -45,6 +51,7 @@ final class RemediationReportMarkdownRenderer
         'investigate_unknown_subject',
         'await_vendor_evidence',
         'verify_worker_identity',
+        'not_affected',
         'no_action_required',
     ];
 
@@ -77,7 +84,7 @@ final class RemediationReportMarkdownRenderer
         $this->appendSummary($lines, $subjects, $plan->warnings !== [], $plan->branchSupport);
         $this->appendWarnings($lines, $plan);
 
-        $this->appendMitigations($lines, $plan->mitigations);
+        $this->appendMitigations($lines, $plan->mitigations, $plan->mitigationsLeftOut);
 
         $lines[] = '## Details';
         $lines[] = '';
@@ -103,7 +110,7 @@ final class RemediationReportMarkdownRenderer
         $upgradeSubjects = 0;
         $recommendations = [];
         foreach ($subjects as $actions) {
-            $counts = ['upgrade' => 0, 'review' => 0, 'no_verdict' => 0, 'fixed' => 0];
+            $counts = self::NO_RESULTS;
             foreach ($actions as $action) {
                 $counts[self::bucket($action->kind)]++;
             }
@@ -113,11 +120,8 @@ final class RemediationReportMarkdownRenderer
                 $recommendations[$recommendation] = true;
             }
             $rows[sprintf(
-                ' | %d | %d | %d | %d | %s |',
-                $counts['upgrade'],
-                $counts['review'],
-                $counts['no_verdict'],
-                $counts['fixed'],
+                ' | %s | %s |',
+                implode(' | ', $counts),
                 SafeText::markdown($recommendation, 640),
             )][] = $actions[0]->subjectLabel;
         }
@@ -153,8 +157,8 @@ final class RemediationReportMarkdownRenderer
             $lines[] = $line;
             $lines[] = '';
         }
-        $lines[] = '| Runtime subject | Upgrade | Review | No verdict | Fixed | Recommended action |';
-        $lines[] = '|---|---:|---:|---:|---:|---|';
+        $lines[] = '| Runtime subject | Upgrade | Review | No verdict | Not affected | Fixed | Recommended action |';
+        $lines[] = '|---|---:|---:|---:|---:|---:|---|';
         foreach ($rows as $result => $labels) {
             $labels = array_map(static fn(string $label): string => SafeText::markdown($label, 160), $labels);
             $names = self::countedNames($labels);
@@ -166,7 +170,7 @@ final class RemediationReportMarkdownRenderer
                 . ($cut ? sprintf(' and %d more (see Details)', $hidden) : '') . $result;
         }
         $lines[] = '';
-        $lines[] = '_Upgrade_: evidence places the subject below a fix. _Review_: configuration needs a human look. _No verdict_: the evidence cannot decide either way (unknown is not safe). _Fixed_: evidence shows the fix is present.';
+        $lines[] = '_Upgrade_: evidence places the subject below a fix. _Review_: configuration needs a human look. _No verdict_: the evidence cannot decide either way (unknown is not safe). _Not affected_: the advisory leaves this PHP branch out of its affected versions. _Fixed_: evidence shows the fix is present.';
         $lines[] = '';
     }
 
@@ -342,7 +346,7 @@ final class RemediationReportMarkdownRenderer
             );
         }
 
-        return 'None: every assessed advisory is fixed';
+        return ($counts['not_affected'] ?? 0) > 0 ? 'None: every assessed advisory is fixed or does not affect this PHP branch' : 'None: every assessed advisory is fixed';
     }
 
     private static function configurationReviewClause(int $reviews, int $advisories): string
@@ -414,6 +418,7 @@ final class RemediationReportMarkdownRenderer
         return match ($kind) {
             RemediationActionKind::UpgradePhpRelease, RemediationActionKind::UpgradePackage => 'upgrade',
             RemediationActionKind::InvestigateConfiguration => 'review',
+            RemediationActionKind::NotAffected => 'not_affected',
             RemediationActionKind::NoActionRequired => 'fixed',
             default => 'no_verdict',
         };
@@ -562,31 +567,66 @@ final class RemediationReportMarkdownRenderer
 
     /**
      * @param list<string> $lines
-     * @param list<array{cve: string, setting: string, value: string, effect: string, source_url: string}> $mitigations
+     * @param list<OpenMitigation> $mitigations
+     * @param list<OpenMitigation> $leftOut
      */
-    private function appendMitigations(array &$lines, array $mitigations): void
+    private function appendMitigations(array &$lines, array $mitigations, array $leftOut): void
     {
-        if ($mitigations === []) {
+        if ($mitigations === [] && $leftOut === []) {
             return;
         }
         $lines[] = '## Settings that help until you have updated';
         $lines[] = '';
+        if ($mitigations === []) {
+            $lines[] = self::leftOutLine($leftOut);
+            $lines[] = '';
+
+            return;
+        }
         $lines[] = 'The advisories name these settings. They do not replace the update, and this list does not say what is already set on this server. If an advisory has several rows, one of them alone may not be enough: see its source. Rows of different advisories can contradict each other or cost performance, so test a change before production.';
         $lines[] = '';
-        $lines[] = '| Setting | Value | Effect | Advisory |';
-        $lines[] = '|---|---|---|---|';
+        $lines[] = '| Setting | Value | Only for | Effect | Advisory |';
+        $lines[] = '|---|---|---|---|---|';
         $order = array_flip(array_keys(self::MITIGATION_EFFECTS));
         usort($mitigations, static fn(array $a, array $b): int => ($order[$a['effect']] ?? count($order)) <=> ($order[$b['effect']] ?? count($order)));
         foreach ($mitigations as $mitigation) {
             $lines[] = sprintf(
-                '| %s | %s | %s | %s |',
+                '| %s | %s | %s | %s | %s |',
                 SafeText::markdown($mitigation['setting'], 128),
                 SafeText::markdown($mitigation['value']),
+                self::mitigationLimit($mitigation),
                 self::MITIGATION_EFFECTS[$mitigation['effect']] ?? SafeText::markdown($mitigation['effect'], 128),
                 SafeText::markdown($mitigation['cve']),
             );
         }
         $lines[] = '';
+        // A setting in the table is not called left out, even if it does not fit for another advisory.
+        $shown = array_column($mitigations, 'setting');
+        $leftOut = array_filter($leftOut, static fn(array $mitigation): bool => !in_array($mitigation['setting'], $shown, true));
+        if ($leftOut !== []) {
+            $lines[] = self::leftOutLine($leftOut);
+            $lines[] = '';
+        }
+    }
+
+    /** @param non-empty-array<OpenMitigation> $leftOut */
+    private static function leftOutLine(array $leftOut): string
+    {
+        $names = [];
+        foreach ($leftOut as $mitigation) {
+            $limit = self::mitigationLimit($mitigation);
+            $names[SafeText::markdown($mitigation['setting'], 128) . ($limit !== '' ? ' (' . $limit . ')' : '')] = true;
+        }
+
+        return 'Left out, because no PHP found here both fits and still needs them: ' . implode(', ', array_keys($names)) . '. The audit can miss a PHP: if you run one that fits, the JSON plan has the values.';
+    }
+
+    /** @param OpenMitigation $mitigation */
+    private static function mitigationLimit(array $mitigation): string
+    {
+        $limit = AdvisoryCatalog::mitigationLimit($mitigation);
+
+        return $limit !== '' ? SafeText::markdown($limit, 128) : '';
     }
 
     /**
@@ -605,10 +645,10 @@ final class RemediationReportMarkdownRenderer
         $lines[] = '';
         $lines[] = 'The numbers count runtime subjects. _see source_: the report proposes no update for this advisory, so it names no version here.';
         $lines[] = '';
-        $lines[] = '| Advisory | What it is | Fixed in | Upgrade | Review | No verdict | Fixed | Source |';
-        $lines[] = '|---|---|---|---:|---:|---:|---:|---|';
+        $lines[] = '| Advisory | What it is | Fixed in | Upgrade | Review | No verdict | Not affected | Fixed | Source |';
+        $lines[] = '|---|---|---|---:|---:|---:|---:|---:|---|';
         foreach ($advisories as $cve => $group) {
-            $counts = ['upgrade' => 0, 'review' => 0, 'no_verdict' => 0, 'fixed' => 0];
+            $counts = self::NO_RESULTS;
             $versions = [];
             foreach ($group as $action) {
                 $counts[self::bucket($action->kind)]++;
@@ -651,16 +691,22 @@ final class RemediationReportMarkdownRenderer
             $lines[] = '- **Risk:** ' . SafeText::markdown($lead->risk, 512);
             $lines[] = '- **Rollback:** ' . SafeText::markdown($lead->rollback, 512);
         }
-        $lines[] = '- **Check afterwards:** ' . SafeText::markdown($lead->verification, 512);
+        // Nothing changes for a PHP that is not affected, so there is nothing to check or to approve.
+        $noChange = $lead->kind === RemediationActionKind::NotAffected;
+        if (!$noChange) {
+            $lines[] = '- **Check afterwards:** ' . SafeText::markdown($lead->verification, 512);
+        }
         self::appendItems($lines, 'Still unknown', self::limited(
             array_map(static fn(string $unknown): string => SafeText::markdown($unknown, 512), self::unknowns($group[0])),
             'open questions',
         ));
-        $lines[] = sprintf(
-            '- **Approval:** required before any change. Maintenance window likely needed: %s. Kind: `%s`',
-            $lead->maintenanceWindowRequired ? 'yes' : 'no',
-            $lead->kind->value,
-        );
+        if (!$noChange) {
+            $lines[] = sprintf(
+                '- **Approval:** required before any change. Maintenance window likely needed: %s. Kind: `%s`',
+                $lead->maintenanceWindowRequired ? 'yes' : 'no',
+                $lead->kind->value,
+            );
+        }
         $lines[] = '';
 
         // Subjects with the same advisories for the same reasons share one entry.
@@ -813,6 +859,7 @@ final class RemediationReportMarkdownRenderer
             RemediationActionKind::InvestigateUnknownSubject => 'Identify the runtime',
             RemediationActionKind::AwaitVendorEvidence => 'No verdict, evidence missing',
             RemediationActionKind::VerifyWorkerIdentity => 'Verify the worker identity',
+            RemediationActionKind::NotAffected => 'Not affected, no action',
             RemediationActionKind::NoActionRequired => 'Fixed, no action',
         };
     }

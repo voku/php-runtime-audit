@@ -454,7 +454,7 @@ final class AdvisoryCatalogTest extends TestCase
             foreach ([...$advisory['mitigations'], ...$advisory['vendor_rules']] as $entry) {
                 $urls[$entry['source_url']] = true;
             }
-            $facts += 2 + count($advisory['mitigations']);
+            $facts += 2 + (int) ($advisory['not_affected_upstream'] !== null) + count($advisory['mitigations']);
         }
 
         self::assertLessThanOrEqual(AdvisoryCatalog::MAX_DISTINCT_SOURCE_URLS, count($urls));
@@ -480,6 +480,125 @@ final class AdvisoryCatalogTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('catalog facts');
         $this->loadWithMitigationCount(52, 3);
+    }
+
+    public function test_the_unaffected_branches_of_an_advisory_count_as_one_catalog_fact(): void
+    {
+        $mitigation = ['setting' => 'x', 'value' => 'y', 'effect' => 'partial', 'source_url' => 'https://example.invalid/advisory'];
+        $advisory = fn(int $index): array => [
+            ...$this->advisory($index, 'https://example.invalid/advisory'),
+            'not_affected_upstream' => ['branches' => ['8.2', '8.3'], 'statement' => 'Not there.'],
+            'mitigations' => [$mitigation, $mitigation],
+        ];
+        // 1 catalog fact + 51 advisories x (2 + 1 + 2 mitigations) = 256 facts: accepted.
+        self::assertCount(51, $this->loadAdvisories(array_map($advisory, range(1, 51)))->advisories);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('catalog facts');
+        $this->loadAdvisories(array_map($advisory, range(1, 52)));
+    }
+
+    public function test_bundled_catalog_names_the_php_branches_that_an_advisory_does_not_affect(): void
+    {
+        $catalog = AdvisoryCatalog::load();
+        $unaffected = [];
+        foreach ($catalog->advisories as $advisory) {
+            if ($advisory['not_affected_upstream'] !== null) {
+                $unaffected[$advisory['cve']] = $advisory['not_affected_upstream']['branches'];
+            }
+            // Every supported branch has an answer. PHP 8.6 came after the advisories of October.
+            $answered = [...array_keys($advisory['fixed_upstream']), ...($advisory['not_affected_upstream']['branches'] ?? [])];
+            sort($answered);
+            self::assertSame(['8.2', '8.3', '8.4', '8.5', ...($advisory['revision'] === '2026-10-21' ? [] : ['8.6'])], array_map(strval(...), $answered), $advisory['cve']);
+        }
+
+        // The affected versions of the GHSA pages, read on 2026-12-31.
+        self::assertSame([
+            'CVE-2026-129474' => ['8.2', '8.3', '8.4'],
+            'CVE-2026-129182' => ['8.2', '8.3', '8.4'],
+            'CVE-2026-129481' => ['8.2'],
+            'CVE-2026-129501' => ['8.2', '8.3'],
+            'CVE-2026-129438' => ['8.2', '8.3', '8.4'],
+        ], $unaffected);
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function rejectedUnaffectedBranches(): iterable
+    {
+        yield 'null' => [null];
+        yield 'only branches' => [['branches' => ['8.2']]];
+        yield 'only a statement' => [['statement' => 'Not there.']];
+        yield 'no branch' => [['branches' => [], 'statement' => 'Not there.']];
+        yield 'branches as a map' => [['branches' => ['8.2' => '8.2'], 'statement' => 'Not there.']];
+        yield 'a branch with a fix' => [['branches' => ['8.4'], 'statement' => 'Not there.']];
+        yield 'a branch twice' => [['branches' => ['8.2', '8.2'], 'statement' => 'Not there.']];
+        yield 'a patch release' => [['branches' => ['8.2.1'], 'statement' => 'Not there.']];
+        yield 'a leading zero' => [['branches' => ['8.02'], 'statement' => 'Not there.']];
+        yield 'a number' => [['branches' => [8.2], 'statement' => 'Not there.']];
+        yield 'an empty statement' => [['branches' => ['8.2'], 'statement' => ' ']];
+        yield 'a statement that is too long' => [['branches' => ['8.2'], 'statement' => str_repeat('a', 257)]];
+        yield 'a statement that is no text' => [['branches' => ['8.2'], 'statement' => 1]];
+    }
+
+    #[DataProvider('rejectedUnaffectedBranches')]
+    public function test_malformed_unaffected_branches_are_rejected(mixed $entry): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unaffected-branch entry');
+        $this->loadAdvisories([[...$this->advisory(0, 'https://example.invalid/advisory'), 'not_affected_upstream' => $entry]]);
+    }
+
+    public function test_bundled_settings_name_the_php_version_and_the_kinds_of_php_that_can_use_them(): void
+    {
+        $limits = [];
+        foreach (AdvisoryCatalog::load()->advisories as $advisory) {
+            foreach ($advisory['mitigations'] as $mitigation) {
+                if ($mitigation['php_since'] !== null || $mitigation['sapis'] !== []) {
+                    $limits[$mitigation['setting']][] = [$advisory['cve'], $mitigation['php_since'], $mitigation['sapis']];
+                }
+            }
+        }
+        ksort($limits);
+
+        // The versions are those of the PHP manual ("Available as of"), read on 2026-12-31.
+        self::assertSame([
+            'catch_workers_output' => [['CVE-2026-129291', null, ['fpm']]],
+            'cgi.fix_pathinfo' => [['CVE-2026-129538', null, ['cgi']]],
+            'emergency_restart_threshold' => [['CVE-2026-150691', null, ['fpm']]],
+            'fatal_error_backtraces' => [['CVE-2026-109619', '8.5', []], ['CVE-2026-129474', '8.5', []], ['CVE-2026-129182', '8.5', []]],
+            'ignore_user_abort' => [['CVE-2026-150630', null, ['apache']]],
+            'nginx fastcgi_keep_conn / Apache mod_proxy_fcgi enablereuse' => [['CVE-2026-129289', null, ['fpm']]],
+            'opcache.jit' => [['CVE-2026-150691', '8.0', []]],
+            'opcache.jit_buffer_size' => [['CVE-2026-150691', '8.0', []]],
+            'pm.max_requests' => [['CVE-2026-129481', null, ['fpm']]],
+            'pm.status_path' => [['CVE-2026-129292', null, ['fpm']]],
+            'request_terminate_timeout' => [['CVE-2026-127960', null, ['fpm']]],
+            'zend.exception_ignore_args' => [['CVE-2026-129474', '7.4', []]],
+        ], $limits);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function rejectedMitigationLimits(): iterable
+    {
+        yield 'a patch release' => [['php_since' => '8.5.0']];
+        yield 'a version that is no text' => [['php_since' => 8.5]];
+        yield 'an unknown kind of PHP' => [['sapis' => ['litespeed']]];
+        yield 'a kind twice' => [['sapis' => ['fpm', 'fpm']]];
+        yield 'no kind' => [['sapis' => []]];
+        yield 'one kind as text' => [['sapis' => 'fpm']];
+        yield 'kinds as a map' => [['sapis' => ['a' => 'fpm']]];
+    }
+
+    /** @param array<string, mixed> $limits */
+    #[DataProvider('rejectedMitigationLimits')]
+    public function test_malformed_limits_of_a_setting_are_rejected(array $limits): void
+    {
+        $advisory = $this->advisory(0, 'https://example.invalid/advisory');
+        $advisory['mitigations'] = [['setting' => 'x', 'value' => 'y', 'effect' => 'partial', 'source_url' => 'https://example.invalid/advisory', ...$limits]];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Advisory mitigation limit');
+        $this->loadAdvisories([$advisory]);
     }
 
     public function test_source_urls_longer_than_a_report_locator_are_rejected(): void

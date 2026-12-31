@@ -139,7 +139,7 @@ try {
     }
     echo $argv[2], ' (audited-runtime-version ', $expectedVersionPrefix ?? 'unpinned', '*): ',
     'real worker/CLI evidence verified; ', (string) $verdictCounts['upstream'], ' upstream-release verdicts, ',
-    (string) $verdictCounts['unknown'], ' unknown; ', (string) $report['summary']['web_worker_count'], " workers.\n";
+    (string) $verdictCounts['not_affected'], ' not affected, ', (string) $verdictCounts['unknown'], ' unknown; ', (string) $report['summary']['web_worker_count'], " workers.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Disposable runtime check failed: ' . $error->getMessage() . "\n");
     exit(1);

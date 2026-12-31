@@ -15,6 +15,7 @@ use voku\PhpRuntimeAudit\Remediation\RemediationPlanBuilder;
 use voku\PhpRuntimeAudit\Remediation\RemediationPlan;
 use voku\PhpRuntimeAudit\Remediation\RemediationAction;
 use voku\PhpRuntimeAudit\Remediation\RemediationReportMarkdownRenderer;
+use voku\PhpRuntimeAudit\Remediation\SubjectIdentity;
 use voku\PhpRuntimeAudit\RuntimeInventory\FixtureProcessRunner;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessCommandSpec;
 use voku\PhpRuntimeAudit\RuntimeInventory\ProcessResult;
@@ -599,12 +600,37 @@ final class RemediationPlanBuilderTest extends TestCase
         $inventory['workers'] = array_merge($inventory['workers'], $copies);
         $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
 
-        $warnings = (new RemediationPlanBuilder())->build($report)->warnings;
-        self::assertCount(1, array_filter($warnings, static fn(string $warning): bool => str_contains($warning, 'assessment target limit')));
+        $plan = (new RemediationPlanBuilder())->build($report);
+        self::assertCount(1, array_filter($plan->warnings, static fn(string $warning): bool => str_contains($warning, 'assessment target limit')));
+        self::assertSame([], $plan->mitigationsLeftOut, 'a subject without an assessment can be the one that a setting fits');
         self::assertSame([], array_filter(
             $this->buildPlanFor('debian-fpm')->warnings,
             static fn(string $warning): bool => str_contains($warning, 'assessment target limit'),
         ));
+    }
+
+    public function test_no_setting_is_left_out_when_the_report_does_not_say_enough_about_each_php(): void
+    {
+        $inventory = $this->collectInventory('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $leftOut = static fn(array $records): array => array_column((new RemediationPlanBuilder())->build([...$report, 'records' => $records])->mitigationsLeftOut, 'setting');
+        $coverage = static fn(string $checkId, string $status): array => ['record_type' => 'coverage', 'entries' => [['check_id' => $checkId, 'status' => $status, 'gap' => null]]];
+
+        foreach (['advisory.assessment-budget', 'advisory.assessment_targets'] as $checkId) {
+            self::assertSame(['fatal_error_backtraces', 'cgi.fix_pathinfo', 'ignore_user_abort'], $leftOut([...$report['records'], $coverage($checkId, 'attempted')]));
+            self::assertSame([], $leftOut([...$report['records'], $coverage($checkId, 'blocked')]), $checkId . ': a PHP without an assessment can be the one that a setting fits');
+        }
+        // The worker has two versions now, so its version is unknown.
+        $records = array_map(static function (array $record): array {
+            foreach (is_array($record['facts'] ?? null) ? $record['facts'] : [] as $fact) {
+                if (is_array($fact) && $fact['key'] === 'worker.1.version') {
+                    $record['facts'] = [...(array) $record['facts'], [...$fact, 'fact_id' => 'fact.worker.1.version.again', 'value' => '8.2.1']];
+                }
+            }
+
+            return $record;
+        }, $report['records']);
+        self::assertSame(['cgi.fix_pathinfo', 'ignore_user_abort'], $leftOut($records));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -726,6 +752,7 @@ final class RemediationPlanBuilderTest extends TestCase
         $fixed = array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::NoActionRequired));
         self::assertCount(3 * 28, $upgrades);
         self::assertCount(3 * 2, $fixed, 'Upstream-release fixed verdicts are not downgraded to unknown.');
+        self::assertCount(3 * 4, array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::NotAffected));
         self::assertSame([], array_values(array_filter($plan->actions, static fn($action): bool => $action->kind === RemediationActionKind::UpgradePackage)));
         foreach ($upgrades as $action) {
             self::assertSame('8.3.36', $action->upgradeFrom);
@@ -740,9 +767,9 @@ final class RemediationPlanBuilderTest extends TestCase
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
         $firstScreen = implode("\n", array_slice(explode("\n", $markdown), 0, 20));
         // CVE-2026-115560 needs its configuration step even after the update, so the summary names it now.
-        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details).', $firstScreen);
-        self::assertStringContainsString('| 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details) |', $firstScreen);
-        // One section per kind (upgrade, no verdict, fixed), because all three subjects need the same steps.
+        self::assertStringContainsString('**Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories.', $firstScreen);
+        self::assertStringContainsString('| 28 | 0 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories |', $firstScreen);
+        // One section per kind (upgrade, not affected, fixed), because all three subjects need the same steps.
         self::assertSame(3, substr_count($markdown, "\n### "));
         self::assertSame(1, substr_count($markdown, '- **Action:** Rebuild or redeploy this runtime on PHP 8.3.38 or later'));
         foreach ($upgrades as $action) {
@@ -793,7 +820,7 @@ final class RemediationPlanBuilderTest extends TestCase
         self::assertGreaterThan(0, $flagged);
 
         $markdown = (new RemediationReportMarkdownRenderer())->render($plan);
-        self::assertMatchesRegularExpression('/ and review the configuration for 1 of the [0-9]+ advisories; /', $markdown, 'the review rides on the upgrade step');
+        self::assertMatchesRegularExpression('/ and review the configuration for 1 of the [0-9]+ advisories\.\n/', $markdown, 'the review rides on the upgrade step');
         self::assertStringNotContainsString('Review the flagged configuration', $markdown, 'the Review column of an upgrade row is 0, so no separate Review step');
         self::assertStringContainsString("\n- **Configuration review required:** CVE-2026-115560\n", $markdown);
         self::assertStringContainsString("\n  - CVE-2026-115560: Upgrading alone does not resolve this advisory; it also requires: ", $markdown, 'the step names its advisory');
@@ -1035,6 +1062,191 @@ final class RemediationPlanBuilderTest extends TestCase
             self::assertNotSame(RemediationActionKind::UpgradePhpRelease, $action->kind);
             self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind);
         }
+    }
+
+    public function test_a_not_affected_verdict_needs_no_action_and_names_the_reason(): void
+    {
+        $plan = $this->buildPlanFor('debian-fpm');
+        $actions = self::actionsFor($plan, 'CVE-2026-129501', RemediationActionKind::NotAffected);
+
+        self::assertCount(5, $actions);
+        foreach ($actions as $action) {
+            self::assertSame('PHP 8.2 is outside the affected versions of this advisory. The affected XML serializer came with the new DOM classes in PHP 8.4.0.', $action->reason);
+            self::assertStringContainsString((string) $action->reason, $action->why);
+            self::assertStringStartsWith('No remediation action is required', $action->action);
+            self::assertFalse($action->maintenanceWindowRequired);
+            self::assertFalse($action->configurationReview);
+            self::assertContains('fact.advisory.CVE-2026-129501.not_affected_upstream', $action->evidenceIds);
+            self::assertSame('not_affected', $action->toArray()['kind']);
+        }
+        self::assertSame([], array_filter($plan->warnings, static fn(string $warning): bool => str_contains($warning, 'downgraded')));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function forgedNotAffectedClaims(): iterable
+    {
+        yield 'a branch that the advisory counts as affected' => ['affected-branch'];
+        yield 'another version of the subject' => ['version'];
+        yield 'a version without a plain number' => ['version-text'];
+        yield 'another source' => ['source'];
+        yield 'another basis' => ['basis'];
+        yield 'no reason' => ['reason'];
+        yield 'no cited evidence' => ['evidence'];
+        yield 'a version that is not cited' => ['uncited-version'];
+        yield 'another patch status' => ['patch-status'];
+        yield 'the same basis twice' => ['duplicate'];
+    }
+
+    #[DataProvider('forgedNotAffectedClaims')]
+    public function test_a_report_cannot_claim_that_an_advisory_does_not_affect_a_php_branch(string $forgery): void
+    {
+        $cve = $forgery === 'affected-branch' ? 'CVE-2026-128090' : 'CVE-2026-129501';
+        $inventory = $this->collectInventory('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $versions = array_map(static fn(array $fact): string => $fact['fact_id'], array_filter(
+            self::facts($report),
+            static fn(array $fact): bool => preg_match('/\A(?:worker|package|runtime\.cli|runtime\.fpm_executable)\.[0-9]+\.version\z/', $fact['key']) === 1,
+        ));
+        $records = $report['records'];
+        foreach ($records as $recordIndex => $record) {
+            if (($record['record_type'] ?? null) === 'assessment' && is_string($record['record_id'] ?? null) && str_starts_with($record['record_id'], 'assessment:' . $cve . ':')) {
+                if ($forgery === 'affected-branch') {
+                    // The verdict of an advisory that does list a fix for PHP 8.2, with all evidence that the report has.
+                    $record = [...$record, 'verdict' => 'not_affected', 'patch_status' => 'not_affected', 'patch_evidence_ids' => [
+                        ...array_values($versions), 'fact.advisory.' . $cve . '.' . self::string($record['subject_id']) . '.assessment_basis',
+                    ]];
+                }
+                $record = match ($forgery) {
+                    'evidence' => [...$record, 'patch_evidence_ids' => ['fact.os.id']],
+                    'uncited-version' => [...$record, 'patch_evidence_ids' => array_values(array_diff(
+                        array_filter((array) $record['patch_evidence_ids'], is_string(...)),
+                        $versions,
+                    ))],
+                    'patch-status' => [...$record, 'patch_status' => 'unknown'],
+                    default => $record,
+                };
+                $records[$recordIndex] = $record;
+            }
+            if (!is_array($record['facts'] ?? null)) {
+                continue;
+            }
+            $facts = [];
+            foreach ($record['facts'] as $fact) {
+                self::assertIsArray($fact);
+                if (in_array($fact['fact_id'], $versions, true) && in_array($forgery, ['version', 'version-text'], true)) {
+                    $fact['value'] = $forgery === 'version' ? '8.4.20' : 'not a version';
+                }
+                if (is_string($fact['key']) && str_starts_with($fact['key'], 'advisory.' . $cve . '.') && str_ends_with($fact['key'], '.assessment_basis')) {
+                    $basis = $fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : $fact['value'];
+                    self::assertIsArray($basis);
+                    $fact['value'] = match ($forgery) {
+                        'affected-branch' => [...$basis, 'patch_basis' => 'upstream_branch', 'source_url' => self::advisorySource($cve)],
+                        'source' => [...$basis, 'source_url' => 'https://example.com/'],
+                        'basis' => [...$basis, 'patch_basis' => 'vendor_rule'],
+                        'reason' => [...$basis, 'reason' => "\x01"],
+                        default => $basis,
+                    };
+                    if ($forgery === 'duplicate') {
+                        $facts[] = [...$fact, 'fact_id' => self::string($fact['fact_id']) . '.duplicate'];
+                    }
+                }
+                $facts[] = $fact;
+            }
+            $records[$recordIndex]['facts'] = $facts;
+        }
+        $report['records'] = $records;
+
+        $plan = (new RemediationPlanBuilder())->build($report);
+
+        $actions = array_values(array_filter($plan->actions, static fn(RemediationAction $action): bool => $action->cve === $cve));
+        self::assertCount(5, $actions);
+        foreach ($actions as $action) {
+            self::assertNotSame(RemediationActionKind::NotAffected, $action->kind, $action->subjectId);
+            self::assertNotSame(RemediationActionKind::NoActionRequired, $action->kind, $action->subjectId);
+        }
+        self::assertCount(5, array_filter($plan->warnings, static fn(string $warning): bool => str_starts_with($warning, $cve . ' claims not_affected for ')));
+    }
+
+    public function test_a_not_affected_claim_for_another_version_than_the_one_of_the_subject_is_downgraded(): void
+    {
+        $cve = 'CVE-2026-129501';
+        $inventory = $this->collectInventory('debian-fpm');
+        $report = (new RuntimeAuditReportBuilder())->build($inventory, (new AdvisoryEvaluator())->evaluate($inventory, AdvisoryCatalog::load()));
+        $records = $report['records'];
+        foreach ($records as $recordIndex => $record) {
+            if (is_string($record['subject_id'] ?? null) && str_starts_with($record['subject_id'], 'worker-') && is_array($record['patch_evidence_ids'] ?? null)) {
+                $records[$recordIndex]['patch_evidence_ids'] = [...$record['patch_evidence_ids'], 'fact.runtime.cli.1.version'];
+            }
+            $facts = [];
+            foreach (is_array($record['facts'] ?? null) ? $record['facts'] : [] as $fact) {
+                self::assertIsArray($fact);
+                if ($fact['key'] === 'worker.1.version') {
+                    $fact['value'] = '8.5.4';
+                }
+                if (is_string($fact['key']) && str_starts_with($fact['key'], 'advisory.' . $cve . '.worker-') && str_ends_with($fact['key'], '.assessment_basis')) {
+                    // The basis cites the version of the command line, which is on PHP 8.2.
+                    $fact['value'] = [...($fact['value'] instanceof \stdClass ? get_object_vars($fact['value']) : (array) $fact['value']), 'runtime_fact_id' => 'fact.runtime.cli.1.version'];
+                }
+                $facts[] = $fact;
+            }
+            if ($facts !== []) {
+                $records[$recordIndex]['facts'] = $facts;
+            }
+        }
+        $report['records'] = $records;
+
+        $kinds = [];
+        foreach ((new RemediationPlanBuilder())->build($report)->actions as $action) {
+            if ($action->cve === $cve) {
+                $kinds[explode('-', $action->subjectId)[0]] = $action->kind;
+            }
+        }
+        self::assertSame(RemediationActionKind::AwaitVendorEvidence, $kinds['worker'] ?? null);
+        self::assertSame(RemediationActionKind::NotAffected, $kinds['cli'] ?? null);
+    }
+
+    private static function advisorySource(string $cve): string
+    {
+        return array_column(AdvisoryCatalog::load()->advisories, 'source_url', 'cve')[$cve];
+    }
+
+    private static function string(mixed $value): string
+    {
+        self::assertIsString($value);
+
+        return $value;
+    }
+
+    /** @return iterable<string, array{string, string, list<string>|null}> package manager, package, kinds of PHP in it */
+    public static function kindsOfPhpInPackages(): iterable
+    {
+        yield 'Debian CLI' => ['dpkg', 'php8.2-cli', ['cli']];
+        yield 'Debian CGI' => ['dpkg', 'php8.2-cgi', ['cgi']];
+        yield 'Debian FPM' => ['dpkg', 'php8.2-fpm', ['fpm']];
+        yield 'Debian Apache module' => ['dpkg', 'libapache2-mod-php8.2', ['apache']];
+        yield 'Debian shared files' => ['dpkg', 'php8.2-common', null];
+        yield 'RHEL package with the Apache module' => ['rpm', 'php', null];
+        yield 'RHEL CLI, which has php-cgi too' => ['rpm', 'php8.4-cli', ['cli', 'cgi']];
+        yield 'Remi FPM' => ['rpm', 'php84-php-fpm', ['fpm']];
+        yield 'Remi CLI, which has php-cgi too' => ['rpm', 'php84-php-cli', ['cli', 'cgi']];
+        yield 'Remi CGI' => ['rpm', 'php84-php-cgi', ['cgi']];
+        yield 'an RPM with a version in its name' => ['rpm', 'php84', null];
+        yield 'Alpine CLI' => ['apk', 'php84', ['cli']];
+        yield 'Alpine FPM' => ['apk', 'php84-fpm', ['fpm']];
+    }
+
+    /** @param list<string>|null $kinds */
+    #[DataProvider('kindsOfPhpInPackages')]
+    public function test_a_package_names_the_kinds_of_php_only_where_its_name_tells_them(string $manager, string $package, ?array $kinds): void
+    {
+        $facts = [];
+        foreach (['packages.manager' => $manager, 'package.0.name' => $package, 'package.0.version' => '1'] as $key => $value) {
+            $facts[$key] = ['key' => $key, 'fact_id' => 'fact.' . $key, 'value' => $value, 'source_id' => 'source.test'];
+        }
+        $identity = SubjectIdentity::resolveIndexed($facts, 'package-' . substr(hash('sha256', $package . "\0" . '1'), 0, 20));
+
+        self::assertSame('Installed package ' . $package . ' 1', $identity->label);
+        self::assertSame($kinds, $identity->sapis);
     }
 
     public function test_a_vendor_rule_upgrade_names_the_catalogued_fixed_build(): void
@@ -1301,7 +1513,7 @@ final class RemediationPlanBuilderTest extends TestCase
         foreach ($upgrades as $action) {
             self::assertNull($action->fixedBuild, $action->cve . ' names no build at or below the installed one');
         }
-        self::assertStringNotContainsString('or later', (new RemediationReportMarkdownRenderer())->render($plan));
+        self::assertDoesNotMatchRegularExpression('/deb[0-9]+u[0-9]+ or later/', (new RemediationReportMarkdownRenderer())->render($plan));
         self::assertStringNotContainsString(' (fixed in ', (new RemediationReportMarkdownRenderer())->render($plan));
     }
 
@@ -1418,10 +1630,10 @@ final class RemediationPlanBuilderTest extends TestCase
     /** @return iterable<string, array{0: string, 1: string, 2?: string}> version, summary row, catalog text to leave out */
     public static function upstreamBranchGaps(): iterable
     {
-        yield 'a branch no advisory covers' => ['7.4.33', '| 0 | 0 | 34 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |'];
+        yield 'a branch no advisory covers' => ['7.4.33', '| 0 | 0 | 34 | 0 | 0 | No change proposed: the evidence cannot decide 34 advisories: no advisory in this pack lists a fix for the PHP 7.4 branch, which may be end of life; consider moving to a supported PHP branch |'];
         // The state before the November advisories had their 8.6 entries, as for the next new branch.
-        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |', ', "8.6": "8.6.0"'];
-        yield 'PHP 8.6 with the bundled entries' => ['8.6.1', '| 0 | 1 | 2 | 31 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |'];
+        yield 'a newer branch only some advisories cover' => ['8.6.1', '| 0 | 0 | 19 | 0 | 15 | No change proposed: the evidence cannot decide 19 advisories: these advisories list no fix for the PHP 8.6 branch, so whether it is affected is not encoded |', ', "8.6": "8.6.0"'];
+        yield 'PHP 8.6 with the bundled entries' => ['8.6.1', '| 0 | 1 | 2 | 0 | 31 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |'];
     }
 
     #[DataProvider('upstreamBranchGaps')]
@@ -1539,32 +1751,37 @@ final class RemediationPlanBuilderTest extends TestCase
         $fixed = RemediationActionKind::NoActionRequired;
         yield 'one upgrade with its configuration review, one no verdict' => [
             [[$upgrade, true], [$unknown, false], [$fixed, false]],
-            '| 1 | 0 | 1 | 1 | Upgrade the vendor PHP package to its fixed build (1 advisory) and review the configuration for this advisory; 1 more advisory has no verdict (see Details) |',
+            '| 1 | 0 | 1 | 0 | 1 | Upgrade the vendor PHP package to its fixed build (1 advisory) and review the configuration for this advisory; 1 more advisory has no verdict (see Details) |',
             '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade the vendor PHP package to its fixed build (1 advisory) and review the configuration for this advisory; 1 more advisory has no verdict (see Details).',
         ];
         yield 'two upgrades, one configuration finding, no undecided advisories' => [
             [[$upgrade, false], [$upgrade, true], [$review, false]],
-            '| 2 | 1 | 0 | 0 | Upgrade the vendor PHP package to its fixed build (2 advisories) and review the configuration for 1 of the 2 advisories; then Review the flagged configuration for 1 advisory |',
+            '| 2 | 1 | 0 | 0 | 0 | Upgrade the vendor PHP package to its fixed build (2 advisories) and review the configuration for 1 of the 2 advisories; then Review the flagged configuration for 1 advisory |',
             '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade the vendor PHP package to its fixed build (2 advisories) and review the configuration for 1 of the 2 advisories; then Review the flagged configuration for 1 advisory.',
         ];
         yield 'each review is named in the step of its own advisories' => [
             [[$release, true], [$release, true], [$upgrade, false]],
-            '| 3 | 0 | 0 | 0 | Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for all 2 advisories; then Upgrade the vendor PHP package to its fixed build (1 advisory) |',
+            '| 3 | 0 | 0 | 0 | 0 | Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for all 2 advisories; then Upgrade the vendor PHP package to its fixed build (1 advisory) |',
             '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for all 2 advisories; then Upgrade the vendor PHP package to its fixed build (1 advisory).',
         ];
         yield 'one upstream advisory with its review' => [
             [[$release, true]],
-            '| 1 | 0 | 0 | 0 | Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for this advisory |',
+            '| 1 | 0 | 0 | 0 | 0 | Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for this advisory |',
             '**Bottom line:** 1 of 1 runtime subject needs an upgrade. Upgrade PHP 8.2.35 → 8.2.37 and review the configuration for this advisory.',
         ];
         yield 'review only, two undecided' => [
             [[$review, false], [$unknown, false], [$unknown, false]],
-            '| 0 | 1 | 2 | 0 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |',
+            '| 0 | 1 | 2 | 0 | 0 | Review the flagged configuration for 1 advisory; 2 more advisories have no verdict (see Details) |',
             '**Bottom line:** no upgrade is proposed for the 1 runtime subject assessed.',
         ];
         yield 'one undecided advisory' => [
             [[$unknown, false], [$fixed, false]],
-            '| 0 | 0 | 1 | 1 | No change proposed: the evidence cannot decide 1 advisory: ',
+            '| 0 | 0 | 1 | 0 | 1 | No change proposed: the evidence cannot decide 1 advisory: ',
+            '**Bottom line:** no upgrade is proposed for the 1 runtime subject assessed.',
+        ];
+        yield 'one not affected, one fixed' => [
+            [[RemediationActionKind::NotAffected, false], [$fixed, false]],
+            '| 0 | 0 | 0 | 1 | 1 | None: every assessed advisory is fixed or does not affect this PHP branch |',
             '**Bottom line:** no upgrade is proposed for the 1 runtime subject assessed.',
         ];
     }

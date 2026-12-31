@@ -39,21 +39,21 @@ curl -fLO https://github.com/voku/php-runtime-audit/releases/latest/download/run
 
 ## What you get
 
-This is a part of the report for a test host with PHP-FPM 8.3.36, in the layout of releases after 0.1.4:
+This is a part of the report for a test host with PHP-FPM 8.3.36, in the layout of releases after 0.1.5:
 
-> **Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details).
+> **Bottom line:** 3 of 3 runtime subjects need an upgrade. Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories.
 >
-> | Runtime subject | Upgrade | Review | No verdict | Fixed | Recommended action |
-> |---|---:|---:|---:|---:|---|
-> | FPM worker (pid evidence; version 8.3.36), PHP-FPM executable /usr/local/sbin/php-fpm (PHP 8.3.36), CLI binary /usr/local/bin/php (PHP 8.3.36) | 28 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories; 4 more advisories have no verdict (see Details) |
+> | Runtime subject | Upgrade | Review | No verdict | Not affected | Fixed | Recommended action |
+> |---|---:|---:|---:|---:|---:|---|
+> | FPM worker (pid evidence; version 8.3.36), PHP-FPM executable /usr/local/sbin/php-fpm (PHP 8.3.36), CLI binary /usr/local/bin/php (PHP 8.3.36) | 28 | 0 | 0 | 4 | 2 | Upgrade PHP 8.3.36 → 8.3.38 and review the configuration for 1 of the 28 advisories |
 >
 > **Settings that help until you have updated**
 >
-> | Setting | Value | Effect | Advisory |
-> |---|---|---|---|
-> | catch\_workers\_output | no in affected pools | removes the described problem | CVE-2026-129291 |
-> | opcache.jit | disable | removes the described problem | CVE-2026-150691 |
-> | file\_uploads | 0 where uploads are not needed | only limits the problem | CVE-2024-8928 |
+> | Setting | Value | Only for | Effect | Advisory |
+> |---|---|---|---|---|
+> | catch\_workers\_output | no in affected pools | PHP-FPM | removes the described problem | CVE-2026-129291 |
+> | opcache.jit | disable | PHP 8.0 or later | removes the described problem | CVE-2026-150691 |
+> | file\_uploads | 0 where uploads are not needed |  | only limits the problem | CVE-2024-8928 |
 
 The full report also has the steps with prerequisites, risk and way back, the reason for each result, and a table of all advisories. `remediation-plan.json` has the same for scripts and agents, with all evidence. [Reading the report](docs/reading-the-report.md) explains both.
 
@@ -62,6 +62,7 @@ The full report also has the steps with prerequisites, risk and way back, the re
 | In `REPORT.md` | In the JSON files | Meaning |
 |---|---|---|
 | Fixed | `verified_fixed` | The evidence shows the fix for each PHP named in this row. Running workers and installed packages are assessed separately, because a fixed package does not make an old worker fixed. |
+| Not affected | `not_affected` | The advisory leaves out this PHP branch, mostly because the affected code came later. The audit does not see code that somebody moved into an older branch. |
 | Upgrade | `potentially_affected` | The evidence places the PHP below the fix. |
 | Review | `needs_investigation` | A setting or an unclear signal needs a human look. This says nothing about a fix or an attack. |
 | No verdict | `unknown` | The evidence is missing, contradictory or not enough. Do not read it as safe. |
@@ -71,8 +72,8 @@ The full report also has the steps with prerequisites, risk and way back, the re
 ## What it checks
 
 - **PHP on Linux:** the command line, PHP-FPM, and Apache with `mod_php`.
-- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine 3.24, the list has the fixes that the distribution published up to December 2026; for Alpine 3.21 to 3.23, only those of the two October advisories. Packages of other distributions get "no verdict". [The exact list](docs/coverage.md#packages-with-known-fixes)
-- **Your own builds** and the official Docker images: their PHP version is compared with the fixed release. This needs a server without any PHP package, and a package database of Debian, Ubuntu or Alpine; otherwise the answer is "no verdict".
+- **Packages** of Debian 12 and 13 and of Ubuntu 24.04, 26.04 and 26.10. For RHEL 10 and Alpine 3.24, the list has the fixes that the distribution published up to December 2026; for Alpine 3.21 to 3.23, only those of the two October advisories. Packages of other distributions get "no verdict", unless the advisory does not affect their PHP branch. [The exact list](docs/coverage.md#packages-with-known-fixes)
+- **Your own builds** and the official Docker images: their PHP version is compared with the fixed release. This needs a server without any PHP package, and a package database of Debian, Ubuntu or Alpine; otherwise they are treated like packages of other distributions.
 - **Settings:** the session settings that matter for `CVE-2026-115560`.
 
 Not checked: your application, Composer packages, PECL extensions, and advisories that are not on the list. [Coverage and limits](docs/coverage.md) has the list of all 34 advisories and the exact rules.

@@ -82,11 +82,12 @@ final class DocumentationTest extends TestCase
         $rows = [];
         foreach ($catalog->advisories as $advisory) {
             $rows[] = sprintf(
-                '| [%s](%s) | %s | %s | %s |',
+                '| [%s](%s) | %s | %s | %s | %s |',
                 $advisory['cve'],
                 $advisory['source_url'],
                 str_replace('_', '\_', $advisory['title']),
                 implode(', ', $advisory['fixed_upstream']),
+                implode(', ', $advisory['not_affected_upstream']['branches'] ?? []),
                 $advisory['mitigations'] !== [] ? 'yes' : 'no',
             );
         }

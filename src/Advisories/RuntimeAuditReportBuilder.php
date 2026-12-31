@@ -454,7 +454,7 @@ final readonly class RuntimeAuditReportBuilder
      */
     private static function verdictCounts(array $assessments): array
     {
-        $counts = ['verified_fixed' => 0, 'potentially_affected' => 0, 'unknown' => 0, 'needs_investigation' => 0];
+        $counts = ['verified_fixed' => 0, 'not_affected' => 0, 'potentially_affected' => 0, 'unknown' => 0, 'needs_investigation' => 0];
         foreach ($assessments as $assessment) {
             $verdict = $assessment['verdict'];
             if (!array_key_exists($verdict, $counts)) {
